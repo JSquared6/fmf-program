@@ -125,3 +125,23 @@ Rerun any time from `_build/app-tests/`:
 - `node monte-carlo.js <sessions> <actions> <parallel> <out.json> <seed>`
 - `node math-fuzz.js 5000`
 - `node year-sim.js`
+
+## v1.5.0 (December 2026)
+
+Changes from Jon's review:
+
+1. First-open tip. A "Save it as an app" card shows once after the splash with steps for iPhone (Safari Share → Add to Home Screen), Android (Install app) and computers. It stays hidden once installed. More → "How to save it as an app" reopens it.
+2. Log boxes match the movement. Every movement in the program was classified: weight + reps (218), reps only (81), time only (24, planks, holds, sprints), weight + time (6), weight only (5, carries) and check-off only (6, ladders and complexes). Custom My Workouts: a blank load box no longer means bodyweight. Moves the library tags as bodyweight-only get reps, everything else gets weight + reps.
+3. Workout timer. One engine with five modes: stopwatch (with optional cap), countdown, every X (EMOM, "300m every 2:30 for 12 min"), work/rest, and laps (key runs with an auto rest countdown). It's detected from the workout text on 331 session blocks, every gut check and WOD part, and a ⏱ hold timer on every timed set that fills in the set when it ends. The timer is saved by timestamps, so it survives a locked screen, a closed app and a refresh. A timer bar stays on screen while the card is closed.
+4. Phone test plan rewritten with navigation detail (33 steps).
+
+Tests run:
+
+- qa, qa2, qa3, qa4: 63/63 pass (updated for per-movement log boxes).
+- qa5 (new, v1.5.0 features): 20/20 pass. Covers the tip (shows once, iPhone and Android wording, More row), plank logs time only, hold timer fills the set, every timer mode present, timer survives refresh, timer bar, library timers, EMOM math.
+- Overflow sweep: all 388 session and library screens at 320 px wide, with every log section open. No sideways scroll, no script errors.
+- Monte Carlo with new timer actions (open, start/pause/lap/skip/reset/close, fast-forward, hold timers, timer bar, tip): 2 × 48 runs, 6,720 actions, 179 reloads. The first pass found one bug (#27). The second pass after the fix: 0 failures.
+
+Bug found and fixed:
+
+27. Long timer labels in the library (for example "100 Sandbag Get-Ups · For Time · No RPE Cap") pushed the page 31 px sideways on 320 px phones. Fixed with min-width rules on the timer row.

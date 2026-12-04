@@ -98,7 +98,7 @@ function viewMyRun(rid) {
     const id = String.fromCharCode(65 + (i % 26));
     return `<section class="blk"><div class="blk-h"><span class="blk-id">${id}</span><h3>${esc(it.name)}</h3></div>
       <div class="meta"><span class="pill">${esc(it.sets)} sets</span>${it.rest ? `<span class="pill">Rest ${esc(it.rest)}</span>` : ''}</div>
-      ${exItem(sid, id, { name: it.name, reps: it.reps, rpe: '', load: it.load }, it.sets, ctx, true, it.rest)}</section>`;
+      ${exItem(sid, id, { name: it.name, reps: it.reps, rpe: '', load: it.load, kindLoad: it.load || customKindLoad(it.name) }, it.sets, ctx, true, it.rest)}</section>`;
   }).join('');
   const past = runsOf(rid).filter(x => x.done).slice(0, 5);
   return `<button class="back" data-back="#my">← My Workouts</button>
@@ -112,9 +112,15 @@ function viewMyRun(rid) {
     <div class="complete-bar"><button class="btn ok wide" id="runDone">✓ Finish workout</button></div>
     ${past.length ? `<div class="sec-h"><h2>History</h2></div><div class="list">${past.map(x => `<div class="hrow"><div class="t">${fmtDate(x.date)}<span>${esc(runSummary(x))}</span></div></div>`).join('')}</div>` : ''}`;
 }
+// A blank load box on your own workout means "no note", not "bodyweight".
+// Only moves the library tags as bodyweight-only skip the weight box.
+function customKindLoad(name) {
+  const i = TY.exmap[name], e = i != null && TY.exercises[i], eq = (e && e.eq) || [];
+  return eq.length && eq.every(q => q === 'Bodyweight' || q === 'Pull-Up Bar') ? 'bodyweight' : 'your choice';
+}
 function runSummary(run) {
   const o = S.logs['u-' + run.id]; if (!o) return 'No sets logged';
-  const sets = Object.entries(o).filter(([k, a]) => !k.startsWith('_') && Array.isArray(a)).reduce((n, [, a]) => n + a.filter(x => x && (x.w || x.r)).length, 0);
+  const sets = Object.entries(o).filter(([k, a]) => !k.startsWith('_') && Array.isArray(a)).reduce((n, [, a]) => n + a.filter(x => x && (x.w || x.r || x.t || x.ok)).length, 0);
   return `${sets} sets logged${run.notes ? ' · ' + run.notes.slice(0, 60) : ''}`;
 }
 function wireRun(rid) {
@@ -124,6 +130,7 @@ function wireRun(rid) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
+    else if (b.dataset.hold !== undefined) holdTimer(b);
     else if (b.dataset.f === 'ok') checkSet(b);
     else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); S.settings.keepAwake ? Awake.on() : Awake.off(); render(); }
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); render(); }

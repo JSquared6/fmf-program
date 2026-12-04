@@ -52,7 +52,8 @@ function splash() {
   applyTheme();
   render();
   if (S.timer) Rest.ensure();
-  splash();
+  if (S.bt) { Clock.ensure(); Clock.draw(); }
+  splash().then(() => firstTip());
   registerSW();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
 })();

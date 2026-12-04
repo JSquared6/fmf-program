@@ -41,7 +41,9 @@ Do this once on an iPhone and once on an Android phone after every deploy.
 8. **Combine.** Tap **Start** on the clock, wait 5 seconds, then close and reopen the app. The clock kept counting.
 9. **Backup.** Go to **More → Settings, Backup & About → Export backup**, and save the file to your phone. Tap **Remove the sample data**, then **Import backup** and pick the file. Everything comes back.
 10. **Units.** Switch to **Kilograms** in Settings, open a session, and confirm the worked-out loads show in kg. Switch back.
-11. **The book.** With a signal, tap **Read the Book (PDF)** and let it load once. Turn Airplane Mode on and open it again: it still opens. Tap **Download for Kindle or Apple Books (EPUB)**, then **How to open it on Kindle**, and follow one of the steps.
+11. **Planks and timers.** Open a session with **Side Plank** and tap **Log**. Each set shows only a time box and a ⏱ button. Tap ⏱: the hold timer runs and fills in the set when it ends. On a run or EMOM block, tap the orange ⏱ button under the block title, then **Start**. Close the card: the timer bar stays at the bottom and keeps counting after you close and reopen the app.
+12. **First-open tip.** On a phone that has never opened the link, the **Save it as an app** card shows after the splash, once. (The full walkthrough is in PHONE-TEST-PLAN.md.)
+13. **The book.** With a signal, tap **Read the Book (PDF)** and let it load once. Turn Airplane Mode on and open it again: it still opens. Tap **Download for Kindle or Apple Books (EPUB)**, then **How to open it on Kindle**, and follow one of the steps.
 
 Turn Airplane Mode off. If you've just deployed a new version, reopen the app and watch for the update banner.
 

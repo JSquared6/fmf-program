@@ -8,6 +8,32 @@ let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (route.name === 'train' || route.name === 'more') render(); });
 window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Installed. Open it from your home screen.'); render(); });
 
+/* ---------- first-open tip: how to save the app to the home screen ---------- */
+function firstTip(force) {
+  if (!force && (isStandalone() || S.settings.tipShown)) return;
+  try { if (!force && localStorage.getItem('fmf-notip')) return; } catch (e) { }   // automated tests only
+  const ios = isIOS(), android = /android/i.test(navigator.userAgent), safari = ios && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+  const shareIcon = '<svg viewBox="0 0 24 24" class="ico" aria-label="Share icon" role="img"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const plusIcon = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  let steps;
+  if (ios) steps = `${safari ? '' : '<li><b>Open this page in Safari</b> first (copy the link, paste it in Safari).</li>'}
+      <li>Tap ${shareIcon} <b>Share</b> at the bottom of Safari (top right on iPad).</li>
+      <li>Scroll down and tap ${plusIcon} <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. Then open FMF Program from your home screen.</li>`;
+  else if (android) steps = deferredInstall ? `<li>Tap <b>Install app</b> below.</li><li>Open FMF Program from your home screen or app drawer.</li>`
+      : `<li>Tap <b>⋮</b> at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. Then open FMF Program from your home screen.</li>`;
+  else steps = `<li>Open this link on your phone for the full app.</li><li>On a computer, click the install icon at the right end of the address bar (Chrome or Edge).</li>`;
+  sheet(`<div class="tip">
+    <div class="tip-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#D9CBA3" stroke-width="4" stroke-dasharray="7 6"/><path d="M32 32 L68 68 M68 32 L32 68" stroke="#E07A2F" stroke-width="12"/></svg></div>
+    <h2>Save it as an app</h2>
+    <p>Put FMF Program on your home screen. It opens full screen, like a regular app, and works with no signal.</p>
+    <ol class="tip-steps">${steps}</ol>
+    <div class="bt-btns">${android && deferredInstall ? '<button class="btn primary" id="tipInstall">Install app</button>' : ''}<button class="btn ${android && deferredInstall ? '' : 'primary'}" data-close id="tipOk">Got it</button></div>
+    <p class="muted" style="font-size:12px;margin:0">Find these steps again any time under More.</p></div>`);
+  S.settings.tipShown = true; save();
+  const i = $('#tipInstall'); if (i) i.addEventListener('click', async () => { closeSheet(); if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { } deferredInstall = null; } });
+}
+
 /* ---------- install banner (shown on Train until installed or dismissed for 14 days) ---------- */
 function installBanner() {
   if (isStandalone()) return '';

@@ -17,14 +17,30 @@ function viewMore() {
   <div class="sec-h"><h2>App</h2></div><div class="list">
     <button class="li" id="mShare"><div class="t"><b>Share with a friend</b><span>Send the link or show a QR code</span></div><span class="chev">›</span></button>
     ${isStandalone() ? '' : deferredInstall ? `<button class="li" id="mInstall"><div class="t"><b>Install on this phone</b><span>Adds it to your home screen</span></div><span class="chev">›</span></button>` : isIOS() ? `<div class="li"><div class="t"><b>Install on this phone</b><span>In Safari: tap Share, then Add to Home Screen</span></div></div>` : ''}
+    ${isStandalone() ? '' : `<button class="li" id="mTip"><div class="t"><b>How to save it as an app</b><span>Home screen steps for your phone</span></div><span class="chev">›</span></button>`}
     <a class="li" href="#settings"><div class="t"><b>Settings, Backup &amp; About</b><span>Units, bracket, theme, backup, start over, app version</span></div><span class="chev">›</span></a></div>
   <p class="muted" style="font-size:12px;margin-top:18px">${esc(TY.title)} · ${esc(TY.author)} · App ${APP_VERSION}. Everything you log stays on this phone.</p>`;
 }
 AFTER.more = () => {
+  const tp = $('#mTip'); if (tp) tp.addEventListener('click', () => firstTip(true));
   $('#mShare').addEventListener('click', share);
   const i = $('#mInstall'); if (i) i.addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { } deferredInstall = null; render(); });
 };
 const LIBS = { gut: { name: 'Gut Check Library', data: () => TY.gut, color: COLORS.gut }, hotel: { name: 'Hotel WODs', data: () => TY.hotel, color: COLORS.hotel }, wod: { name: 'WOD Library', data: () => TY.wods, color: COLORS.wod } };
+// One timer per lettered part ("**C. 20 Leg Blasters · For Time**") that reads as timed, plus a stopwatch for the whole workout.
+function libTimers(it, k) {
+  const parts = it.md.split(/\n(?=\*\*[A-Z]\. )/).filter(p => /^\*\*[A-Z]\. /.test(p));
+  const out = [];
+  parts.forEach(p => {
+    const title = (p.match(/^\*\*[A-Z]\. ([^*]+)\*\*/) || [])[1] || ''; if (/warm-up|tribute|flow|cool/i.test(title)) return;
+    const rounds = +((p.match(/Rounds?:\s*(\d+)/i) || [])[1] || 0) || null;
+    const c = detectTimer(p.replace(/\*\*/g, ''), { rounds, rest: (p.match(/Rest:\s*([^\n]+)/i) || [])[1] });
+    if (c && !(c.mode === 'up' && out.some(x => x.c.mode === 'up'))) out.push({ c, title: title.trim() });
+  });
+  if (!out.some(x => x.c.mode === 'up')) out.push({ c: { mode: 'up', label: 'Stopwatch' }, title: k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch' });
+  out.forEach(x => { if (/^(how it works|the work|workout)$/i.test(x.title) || !x.title) x.title = k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch'; });
+  return out.map(x => `<div class="blk-timer">${timerBtn(x.c, x.title)}<span class="muted">${esc(cfgSummary(x.c))}</span></div>`).join('');
+}
 function viewLib(k, gi, ii) {
   const L = LIBS[k]; if (!L) return viewMore(); const D = L.data();
   if (gi != null && ii != null) {
@@ -34,6 +50,7 @@ function viewLib(k, gi, ii) {
     return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
       <header class="s-head" style="--c:${L.color === '#2B2B2B' ? 'var(--khaki)' : L.color}"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
       ${dates.length ? `<span class="pill" style="background:var(--ok);color:var(--ok-fg)">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
+      <div class="lib-timers">${libTimers(it, k)}</div>
       <div class="card">${md(it.md, ctx)}</div>
       <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok" style="flex:1" id="libDone">✓ Done today</button></div></div>`;
   }

@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const SCHEMA_VERSION = 2;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -76,6 +76,7 @@ const BLANK = () => ({
   goals: { squat: '', hex: '', bench: '' },
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', lastBackup: '', sample: false },
   timer: null,      // { end: ms timestamp, total: s, label }
+  bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
   clock: { start: null, acc: 0 },  // Combine clock, survives a refresh
 });
@@ -128,6 +129,7 @@ function hydrate(d) {
     else b[k] = v;
   }
   if (b.timer && !(b.timer.end > 0)) b.timer = null;
+  if (b.bt && !(Array.isArray(b.bt.segs) && b.bt.segs.length && b.bt.cfg)) b.bt = null;
   if (!b.clock || typeof b.clock !== 'object') b.clock = { start: null, acc: 0 };
   b.schemaVersion = SCHEMA_VERSION;
   if (!['lb', 'kg'].includes(b.settings.units)) b.settings.units = 'lb';

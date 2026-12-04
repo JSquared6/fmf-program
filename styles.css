@@ -402,3 +402,55 @@ body.typing #restBar{bottom:calc(8px + var(--safe-b))}
 /* very long user-typed names never push the page sideways */
 .s-head{grid-template-columns:minmax(0,1fr)}
 .s-head h1,.cyc-head h2,.sheet-h h2,.li .t b,.hrow .t b{overflow-wrap:anywhere}
+
+/* ---------- logging fields that fit the movement ---------- */
+.sets .set,.sets .set-h{grid-template-columns:30px repeat(var(--cols,2),minmax(0,1fr)) 48px}
+.sets .set.has-hold,.sets .set-h.has-hold{grid-template-columns:30px repeat(var(--cols,2),minmax(0,1fr)) 44px 48px}
+.sets.k-done .set,.sets.k-done .set-h{grid-template-columns:30px minmax(0,1fr) 48px}
+.set-done{align-self:center;font-size:13px;color:var(--muted);padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind-note{font-size:12px;color:var(--muted)}
+.hold-btn{height:44px;border-radius:8px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--fg);font-size:18px}
+@media (max-width:360px){.sets .set,.sets .set-h{grid-template-columns:24px repeat(var(--cols,2),minmax(0,1fr)) 44px}.sets .set.has-hold,.sets .set-h.has-hold{grid-template-columns:24px repeat(var(--cols,2),minmax(0,1fr)) 40px 44px}}
+
+/* ---------- workout timer ---------- */
+.blk-timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blk-timer .muted{font-size:12px;flex:1;min-width:140px}
+.timer-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--fg);font-weight:700;font-size:13px;max-width:100%}
+.timer-btn svg{width:18px;height:18px;flex:0 0 auto;color:var(--accent)}
+.timer-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-timers{display:grid;gap:8px;margin-bottom:10px}
+#btBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + var(--safe-t));z-index:30;display:flex;align-items:center;gap:8px;width:min(720px,calc(100% - 20px));min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #353F31;background:#1E241C;color:#F2EFE6;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:left}
+#btBar .bt-lbl{flex:1;min-width:0;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btBar .bt-state{font-size:12px;color:#D9CBA3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+#btBar b{font:700 24px/1 var(--f-d);font-variant-numeric:tabular-nums}
+#btBar[data-k="rest"] b{color:#7FA36B}#btBar[data-k="work"] b,#btBar[data-k="up"] b{color:#E07A2F}
+body.timing main{padding-top:64px}
+.bt{background:#1E241C;color:#F2EFE6;border-radius:14px;padding:16px;display:grid;gap:8px;border:1px solid #353F31;text-align:center}
+.bt .eyebrow{color:#D9CBA3}
+.bt-big{font:700 clamp(64px,22vw,120px)/1 var(--f-d);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bt[data-k="rest"] .bt-big{color:#7FA36B}.bt[data-k="work"] .bt-big,.bt[data-k="up"] .bt-big{color:#E07A2F}.bt[data-k="done"] .bt-big{color:#F2EFE6}
+.bt-fill{height:8px;border-radius:4px;background:rgba(242,239,230,.15);overflow:hidden}
+.bt-fill span{display:block;height:100%;width:0;background:#E07A2F;transition:width .2s linear}
+.bt[data-k="rest"] .bt-fill span{background:#7FA36B}
+.bt-sub{font-size:13px;color:#D9CBA3}
+.bt-btns{display:flex;gap:8px}.bt-btns .btn{flex:1}
+.bt-btns .btn.primary{min-height:56px;font-size:18px}
+.bt-laps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.bt-laps li{display:flex;justify-content:space-between;gap:10px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg4 button{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-weight:700;font-size:12px}
+.seg4 button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* ---------- first-open tip ---------- */
+.tip{display:grid;gap:12px;text-align:center}
+.tip-mark svg{width:64px;height:64px}
+.tip h2{font-size:26px;text-transform:uppercase}
+.tip p{margin:0}
+.tip-steps{text-align:left;margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px}
+.tip-steps .ico{width:20px;height:20px;vertical-align:-4px;color:var(--accent)}
+/* keep long timer labels inside narrow phones */
+.lib-timers,.blk-timer{min-width:0;max-width:100%}
+.blk-timer>*{min-width:0}
+.timer-btn{min-width:0;flex:0 1 auto}
+.timer-btn span{min-width:0}
+.blk-timer .muted{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}

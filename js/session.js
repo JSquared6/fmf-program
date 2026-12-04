@@ -3,7 +3,25 @@
 
 /* ======================= SESSION ======================= */
 function exLink(name) { const i = TY.exmap[name]; return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
-function setRows(sid, key, name, n, reps, loads, rest) {
+// What each movement logs. Holds log time, bodyweight moves log reps, loaded lifts log weight and reps,
+// loaded carries log weight, sprints and shuttles log time, and rounds or complexes are just checked off.
+const KIND_FIELDS = { wr: ['w', 'r'], r: ['r'], t: ['t'], wt: ['w', 't'], w: ['w'], done: [] };
+const KIND_NOTE = { t: 'Log the time you held or finished', wt: 'Log the weight and the time', w: 'Log the weight you carried', done: 'Check off each round', r: '', wr: '' };
+function logKind(ex) {
+  const name = String(ex.name || ''), reps = String(ex.reps || '').toLowerCase(), load = String(ex.kindLoad || ex.load || '').toLowerCase();
+  const bw = !load || /^bodyweight|^no added|^none/.test(load);
+  const weighted = !bw && /\d|bell|sandbag|dumbbell|kettlebell|barbell|plate|vest|bag|pack|bar\b|choice|rpe|heavier|lighter/.test(load);
+  if (/for time/i.test(name) || /^\d+ total\b/.test(reps)) return weighted && !/combine bracket|sandbag/.test(load) ? 'wt' : 't';
+  if (/^\d+(?:\.\d+)?(?:[–-]\d+)?\s*(?:s|sec|seconds|min)\b|^\d+:\d{2}|s of continuous|\d+ s each|, then \d+ s/.test(reps)) return weighted ? 'wt' : 't';
+  if (/\d+\s*(?:yd|m)\b|suicide|trips|lengths|\d+ ?(?:mile|miles)\b/.test(reps)) return weighted ? 'w' : 't';
+  if (/\bvest\b/.test(load)) return 'wr';   // bodyweight, or a vest once you're strong enough
+  if (/round(?! up)|squats, \d+ lunges|\bcomplex\b/.test(reps) || /leg blaster|complex/i.test(name)) return weighted ? 'w' : 'done';
+  if (bw || /combine pull-up max|push-up score|sit-up score|test max/.test(load + ' ' + reps)) return 'r';
+  if (/combine (?:push press|deadlift) reps/.test(reps)) return 'r';   // the bracket load is fixed; reps are the score
+  return 'wr';
+}
+function setRows(sid, key, name, n, reps, loads, rest, kind) {
+  kind = kind || 'wr'; const F = KIND_FIELDS[kind];
   const L = (S.logs[sid] && S.logs[sid][key]) || [];
   const prev = lastTime(name, sid);
   let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${x.r || (x.t ? '' : '?')}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
@@ -13,13 +31,16 @@ function setRows(sid, key, name, n, reps, loads, rest) {
     const tl = loads ? trimN(roundLoad(loads[k] ?? loads[0])) : (pv && pv.w ? showW(pv.w) : '');
     const rr = /^\d+$/.test(tr) ? tr : (pv && pv.r ? pv.r : '');
     const tt = timeTarget(tr) || (pv && pv.t ? mmss(pv.t) : '');
-    h += `<div class="set" data-k="${k}"><span class="sn">${k + 1}</span>
-      <input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">
-      <input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">
-      <input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">
-      <button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
+    const cells = {
+      w: `<input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">`,
+      r: `<input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">`,
+      t: `<input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">`,
+    };
+    const hold = (kind === 't' || kind === 'wt') && timeTarget(tr) ? `<button class="hold-btn" data-hold="${k}" aria-label="Start a ${tt} timer for set ${k + 1}">⏱</button>` : '';
+    h += `<div class="set ${hold ? 'has-hold' : ''}" data-k="${k}"><span class="sn">${k + 1}</span>${F.map(f => cells[f]).join('') || `<span class="set-done">${esc(tr || 'Round')}</span>`}${hold}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
   }
-  return `<div class="sets" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}"><div class="set-h"><span></span><span>${U()}</span><span>reps</span><span>time</span><span></span></div>${h}</div>`;
+  const lab = { w: U(), r: 'reps', t: 'time' }, cols = F.length || 1, hasHold = (kind === 't' || kind === 'wt') && timeTarget(String(reps[0] || '').replace(/ reps?$/, ''));
+  return `<div class="sets k-${kind}" style="--cols:${cols}" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}">${KIND_NOTE[kind] ? `<div class="kind-note">${KIND_NOTE[kind]}</div>` : ''}<div class="set-h ${hasHold ? 'has-hold' : ''}"><span></span>${F.map(f => `<span>${lab[f]}</span>`).join('') || '<span>round</span>'}${hasHold ? '<span></span>' : ''}<span></span></div>${h}</div>`;
 }
 // The most recent other session or extra lift where this exercise was logged.
 // "30 s each side" → 0:30, "2 min" → 2:00, "1:30" → 1:30. Anything else has no time target.
@@ -53,7 +74,7 @@ function loadsFor(rule, ctx) {
 function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
 function exItem(sid, key, ex, rounds, ctx, open, rest) {
   ctx.lift = liftOf(ex.name);
-  const logged = S.logs[sid] && S.logs[sid][key] && S.logs[sid][key].some(x => x && (x.w || x.r || x.t));
+  const logged = S.logs[sid] && S.logs[sid][key] && S.logs[sid][key].some(x => x && (x.w || x.r || x.t || x.ok));
   const n = Math.min(10, parseInt(rounds) || 3);
   const reps = numList(ex.reps);
   // pre-fill weights from a computed load when the rule is a single % of 1RM
@@ -62,7 +83,7 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
   const load = ex.load && ex.load !== 'bodyweight' ? `<div class="ex-sub">${annotate(ex.load, ctx)}</div>` : '';
   return `<div class="ex"><div class="ex-name">${exLink(ex.name)}<button class="logbtn ${logged ? 'has' : ''}" data-tog="${esc(key)}" aria-expanded="${open}">${logged ? 'Logged' : 'Log'}</button></div>
     <div class="ex-sub">${sub}</div>${load}
-    <div class="logwrap" data-for="${esc(key)}" ${open ? '' : 'hidden'}>${setRows(sid, key, ex.name, n, reps, loads, rest)}</div></div>`;
+    <div class="logwrap" data-for="${esc(key)}" ${open ? '' : 'hidden'}>${setRows(sid, key, ex.name, n, reps, loads, rest, logKind(ex))}</div></div>`;
 }
 // On-Ramp and hand-written blocks: "Name · reps · load" lines become loggable when the name is a known exercise.
 function lineItem(sid, key, line, ctx) {
@@ -75,7 +96,8 @@ function lineItem(sid, key, line, ctx) {
 }
 function blockHTML(sid, b, ctx) {
   const id = b.id || '';
-  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${flowLink(b.title)}</h3></div>`;
+  const tc = blockTimer(b);
+  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${flowLink(b.title)}</h3></div>${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
@@ -120,7 +142,8 @@ function viewSession(id) {
     <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${inline(d.objective)}</p>` : ''}
     <div class="row" style="flex-wrap:wrap;gap:6px">${done ? `<span class="pill" style="background:var(--ok);color:var(--ok-fg)">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
     <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button></div></header>`;
+    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>
+    <button class="pill tgl" data-timer='${esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }))}'>⏱ Stopwatch</button></div></header>`;
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
   h += `<section class="blk" style="margin-top:10px"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
@@ -146,6 +169,7 @@ AFTER.s = id => {
     else if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
+    else if (b.dataset.hold !== undefined) holdTimer(b);
     else if (b.dataset.f === 'ok') checkSet(b);
     else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); celebrate(id); }
     else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
@@ -167,9 +191,10 @@ function checkSet(b) {
 function storeSet(row) {
   const box = row.closest('.sets'), sid = box.dataset.sid, key = box.dataset.key, k = +row.dataset.k;
   const get = f => row.querySelector(`[data-f=${f}]`);
-  let w = get('w').value.trim(), r = get('r').value.trim(), tv = get('t').value.trim(), t = tv ? parseTime(tv, true) : '';
-  if (w && (isNaN(+w) || !inRange(+fromW(w), 'weight'))) { get('w').value = ''; w = ''; toast(`Weight must be 0–${showW(2000)} ${U()}`); }
-  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) { get('r').value = ''; r = ''; toast('Reps must be 0–1000'); }
+  const val = f => (get(f) ? get(f).value.trim() : '');
+  let w = val('w'), r = val('r'), tv = val('t'), t = tv ? parseTime(tv, true) : '';
+  if (w && (isNaN(+w) || !inRange(+fromW(w), 'weight'))) { if (get('w')) get('w').value = ''; w = ''; toast(`Weight must be 0–${showW(2000)} ${U()}`); }
+  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) { if (get('r')) get('r').value = ''; r = ''; toast('Reps must be 0–1000'); }
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
   S.logs[sid]._names[key] = box.dataset.name;
@@ -178,7 +203,7 @@ function storeSet(row) {
   const ok = row.querySelector('.chk').classList.contains('on');
   const before = arr[k] || {};
   arr[k] = { w: fromW(w), r, t, ok, at: ok ? (before.at || Date.now()) : '' };
-  const btn = document.querySelector(`.logbtn[data-tog="${CSS.escape(key)}"]`); if (btn && (w || r)) { btn.classList.add('has'); btn.textContent = 'Logged'; }
+  const btn = document.querySelector(`.logbtn[data-tog="${CSS.escape(key)}"]`); if (btn && (w || r || t || ok)) { btn.classList.add('has'); btn.textContent = 'Logged'; }
   save();
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
   if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); } }
@@ -223,3 +248,14 @@ function keepInView(e) {
   setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { el.scrollIntoView(); } }, 300);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('typing'); }, 50));
+
+// The ⏱ on a timed set: counts down the target (both sides when the work says "each side"), then fills in that set.
+function holdTimer(b) {
+  const box = b.closest('.sets'), k = +b.dataset.hold, row = b.closest('.set');
+  const ph = (row.querySelector('[data-f=t]') || {}).dataset?.ph || '';
+  const secs = parseTime(ph, true); if (!secs) return;
+  const each = /each side|each leg|each hand/i.test(box.closest('.ex')?.querySelector('.ex-sub')?.textContent || '');
+  const cfg = each ? { mode: 'int', work: secs, rest: 5, rounds: 2, label: `${mmss(secs)} each side` } : { mode: 'down', secs, label: `${mmss(secs)} hold` };
+  Clock.start(cfg, `${box.dataset.name} · set ${k + 1}`, { sid: box.dataset.sid, key: box.dataset.key, k, name: box.dataset.name });
+  Clock.play();
+}

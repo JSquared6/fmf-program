@@ -11,7 +11,8 @@ function viewSettings() {
     <div class="card stack"><b>Theme</b><div class="grid3" id="setTheme">${['system', 'dark', 'light'].map(t => `<button class="btn small ${st.theme === t ? 'primary' : ''}" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
     <div class="card stack"><b>Maintenance calories</b><input id="setMaint" type="number" min="0" inputmode="numeric" placeholder="e.g. 2800" value="${esc(st.maint || '')}"><p class="muted" style="margin:0;font-size:13px">Track 2 weeks without changing anything. If your weight held steady in week 2, that week's daily average is your maintenance.</p></div>
     <div class="card stack"><b>Back up your data</b><p class="muted" style="margin:0;font-size:13px">Everything lives on this phone only. Export a backup about once a month, and before you switch phones. ${st.lastBackup ? `Last backup: <b>${fmtDate(st.lastBackup)}</b>.` : '<b>No backup yet.</b>'}</p>
-      <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json" hidden></div>
+      <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json" hidden>
+      ${undoDate() ? `<button class="btn" id="undoImp">Undo the import from ${fmtDate(undoDate())}</button><p class="muted" style="margin:0;font-size:13px">Puts back the data this phone had before that backup was imported.</p>` : ''}</div>
     <div class="card stack"><b>Start over</b><p class="muted" style="margin:0;font-size:13px">Clear every check mark and run the program again. Your logs, PRs, tests, and food history stay. To clear one cycle, use the Reset button on that cycle. To clear one session, open it and tap Reset this session.</p>
       <button class="btn" id="clrDone">Clear all check marks</button>
       ${st.sample ? '<button class="btn" id="clrSample">Remove the sample data</button>' : ''}
@@ -35,8 +36,9 @@ AFTER.settings = () => {
   $('#exp').addEventListener('click', exportData);
   $('#imp').addEventListener('click', () => $('#impFile').click());
   $('#impFile').addEventListener('change', importData);
+  const ui = $('#undoImp'); if (ui) ui.addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to undo the import', undoImport));
   $('#clrDone').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear all check marks', () => { S.done = {}; save(); toast('All check marks cleared'); }));
-  $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => { S = BLANK(); save(); applyTheme(); toast('Everything erased'); go('#train'); }));
+  $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => { S = BLANK(); save(); clearUndo(); applyTheme(); toast('Everything erased'); go('#train'); }));
 };
 // On phones that can share files (iPhone, most Android), the backup opens the share sheet: Save to Files, Drive, email, or a message.
 // Elsewhere it downloads.
@@ -52,21 +54,40 @@ async function exportData() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); done(); toast('Backup saved to your downloads');
 }
+// Importing replaces everything on the phone, so the data from before is kept and can be put back from Settings.
+// Nothing changes unless the whole file checks out and the new data is safely saved.
 function importData(e) {
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0]; e.target.value = '';   // cleared now, so the same file can be picked again
+  if (!f) return;
+  if (f.size > 20e6) return toast('That file is too big to be a backup');
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
+    let j, d, next;
     try {
-      const j = JSON.parse(r.result); const d = j && (j.data || j);
-      if (!d || typeof d !== 'object' || !('done' in d) || !('tests' in d)) throw 0;
-      S = hydrate(d);
-      save(); applyTheme(); toast('Backup restored'); go('#train');
-    } catch (err) { toast("That file isn't an FMF backup"); }
+      j = JSON.parse(r.result); d = j && (j.data || j);
+      if (!d || typeof d !== 'object' || Array.isArray(d) || !('done' in d) || !('tests' in d)) throw 0;
+    } catch (err) { return toast("That file isn't an FMF backup"); }
+    // A newer app may have saved data this version doesn't know about. Importing would quietly drop it.
+    if (Math.max(+d.schemaVersion || 0, +j.schemaVersion || 0) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
+    try { next = hydrate(d); } catch (err) { return toast("That file isn't an FMF backup"); }
+    flush();
+    const prev = S, kept = await DB.keep('preimport', prev);
+    S = next;
+    if (!(await flush())) { S = prev; if (kept) DB.drop('preimport'); return toast("Can't save the backup on this phone. Nothing was changed."); }
+    try { if (kept) localStorage.setItem('fmf-undo-import', today()); else localStorage.removeItem('fmf-undo-import'); } catch (x) { }
+    applyTheme(); toast('Backup restored'); go('#train');
   };
   r.onerror = () => toast("Couldn't read that file");
-  if (f.size > 20e6) return toast('That file is too big to be a backup');
   r.readAsText(f);
-  e.target.value = '';
+}
+function undoDate() { try { return localStorage.getItem('fmf-undo-import') || ''; } catch (e) { return ''; } }
+function clearUndo() { DB.drop('preimport'); try { localStorage.removeItem('fmf-undo-import'); } catch (e) { } }
+async function undoImport() {
+  const prev = await DB.get('preimport');
+  if (!prev) { clearUndo(); render(); return toast('Nothing to undo'); }
+  const cur = S; S = hydrate(prev);
+  if (!(await flush())) { S = cur; return toast("Can't save on this phone right now. Nothing was changed."); }
+  clearUndo(); applyTheme(); toast('Import undone'); render();
 }
 function applyTheme() {
   const t = S.settings.theme; if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;

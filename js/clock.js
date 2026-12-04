@@ -148,7 +148,7 @@ const Clock = {
     const b = S.bt; Sfx.triad(); Haptic.win(); Awake.off();
     toast(`${b.label}: done in ${mmss(Clock.total())}`);
     // a hold timer fills in the set it was started from
-    if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = Object.prototype.hasOwnProperty.call(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
+    if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = own(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
     Clock.draw();
   },
   reset() { if (!S.bt) return; S.bt = Object.assign(S.bt, { i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false }); save(); Awake.off(); Clock.draw(); },

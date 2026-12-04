@@ -26,7 +26,7 @@ After the first open, it works with no signal.
 1. Replace the changed files in the repository (drag them in again, then **Commit changes**). Every version is saved under **Commits**, so you can roll back.
 2. Phones pick up the new version the next time they open the app with a signal. Their logs and history stay.
 
-Raise the `VERSION` line at the top of `sw.js` with every update (for example `fmf-v1.3.0` → `fmf-v1.3.1`). Phones then show "New version available · Tap to update" and switch only when tapped. Full steps are in `DEPLOY_AND_TEST.md`.
+Raise the `VERSION` line at the top of `sw.js` with every update (for example `fmf-v1.6.0` → `fmf-v1.6.1`), together with `APP_VERSION` in `js/core.js`. Phones then show "Update ready · Tap to refresh" and switch only when tapped, never during a workout. To check a release on a phone, follow `PHONE-TEST-PLAN.md`.
 
 ## The Book
 
@@ -73,8 +73,7 @@ From the book folder: `bash _build/build.sh`, `bash _build/dist.sh` (it runs the
 
 - `DESIGN.md`: size tiers, colours, type, screen sizes, and the no-inline-styles rule.
 - `CHANGELOG.md`: what changed in each version.
-- `DEPLOY_AND_TEST.md`: deploy in 5 minutes, push updates safely, a phone test script, and a message for beta testers.
-- `QA-REPORT.md`: the audit, every bug fixed, and the design decisions.
+- `PHONE-TEST-PLAN.md`: the step-by-step phone check for each release, including airplane mode.
 
 ## Data and Privacy
 

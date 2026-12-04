@@ -12,7 +12,6 @@ function liftOf(name) {
   if (/^overhead press/.test(n)) return 'ohp';
   return null;
 }
-const LIFT_NAME = { squat: 'back squat', bench: 'bench', hex: 'hex bar', ohp: 'overhead press' };
 // Returns HTML: the rule text as written, plus a highlighted number when we can work it out.
 function annotate(text, ctx) {
   if (!text) return '';

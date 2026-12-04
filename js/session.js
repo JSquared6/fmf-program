@@ -3,7 +3,7 @@
 
 /* ======================= SESSION ======================= */
 // The book's exercise index, by name. Own keys only: a custom exercise called "toString" isn't a book exercise.
-const exIndex = name => Object.prototype.hasOwnProperty.call(TY.exmap, name) ? TY.exmap[name] : null;
+const exIndex = name => own(TY.exmap, name) ? TY.exmap[name] : null;
 function exLink(name) { const i = exIndex(name); return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
 // What each movement logs. Holds log time, bodyweight moves log reps, loaded lifts log weight and reps,
 // loaded carries log weight, sprints and shuttles log time, and rounds or complexes are just checked off.

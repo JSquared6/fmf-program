@@ -56,7 +56,6 @@ function confirmTap(btn, label, fn) {
 /* ======================= STORAGE (IndexedDB, localStorage fallback) ======================= */
 const DB = {
   db: null,
-  failed: false,
   // IndexedDB can be missing or blocked (private browsing, locked-down profiles). The app then runs on the localStorage mirror.
   open() {
     return new Promise(res => {
@@ -246,7 +245,7 @@ function hydrate(d) {
   b.food = b.food.filter(f => isDay(f.date)).map(f => ({ ...f, cal: food(f.cal, 'cal'), p: food(f.p, 'macro'), c: food(f.c, 'macro'), f: food(f.f, 'macro'), label: typeof f.label === 'string' ? f.label : '' }));
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
-  b.tests = b.tests.filter(t => Object.prototype.hasOwnProperty.call(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
+  b.tests = b.tests.filter(t => own(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
   // Custom workouts: every field is text, as the editor saves it (sets 1–10), so no screen meets an object or a number.
   const txt = v => typeof v === 'string' ? v : (typeof v === 'number' && Math.abs(v) < 1e6) ? String(+v.toFixed(2)) : '';   // never "5e-324" or "1e+21"
   b.routines = b.routines.filter(r => r.id && Array.isArray(r.items)).map(r => ({ ...r, name: typeof r.name === 'string' && r.name ? r.name : 'Workout', notes: txt(r.notes),

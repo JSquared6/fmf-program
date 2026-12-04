@@ -76,9 +76,9 @@ AFTER.combine = () => {
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.br) { S.settings.bracket = b.dataset.br; save(); render(); }
-    if (b.id === 'cbSave') { if (Date.now() - (cbSaveAt || 0) < 3000) return; cbSaveAt = Date.now(); const { tot } = cbScore(S.cbDraft, S.settings.bracket); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot }); save(); toast(`Combine saved: ${tot}/36. It's in Results.`); }
+    if (b.id === 'cbSave') { if (Date.now() - (cbSaveAt || 0) < 3000) return; cbSaveAt = Date.now(); const { tot } = cbScore(S.cbDraft, S.settings.bracket); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot }); save(); Sfx.triad(); Haptic.win(); toast(`Combine saved: ${tot}/36. It's in Results.`); }
     if (b.id === 'cbClear') confirmTap(b, 'Tap again', () => { S.cbDraft = null; save(); render(); });
-    if (b.id === 'clkStart') clockToggle();
+    if (b.id === 'clkStart') { Sfx.click(); Haptic.tap(); clockToggle(); }
     if (b.id === 'clkReset') confirmTap(b, 'Tap again', clockReset);
   });
 };

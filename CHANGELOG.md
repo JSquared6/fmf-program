@@ -5,7 +5,7 @@ Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` toget
 
 ## v1.6.0 (2026-12-04): Guided Start, Tips Tour, and Every Screen Size
 
-New files: `js/onboard.js`, `js/tour.js`, `.nojekyll`. Removed: `fonts/` (the app now uses the phone's built-in fonts). Changed: `index.html`, `styles.css`, `sw.js`, `manifest.json`, `README.md` and most of `js/`.
+New files: `js/onboard.js`, `js/tour.js`, `js/soundEffects.js`, `.nojekyll`. Removed: `fonts/` (the app now uses the phone's built-in fonts). Changed: `index.html`, `styles.css`, `sw.js`, `manifest.json`, `README.md` and most of `js/`.
 Saved data moves to schema 3. The change only adds fields, and older saves and backups upgrade automatically. The IndexedDB database version is unchanged (1).
 
 **Getting started**
@@ -40,6 +40,16 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
 - **Size shows importance.** Mid-workout controls stay big. Rarely used things are small: book downloads, the Kindle help link, backup, the sample data and the share links. "How to open the EPUB on Kindle or Apple Books" is now a small link under the download buttons.
 - **Share with a friend:** the header button says so, with a new icon. The sheet is titled "Share with a Friend".
 - **The stopwatch banner** at the top has its own play/pause and stop buttons. Stop needs a second tap within 3 seconds.
+
+**Sound and touch feedback**
+- **Synthesized sounds**, made on the phone with Web Audio (no audio files, nothing downloaded):
+  - a quiet mechanical click when you check off a set, tap −15/+15/Skip on the rest bar, or start the Combine clock,
+  - a two-tone chime when the rest timer ends,
+  - a warm chord for a finished session or workout, a new PR, a saved Combine score, and a finished stopwatch workout.
+- **One sound engine.** Sound starts on your first tap, as phones require. On iPhone it mixes with your music instead of pausing it. Timer beeps now share one audio connection instead of opening a new one per beep, which could eventually leave long sessions silent.
+- **Settings → Sound effects** turns every sound off. It is saved with your settings (`settings.sound`), not with your workouts, and older backups import with sound on.
+- **Vibration**, on phones that have it: a short tick for taps, the same double buzz as before when rest ends, and a celebration pattern. It is skipped quietly on phones without vibration, such as iPhones.
+- **Press feedback:** set check-offs, Mark complete, Finish workout, the rest bar, the stopwatch and Combine clock buttons, and Save result shrink slightly while pressed. Nothing around them moves.
 
 **Gym ergonomics and accessibility (pwa-fitness-ux pass)**
 - **Bigger, easier taps.**
@@ -82,7 +92,7 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
 - The Settings storage line no longer raises an error when you leave the screen before it loads.
 
 **Testing.**
-- **Unit tests:** 80 pass. They include 5 new backup-parity and upgrade tests and 20 CSP guard tests.
+- **Unit tests:** 88 pass. They include 5 new backup-parity and upgrade tests, 20 CSP guard tests, and 7 sound and vibration tests.
 - **Fuzz suite** (fast-check): 39 files and 54 properties pass. It is now capped by default at 6 worker processes and 2 GB of memory each, at 10% scale, about 5 minutes. `FUZZ_SCALE=1` runs the deep version within the same caps.
 - **Browser chaos suite** (`fmf-tests/tests/e2e-chaos/chaos.cjs`, Playwright): 1,020 seeded random chains with 0 failures, on 6 screen sizes from iPhone SE to a 3840 px TV. It checks for:
 - errors and CSP violations,

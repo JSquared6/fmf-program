@@ -76,7 +76,8 @@ function liftForm() {
     const best = Math.max(...sets.map(x => +x.w || 0)); const prevBest = Math.max(0, ...allSets().filter(s => s.name === name).map(s => s.w));
     const date = formDay($('#xDate').value); if (!date) return toast('Check the date');
     S.extra.push({ id: uid(), name, date, sets }); save(); closeSheet(); render();
-    toast(best > prevBest && prevBest ? `New PR: ${name} ${fmtW(best)}` : 'Lift saved');
+    const isPR = best > prevBest && prevBest; if (isPR) { Sfx.triad(); Haptic.win(); }
+    toast(isPR ? `New PR: ${name} ${fmtW(best)}` : 'Lift saved');
   });
 }
 AFTER.tests = () => {

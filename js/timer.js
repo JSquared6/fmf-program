@@ -26,7 +26,7 @@ const Rest = {
     const left = (S.timer.end - Date.now()) / 1000;
     if (left <= 0) {
       el.hidden = true; document.body.classList.remove('resting'); const lbl = S.timer.label; S.timer = null; save(); clearInterval(Rest.tick); Rest.tick = null;
-      beep(); toast(`Rest over. ${lbl === 'Rest' ? 'Next set.' : lbl}`); return;
+      Sfx.chime(); Haptic.alert(); toast(`Rest over. ${lbl === 'Rest' ? 'Next set.' : lbl}`); return;
     }
     el.hidden = false; document.body.classList.add('resting');
     $('#restTime').textContent = mmss(Math.ceil(left));
@@ -36,16 +36,15 @@ const Rest = {
 };
 $('#restBar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  Sfx.click(); Haptic.tap();
   if (b.dataset.rest === 'skip') Rest.stop();
   else Rest.add(+b.dataset.rest);
 });
 // A locked phone pauses timers; the end time is stored, so the bar catches up the moment the screen comes back.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { Rest.draw(); Awake.reacquire(); } });
 
-function beep() {
-  try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + .35); } catch (e) { }
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { }
-}
+// Timer beep (stopwatch segments, Combine blocks): through the shared sound engine, so the Sound effects setting covers it.
+function beep() { Sfx.tone(880, 0.35, 0.15); Haptic.alert(); }
 
 /* Keep the screen on during a session or the Combine clock. */
 const Awake = {

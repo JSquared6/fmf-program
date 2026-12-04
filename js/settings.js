@@ -38,6 +38,8 @@ function viewSettings(sub) {
       <label class="tgl-row"><input type="checkbox" id="rWeigh" ${st.remindWeigh ? 'checked' : ''}><span>Weigh-in, every <select id="rWeighD" aria-label="Weigh-in reminder interval">${[[1, 'day'], [3, '3 days'], [7, 'week'], [14, '2 weeks']].map(([d, l]) => `<option value="${d}" ${st.remindWeighDays === d ? 'selected' : ''}>${l}</option>`).join('')}</select></span></label></div>
     <div class="card stack"><b>Tips</b><label class="tgl-row"><input type="checkbox" id="tipsOn" ${st.tips ? 'checked' : ''}><span>Show tips the first time you open a screen</span></label>
       <button class="btn small" id="tipsAgain">Show all tips again</button></div>
+    <div class="card stack"><b>Sound effects</b><label class="tgl-row"><input type="checkbox" id="sfxOn" ${st.sound ? 'checked' : ''}><span>Clicks, the rest-over chime, timer beeps and celebrations</span></label>
+      <p class="muted m0 fs13">Made on the phone, nothing downloaded. Vibration still works on phones that have it.</p></div>
     <div class="card stack"><b>Theme</b><div class="grid3" id="setTheme">${['system', 'dark', 'light'].map(t => `<button class="btn small ${st.theme === t ? 'primary' : ''}" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
     <div class="card stack"><b>Maintenance calories</b><input id="setMaint" type="number" min="0" inputmode="numeric" placeholder="e.g. 2800" value="${esc(st.maint || '')}"><p class="muted m0 fs13">Track 2 weeks without changing anything. If your weight held steady in week 2, that week's daily average is your maintenance.</p></div>
     <div class="card stack"><b>Back up your data</b><p class="muted m0 fs13">Everything lives on this phone only. Export a backup about once a month, and before you switch phones. ${st.lastBackup ? `Last backup: <b>${fmtDate(st.lastBackup)}</b>.` : '<b>No backup yet.</b>'}</p>
@@ -63,6 +65,7 @@ function wireSettings() {
   $('#rFuelH').addEventListener('change', e => { S.settings.remindFuelHour = +e.target.value; save(); });
   $('#rWeighD').addEventListener('change', e => { S.settings.remindWeighDays = +e.target.value; save(); });
   $('#tipsOn').addEventListener('change', e => { S.settings.tips = e.target.checked; save(); });
+  $('#sfxOn').addEventListener('change', e => { S.settings.sound = e.target.checked; save(); Sfx.click(); });
   $('#tipsAgain').addEventListener('click', () => { S.settings.tipsSeen = {}; S.settings.tips = true; save(); toast('Tips will show again'); go('#train'); });
   v.addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
   $('#setU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); render(); });

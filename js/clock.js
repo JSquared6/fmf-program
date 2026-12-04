@@ -145,7 +145,7 @@ const Clock = {
   },
   skip() { const b = S.bt; if (!b || b.done) return; const sg = b.segs[b.i]; b.laps[b.i] = Math.round(Clock.segElapsed()); b.i++; if (b.i >= b.segs.length) { b.done = true; b.segStart = null; save(); Clock.finish(); return; } b.segAcc = 0; b.segStart = b.segStart ? Date.now() : null; save(); Clock.draw(); },
   finish() {
-    const b = S.bt; beep(); setTimeout(beep, 350); Awake.off();
+    const b = S.bt; Sfx.triad(); Haptic.win(); Awake.off();
     toast(`${b.label}: done in ${mmss(Clock.total())}`);
     // a hold timer fills in the set it was started from
     if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = Object.prototype.hasOwnProperty.call(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
@@ -183,7 +183,7 @@ const Clock = {
     $('#btLaps').innerHTML = laps.length ? laps.map(x => `<li><span>${esc(x.s.n)}</span><b>${mmss(x.v)}</b></li>`).join('') : '';
   },
 };
-function pip() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; o.connect(g); g.connect(a.destination); g.gain.value = .1; o.start(); o.stop(a.currentTime + .12); } catch (e) { } try { navigator.vibrate && navigator.vibrate(60); } catch (e) { } }
+function pip() { Sfx.tone(660, 0.12, 0.1); Haptic.buzz(60); }   // countdown pips in the last 3 seconds of a segment
 function cfgSummary(c) {
   if (c.mode === 'down') return `Counts down ${mmss(c.secs)}${c.sides > 1 ? ` · ${c.sides} sides` : ''}`;
   if (c.mode === 'up') return `Stopwatch${c.cap ? ` · beeps at the ${mmss(c.cap)} cap` : ''}`;
@@ -231,6 +231,7 @@ function readEditor() {
 $('#sheet').addEventListener('click', e => {
   if (!S.bt || !$('#btBig')) return;
   const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'btPlay' || b.id === 'btLap') Haptic.tap();
   if (b.id === 'btPlay') Clock.play();
   else if (b.id === 'btLap') Clock.lap();
   else if (b.id === 'btSkip') Clock.skip();
@@ -240,7 +241,7 @@ $('#sheet').addEventListener('click', e => {
   else if (b.id === 'btApply') { const c = readEditor(); if (!c) return toast('Enter a time'); Clock.start(c, S.bt.label); }
 });
 $('#btOpen').addEventListener('click', () => { if (S.bt) Clock.open(); });
-$('#btBarPlay').addEventListener('click', () => { if (S.bt) Clock.play(); });
+$('#btBarPlay').addEventListener('click', () => { if (S.bt) { Haptic.tap(); Clock.play(); } });
 // Stop closes the timer. Once time has run, it takes a second tap within 3 seconds, so a bumped button can't lose a workout's time.
 $('#btBarStop').addEventListener('click', e => {
   const b = e.currentTarget; if (!S.bt) return;

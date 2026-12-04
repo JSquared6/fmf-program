@@ -173,7 +173,7 @@ AFTER.s = id => {
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
     else if (b.dataset.hold !== undefined) holdTimer(b);
     else if (b.dataset.f === 'ok') checkSet(b);
-    else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); celebrate(id); }
+    else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); Sfx.triad(); Haptic.win(); celebrate(id); }
     else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
     else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on().then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off(); b.setAttribute('aria-pressed', S.settings.keepAwake); b.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; }
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); b.setAttribute('aria-pressed', S.settings.autoRest); b.textContent = `Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}`; }
@@ -186,6 +186,7 @@ function checkSet(b) {
   const row = b.closest('.set'), on = !b.classList.contains('on');
   if (on) row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => { if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph; });
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  Sfx.click(); Haptic.tap();
   storeSet(row);
   const box = row.closest('.sets');
   if (on && S.settings.autoRest && box.dataset.rest) Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
@@ -210,7 +211,7 @@ function storeSet(row) {
   const btn = document.querySelector(`.logbtn[data-tog="${CSS.escape(key)}"]`); if (btn && (w || r || t || ok)) { btn.classList.add('has'); btn.textContent = 'Logged'; }
   save();
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
-  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); } }
+  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); } }
 }
 function celebrate(id) {
   const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1];

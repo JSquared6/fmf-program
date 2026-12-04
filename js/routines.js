@@ -134,7 +134,7 @@ function wireRun(rid) {
     else if (b.dataset.f === 'ok') checkSet(b);
     else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); S.settings.keepAwake ? Awake.on() : Awake.off(); render(); }
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); render(); }
-    else if (b.id === 'runDone') { run.done = true; save(); Rest.stop(true); toast('Workout logged'); go('#my'); }
+    else if (b.id === 'runDone') { run.done = true; save(); Rest.stop(true); Sfx.triad(); Haptic.win(); toast('Workout logged'); go('#my'); }
   });
   v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); if (e.target.id === 'runNotes') { run.notes = e.target.value; save(); } });
 }

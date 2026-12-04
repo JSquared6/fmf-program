@@ -4,7 +4,7 @@ const VERSION = 'fmf-v1.6.0';
 const BOOK = 'fmf-book-v1';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
-  'js/core.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/train.js', 'js/session.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/routines.js', 'js/settings.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
+  'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/train.js', 'js/session.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/routines.js', 'js/settings.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
 ];
 

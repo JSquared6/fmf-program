@@ -661,3 +661,9 @@ html.framed body{display:none}
 @media (min-width:2200px){html{zoom:1.5}}
 @media (min-width:3000px){html{zoom:2}}
 .scale-probe{position:fixed;left:100px;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none}
+
+/* ---------- v1.6.0 · press feedback on the main workout buttons (pairs with the tap sounds and haptics in js/soundEffects.js) ---------- */
+/* Same idea as Tailwind's active:scale-95. Only the pressed button shrinks; nothing around it moves. */
+.bt-ctl{transition:transform .08s ease,background-color .15s ease}
+.set .chk:active,#complete:active,#runDone:active,#restBar button:active,.bt-ctl:active,
+#btPlay:active,#btLap:active,#btReset:active,#clkStart:active,#clkReset:active,#cbSave:active{transform:scale(.95)}

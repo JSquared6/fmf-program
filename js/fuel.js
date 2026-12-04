@@ -38,13 +38,13 @@ function viewFood(day) {
     <div class="grid4">${MAC.map(([k, l, u]) => `<label class="f">${l}${u ? ' (g)' : ''}<input id="f_${k}" type="number" min="0" step="any" inputmode="decimal" placeholder="${{ cal: '600', p: '40', c: '60', f: '20' }[k]}"></label>`).join('')}</div>
     <label class="f">What was it? (optional)<input id="fL" placeholder="Lunch"></label>
     <button class="btn primary wide">Add</button></form>
-  <div class="list" style="margin-top:10px">${items.map(f => `<div class="hrow"><div class="t">${esc(f.label || 'Entry')}<span>${MAC.filter(([k]) => num(f[k]) != null).map(([k, l, u]) => `${num(f[k])}${u || ' cal'} ${k === 'cal' ? '' : l.toLowerCase()}`.trim()).join(' · ')}</span></div><button class="del" data-delf="${f.id}">Delete</button></div>`).join('') || '<p class="empty">Nothing logged for this day yet.</p>'}</div>`;
+  <div class="list" style="margin-top:10px">${items.map(f => `<div class="hrow"><div class="t">${esc(f.label || 'Entry')}<span>${MAC.filter(([k]) => num(f[k]) != null).map(([k, l, u]) => `${num(f[k])}${u || ' cal'} ${k === 'cal' ? '' : l.toLowerCase()}`.trim()).join(' · ')}</span></div><button class="del" data-delf="${esc(f.id)}">Delete</button></div>`).join('') || '<p class="empty">Nothing logged for this day yet.</p>'}</div>`;
   // history: one row per day, a dash where nothing was logged
   const byDay = {}; S.food.forEach(f => (byDay[f.date] = byDay[f.date] || []).push(f));
   const keys = Object.keys(byDay).sort().reverse().slice(0, 30);
   const days = Object.fromEntries(keys.map(k => [k, dayTotals(byDay[k])]));
   const cell = (v, u) => v == null ? '<span class="num muted">—</span>' : `<span class="num">${Math.round(v)}${u}</span>`;
-  h += `<div class="sec-h"><h2>History</h2><span class="muted" style="font-size:12px">cal · protein · carbs · fat</span></div><div class="list">${keys.map(k => `<button class="day-row" data-day="${k}"><span>${fmtDate(k)}</span>${cell(days[k].cal, '')}${cell(days[k].p, ' g')}${cell(days[k].c, ' g')}${cell(days[k].f, ' g')}</button>`).join('') || '<p class="empty">Your daily totals show up here.</p>'}</div>`;
+  h += `<div class="sec-h"><h2>History</h2><span class="muted" style="font-size:12px">cal · protein · carbs · fat</span></div><div class="list">${keys.map(k => `<button class="day-row" data-day="${esc(k)}"><span>${fmtDate(k)}</span>${cell(days[k].cal, '')}${cell(days[k].p, ' g')}${cell(days[k].c, ' g')}${cell(days[k].f, ' g')}</button>`).join('') || '<p class="empty">Your daily totals show up here.</p>'}</div>`;
   if (keys.length) {
     const w = keys.slice(0, 7).map(k => days[k]);
     const av = k => { const v = w.map(x => x[k]).filter(x => x != null); return v.length ? `${Math.round(v.reduce((a, x) => a + x, 0) / v.length)}` : null; };
@@ -57,7 +57,7 @@ function viewFood(day) {
   <form class="card stack" id="bAdd" autocomplete="off"><div class="grid3"><label class="f">Date<input type="date" id="bD" value="${today()}"></label><label class="f">Bodyweight<input id="bW" type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}"></label><label class="f">Waist<input id="bWa" type="number" min="0" step="any" inputmode="decimal" placeholder="${LEN()}"></label></div>
   <button class="btn wide">Save weigh-in</button><p class="muted" style="font-size:12px;margin:0">Weigh in every Sunday morning before you eat or drink. Watch the trend over 3–4 weeks.</p></form>
   <div class="list" style="margin-top:10px">${body.map((x, i) => { const p = body[i + 1]; const dw = p && x.bw && p.bw ? (+showW(x.bw) - +showW(p.bw)).toFixed(1) : null; const dwa = p && x.waist && p.waist ? (+showLen(x.waist) - +showLen(p.waist)).toFixed(1) : null;
-    return `<div class="hrow"><div class="t">${fmtDate(x.date)}<span>${x.bw ? `${fmtW(x.bw)}${dw != null ? ` (${dw > 0 ? '+' : ''}${dw})` : ''}` : ''}${x.waist ? ` · waist ${showLen(x.waist)} ${LEN()}${dwa != null ? ` (${dwa > 0 ? '+' : ''}${dwa})` : ''}` : ''}</span></div><button class="del" data-delb="${x.id}">Delete</button></div>`; }).join('') || '<p class="empty">No weigh-ins yet.</p>'}</div>`;
+    return `<div class="hrow"><div class="t">${fmtDate(x.date)}<span>${x.bw ? `${fmtW(x.bw)}${dw != null ? ` (${dw > 0 ? '+' : ''}${dw})` : ''}` : ''}${x.waist ? ` · waist ${showLen(x.waist)} ${LEN()}${dwa != null ? ` (${dwa > 0 ? '+' : ''}${dwa})` : ''}` : ''}</span></div><button class="del" data-delb="${esc(x.id)}">Delete</button></div>`; }).join('') || '<p class="empty">No weigh-ins yet.</p>'}</div>`;
   return h;
 }
 AFTER.food = day => {

@@ -24,7 +24,7 @@ function setRows(sid, key, name, n, reps, loads, rest, kind) {
   kind = kind || 'wr'; const F = KIND_FIELDS[kind];
   const L = (S.logs[sid] && S.logs[sid][key]) || [];
   const prev = lastTime(name, sid);
-  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${x.r || (x.t ? '' : '?')}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
+  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
   for (let k = 0; k < n; k++) {
     const x = L[k] || {}, pv = prev && (prev.sets[k] || prev.sets[prev.sets.length - 1]);
     const tr = String(reps[k] ?? reps[0] ?? '').replace(/ reps?$/, '');

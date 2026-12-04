@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const SCHEMA_VERSION = 2;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -119,7 +119,8 @@ function migrate(d) {
 function hydrate(d) {
   const b = BLANK(); if (!d || typeof d !== 'object' || Array.isArray(d)) return b;
   if ((+d.schemaVersion || 0) > SCHEMA_VERSION) toast('This backup came from a newer version of the app. Update the app, then import it again.');
-  d = migrate(JSON.parse(JSON.stringify(d)));
+  // Drop keys that could tamper with object prototypes, at any depth, before anything reads the data.
+  d = migrate(JSON.parse(JSON.stringify(d), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v));
   for (const k of Object.keys(b)) {
     const v = d[k], def = b[k];
     if (v === undefined) continue;
@@ -143,6 +144,10 @@ function hydrate(d) {
   // set arrays can have gaps (set 3 logged before set 2); keep the gaps as empty sets, never null
   for (const sid in b.logs) { const o = b.logs[sid]; if (!o || typeof o !== 'object' || Array.isArray(o)) { delete b.logs[sid]; continue; } for (const k in o) if (Array.isArray(o[k])) o[k] = Array.from(o[k], x => (x && typeof x === 'object') ? x : {}); }
   b.extra = b.extra.filter(e => e.name && Array.isArray(e.sets));
+  // Ids end up in links and attributes, so anything that isn't a plain token (as uid() makes) gets a fresh id.
+  const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines']) b[k].forEach(x => { if ('id' in x && !SAFE_ID.test(String(x.id))) x.id = uid(); });
+  b.runs = b.runs.filter(r => SAFE_ID.test(String(r.id)) && SAFE_ID.test(String(r.rid)));
   return b;
 }
 let saveT;

@@ -16,8 +16,8 @@ function viewMy(mode, id) {
     <p>Build your own sessions from the book's exercises. Use them on rest weeks, between programs, or when you need something the program doesn't have.</p></div>
     <div class="list" style="margin-top:12px">${list.map(r => {
       const runs = runsOf(r.id), last = runs.find(x => x.done);
-      return `<div class="li"><a class="t" href="#my/run/${r.id}" style="text-decoration:none;color:inherit"><b>${esc(r.name)}</b><span>${r.items.length} exercise${r.items.length === 1 ? '' : 's'}${last ? ` · last done ${fmtDate(last.date)}` : ''}${runs.filter(x => x.done).length ? ` · ${runs.filter(x => x.done).length}× done` : ''}</span></a>
-        <a class="btn small" href="#my/edit/${r.id}">Edit</a><a class="btn small primary" href="#my/run/${r.id}">Start</a></div>`;
+      return `<div class="li"><a class="t" href="#my/run/${esc(r.id)}" style="text-decoration:none;color:inherit"><b>${esc(r.name)}</b><span>${r.items.length} exercise${r.items.length === 1 ? '' : 's'}${last ? ` · last done ${fmtDate(last.date)}` : ''}${runs.filter(x => x.done).length ? ` · ${runs.filter(x => x.done).length}× done` : ''}</span></a>
+        <a class="btn small" href="#my/edit/${esc(r.id)}">Edit</a><a class="btn small primary" href="#my/run/${esc(r.id)}">Start</a></div>`;
     }).join('') || `<div class="card"><p style="margin:0 0 10px">No workouts yet. Tap <b>+ New workout</b>, name it, and add exercises from the library. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`}</div>`;
 }
 AFTER.my = (mode, id) => {
@@ -105,7 +105,7 @@ function viewMyRun(rid) {
     <header class="s-head" style="--c:var(--accent)"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
     ${r.notes ? `<p class="obj">${inline(r.notes)}</p>` : ''}
     <div class="row" style="flex-wrap:wrap;gap:6px"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl" href="#my/edit/${rid}" style="text-decoration:none">Edit workout</a></div></header>
+    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl" href="#my/edit/${esc(rid)}" style="text-decoration:none">Edit workout</a></div></header>
     ${ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>` : ''}
     <div class="blocks">${blocks}</div>
     <section class="blk" style="margin-top:10px"><h3>Notes</h3><textarea class="notes" id="runNotes" placeholder="How did it go?">${esc(run.notes || '')}</textarea></section>

@@ -1,6 +1,6 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.5.0';
+const VERSION = 'fmf-v1.5.1';
 const BOOK = 'fmf-book-v1';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',

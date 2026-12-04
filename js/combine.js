@@ -71,7 +71,7 @@ function cbUpdate() {
   $('#cbTotal').textContent = tot;
 }
 AFTER.combine = () => {
-  const v = $('#view'); cbUpdate(); if (S.clock.start !== null) { clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len); clockRun(); Awake.on(); } clockDraw();
+  const v = $('#view'); cbUpdate(); if (S.clock.start !== null) { clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len); clockRun(); Awake.on('combine'); } clockDraw();
   v.addEventListener('input', e => { const k = e.target.dataset.cb; if (k) { S.cbDraft[k] = e.target.value; save(); cbUpdate(); } });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -105,8 +105,9 @@ function clockDraw() {
 function clockToggle() {
   if (S.clock.start !== null) { clockStop(); clockDraw(); return; }
   if (clkElapsed() >= 2700) { S.clock = { start: null, acc: 0 }; clk.last = -1; }
-  S.clock.start = Date.now(); save(); clockRun(); Awake.on(); clockDraw();
+  S.clock.start = Date.now(); save(); clockRun(); Awake.on('combine'); clockDraw();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && clk.timer) clockDraw(); });   // snap to the true time after a locked screen
 function clockRun() { clearInterval(clk.timer); clk.timer = setInterval(clockDraw, 250); }
-function clockStop() { if (S.clock.start !== null) { S.clock.acc = clkElapsed(); S.clock.start = null; save(); } clearInterval(clk.timer); clk.timer = null; }
+function clockStop() { if (S.clock.start !== null) { S.clock.acc = clkElapsed(); S.clock.start = null; save(); } clearInterval(clk.timer); clk.timer = null; Awake.off('combine'); }
 function clockReset() { clockStop(); S.clock = { start: null, acc: 0 }; clk.last = -1; save(); clockDraw(); }

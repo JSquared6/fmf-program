@@ -119,8 +119,8 @@ const Clock = {
   total() { if (!S.bt) return 0; let t = 0; for (let k = 0; k < S.bt.i; k++) t += S.bt.laps[k] != null ? S.bt.laps[k] : (S.bt.segs[k].d || 0); return t + Clock.segElapsed(); },
   play() {
     const b = S.bt; if (!b || b.done) return;
-    if (b.segStart) { b.segAcc = Math.max(0, b.segAcc + Date.now() - b.segStart); b.segStart = null; Awake.off(); }   // clock set back: never negative
-    else { b.segStart = Date.now(); if (!b.startedAt) b.startedAt = Date.now(); Awake.on(); beep(); }
+    if (b.segStart) { b.segAcc = Math.max(0, b.segAcc + Date.now() - b.segStart); b.segStart = null; Awake.off('stopwatch'); }   // clock set back: never negative
+    else { b.segStart = Date.now(); if (!b.startedAt) b.startedAt = Date.now(); Awake.on('stopwatch'); beep(); }
     save(); Clock.ensure(); Clock.draw();
   },
   // advance past finished fixed-length segments. Works after any gap (locked screen), carrying the overflow so nothing drifts.
@@ -145,14 +145,14 @@ const Clock = {
   },
   skip() { const b = S.bt; if (!b || b.done) return; const sg = b.segs[b.i]; b.laps[b.i] = Math.round(Clock.segElapsed()); b.i++; if (b.i >= b.segs.length) { b.done = true; b.segStart = null; save(); Clock.finish(); return; } b.segAcc = 0; b.segStart = b.segStart ? Date.now() : null; save(); Clock.draw(); },
   finish() {
-    const b = S.bt; Sfx.triad(); Haptic.win(); Awake.off();
+    const b = S.bt; Sfx.triad(); Haptic.win(); Awake.off('stopwatch');
     toast(`${b.label}: done in ${mmss(Clock.total())}`);
     // a hold timer fills in the set it was started from
     if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = own(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
     Clock.draw();
   },
-  reset() { if (!S.bt) return; S.bt = Object.assign(S.bt, { i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false }); save(); Awake.off(); Clock.draw(); },
-  close() { S.bt = null; save(); Awake.off(); clearInterval(Clock.tick); Clock.tick = null; Clock.draw(); },
+  reset() { if (!S.bt) return; S.bt = Object.assign(S.bt, { i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false }); save(); Awake.off('stopwatch'); Clock.draw(); },
+  close() { S.bt = null; save(); Awake.off('stopwatch'); clearInterval(Clock.tick); Clock.tick = null; Clock.draw(); },
   ensure() { if (!Clock.tick) Clock.tick = setInterval(() => { Clock.advance(); Clock.draw(); }, 200); },
   open() { Clock.ensure(); sheet(clockSheetHTML()); Clock.draw(); },
   draw() {
@@ -183,6 +183,8 @@ const Clock = {
     $('#btLaps').innerHTML = laps.length ? laps.map(x => `<li><span>${esc(x.s.n)}</span><b>${mmss(x.v)}</b></li>`).join('') : '';
   },
 };
+// A locked phone freezes the tick. Times come from stored timestamps, so the bar snaps to the true time the moment the app is back.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.bt) { Clock.advance(); Clock.draw(); } });
 function pip() { Sfx.tone(660, 0.12, 0.1); Haptic.buzz(60); }   // countdown pips in the last 3 seconds of a segment
 function cfgSummary(c) {
   if (c.mode === 'down') return `Counts down ${mmss(c.secs)}${c.sides > 1 ? ` · ${c.sides} sides` : ''}`;

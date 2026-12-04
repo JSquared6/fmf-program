@@ -132,7 +132,7 @@ const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], food: [], body: [], routines: [], runs: [],
   goals: { squat: '', hex: '', bench: '' },
   profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '' },   // optional, all on this phone
-  settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', lastBackup: '', sample: false,
+  settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
     guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true },
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
@@ -226,7 +226,7 @@ function hydrate(d) {
   // v1.6.0 settings: guide, tips, assessment prompt, reminders
   const st = b.settings, bool = (v, d) => typeof v === 'boolean' ? v : d;
   st.guideSeen = bool(st.guideSeen, false); st.tips = bool(st.tips, true); st.assessDismissed = bool(st.assessDismissed, false);
-  st.remindFuel = bool(st.remindFuel, true); st.remindWeigh = bool(st.remindWeigh, true); st.sound = bool(st.sound, true);
+  st.remindFuel = bool(st.remindFuel, true); st.remindWeigh = bool(st.remindWeigh, true); st.sound = bool(st.sound, true); st.tipShown = bool(st.tipShown, false);
   if (!['', 'entry', 'onramp', 'pick', 'free'].includes(st.start)) st.start = '';
   st.remindFuelHour = Number.isInteger(st.remindFuelHour) && st.remindFuelHour >= 5 && st.remindFuelHour <= 23 ? st.remindFuelHour : 19;
   st.remindWeighDays = [1, 3, 7, 14].includes(st.remindWeighDays) ? st.remindWeighDays : 7;

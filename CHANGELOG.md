@@ -79,6 +79,17 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
   - Before, both copies had to fail, and you got one short message per launch.
 - **Updates never interrupt a workout.** The banner now reads "Update ready · Tap to refresh". It stays hidden while a session or custom workout is open, or while the rest timer, stopwatch or Combine clock is running, and appears once you're between workouts. ✕ leaves the update for the next time the app is fully closed and reopened.
 - **Offline addresses.** Any address inside the app (an old link or a typo, like `/fmf-program/js/`) now opens the app offline instead of a blank page. Opening the book offline before it was ever saved shows a short page that says so; the book buttons say the same instead of a failed download.
+- **Wrong addresses online too.** GitHub Pages now sends any address that doesn't exist (an old link, a typo, `/fmf-program/train`) to the app with a small `404.html`, instead of GitHub's error page. Once installed, the service worker does the same without asking GitHub.
+
+**Workouts on a real phone**
+- **Screen stays on, reliably.** The keep-screen-on lock is now held once, by whoever needs it: an open session or custom workout, a running stopwatch, or a running Combine clock. Before:
+  - each redraw of a session asked for another lock, and leaving released only the last one, so the screen could stay on after the workout;
+  - pausing the stopwatch mid-session let the screen sleep, and leaving a session switched off a running stopwatch's lock;
+  - a lock the phone granted just after you left was never given back.
+  It is taken again when you come back to the app mid-workout, and a refusal (low battery mode) is quietly ignored.
+- **Timers snap to the right time the moment you come back.** All timers already ran from stored times, so a locked phone never made them drift. Now the stopwatch and Combine clock also redraw instantly on return, instead of on their next tick, which a phone may hold back.
+- **Double-tapping a set** (checked, then unchecked) also cancels the rest timer that the first tap started, unless you'd already adjusted it.
+- `settings.tipShown` (the first-open "Save it as an app" tip) now has a default and is checked on import, like every other setting.
 
 **Security and reliability**
 - **Strict styles policy:** the Content-Security-Policy is now `style-src 'self'`, with no `unsafe-inline`. All 90 inline `style=""` attributes are gone. Colours, bar widths and grid columns come from `data-c`/`data-pct`/`data-cols` attributes, applied by `paint()` (which only accepts safe values) and every render and sheet.
@@ -102,11 +113,11 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
 - The Settings storage line no longer raises an error when you leave the screen before it loads.
 
 **Testing.**
-- **Unit tests:** 88 pass. They include 5 new backup-parity and upgrade tests, 20 CSP guard tests, and 7 sound and vibration tests.
+- **Unit tests:** 108 pass. They include 5 new backup-parity and upgrade tests, 20 CSP guard tests, 7 sound and vibration tests, and 20 interruption and device tests (locked screen, backgrounding, double taps, Wake Lock, corrupt imports, full storage, sleeping audio, missing vibration).
 - **Fuzz suite** (fast-check): 39 files and 54 properties pass. It is now capped by default at 6 worker processes and 2 GB of memory each, at 10% scale, about 5 minutes. `FUZZ_SCALE=1` runs the deep version within the same caps.
 - **Offline and update suite** (`fmf-tests/tests/e2e-offline/`):
   - `offline.cjs`: 37 addresses load and reload in airplane mode, with 0 errors and 0 network requests.
-  - `harden.cjs`: 16 checks of storage protection, save warnings and the update banner, against a real second service-worker version.
+  - `harden.cjs`: 20 checks of storage protection, save warnings, wrong addresses (before and after install), the Wake Lock, and the update banner, against a real second service-worker version. Its test server answers missing files the way GitHub Pages does.
 - **Browser chaos suite** (`fmf-tests/tests/e2e-chaos/chaos.cjs`, Playwright): 1,020 seeded random chains with 0 failures, on 6 screen sizes from iPhone SE to a 3840 px TV. It checks for:
 - errors and CSP violations,
 - script injection and broken text,

@@ -164,7 +164,7 @@ function missingText(m) {
 }
 AFTER.s = id => {
   const v = $('#view');
-  if (S.settings.keepAwake) Awake.on();
+  if (S.settings.keepAwake) Awake.on('page');
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go('#train'); }
@@ -175,7 +175,7 @@ AFTER.s = id => {
     else if (b.dataset.f === 'ok') checkSet(b);
     else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); Sfx.triad(); Haptic.win(); celebrate(id); }
     else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
-    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on().then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off(); b.setAttribute('aria-pressed', S.settings.keepAwake); b.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; }
+    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on('page').then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off('page'); b.setAttribute('aria-pressed', S.settings.keepAwake); b.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; }
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); b.setAttribute('aria-pressed', S.settings.autoRest); b.textContent = `Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}`; }
   });
   v.addEventListener('focusin', keepInView);
@@ -188,8 +188,10 @@ function checkSet(b) {
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   Sfx.click(); Haptic.tap();
   storeSet(row);
-  const box = row.closest('.sets');
-  if (on && S.settings.autoRest && box.dataset.rest) Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
+  const box = row.closest('.sets'), me = `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
+  if (on && S.settings.autoRest && box.dataset.rest) { Rest.start(Rest.parse(box.dataset.rest), box.dataset.name); if (S.timer) Rest.by = { set: me, end: S.timer.end }; }
+  // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
+  else if (!on && Rest.by && Rest.by.set === me && S.timer && S.timer.end === Rest.by.end) Rest.stop(true);
 }
 function storeSet(row) {
   const box = row.closest('.sets'), sid = box.dataset.sid, key = box.dataset.key, k = +row.dataset.k;

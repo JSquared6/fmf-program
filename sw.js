@@ -5,7 +5,7 @@ const BOOK = 'fmf-book-v1';   // the PDF and EPUB live in their own cache, so ap
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
   'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/train.js', 'js/session.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/routines.js', 'js/settings.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', '404.html',
 ];
 
 self.addEventListener('install', e => {
@@ -28,7 +28,7 @@ const BOOK_OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta
   '<title>FMF Program: the book is not saved yet</title><h1>The book isn\'t on this phone yet</h1>' +
   '<p>It saves to your phone the first time you open it with a signal. Open it once while connected, and it works offline after that.</p>' +
   '<p><a href="../">Back to the app</a></p></html>';
-// Offline page requests. The app's own address gets the app shell. Any other address inside the app
+// Offline page requests, and online ones the host answers with 404. The app's own address gets the app shell. Any other address inside the app
 // (an old link, a typo) is sent to the app's address: index.html loads its files by relative paths, so it only works there.
 function offlinePage(req, isBook) {
   if (isBook) return new Response(BOOK_OFFLINE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -43,6 +43,8 @@ self.addEventListener('fetch', e => {
   const isBook = new URL(req.url).pathname.includes('/book/');
   e.respondWith(
     fromCache(req).then(hit => hit || fetch(req).then(res => {
+      // an address inside the app that doesn't exist (an old link, a typo): open the app, not the host's 404 page
+      if (res.status === 404 && req.mode === 'navigate' && !isBook) return offlinePage(req, false);
       // only whole files are saved (a 206 partial response can't be cached)
       if (res.status === 200) { const copy = res.clone(); caches.open(isBook ? BOOK : VERSION).then(c => c.put(req, copy)).catch(() => { }); }
       return res;

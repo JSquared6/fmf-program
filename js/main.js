@@ -23,7 +23,8 @@ function render() {
   $$('.tabbar a').forEach(a => a.toggleAttribute('aria-current', a.dataset.tab === tab) || (a.dataset.tab === tab && a.setAttribute('aria-current', 'page')));
   $$('.tabbar a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const V = { guide: viewGuide, welcome: viewWelcome, train: viewTrain, s: viewSession, food: viewFood, combine: viewCombine, tests: viewTests, more: viewMore, lib: viewLib, my: viewMy, settings: viewSettings, glossary: viewGlossary, flows: viewFlows, ex: viewExercises, info: viewInfo }[route.name] || viewTrain;
-  if (route.name !== 's' && route.name !== 'combine' && !(route.name === 'my' && route.args[0] === 'run')) Awake.off();
+  if (route.name !== 's' && !(route.name === 'my' && route.args[0] === 'run')) Awake.off('page');
+  if (route.name !== 'combine') Awake.off('combine');
   if (route.name !== 'combine') { clearInterval(clk.timer); clk.timer = null; }
   // a fresh #view each time, so handlers from the last screen never stack up
   const old = $('#view'), fresh = old.cloneNode(false); old.replaceWith(fresh);
@@ -87,7 +88,7 @@ function splash() {
   applyTheme();
   render();
   if (S.timer) Rest.ensure();
-  if (S.bt) { Clock.ensure(); Clock.draw(); }
+  if (S.bt) { Clock.ensure(); Clock.draw(); if (Clock.running()) Awake.on('stopwatch'); }
   splash().then(() => firstTip());
   registerSW();
 })();

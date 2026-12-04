@@ -125,14 +125,14 @@ function runSummary(run) {
 }
 function wireRun(rid) {
   const v = $('#view'); const run = currentRun(rid);
-  if (S.settings.keepAwake) Awake.on();
+  if (S.settings.keepAwake) Awake.on('page');
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.hold !== undefined) holdTimer(b);
     else if (b.dataset.f === 'ok') checkSet(b);
-    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); S.settings.keepAwake ? Awake.on() : Awake.off(); render(); }
+    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); S.settings.keepAwake ? Awake.on('page') : Awake.off('page'); render(); }
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); render(); }
     else if (b.id === 'runDone') { run.done = true; save(); Rest.stop(true); Sfx.triad(); Haptic.win(); toast('Workout logged'); go('#my'); }
   });

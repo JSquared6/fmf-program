@@ -65,7 +65,8 @@
   <a href="#more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></a>
 </nav>
 
-<button id="updBanner" hidden><span class="dot" aria-hidden="true"></span><span><b>New version available</b> · Tap to update</span></button>
+<div id="updBanner" hidden role="status"><button id="updGo"><span class="dot" aria-hidden="true"></span><span><b>Update ready</b> · Tap to refresh</span></button><button id="updX" aria-label="Not now">✕</button></div>
+<div id="saveWarn" hidden role="alert"><p id="saveWarnT"></p><div class="row"><button class="btn small primary" id="saveWarnGo">Save a backup</button><button class="linkbtn" id="saveWarnX">Not now</button></div></div>
 
 <div id="btBar" hidden role="group" aria-label="Workout timer">
   <button class="bt-open" id="btOpen" aria-label="Open the workout timer"><span class="bt-lbl" id="btLbl"></span><span class="bt-state" id="btState"></span><b id="btTime">0:00</b></button>

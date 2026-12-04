@@ -667,3 +667,16 @@ html.framed body{display:none}
 .bt-ctl{transition:transform .08s ease,background-color .15s ease}
 .set .chk:active,#complete:active,#runDone:active,#restBar button:active,.bt-ctl:active,
 #btPlay:active,#btLap:active,#btReset:active,#clkStart:active,#clkReset:active,#cbSave:active{transform:scale(.95)}
+
+/* ---------- v1.6.0 · update banner (dismissible, shown only between workouts) and the save warning ---------- */
+#updBanner{padding:0 4px 0 0;gap:0}
+#updBanner button{background:none;border:none;color:inherit;font:inherit;min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer}
+#updGo{padding:0 10px 0 16px}
+#updX{padding:0 14px;font-size:16px;border-left:1px solid color-mix(in srgb,currentColor 30%,transparent)!important;border-radius:0 999px 999px 0}
+#saveWarn{position:fixed;left:50%;top:calc(58px + var(--safe-t));transform:translateX(-50%);z-index:41;width:min(560px,calc(100% - 24px));
+  background:var(--surface);color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:12px 14px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);display:grid;gap:8px}
+#saveWarn.urgent{border-left-color:var(--bad)}
+#saveWarn p{margin:0;font-size:15px}
+#saveWarn .row{gap:8px;align-items:center}
+@media (min-width:1024px){#saveWarn{left:calc(50% + var(--rail) / 2)}}

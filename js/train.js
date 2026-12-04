@@ -107,3 +107,15 @@ AFTER.train = () => {
   const rt = $('#resetTrack'); if (rt) rt.addEventListener('click', () => confirmTap(rt, 'Tap again to clear this cycle', () => { trackOf(trainTrack).ids.forEach(id => delete S.done[id]); save(); toast('Check marks cleared'); render(); }));
   const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
+
+// Book links while offline: open the book if it was saved on an earlier visit, otherwise say how to get it,
+// instead of a failed download.
+document.addEventListener('click', e => {
+  const a = e.target.closest('.booklinks a'); if (!a || navigator.onLine) return;
+  e.preventDefault();
+  caches.match(a.href).then(hit => {
+    if (!hit) return toast('The book saves to this phone the first time you open it with a signal.');
+    if (a.hasAttribute('download')) { const x = document.createElement('a'); x.href = a.href; x.download = a.getAttribute('download'); document.body.appendChild(x); x.click(); x.remove(); }
+    else open(a.href, '_blank', 'noopener');
+  }).catch(() => toast('The book saves to this phone the first time you open it with a signal.'));
+});

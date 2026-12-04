@@ -70,6 +70,16 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
 - **From 700 px wide**, sheets open as centred dialogs. Long text is limited to a comfortable line length, and mice get hover feedback.
 - **From 1600 px wide**, the whole app scales up (1.15×, then 1.5× from 2200 px and 2× from 3000 px) so it reads from across a room, with bolder focus rings for remotes and keyboards.
 
+**Offline saving and updates**
+- **Storage protection.** The app asks the browser to keep its data (`navigator.storage.persist()`) after your first real piece of work in each launch: a logged set, a finished session, food, a test or a Combine score. It no longer asks at launch, before you've done anything. Firefox shows a permission prompt for that, and browsers grant it more readily after real use.
+- **Warnings when saving fails, in plain words, with a "Save a backup" button.** The backup is built from what's on screen, so it works even when nothing can be saved.
+  - Nothing could be saved: an urgent warning. It names a full phone when that is the cause.
+  - The phone's app storage is full, but the spare copy held the change: an early "almost out of space" warning.
+  - It clears itself, with "Saving works again", once saving recovers.
+  - Before, both copies had to fail, and you got one short message per launch.
+- **Updates never interrupt a workout.** The banner now reads "Update ready · Tap to refresh". It stays hidden while a session or custom workout is open, or while the rest timer, stopwatch or Combine clock is running, and appears once you're between workouts. ✕ leaves the update for the next time the app is fully closed and reopened.
+- **Offline addresses.** Any address inside the app (an old link or a typo, like `/fmf-program/js/`) now opens the app offline instead of a blank page. Opening the book offline before it was ever saved shows a short page that says so; the book buttons say the same instead of a failed download.
+
 **Security and reliability**
 - **Strict styles policy:** the Content-Security-Policy is now `style-src 'self'`, with no `unsafe-inline`. All 90 inline `style=""` attributes are gone. Colours, bar widths and grid columns come from `data-c`/`data-pct`/`data-cols` attributes, applied by `paint()` (which only accepts safe values) and every render and sheet.
 - **No blank screens.**
@@ -94,6 +104,9 @@ Saved data moves to schema 3. The change only adds fields, and older saves and b
 **Testing.**
 - **Unit tests:** 88 pass. They include 5 new backup-parity and upgrade tests, 20 CSP guard tests, and 7 sound and vibration tests.
 - **Fuzz suite** (fast-check): 39 files and 54 properties pass. It is now capped by default at 6 worker processes and 2 GB of memory each, at 10% scale, about 5 minutes. `FUZZ_SCALE=1` runs the deep version within the same caps.
+- **Offline and update suite** (`fmf-tests/tests/e2e-offline/`):
+  - `offline.cjs`: 37 addresses load and reload in airplane mode, with 0 errors and 0 network requests.
+  - `harden.cjs`: 16 checks of storage protection, save warnings and the update banner, against a real second service-worker version.
 - **Browser chaos suite** (`fmf-tests/tests/e2e-chaos/chaos.cjs`, Playwright): 1,020 seeded random chains with 0 failures, on 6 screen sizes from iPhone SE to a 3840 px TV. It checks for:
 - errors and CSP violations,
 - script injection and broken text,

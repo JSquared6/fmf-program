@@ -82,20 +82,22 @@ const DB = {
       } catch (e) { pick(null); }
     });
   },
-  // Writes both copies. If neither one sticks, the user is told once to export a backup.
-  // Resolves true once at least one store holds the data.
+  // Writes both copies. Each write is all-or-nothing (a localStorage item or one IndexedDB transaction), so a failed
+  // write leaves the last good copy in place instead of half-written data. Resolves true once at least one store holds it.
+  // Trouble is reported to saveTrouble(), which tells the user in plain words and offers a backup.
   set(k, v) {
-    let lsOk = true, json = '';
-    try { json = JSON.stringify(v); localStorage.setItem('fmf-' + k, json); } catch (e) { lsOk = false; }
-    const fail = () => { if (!lsOk && !DB.failed) { DB.failed = true; toast("Can't save on this phone right now. Export a backup in Settings."); } };
-    if (!DB.db) { fail(); return Promise.resolve(lsOk); }
+    let lsOk = true, lsErr = null, json = '';
+    try { json = JSON.stringify(v); localStorage.setItem('fmf-' + k, json); } catch (e) { lsOk = false; lsErr = e; }
+    if (!DB.db) { saveTrouble(lsOk, lsErr, null); return Promise.resolve(lsOk); }
     return new Promise(res => {
+      let settled = false;
+      const end = (ok, err) => { if (settled) return; settled = true; saveTrouble(ok, lsErr, err); res(ok); };
       try {
         const tx = DB.db.transaction('kv', 'readwrite');
         tx.objectStore('kv').put(JSON.parse(json || JSON.stringify(v)), k);
-        tx.oncomplete = () => res(true);
-        tx.onerror = tx.onabort = () => { fail(); res(lsOk); };
-      } catch (e) { fail(); res(lsOk); }
+        tx.oncomplete = () => end(true, null);
+        tx.onerror = tx.onabort = () => end(lsOk, tx.error || new Error('write failed'));
+      } catch (e) { end(lsOk, e); }
     });
   },
   // A spare copy under its own key: IndexedDB first (it has the room), localStorage if that's all there is. Resolves true if stored.
@@ -116,6 +118,16 @@ const DB = {
     try { if (DB.db) DB.db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) { }
   },
 };
+// The phone (or the browser's share for this site) is out of space. Browsers name this differently.
+const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+// After every save: nothing stored → an urgent warning; stored, but IndexedDB is out of space → an early warning;
+// all fine → clear any warning. (A full localStorage alone isn't a warning: it's a small spare copy, and IndexedDB holds the data.)
+function saveTrouble(saved, lsErr, idbErr) {
+  if (typeof SaveWarn !== 'object') return;
+  if (!saved) SaveWarn.show(isQuota(lsErr) || isQuota(idbErr) ? 'full' : 'failed');
+  else if (isQuota(idbErr)) SaveWarn.show('low');
+  else SaveWarn.ok();
+}
 const AFTER = {};   // per-view wiring, run after a view renders
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], food: [], body: [], routines: [], runs: [],
@@ -290,9 +302,12 @@ function cleanBt(bt, fin) {
     done: bt.done === true || i >= segs.length, hold,
   };
 }
-// Ask the browser to keep this app's data even when the phone runs low on space. Browsers grant it more readily once
-// the user has done something worth keeping, so it's asked after the first logged set and after an import (and at launch).
+// Ask the browser to keep this app's data even when the phone runs low on space (otherwise iOS and Android may clear
+// a site's storage under pressure). Browsers grant it more readily, and Firefox only asks the user, after real use,
+// so it's asked once per launch: after the first save that holds the user's own work (a set, a finished session,
+// food, a test, a Combine score), and after an import. Never at launch with nothing done.
 let persistAsked = false;
+const hasOwnWork = () => !S.settings.sample && (Object.keys(S.done).length > 0 || (typeof entryCount === 'function' && entryCount() > 0));
 async function askPersist() {
   if (persistAsked) return; persistAsked = true;
   try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { }
@@ -308,6 +323,11 @@ async function storageStatus() {
 let saveT;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 150); }
-function flush() { clearTimeout(saveT); saveT = null; S._saved = Date.now(); const p = DB.set('state', S); p.then(ok => { if (ok && DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } }); return p; }
+function flush() {
+  clearTimeout(saveT); saveT = null; S._saved = Date.now();
+  if (!persistAsked && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) { try { if (hasOwnWork()) askPersist(); } catch (e) { } }
+  const p = DB.set('state', S); p.then(ok => { if (ok && DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } });
+  return p;
+}
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });

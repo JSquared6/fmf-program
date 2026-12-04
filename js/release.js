@@ -91,12 +91,47 @@ function clearSample() {
   S = BLANK(); S.settings = Object.assign(S.settings, keep); save(); trainTrack = null; toast('Sample removed'); go('#train');
 }
 
-/* ---------- updates: a new version waits until you tap ---------- */
-let swReg = null, updateRequested = false;
-function showUpdate() {
+/* ---------- saving trouble: a plain-words warning with a backup button (core.js saveTrouble() decides the level) ---------- */
+const SaveWarn = {
+  level: '', later: '',
+  MSG: {
+    failed: "Your latest changes couldn't be saved on this phone. Save a backup now so nothing is lost.",
+    full: "This phone is out of space, so your latest changes couldn't be saved. Save a backup now, then free up some space.",
+    low: 'This phone is almost out of space for app data. Save a backup to be safe.',
+  },
+  show(level) {
+    const urgent = level !== 'low';
+    if (SaveWarn.later === level || (SaveWarn.level && SaveWarn.level !== 'low' && !urgent)) return;   // dismissed, or already showing something worse
+    SaveWarn.level = level;
+    const el = $('#saveWarn'); if (!el) return;
+    $('#saveWarnT').textContent = SaveWarn.MSG[level]; el.classList.toggle('urgent', urgent); el.hidden = false; updSync();
+  },
+  ok() {
+    if (!SaveWarn.level) return;
+    const was = SaveWarn.level; SaveWarn.level = ''; SaveWarn.later = '';
+    const el = $('#saveWarn'); if (el) el.hidden = true; updSync();
+    if (was !== 'low') toast('Saving works again');
+  },
+};
+$('#saveWarn').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'saveWarnX') { SaveWarn.later = SaveWarn.level; $('#saveWarn').hidden = true; updSync(); }
+  else exportData();   // the backup is built from what's in memory, so it works even when nothing can be saved
+});
+
+/* ---------- updates: a new version waits, and never interrupts a workout ---------- */
+// The banner only shows between workouts: not while a session or custom workout is open, and not while the rest timer,
+// stopwatch or Combine clock is running. Tapping it applies the update; ✕ leaves it for the next full restart of the app.
+let swReg = null, updateRequested = false, updPending = false, updLater = false, updTick = null;
+const workoutActive = () => !!(S.timer || (S.bt && S.bt.segStart) || (S.clock && S.clock.start !== null) || route.name === 's' || (route.name === 'my' && route.args[0] === 'run'));
+function updSync() {
   const b = $('#updBanner'); if (!b) return;
-  b.hidden = false;
-  // during an active workout, the banner stays quiet; the reload happens only when you tap
+  const warn = $('#saveWarn');
+  b.hidden = !(updPending && !updLater && !workoutActive() && !(warn && !warn.hidden));
+}
+function showUpdate() {
+  updPending = true; updSync();
+  if (!updTick) updTick = setInterval(updSync, 2000);   // picks the moment a workout ends
 }
 async function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
@@ -112,10 +147,12 @@ async function registerSW() {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!updateRequested) return; updateRequested = false; flush(); location.reload(); });
   } catch (e) { }
 }
-$('#updBanner').addEventListener('click', () => {
+$('#updGo').addEventListener('click', () => {
+  if (workoutActive()) { updSync(); return; }   // a workout started since the banner appeared: wait for it to end
   flush(); updateRequested = true;
   if (swReg && swReg.waiting) swReg.waiting.postMessage('SKIP_WAITING'); else location.reload();
 });
+$('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('The update installs the next time the app is fully closed and reopened.'); });
 
 /* ---------- troubleshooting: clear the app's saved files, keep the user's data ---------- */
 async function resetCache() {

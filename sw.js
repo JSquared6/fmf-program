@@ -23,6 +23,19 @@ self.addEventListener('activate', e => {
 
 // Look only in this app's own caches, never in another app's on the same site.
 const fromCache = req => caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || caches.open(BOOK).then(c => c.match(req, { ignoreSearch: true })));
+// Offline and the book was never opened: a short page that says so, instead of the browser's network error.
+const BOOK_OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../icons/icon-192.png">' +
+  '<title>FMF Program: the book is not saved yet</title><h1>The book isn\'t on this phone yet</h1>' +
+  '<p>It saves to your phone the first time you open it with a signal. Open it once while connected, and it works offline after that.</p>' +
+  '<p><a href="../">Back to the app</a></p></html>';
+// Offline page requests. The app's own address gets the app shell. Any other address inside the app
+// (an old link, a typo) is sent to the app's address: index.html loads its files by relative paths, so it only works there.
+function offlinePage(req, isBook) {
+  if (isBook) return new Response(BOOK_OFFLINE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  const home = new URL(self.registration.scope), path = new URL(req.url).pathname;
+  if (path !== home.pathname && path !== home.pathname + 'index.html') return Response.redirect(home.href, 302);
+  return caches.open(VERSION).then(c => c.match('index.html')).then(r => r || Response.error());
+}
 // Cache first. Pages fall back to the app shell, so a deep link still opens offline.
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -33,6 +46,6 @@ self.addEventListener('fetch', e => {
       // only whole files are saved (a 206 partial response can't be cached)
       if (res.status === 200) { const copy = res.clone(); caches.open(isBook ? BOOK : VERSION).then(c => c.put(req, copy)).catch(() => { }); }
       return res;
-    }).catch(() => req.mode === 'navigate' && !isBook ? caches.open(VERSION).then(c => c.match('index.html')).then(r => r || Response.error()) : Response.error()))
+    }).catch(() => req.mode === 'navigate' ? offlinePage(req, isBook) : Response.error()))
   );
 });

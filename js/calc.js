@@ -1,0 +1,94 @@
+/* FMF Program · Turns the book's load rules into numbers, and renders the book's markdown. */
+'use strict';
+
+/* ======================= LOAD RULES → NUMBERS ======================= */
+const LADDER = [82, 86, 89, 93, 96, 100];
+function liftOf(name) {
+  const n = (name || '').toLowerCase();
+  if (/front squat|goblet|split squat|half squat|pause/.test(n)) return null;
+  if (/back squat|^squat|\bsquat \(strength ladder\)/.test(n)) return 'squat';
+  if (/bench press/.test(n) && !/dumbbell|incline|close-grip/.test(n)) return 'bench';
+  if (/hex bar|trap bar/.test(n)) return 'hex';
+  if (/^overhead press/.test(n)) return 'ohp';
+  return null;
+}
+const LIFT_NAME = { squat: 'back squat', bench: 'bench', hex: 'hex bar', ohp: 'overhead press' };
+// Returns HTML: the rule text as written, plus a highlighted number when we can work it out.
+function annotate(text, ctx) {
+  if (!text) return '';
+  const rules = [
+    [/((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)%\s+of\s+(?:your\s+)?(back squat |bench press |bench |hex bar |overhead press )?1RM/gi, (m, p, l) => {
+      const lift = l ? liftOf(l.trim() === 'bench' ? 'bench press' : l.trim()) : ctx.lift; if (!lift) return null;
+      const rm = oneRM(lift); if (!rm) { ctx.missing.add('1rm'); return null; }
+      return p.split('/').map(x => trimN(roundLoad(rm * parseFloat(x) / 100))).join(' / ') + ' ' + U();
+    }],
+    [/((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)%\s+of\s+(?:your\s+)?Ladder Max/gi, (m, p) => {
+      const lift = ctx.lift, g = lift && +S.goals[lift]; if (!g) { ctx.missing.add('goal'); return null; }
+      const wk = Math.min(ctx.wi, 5); const lm = r5(g * LADDER[wk] / 100);
+      return p.split('/').map(x => trimN(roundLoad(lm * parseFloat(x) / 100))).join(' / ') + ` ${U()} (Ladder Max ${fmtLoad(lm)})`;
+    }],
+    [/\b(\d+)% of G\b/g, (m, p) => {
+      const lift = ctx.lift, g = lift && +S.goals[lift]; if (!g) { ctx.missing.add('goal'); return null; }
+      return fmtLoad(g * p / 100);
+    }],
+    [/(\d+)% of your Combine pull-up max(?: \(round up\))?/gi, (m, p) => { const x = pullMax(); if (x == null) { ctx.missing.add('pull'); return null; } return Math.max(1, Math.ceil(x * p / 100)) + ' reps'; }],
+    [/(\d+)% of your last 2-minute (push-up|sit-up) score/gi, (m, p, k) => { const t = latest(k === 'push-up' ? 'pushups' : 'situps'); if (!t) { ctx.missing.add('pt'); return null; } return Math.ceil(t.value * p / 100) + ' reps'; }],
+    [/(\d+)% of your Combine (push press|deadlift) reps(?: \(round up\))?/gi, (m, p, k) => {
+      const c = lastCombine(); const v = c && c.fields[k === 'push press' ? 'pp' : 'dl']; if (v === undefined || v === '' || v == null) { ctx.missing.add('combine'); return null; }
+      return Math.max(1, Math.ceil(+v * p / 100)) + ' reps';
+    }],
+    [/(\d+)% BW M \/ (\d+)% BW F/g, (m, pm, pf) => { const b = bw(); if (!b) { ctx.missing.add('bw'); return null; } return fmtLoad(b * (S.settings.bracket === 'F' ? pf : pm) / 100); }],
+    [/(\d+)% (?:of )?(?:your )?(?:BW|bodyweight)\b(?! M)/g, (m, p) => { const b = bw(); if (!b) { ctx.missing.add('bw'); return null; } return fmtLoad(b * p / 100); }],
+    [/\b(1-mile pace|800m pace|threshold pace|Combine pace|ruck interval pace)\b/gi, (m, k) => {
+      k = k.toLowerCase();
+      if (k === 'combine pace') { const c = combinePace(); if (!c) { ctx.missing.add('combine'); return null; } return `${mmss(c)} per 800m · 800s ${mmss(c - 5)} · 400s ${mmss(c / 2 - 5)}`; }
+      if (k === 'ruck interval pace') { const r = ruckPace(); if (!r) { ctx.missing.add('ruck'); return null; } return `${mmss(r)}/mi`; }
+      const p = paces(); if (!p) { ctx.missing.add('two'); return null; }
+      if (k === '1-mile pace') return `${mmss(p.mile)}/mi`;
+      if (k === '800m pace') return `${mmss(p.m800)}/mi · 800 in ${mmss(p.m800 / 2)} · 400 in ${mmss(p.m800 / 4)}`;
+      return `${mmss(p.thrLo)}–${mmss(p.thrHi)}/mi`;
+    }],
+    [/\bcurrent pace\b/gi, () => { const p = paces(); if (!p) { ctx.missing.add('two'); return null; } return `${mmss(p.cur)}/mi`; }],
+  ];
+  // collect matches without overlaps
+  const hits = [];
+  rules.forEach(([re, fn]) => {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(text))) {
+      const s = m.index, e = s + m[0].length;
+      if (hits.some(h => s < h.e && e > h.s)) continue;
+      const v = fn(...m); hits.push({ s, e, v });
+    }
+  });
+  hits.sort((a, b) => a.s - b.s);
+  let out = '', i = 0;
+  hits.forEach(h => { out += inline(text.slice(i, h.e)); if (h.v) out += `<span class="calc">→ ${esc(h.v)}</span>`; i = h.e; });
+  return out + inline(text.slice(i));
+}
+function inline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+/* ======================= MARKDOWN ======================= */
+function md(src, ctx) {
+  const L = String(src || '').split('\n'); let h = '', i = 0;
+  const A = t => ctx ? annotate(t, ctx) : inline(t);
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { const n = Math.min(4, m[1].length + 1); h += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+    if (l.startsWith('|')) {
+      const rows = []; while (i < L.length && L[i].startsWith('|')) { rows.push(L[i]); i++; }
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const head = cells(rows[0]); const body = rows.slice(2).map(cells);
+      h += `<div class="tbl"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${A(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      continue;
+    }
+    if (/^\s*[-*] /.test(l)) { let li = ''; while (i < L.length && /^\s*[-*] /.test(L[i])) { li += `<li>${A(L[i].replace(/^\s*[-*] /, ''))}</li>`; i++; } h += `<ul>${li}</ul>`; continue; }
+    if (/^\s*\d+\. /.test(l)) { let li = ''; while (i < L.length && /^\s*\d+\. /.test(L[i])) { li += `<li>${A(L[i].replace(/^\s*\d+\. /, ''))}</li>`; i++; } h += `<ol>${li}</ol>`; continue; }
+    if (l.startsWith('>')) { let q = ''; while (i < L.length && L[i].startsWith('>')) { q += L[i].replace(/^>\s?/, '') + ' '; i++; } h += `<blockquote>${A(q)}</blockquote>`; continue; }
+    const ps = [l]; i++; while (i < L.length && L[i].trim() && !/^(#|\||>|\s*[-*] |\s*\d+\. )/.test(L[i])) { ps.push(L[i]); i++; }
+    h += `<p>${ps.map(A).join('<br>')}</p>`;
+  }
+  return `<div class="md">${h}</div>`;
+}

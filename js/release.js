@@ -1,0 +1,124 @@
+/* FMF Program · Release layer: first-run welcome, sample data, install banner, update prompt, backup reminder, cache reset. */
+'use strict';
+
+/* ---------- platform ---------- */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (route.name === 'train' || route.name === 'more') render(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Installed. Open it from your home screen.'); render(); });
+
+/* ---------- install banner (shown on Train until installed or dismissed for 14 days) ---------- */
+function installBanner() {
+  if (isStandalone()) return '';
+  const d = S.settings.installDismissed; if (d && (Date.now() - new Date(d).getTime()) < 14 * 864e5) return '';
+  if (deferredInstall) return `<div class="banner" id="instBanner"><div class="t"><b>Install the app</b><span>Full screen, works with no signal, opens from your home screen.</span></div>
+    <button class="btn small primary" data-inst>Install</button><button class="x" data-dismiss aria-label="Dismiss">✕</button></div>`;
+  if (isIOS()) return `<div class="banner" id="instBanner"><div class="t"><b>Add it to your home screen</b>
+    <span class="steps"><span>1. Tap <svg viewBox="0 0 24 24" aria-label="the Share icon" role="img"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Share in Safari</span><span>2. Tap <b>Add to Home Screen</b></span></span>
+    <span>Full screen, and it works with no signal.</span></div><button class="x" data-dismiss aria-label="Dismiss">✕</button></div>`;
+  return '';
+}
+function wireInstallBanner() {
+  const b = $('#instBanner'); if (!b) return;
+  b.addEventListener('click', async e => {
+    if (e.target.closest('[data-dismiss]')) { S.settings.installDismissed = today(); save(); b.remove(); }
+    if (e.target.closest('[data-inst]') && deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (x) { } deferredInstall = null; render(); }
+  });
+}
+
+/* ---------- backup reminder (once you have data, every 30 days) ---------- */
+function hasData() { return Object.keys(S.done).length || S.tests.length || Object.keys(S.logs).length || S.food.length; }
+function backupDue() {
+  if (!hasData() || S.settings.sample) return false;
+  const last = S.settings.lastBackup; return !last || (Date.now() - new Date(last).getTime()) > 30 * 864e5;
+}
+function backupBanner() {
+  return backupDue() ? `<div class="banner warn" id="bkBanner"><div class="t"><b>Back up your training</b><span>${S.settings.lastBackup ? `Last backup ${fmtDate(S.settings.lastBackup)}.` : 'No backup yet.'} Your data lives only on this phone.</span></div><button class="btn small primary" data-bk>Back up</button></div>` : '';
+}
+function wireBackupBanner() { const b = $('#bkBanner'); if (b) b.addEventListener('click', e => { if (e.target.closest('[data-bk]')) exportData(); }); }
+
+/* ---------- first-run welcome ---------- */
+function viewWelcome() {
+  const st = S.settings;
+  return `<section class="welcome">
+    <div class="eyebrow">Welcome</div><h1>Set up in 20 seconds</h1>
+    <p class="muted">Three quick choices. Change any of them later in Settings.</p>
+    <div class="card stack"><b>Units</b><div class="seg" id="wU"><button data-v="lb" aria-pressed="${st.units === 'lb'}">Pounds (lb)</button><button data-v="kg" aria-pressed="${st.units === 'kg'}">Kilograms (kg)</button></div>
+      <p class="muted" style="margin:0;font-size:13px">The book is written in pounds. The app converts your numbers and rounds worked-out loads to 2.5 kg plates.</p></div>
+    <div class="card stack"><b>Combine bracket</b><div class="seg" id="wB"><button data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div></div>
+    <div class="card stack"><b>Where do you start?</b>
+      <div class="list" id="wStart">
+        <button class="li" data-start="entry"><div class="t"><b>Entry Week</b><span>Ready to train 4–5 days a week. Test, then start Hypertrophy.</span></div><span class="chev">›</span></button>
+        <button class="li" data-start="onramp"><div class="t"><b>On-Ramp (8 weeks)</b><span>New to lifting or coming back from time off.</span></div><span class="chev">›</span></button>
+        <button class="li" data-start="pick"><div class="t"><b>I'm already partway through</b><span>Pick your cycle on the next screen. Check off what you've done.</span></div><span class="chev">›</span></button>
+      </div></div>
+    <button class="btn wide" id="wSample">Load a sample so I can look around</button>
+    <p class="muted" style="font-size:12px;margin:0">The sample fills in made-up tests, logs, and food so you can see the charts and worked-out weights. Remove it any time in Settings.</p>
+  </section>`;
+}
+AFTER.welcome = () => {
+  $('#wU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); render(); });
+  $('#wB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = b.dataset.v; save(); render(); });
+  $('#wStart').addEventListener('click', e => {
+    const b = e.target.closest('[data-start]'); if (!b) return;
+    S.settings.welcomed = true; save();
+    const k = b.dataset.start; trainTrack = k === 'onramp' ? 'onramp' : k === 'pick' ? 'c1' : 'entry';
+    if (k === 'pick') toast('Pick your cycle, then open a session and mark the ones you’ve done.');
+    go(k === 'entry' ? '#s/entry-0-0' : k === 'onramp' ? '#s/onramp-0-0' : '#train');
+  });
+  $('#wSample').addEventListener('click', loadSample);
+};
+function loadSample() { S = hydrate(buildSample()); save(); trainTrack = null; toast('Sample loaded. Remove it in Settings when you start for real.'); go('#train'); }
+function buildSample() {
+  const keep = { ...S.settings };
+  const d = BLANK(); d.settings = { ...keep, welcomed: true, sample: true, maint: '2900' };
+  const t = today(), back = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  d.tests = [['squat', 315], ['bench', 245], ['hex', 405], ['two', 870], ['pushups', 62], ['situps', 70], ['pullups', 14], ['broad', 94], ['snatch', 118]].map(([type, value], i) => ({ id: 's' + i, ts: i, type, date: back(30), value }));
+  d.combine = [{ id: 'sc', date: back(30), br: keep.bracket, fields: { date: back(30), r1: '3:20', r2: '3:35', dl: '22', carry: '2:20', pp: '18', gu: '21', pu: '14' }, tot: 21 }];
+  d.body = [{ id: 'sb1', date: back(14), bw: 186.4, waist: 34.3 }, { id: 'sb2', date: back(7), bw: 185, waist: 34 }];
+  d.food = [{ id: 'sf1', date: t, cal: 650, p: 45, c: 70, f: 18, label: 'Breakfast' }, { id: 'sf2', date: t, cal: 820, p: 60, c: 85, f: 22, label: 'Lunch' }, { id: 'sf3', date: back(1), cal: 2750, p: 190, c: 280, f: 85, label: 'Day' }, { id: 'sf4', date: back(2), cal: 2900, p: 205, c: null, f: null, label: 'Day' }];
+  d.goals = { squat: '335', hex: '425', bench: '260' };
+  ['entry-0-0', 'entry-0-1', 'entry-0-2', 'entry-0-3', 'entry-0-4', 'c1-0-0', 'c1-0-1', 'c1-0-2'].forEach((id, i) => d.done[id] = back(20 - i));
+  [[56, 205, 5], [49, 210, 5], [42, 215, 5], [35, 215, 6], [28, 225, 5], [21, 230, 5], [14, 235, 4], [7, 235, 5]].forEach(([n, w, r], i) => { d.logs['sample-' + i] = { _date: back(n), _names: { B: 'Bench Press' }, B: [{ w: String(w), r: String(r), ok: true }, { w: String(w), r: String(r), ok: true }, { w: String(w - 10), r: String(r + 2), ok: true }] }; });
+  d.routines = [{ id: 'sr', name: 'Upper Pump (sample)', notes: 'Upper Flow first.', items: [{ name: 'Bench Press', sets: '4', reps: '8', rest: '90 s', load: '75% of 1RM' }, { name: 'Strict Pull-Up', sets: '4', reps: '8', rest: '60 s', load: '' }, { name: 'Hammer Curl', sets: '3', reps: '12', rest: '45 s', load: '' }] }];
+  return d;
+}
+function clearSample() {
+  const keep = { ...S.settings, sample: false, welcomed: false, maint: '' };
+  S = BLANK(); S.settings = Object.assign(S.settings, keep); save(); trainTrack = null; toast('Sample removed'); go('#train');
+}
+
+/* ---------- updates: a new version waits until you tap ---------- */
+let swReg = null, updateRequested = false;
+function showUpdate() {
+  const b = $('#updBanner'); if (!b) return;
+  b.hidden = false;
+  // during an active workout, the banner stays quiet; the reload happens only when you tap
+}
+async function registerSW() {
+  if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
+  try {
+    swReg = await navigator.serviceWorker.register('sw.js');
+    const watch = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(); });
+    if (swReg.waiting && navigator.serviceWorker.controller) showUpdate();
+    swReg.addEventListener('updatefound', () => watch(swReg.installing));
+    // look for a new version when the app comes back to the front, at most every 30 minutes
+    let lastCheck = Date.now();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 30 * 60e3) { lastCheck = Date.now(); swReg.update().catch(() => { }); } });
+    // The first install also fires controllerchange. Only reload when the user asked for the update.
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!updateRequested) return; updateRequested = false; flush(); location.reload(); });
+  } catch (e) { }
+}
+$('#updBanner').addEventListener('click', () => {
+  flush(); updateRequested = true;
+  if (swReg && swReg.waiting) swReg.waiting.postMessage('SKIP_WAITING'); else location.reload();
+});
+
+/* ---------- troubleshooting: clear the app's saved files, keep the user's data ---------- */
+async function resetCache() {
+  flush();
+  try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (e) { }
+  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) { }
+  toast('App files cleared. Reloading…'); setTimeout(() => location.reload(), 700);
+}

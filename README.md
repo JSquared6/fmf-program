@@ -1,0 +1,76 @@
+# FMF Program App
+
+The Force Multiplication Fitness Program as an offline phone app. Plain HTML, CSS, and JavaScript. No frameworks, no accounts, no servers, no tracking. Everything a user logs stays on their phone.
+
+## Put It Online (GitHub Pages, free)
+
+Do this once, about 10 minutes.
+
+1. Make a free account at github.com.
+2. Click **New repository**. Name it `fmf-program`, set it to **Public**, and click **Create repository**.
+3. On the new repository page, click **uploading an existing file**. Drag in **everything inside this folder** (index.html, styles.css, data.js, manifest.json, sw.js, and the js, fonts, icons, and vendor folders). Click **Commit changes**.
+4. Go to **Settings → Pages**. Under **Branch**, pick `main` and `/ (root)`, then **Save**.
+5. Wait a minute or two. Your link appears at the top of that page, like `https://yourname.github.io/fmf-program/`.
+
+Open that link on your phone. That's the link you share.
+
+## Install on a Phone
+
+- **iPhone:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the link in Chrome, tap **⋮**, then **Install app** or **Add to Home screen**.
+
+After the first open, it works with no signal.
+
+## Updating the App
+
+1. Replace the changed files in the repository (drag them in again, then **Commit changes**). Every version is saved under **Commits**, so you can roll back.
+2. Phones pick up the new version the next time they open the app with a signal. Their logs and history stay.
+
+Raise the `VERSION` line at the top of `sw.js` with every update (for example `fmf-v1.3.0` → `fmf-v1.3.1`). Phones then show "New version available · Tap to update" and switch only when tapped. Full steps are in `DEPLOY_AND_TEST.md`.
+
+## The Book
+
+The full book ships inside the app, in the `book/` folder:
+
+- `book/FMF-Program.pdf`: opens from **Read the Book (PDF)** on the home screen and the More tab.
+- `book/FMF-Program.epub`: downloads from **Download for Kindle or Apple Books (EPUB)**. The **How to open it on Kindle** button walks people through Send to Kindle (Kindle app, email, or computer) and Apple Books.
+
+The book isn't part of the first download, so installing the app stays fast. Each file is saved on the phone the first time it's opened, and then it works offline. It lives in its own cache, so app updates don't download the book again.
+
+The app link is public, so anyone with the link can download the book.
+
+**After a book change:** `bash _build/dist.sh` copies the new PDF and EPUB into `pwa/book/`. To make phones fetch the new book, raise `BOOK` in `sw.js` (for example `fmf-book-v1` → `fmf-book-v2`) as well as `VERSION`.
+
+## What's Inside
+
+| File | Job |
+|---|---|
+| `index.html` | The page, the launch animation, the tab bar, the rest timer bar, the update banner |
+| `styles.css` | Look and layout. Dark by default, follows the phone's light or dark setting, works in portrait and landscape |
+| `data.js` | The whole program, built from the book by `_build/export_pwa.py`. Don't edit it by hand |
+| `js/core.js` | Settings, helpers, and storage (IndexedDB with a localStorage mirror) |
+| `js/model.js` | Program structure and the user's test numbers |
+| `js/calc.js` | Turns the book's load rules into numbers; renders the book's text |
+| `js/timer.js` | Rest timer and keep-screen-on |
+| `js/progress.js` | PRs, estimated 1RM, progress charts |
+| `js/train.js`, `js/session.js` | Train tab and the session logger |
+| `js/fuel.js`, `js/results.js`, `js/combine.js` | Fuel, Results, and Combine tabs |
+| `js/library.js`, `js/routines.js` | Library screens and My Workouts (the builder) |
+| `js/settings.js`, `js/release.js`, `js/main.js` | Settings, backup, sharing; welcome setup, install banner, update prompt, cache reset; router and start-up |
+| `sw.js` | Service worker. Saves every file on the phone for offline use |
+| `manifest.json`, `icons/` | Home-screen name, colors, and icons |
+| `book/` | The book as a PDF and an EPUB |
+| `fonts/`, `vendor/qrcode.js` | Oswald and Inter fonts (SIL Open Font License) and the QR code maker (MIT) |
+
+## Rebuilding After a Book Change
+
+From the book folder: `bash _build/build.sh`, `bash _build/dist.sh` (it runs the app export too), then bump `VERSION` in `sw.js` and upload the `pwa` folder's changed files.
+
+## More Docs
+
+- `DEPLOY_AND_TEST.md`: deploy in 5 minutes, push updates safely, a phone test script, and a message for beta testers.
+- `QA-REPORT.md`: the audit, every bug fixed, and the design decisions.
+
+## Data and Privacy
+
+Nothing leaves the phone. Users back up with **More → Settings & Backup → Export backup**, which saves a `.json` file they can import on a new phone. Clearing the browser's site data for the app deletes their history, so encourage a backup now and then.

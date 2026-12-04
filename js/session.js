@@ -1,0 +1,225 @@
+/* FMF Program · One session: blocks, set logging, completion, how-to sheets. */
+'use strict';
+
+/* ======================= SESSION ======================= */
+function exLink(name) { const i = TY.exmap[name]; return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
+function setRows(sid, key, name, n, reps, loads, rest) {
+  const L = (S.logs[sid] && S.logs[sid][key]) || [];
+  const prev = lastTime(name, sid);
+  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${x.r || (x.t ? '' : '?')}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
+  for (let k = 0; k < n; k++) {
+    const x = L[k] || {}, pv = prev && (prev.sets[k] || prev.sets[prev.sets.length - 1]);
+    const tr = String(reps[k] ?? reps[0] ?? '').replace(/ reps?$/, '');
+    const tl = loads ? trimN(roundLoad(loads[k] ?? loads[0])) : (pv && pv.w ? showW(pv.w) : '');
+    const rr = /^\d+$/.test(tr) ? tr : (pv && pv.r ? pv.r : '');
+    const tt = timeTarget(tr) || (pv && pv.t ? mmss(pv.t) : '');
+    h += `<div class="set" data-k="${k}"><span class="sn">${k + 1}</span>
+      <input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">
+      <input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">
+      <input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">
+      <button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
+  }
+  return `<div class="sets" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}"><div class="set-h"><span></span><span>${U()}</span><span>reps</span><span>time</span><span></span></div>${h}</div>`;
+}
+// The most recent other session or extra lift where this exercise was logged.
+// "30 s each side" → 0:30, "2 min" → 2:00, "1:30" → 1:30. Anything else has no time target.
+function timeTarget(reps) {
+  const s = String(reps || '').toLowerCase(); let m;
+  if ((m = s.match(/^(\d+):(\d{2})/))) return `${+m[1]}:${m[2]}`;
+  if ((m = s.match(/^(\d+)(?:[–-]\d+)?\s*s\b/))) return mmss(+m[1]);
+  if ((m = s.match(/^(\d+)(?:[–-]\d+)?\s*min/))) return mmss(+m[1] * 60);
+  return '';
+}
+function lastTime(name, notSid) {
+  let best = null;
+  Object.entries(S.logs).forEach(([sid, o]) => {
+    if (sid === notSid || !o._names) return;
+    Object.entries(o._names).forEach(([key, n]) => {
+      if (n !== name) return; const sets = (o[key] || []).filter(x => x && (x.w || x.r));
+      if (sets.length && (!best || (o._date || '') > best.date)) best = { date: o._date || '', sets };
+    });
+  });
+  S.extra.forEach(e => { if (e.name === name && Array.isArray(e.sets) && (!best || e.date > best.date)) best = { date: e.date, sets: e.sets.filter(Boolean) }; });
+  return best;
+}
+function loadsFor(rule, ctx) {
+  const m = String(rule || '').match(/^((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)% of (1RM|Ladder Max)$/);
+  if (!m || !ctx.lift) return null;
+  let base = null;
+  if (m[2] === '1RM') base = oneRM(ctx.lift);
+  else if (+S.goals[ctx.lift]) base = r5(+S.goals[ctx.lift] * LADDER[Math.min(ctx.wi, 5)] / 100);
+  return base ? m[1].split('/').map(x => r5(base * parseFloat(x) / 100)) : null;
+}
+function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
+function exItem(sid, key, ex, rounds, ctx, open, rest) {
+  ctx.lift = liftOf(ex.name);
+  const logged = S.logs[sid] && S.logs[sid][key] && S.logs[sid][key].some(x => x && (x.w || x.r || x.t));
+  const n = Math.min(10, parseInt(rounds) || 3);
+  const reps = numList(ex.reps);
+  // pre-fill weights from a computed load when the rule is a single % of 1RM
+  const loads = loadsFor(ex.load, ctx);
+  const sub = [ex.reps && `<b>${esc(ex.reps)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
+  const load = ex.load && ex.load !== 'bodyweight' ? `<div class="ex-sub">${annotate(ex.load, ctx)}</div>` : '';
+  return `<div class="ex"><div class="ex-name">${exLink(ex.name)}<button class="logbtn ${logged ? 'has' : ''}" data-tog="${esc(key)}" aria-expanded="${open}">${logged ? 'Logged' : 'Log'}</button></div>
+    <div class="ex-sub">${sub}</div>${load}
+    <div class="logwrap" data-for="${esc(key)}" ${open ? '' : 'hidden'}>${setRows(sid, key, ex.name, n, reps, loads, rest)}</div></div>`;
+}
+// On-Ramp and hand-written blocks: "Name · reps · load" lines become loggable when the name is a known exercise.
+function lineItem(sid, key, line, ctx) {
+  const parts = line.split(' · ');
+  const name = parts[0].replace(/^\d+\.\s*/, '');
+  if (parts.length > 1 && TY.exmap[name] != null) {
+    return exItem(sid, key, { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' }, (parts[1].match(/^(\d+) ×/) || [])[1] || 3, ctx, false);
+  }
+  return null;
+}
+function blockHTML(sid, b, ctx) {
+  const id = b.id || '';
+  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${flowLink(b.title)}</h3></div>`;
+  const meta = [];
+  if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
+  if (b.sets) meta.push(`${esc(b.sets)} sets`);
+  if (b.rest) meta.push(`Rest ${esc(b.rest)}`);
+  if (b.rpe && b.type !== 'superset') meta.push(`RPE ${esc(b.rpe)}`);
+  if (meta.length) h += `<div class="meta">${meta.map(x => `<span class="pill">${x}</span>`).join('')}</div>`;
+  if (b.type === 'exercise') {
+    ctx.lift = liftOf(b.title);
+    const name = b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
+    const ex = { name, reps: b.reps, rpe: '', load: b.load };
+    h += exItem(sid, id, ex, b.sets, ctx, true, b.rest);
+    if (b.note) h += `<div class="ex-sub">${annotate(b.note, ctx)}</div>`;
+  } else if (b.exercises) {
+    b.exercises.forEach((ex, k) => { h += exItem(sid, `${id}:${k}`, ex, b.rounds, ctx, false, k === b.exercises.length - 1 ? b.rest : ''); });
+    if (b.note) h += `<div class="ex-sub">${annotate(b.note, ctx)}</div>`;
+  } else if (b.type === 'run') {
+    const rows = [['Distance / time', b.distance_or_time], ['Pace', b.pace], ['Zone', b.zone], ['Indoors', b.indoors], ['Note', b.note]].filter(r => r[1]);
+    h += `<ul class="lines">${rows.map(([k, v]) => `<li><b>${k}:</b> ${annotate(v, ctx)}</li>`).join('')}</ul>`;
+  }
+  if (b.lines && b.lines.length) {
+    let li = '', items = '';
+    b.lines.forEach((l, k) => { const it = lineItem(sid, `${id}:L${k}`, l, ctx); if (it) items += it; else li += `<li>${annotate(l, ctx)}</li>`; });
+    if (li) h += `<ul class="lines">${li}</ul>`;
+    h += items;
+  }
+  return h + '</section>';
+}
+function flowLink(title) {
+  const m = title.match(/(Hip|Upper|Run) Flow/); if (!m) return esc(title);
+  const i = TY.flows.findIndex(f => f.title.startsWith('The ' + m[1] + ' Flow'));
+  return i < 0 ? esc(title) : `<button class="ex-link" data-flow="${i}">${esc(title)}</button>`;
+}
+function viewSession(id) {
+  const s = SESS[id]; if (!s) return viewTrain();
+  const t = trackOf(s.track), d = s.day;
+  const ctx = { missing: new Set(), wi: s.wi, lift: null };
+  const seq = seqOf(id), pos = seq.indexOf(id);
+  let body = d.blocks.map(b => blockHTML(id, b, ctx)).join('');
+  const done = isDone(id);
+  let h = `<button class="back" data-back>← ${esc(t.name)}</button>
+    <header class="s-head" style="--c:${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${inline(d.objective)}</p>` : ''}
+    <div class="row" style="flex-wrap:wrap;gap:6px">${done ? `<span class="pill" style="background:var(--ok);color:var(--ok-fg)">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
+    <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
+    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button></div></header>`;
+  if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>`;
+  h += `<div class="blocks">${body}</div>`;
+  h += `<section class="blk" style="margin-top:10px"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
+  h += `<div class="complete-bar">${done
+    ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
+    : `<button class="btn ok wide" id="complete">✓ Mark complete</button>`}</div>`;
+  h += `<div class="s-nav">${seq[pos - 1] ? `<a class="btn ghost" href="#s/${seq[pos - 1]}">← Previous</a>` : '<span></span>'}${seq[pos + 1] ? `<a class="btn ghost" href="#s/${seq[pos + 1]}">Skip to next →</a>` : ''}</div>`;
+  return h;
+}
+function missingText(m) {
+  const w = [];
+  if (m.has('1rm')) w.push('your 1RMs'); if (m.has('goal')) w.push('your Strength Ladder goals (G)'); if (m.has('two')) w.push('a 2-mile time');
+  if (m.has('pull')) w.push('a pull-up max'); if (m.has('pt')) w.push('push-up and sit-up scores'); if (m.has('combine')) w.push('a Combine result');
+  if (m.has('bw')) w.push('your bodyweight'); if (m.has('ruck')) w.push('a ruck test');
+  return `Log ${w.join(', ').replace(/, ([^,]*)$/, ' and $1')} and the app works out your numbers.`;
+}
+AFTER.s = id => {
+  const v = $('#view');
+  if (S.settings.keepAwake) Awake.on();
+  v.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go('#train'); }
+    else if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
+    else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
+    else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
+    else if (b.dataset.f === 'ok') checkSet(b);
+    else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); celebrate(id); }
+    else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
+    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on().then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off(); b.setAttribute('aria-pressed', S.settings.keepAwake); b.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; }
+    else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); b.setAttribute('aria-pressed', S.settings.autoRest); b.textContent = `Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}`; }
+  });
+  v.addEventListener('focusin', keepInView);
+  v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); if (e.target.id === 'sNotes') { S.notes[id] = e.target.value; save(); } });
+};
+// One tap: check the set. Empty boxes take the suggested numbers, then the rest timer starts.
+function checkSet(b) {
+  const row = b.closest('.set'), on = !b.classList.contains('on');
+  if (on) row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => { if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph; });
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  storeSet(row);
+  const box = row.closest('.sets');
+  if (on && S.settings.autoRest && box.dataset.rest) Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
+}
+function storeSet(row) {
+  const box = row.closest('.sets'), sid = box.dataset.sid, key = box.dataset.key, k = +row.dataset.k;
+  const get = f => row.querySelector(`[data-f=${f}]`);
+  let w = get('w').value.trim(), r = get('r').value.trim(), tv = get('t').value.trim(), t = tv ? parseTime(tv, true) : '';
+  if (w && (isNaN(+w) || !inRange(+fromW(w), 'weight'))) { get('w').value = ''; w = ''; toast(`Weight must be 0–${showW(2000)} ${U()}`); }
+  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) { get('r').value = ''; r = ''; toast('Reps must be 0–1000'); }
+  if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
+  S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
+  S.logs[sid]._names[key] = box.dataset.name;
+  const arr = S.logs[sid][key] = S.logs[sid][key] || [];
+  for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {};   // no gaps when set 3 is logged before set 2
+  const ok = row.querySelector('.chk').classList.contains('on');
+  const before = arr[k] || {};
+  arr[k] = { w: fromW(w), r, t, ok, at: ok ? (before.at || Date.now()) : '' };
+  const btn = document.querySelector(`.logbtn[data-tog="${CSS.escape(key)}"]`); if (btn && (w || r)) { btn.classList.add('has'); btn.textContent = 'Logged'; }
+  save();
+  // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
+  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); } }
+}
+function celebrate(id) {
+  const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1];
+  const t = trackOf(SESS[id].track), left = t.ids.filter(x => !isDone(x)).length;
+  sheet(`<div class="sheet-h"><h2>Session done</h2></div>
+    <p>${left ? `${left} left in ${esc(t.name)}.` : `That's the last session of ${esc(t.name)}. Nice work.`}</p>
+    ${nx ? `<a class="btn primary wide" href="#s/${nx}" data-close>Next session: ${esc(SESS[nx].day.session)}</a>` : ''}
+    <a class="btn wide" href="#train" data-close>Back to the program</a>`);
+}
+/* ======================= EXERCISE / FLOW SHEETS ======================= */
+function sheet(html) {
+  const d = $('#sheet'); $('#sheetBody').innerHTML = html;
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  $('#sheetBody').scrollTop = 0;
+}
+function closeSheet() { const d = $('#sheet'); if (d.open) d.close(); }
+$('#sheet').addEventListener('click', e => {
+  if (e.target.id === 'sheet') return closeSheet();
+  const c = e.target.closest('[data-close]'); if (c) { closeSheet(); }
+  const x = e.target.closest('[data-ex]'); if (x) showExercise(+x.dataset.ex);
+  const pg = e.target.closest('[data-prog]'); if (pg) showProgress(pg.dataset.prog);
+});
+function showExercise(i) {
+  const e = TY.exercises[i];
+  sheet(`<div class="sheet-h"><h2>${esc(e.title)}</h2><button class="btn small" data-close>Close</button></div>
+    ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
+    ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
+}
+function showFlow(i) {
+  const f = TY.flows[i];
+  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${md(f.md)}`);
+}
+
+// When the number pad opens, scroll the active set row to the middle of what's left of the screen.
+function keepInView(e) {
+  if (!e.target.matches('input, textarea')) return;
+  document.body.classList.add('typing');
+  const el = e.target.closest('.set') || e.target;
+  setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { el.scrollIntoView(); } }, 300);
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('typing'); }, 50));

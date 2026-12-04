@@ -2,28 +2,56 @@
 'use strict';
 
 /* ======================= MORE + LIBRARY ======================= */
-function viewMore() {
-  const libs = [['gut', 'Gut Check Library', `${TY.gut.groups.reduce((a, g) => a + g.items.length, 0)} gut checks`, COLORS.gut], ['hotel', 'Hotel WODs', 'TDY, travel, and vacation', COLORS.hotel], ['wod', 'WOD Library', `${TY.wods.groups.reduce((a, g) => a + g.items.length, 0)} standalone WODs`, COLORS.wod]];
-  return `<a class="li" href="#my" style="margin-top:4px;border-left:6px solid var(--accent)"><div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own workouts from the exercise library'}</span></div><span class="chev">›</span></a>
-  <div class="sec-h"><h2>Library</h2></div><div class="list">
-    ${libs.map(([k, t, s, c]) => `<a class="li" href="#lib/${k}" style="border-left:6px solid ${c}"><div class="t"><b>${t}</b><span>${s}</span></div><span class="chev">›</span></a>`).join('')}
-    <a class="li" href="#ex"><div class="t"><b>Exercise Guide</b><span>How to do every movement in the program</span></div><span class="chev">›</span></a>
-    <a class="li" href="#info/subs"><div class="t"><b>Equipment Substitutions</b><span>Same job, different tool</span></div><span class="chev">›</span></a>
-    <a class="li" href="#flows"><div class="t"><b>Mobility Flows</b><span>Hip, Upper, and Run flows, quick flows, weekend routine</span></div><span class="chev">›</span></a>
-    <a class="li" href="#info/tests"><div class="t"><b>Tests &amp; Testing Calendar</b><span>Protocols and when you test</span></div><span class="chev">›</span></a>
-    <a class="li" href="#info/nutrition"><div class="t"><b>Nutrition Guide</b><span>Calories, protein, rate of change</span></div><span class="chev">›</span></a>
-    <a class="li" href="#glossary"><div class="t"><b>Glossary</b><span>${TY.glossary.length} terms</span></div><span class="chev">›</span></a></div>
-  <div class="sec-h"><h2>The Book</h2></div><div class="booklinks" style="margin-top:0">${bookButtons()}</div>
-  <div class="sec-h"><h2>App</h2></div><div class="list">
-    <button class="li" id="mShare"><div class="t"><b>Share with a friend</b><span>Send the link or show a QR code</span></div><span class="chev">›</span></button>
-    ${isStandalone() ? '' : deferredInstall ? `<button class="li" id="mInstall"><div class="t"><b>Install on this phone</b><span>Adds it to your home screen</span></div><span class="chev">›</span></button>` : isIOS() ? `<div class="li"><div class="t"><b>Install on this phone</b><span>In Safari: tap Share, then Add to Home Screen</span></div></div>` : ''}
-    ${isStandalone() ? '' : `<button class="li" id="mTip"><div class="t"><b>How to save it as an app</b><span>Home screen steps for your phone</span></div><span class="chev">›</span></button>`}
-    <a class="li" href="#settings"><div class="t"><b>Settings, Backup &amp; About</b><span>Units, bracket, theme, backup, start over, app version</span></div><span class="chev">›</span></a></div>
-  <p class="muted" style="font-size:12px;margin-top:18px">${esc(TY.title)} · ${esc(TY.author)} · App ${APP_VERSION}. Everything you log stays on this phone.</p>`;
+// More is a menu of sections, like a phone's Settings: tap a section to see what's in it.
+const libCount = d => d.groups.reduce((a, g) => a + g.items.length, 0);
+const MORE_SECTIONS = {
+  workouts: { title: 'Additional Workouts', sub: 'Travel, extra work, and Gut Checks', ico: 'dumbbell', items: () => [
+    { href: '#lib/hotel', title: 'Hotel WODs', sub: `Traveling? ${libCount(TY.hotel)} workouts for a hotel gym`, c: COLORS.hotel, when: 'Away a few days: stay in the program. A week or more: pause and run these.' },
+    { href: '#lib/wod', title: 'WOD Library', sub: `${libCount(TY.wods)} standalone workouts when you want more`, c: COLORS.wod, when: 'A rest week, an extra Saturday, or between programs. Never in place of a session.' },
+    { href: '#lib/gut', title: 'Gut Checks', sub: `${libCount(TY.gut)} benchmarks: 7 in the program, 10 extra`, c: 'var(--khaki)', when: 'The scheduled ones come up in your Transition Weeks. The others are yours any time.' }] },
+  learn: { title: 'Learn the Movements', sub: 'Exercise guide, flows, substitutions', ico: 'book', items: () => [
+    { href: '#ex', title: 'Exercise Guide', sub: 'How to do every movement in the program' },
+    { href: '#flows', title: 'Mobility Flows', sub: 'Hip, Upper, and Run flows, quick flows, weekend routine' },
+    { href: '#info/subs', title: 'Equipment Substitutions', sub: 'Same job, different tool' }] },
+  info: { title: 'Program Info', sub: 'How it works, tests, nutrition, glossary', ico: 'info', items: () => [
+    { href: '#guide', title: 'How the program works', sub: 'On-Ramp or Entry Week, cycles, Transition Weeks' },
+    { href: '#info/tests', title: 'Tests & Testing Calendar', sub: 'Protocols and when you test' },
+    { href: '#info/nutrition', title: 'Nutrition Guide', sub: 'Calories, protein, rate of change' },
+    { href: '#glossary', title: 'Glossary', sub: `${TY.glossary.length} terms` }] },
+};
+const ICO = {
+  dumbbell: '<path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  me: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/>',
+  gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  build: '<path d="M4 20h16M6 16l9-9 3 3-9 9H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+};
+const ico = k => `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
+function viewMore(sec) {
+  const S2 = own(MORE_SECTIONS, sec) ? MORE_SECTIONS[sec] : null;
+  if (S2) return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
+    <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
+  const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
+  return `<div class="list mlist">
+    <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, units' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
+  <div class="list mlist grouped">
+    <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
+    ${Object.entries(MORE_SECTIONS).map(([k, x]) => `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`).join('')}</div>
+  <div class="list mlist grouped">
+    <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a></div>
+  <div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}
+  <div class="minor-links">
+    <button class="linkbtn" id="mShare">Share the app with a friend</button>
+    ${isStandalone() ? '' : deferredInstall ? '<button class="linkbtn" id="mInstall">Install on this phone</button>' : '<button class="linkbtn" id="mTip">How to save it as an app</button>'}
+  </div>
+  <p class="muted fine">${esc(TY.title)} · ${esc(TY.author)} · App ${APP_VERSION}. Everything you log stays on this phone.</p>`;
 }
 AFTER.more = () => {
+  const v = $('#view');
+  v.addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
   const tp = $('#mTip'); if (tp) tp.addEventListener('click', () => firstTip(true));
-  $('#mShare').addEventListener('click', share);
+  const sh = $('#mShare'); if (sh) sh.addEventListener('click', share);
   const i = $('#mInstall'); if (i) i.addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { } deferredInstall = null; render(); });
 };
 const LIBS = { gut: { name: 'Gut Check Library', data: () => TY.gut, color: COLORS.gut }, hotel: { name: 'Hotel WODs', data: () => TY.hotel, color: COLORS.hotel }, wod: { name: 'WOD Library', data: () => TY.wods, color: COLORS.wod } };
@@ -41,22 +69,24 @@ function libTimers(it, k) {
   out.forEach(x => { if (/^(how it works|the work|workout)$/i.test(x.title) || !x.title) x.title = k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch'; });
   return out.map(x => `<div class="blk-timer">${timerBtn(x.c, x.title)}<span class="muted">${esc(cfgSummary(x.c))}</span></div>`).join('');
 }
+// One line under a library group saying when it's for.
+const GROUP_NOTES = { 'The Scheduled Seven': 'Already in your plan. Each one comes up on its scheduled day.', 'Additional Gut Checks': 'Yours any time you want a hard benchmark: between programs, on a long weekend, or to go above and beyond.' };
 function viewLib(k, gi, ii) {
-  const L = LIBS[k]; if (!L) return viewMore(); const D = L.data();
+  const L = own(LIBS, k) ? LIBS[k] : null; if (!L) return viewMore(); const D = L.data();
   if (gi != null && ii != null) {
     const g = D.groups[+gi], it = g && g.items[+ii]; if (!it) return viewLib(k);
     const id = `${k}-${gi}-${ii}`, dates = S.libDone[id] || [];
     const ctx = { missing: new Set(), wi: 0, lift: null };
     return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
-      <header class="s-head" style="--c:${L.color === '#2B2B2B' ? 'var(--khaki)' : L.color}"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
-      ${dates.length ? `<span class="pill" style="background:var(--ok);color:var(--ok-fg)">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
+      <header class="s-head" data-c="${L.color === '#2B2B2B' ? 'var(--khaki)' : L.color}"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
+      ${dates.length ? `<span class="pill bg-ok">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
       <div class="lib-timers">${libTimers(it, k)}</div>
       <div class="card">${md(it.md, ctx)}</div>
-      <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok" style="flex:1" id="libDone">✓ Done today</button></div></div>`;
+      <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok grow" id="libDone">✓ Done today</button></div></div>`;
   }
-  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(L.name)}</h2></div>
-    <details class="card" style="margin:10px 0"><summary><b>How to use it</b></summary>${md(D.about)}</details>
-    ${D.groups.map((g, gi) => `<div class="sec-h"><h2 style="font-size:18px">${esc(g.group)}</h2></div><div class="list">${g.items.map((it, ii) => {
+  return `<button class="back" data-back="#more/workouts">← Additional Workouts</button><div class="cyc-head"><h2>${esc(L.name)}</h2></div>
+    <details class="card m0 mt10 mb10"><summary><b>How to use it</b></summary>${md(D.about)}</details>
+    ${D.groups.map((g, gi) => ({ g, gi })).filter(x => gi == null || x.gi === +gi).map(({ g, gi }) => `<div class="sec-h"><h2 class="h-group">${esc(g.group)}</h2></div>${GROUP_NOTES[g.group] ? `<p class="muted group-note">${GROUP_NOTES[g.group]}</p>` : ''}<div class="list">${g.items.map((it, ii) => {
       const id = `${k}-${gi}-${ii}`, n = (S.libDone[id] || []).length;
       const m = it.md.match(/\*\*Expect:\*\*\s*([^\n]+)|\*\*Objective:\*\*\s*([^\n]+)/);
       return `<a class="li ${n ? 'done' : ''}" href="#lib/${k}/${gi}/${ii}"><div class="t"><b>${esc(it.title)}</b><span>${esc(m ? (m[1] || m[2]) : '')}</span></div><span class="chev">›</span></a>`;
@@ -75,14 +105,14 @@ function viewExercises() {
   const MUS = ['Legs', 'Chest', 'Back', 'Shoulders', 'Arms', 'Trunk', 'Conditioning', 'Running', 'Mobility'];
   const EQ = ['Barbell', 'Kettlebell', 'Dumbbell', 'Sandbag', 'Cable', 'Pull-Up Bar', 'Bodyweight'];
   const chips = (list, k) => `<div class="chips" role="group" aria-label="${k === 'mus' ? 'Muscle group' : 'Equipment'}">${list.map(x => `<button class="chip" data-f="${k}" data-v="${x}" aria-pressed="${exFilter[k] === x}">${x}</button>`).join('')}</div>`;
-  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Exercise Guide</h2><p>${items.length} movements from the book. Tap one for how to do it.</p></div>
-    <input type="search" class="search" id="exQ" placeholder="Search exercises" value="${esc(exFilter.q)}" style="margin-top:10px" autocomplete="off">
-    <div class="eyebrow" style="margin:4px 0 6px">Muscle group</div>${chips(MUS, 'mus')}
-    <div class="eyebrow" style="margin:10px 0 6px">Equipment</div>${chips(EQ, 'eq')}
-    <p class="muted" id="exCount" style="font-size:13px;margin:10px 0 6px"></p>
+  return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Exercise Guide</h2><p>${items.length} movements from the book. Tap one for how to do it.</p></div>
+    <input type="search" class="search mt10" id="exQ" placeholder="Search exercises" value="${esc(exFilter.q)}" autocomplete="off">
+    <div class="eyebrow m0 mt4 mb6">Muscle group</div>${chips(MUS, 'mus')}
+    <div class="eyebrow m0 mt10 mb6">Equipment</div>${chips(EQ, 'eq')}
+    <p class="muted fs13 m0 mt10 mb6" id="exCount"></p>
     <div class="list" id="exList">${items.map(e => `<button class="li" data-ex="${e.i}" data-k="${esc((e.title + ' ' + (e.mus || []).join(' ') + ' ' + (e.eq || []).join(' ')).toLowerCase())}" data-mus="${esc((e.mus || []).join('|'))}" data-eq="${esc((e.eq || []).join('|'))}"><div class="t"><b>${esc(e.title)}</b><span>${esc([(e.mus || []).join(', '), (e.eq || []).join(', ')].filter(Boolean).join(' · ') || 'How to do it')}</span></div><span class="chev">›</span></button>`).join('')}</div>
     <p class="empty" id="exNone" hidden>No exercise matches. Clear a filter.</p>
-    <a class="li" href="#info/subs" style="margin-top:14px"><div class="t"><b>Equipment Substitutions</b><span>Missing a hex bar, cables, kettlebells, a sandbag, or a vest?</span></div><span class="chev">›</span></a>`;
+    <a class="li mt14" href="#info/subs"><div class="t"><b>Equipment Substitutions</b><span>Missing a hex bar, cables, kettlebells, a sandbag, or a vest?</span></div><span class="chev">›</span></a>`;
 }
 AFTER.ex = () => {
   const v = $('#view'), q = $('#exQ');
@@ -102,19 +132,19 @@ AFTER.ex = () => {
   });
 };
 function viewFlows() {
-  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Mobility Flows</h2></div><div class="list" style="margin-top:10px">${TY.flows.map((f, i) => `<button class="li" data-flow="${i}"><div class="t"><b>${esc(f.title)}</b></div><span class="chev">›</span></button>`).join('')}</div>`;
+  return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Mobility Flows</h2></div><div class="list mt10">${TY.flows.map((f, i) => `<button class="li" data-flow="${i}"><div class="t"><b>${esc(f.title)}</b></div><span class="chev">›</span></button>`).join('')}</div>`;
 }
 AFTER.flows = () => $('#view').addEventListener('click', e => { const b = e.target.closest('[data-flow]'); if (b) showFlow(+b.dataset.flow); const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
 function viewGlossary() {
-  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Glossary</h2></div>
-  <input type="search" class="search" id="gQ" placeholder="Search terms" style="margin-top:10px">
-  <div class="list" id="gList">${TY.glossary.map(g => `<div class="card" data-k="${esc((g.term + ' ' + g.definition).toLowerCase())}"><b>${esc(g.term)}</b><div style="font-size:14px">${inline(g.definition)}</div></div>`).join('')}</div>`;
+  return `<button class="back" data-back="#more/info">← Program Info</button><div class="cyc-head"><h2>Glossary</h2></div>
+  <input type="search" class="search mt10" id="gQ" placeholder="Search terms">
+  <div class="list" id="gList">${TY.glossary.map(g => `<div class="card" data-k="${esc((g.term + ' ' + g.definition).toLowerCase())}"><b>${esc(g.term)}</b><div class="fs14">${inline(g.definition)}</div></div>`).join('')}</div>`;
 }
 AFTER.glossary = () => { const q = $('#gQ'); q.addEventListener('input', () => { const s = q.value.toLowerCase().trim(); $$('#gList .card').forEach(c => c.hidden = s && !c.dataset.k.includes(s)); }); $('#view').addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); }); };
 function viewInfo(k) {
-  const back = `<button class="back" data-back="#more">← More</button>`;
-  if (k === 'nutrition') return back + `<div class="cyc-head"><h2>Nutrition</h2></div><div class="card" style="margin-top:10px">${md(TY.nutrition)}</div>`;
-  if (k === 'subs') return `<button class="back" data-back="#ex">← Exercise Guide</button><div class="cyc-head"><h2>Equipment Substitutions</h2></div><div class="card" style="margin-top:10px">${md(TY.subs)}</div>`;
-  return back + `<div class="cyc-head"><h2>Tests</h2></div><div class="card" style="margin-top:10px">${md(TY.tests.minor)}</div><div class="sec-h"><h2>Testing Calendar</h2></div><div class="card">${md(TY.tests.calendar)}</div>`;
+  const back = `<button class="back" data-back="#more/info">← Program Info</button>`;
+  if (k === 'nutrition') return back + `<div class="cyc-head"><h2>Nutrition</h2></div><div class="card mt10">${md(TY.nutrition)}</div>`;
+  if (k === 'subs') return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Equipment Substitutions</h2></div><div class="card mt10">${md(TY.subs)}</div>`;
+  return back + `<div class="cyc-head"><h2>Tests</h2></div><div class="card mt10">${md(TY.tests.minor)}</div><div class="sec-h"><h2>Testing Calendar</h2></div><div class="card">${md(TY.tests.calendar)}</div>`;
 }
 AFTER.info = () => $('#view').addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });

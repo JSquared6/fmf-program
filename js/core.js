@@ -4,9 +4,10 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.5.3';
-const SCHEMA_VERSION = 2;   // bump when the saved data shape changes, and add a step to MIGRATIONS
+const APP_VERSION = '1.6.0';
+const SCHEMA_VERSION = 3;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
+const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +32,21 @@ function isDay(s) {
 // A date typed into a form: blank means today; anything that isn't a real day is refused (null).
 const formDay = v => { v = String(v || '').trim(); return !v ? today() : isDay(v) ? v : null; };
 const fmtDate = d => { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return ''; const [y, m, dd] = d.split('-'); return new Date(+y, +m - 1, +dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+// Colors and bar widths come from data attributes and are applied through the CSSOM, so the CSP needs no inline styles.
+// Only a hex color or a theme variable is accepted as a color, and only 0–100 as a width.
+const SAFE_COLOR = /^(#[0-9A-Fa-f]{3,8}|var\(--[a-z-]+\))$/;
+function paint(root = document) {
+  root.querySelectorAll('[data-c]').forEach(el => { if (SAFE_COLOR.test(el.dataset.c)) el.style.setProperty('--c', el.dataset.c); });
+  root.querySelectorAll('[data-pct]').forEach(el => { const n = +el.dataset.pct; el.style.width = (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) + '%'; });
+  root.querySelectorAll('[data-cols]').forEach(el => { const n = +el.dataset.cols; if (Number.isInteger(n) && n > 0 && n < 10) el.style.setProperty('--cols', n); });
+}
+// Big screens scale the page up (CSS zoom). Browsers differ on whether measured positions include that scale,
+// so measure it: how many screen pixels one CSS pixel of a fixed element really takes. 1 almost everywhere.
+function cssScale() {
+  const p = document.createElement('div'); p.className = 'scale-probe'; document.body.appendChild(p);
+  const k = p.getBoundingClientRect().left / 100; p.remove();
+  return k > 0 && isFinite(k) ? k : 1;
+}
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
 function confirmTap(btn, label, fn) {
   if (btn.dataset.armed) { delete btn.dataset.armed; fn(); return; }
@@ -104,7 +120,9 @@ const AFTER = {};   // per-view wiring, run after a view renders
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], food: [], body: [], routines: [], runs: [],
   goals: { squat: '', hex: '', bench: '' },
-  settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', lastBackup: '', sample: false },
+  profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '' },   // optional, all on this phone
+  settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', lastBackup: '', sample: false,
+    guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0 },
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
@@ -140,6 +158,12 @@ const MIGRATIONS = {
     const hasData = d.done && Object.keys(d.done).length || (d.tests || []).length || (d.logs && Object.keys(d.logs).length);
     if (hasData) d.settings.welcomed = true;
     delete d.v; d.schemaVersion = 2; return d;
+  },
+  // v2 → v3 (app 1.6.0): first-run guide, profile, tips and reminders. People already set up don't see the guide again.
+  2: d => {
+    d.settings = d.settings && typeof d.settings === 'object' ? d.settings : {};
+    if (d.settings.welcomed) { d.settings.guideSeen = true; if (!d.settings.start) d.settings.start = 'free'; }
+    d.schemaVersion = 3; return d;
   },
 };
 // A saved schema number, read safely (a crafted file can put an object here that can't become a number).
@@ -188,6 +212,19 @@ function hydrate(d) {
   if (!['M', 'F'].includes(b.settings.bracket)) b.settings.bracket = 'M';
   if (!['system', 'dark', 'light'].includes(b.settings.theme)) b.settings.theme = 'system';
   b.settings.maint = numText(b.settings.maint, 'cal', n => Math.round(n));
+  // v1.6.0 settings: guide, tips, assessment prompt, reminders
+  const st = b.settings, bool = (v, d) => typeof v === 'boolean' ? v : d;
+  st.guideSeen = bool(st.guideSeen, false); st.tips = bool(st.tips, true); st.assessDismissed = bool(st.assessDismissed, false);
+  st.remindFuel = bool(st.remindFuel, true); st.remindWeigh = bool(st.remindWeigh, true);
+  if (!['', 'entry', 'onramp', 'pick', 'free'].includes(st.start)) st.start = '';
+  st.remindFuelHour = Number.isInteger(st.remindFuelHour) && st.remindFuelHour >= 5 && st.remindFuelHour <= 23 ? st.remindFuelHour : 19;
+  st.remindWeighDays = [1, 3, 7, 14].includes(st.remindWeighDays) ? st.remindWeighDays : 7;
+  st.entriesAtBackup = Number.isInteger(st.entriesAtBackup) && st.entriesAtBackup >= 0 ? st.entriesAtBackup : 0;
+  for (const k of ['tipsSeen', 'nudged']) { const o = st[k]; st[k] = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [x, v] of Object.entries(o)) if (/^[a-z]{1,20}$/.test(x) && (v === true || isDay(v))) st[k][x] = v; }
+  // profile: short text only, a real birthday, gender M / F or blank
+  for (const k of ['preferred', 'first', 'middle', 'last']) b.profile[k] = typeof b.profile[k] === 'string' ? b.profile[k].slice(0, 40) : '';
+  if (!isDay(b.profile.birthday)) b.profile.birthday = '';
+  if (!['M', 'F'].includes(b.profile.gender)) b.profile.gender = '';
   for (const g of ['squat', 'hex', 'bench']) b.goals[g] = numText(b.goals[g], 'weight', trimN);
   const nn = v => (v === '' || v == null || !isFinite(+v) || +v < 0) ? null : +v;
   if (b.settings.lastBackup !== '' && !isDay(b.settings.lastBackup)) b.settings.lastBackup = '';
@@ -253,9 +290,24 @@ function cleanBt(bt, fin) {
     done: bt.done === true || i >= segs.length, hold,
   };
 }
+// Ask the browser to keep this app's data even when the phone runs low on space. Browsers grant it more readily once
+// the user has done something worth keeping, so it's asked after the first logged set and after an import (and at launch).
+let persistAsked = false;
+async function askPersist() {
+  if (persistAsked) return; persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch (e) { }
+}
+async function storageStatus() {
+  const out = { persisted: 'Unknown on this browser', use: 'Unknown on this browser' };
+  try {
+    if (navigator.storage && navigator.storage.persisted) out.persisted = (await navigator.storage.persisted()) ? "Yes. The browser won't clear it to make room." : 'Not yet. Keep backing up.';
+    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (isFinite(e.usage)) out.use = `${(e.usage / 1048576).toFixed(1)} MB${isFinite(e.quota) && e.quota ? ` of ${e.quota > 2 ** 30 ? (e.quota / 2 ** 30).toFixed(1) + ' GB' : (e.quota / 1048576).toFixed(0) + ' MB'} allowed` : ''}`; }
+  } catch (e) { }
+  return out;
+}
 let saveT;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 150); }
-function flush() { clearTimeout(saveT); saveT = null; S._saved = Date.now(); return DB.set('state', S); }
+function flush() { clearTimeout(saveT); saveT = null; S._saved = Date.now(); const p = DB.set('state', S); p.then(ok => { if (ok && DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } }); return p; }
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });

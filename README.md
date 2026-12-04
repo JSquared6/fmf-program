@@ -8,7 +8,7 @@ Do this once, about 10 minutes.
 
 1. Make a free account at github.com.
 2. Click **New repository**. Name it `fmf-program`, set it to **Public**, and click **Create repository**.
-3. On the new repository page, click **uploading an existing file**. Drag in **everything inside this folder** (index.html, styles.css, data.js, manifest.json, sw.js, and the js, fonts, icons, and vendor folders). Click **Commit changes**.
+3. On the new repository page, click **uploading an existing file**. Drag in **everything inside this folder** (index.html, styles.css, data.js, manifest.json, sw.js, and the js, icons, and vendor folders). Click **Commit changes**.
 4. Go to **Settings → Pages**. Under **Branch**, pick `main` and `/ (root)`, then **Save**.
 5. Wait a minute or two. Your link appears at the top of that page, like `https://yourname.github.io/fmf-program/`.
 
@@ -45,22 +45,24 @@ The app link is public, so anyone with the link can download the book.
 
 | File | Job |
 |---|---|
-| `index.html` | The page, the launch animation, the tab bar, the rest timer bar, the update banner |
-| `styles.css` | Look and layout. Dark by default, follows the phone's light or dark setting, works in portrait and landscape |
+| `index.html` | The page, the launch animation, the tab bar (a side menu on computers), the rest timer and stopwatch bars, the update banner |
+| `styles.css` | Look and layout. Dark by default, follows the phone's light or dark setting, works in portrait and landscape, and scales up for computers, displays and TVs. See `DESIGN.md` |
 | `data.js` | The whole program, built from the book by `_build/export_pwa.py`. Don't edit it by hand |
 | `js/core.js` | Settings, helpers, and storage (IndexedDB with a localStorage mirror) |
 | `js/model.js` | Program structure and the user's test numbers |
 | `js/calc.js` | Turns the book's load rules into numbers; renders the book's text |
-| `js/timer.js` | Rest timer and keep-screen-on |
+| `js/timer.js`, `js/clock.js` | Rest timer and keep-screen-on; the workout stopwatch and interval timer |
 | `js/progress.js` | PRs, estimated 1RM, progress charts |
 | `js/train.js`, `js/session.js` | Train tab and the session logger |
 | `js/fuel.js`, `js/results.js`, `js/combine.js` | Fuel, Results, and Combine tabs |
 | `js/library.js`, `js/routines.js` | Library screens and My Workouts (the builder) |
-| `js/settings.js`, `js/release.js`, `js/main.js` | Settings, backup, sharing; welcome setup, install banner, update prompt, cache reset; router and start-up |
+| `js/settings.js`, `js/release.js` | Settings, profile, reminders, backup, sharing; sample data, install banner, update prompt, backup reminder, cache reset |
+| `js/onboard.js`, `js/tour.js` | The first-run walkthrough and "How the program works" guide; the tips tour |
+| `js/main.js` | Router, crash recovery card, start-up |
 | `sw.js` | Service worker. Saves every file on the phone for offline use |
 | `manifest.json`, `icons/` | Home-screen name, colors, and icons |
 | `book/` | The book as a PDF and an EPUB |
-| `fonts/`, `vendor/qrcode.js` | Oswald and Inter fonts (SIL Open Font License) and the QR code maker (MIT) |
+| `vendor/qrcode.js` | The QR code maker (MIT). The app uses the phone's built-in fonts. |
 
 ## Rebuilding After a Book Change
 
@@ -68,6 +70,8 @@ From the book folder: `bash _build/build.sh`, `bash _build/dist.sh` (it runs the
 
 ## More Docs
 
+- `DESIGN.md`: size tiers, colours, type, screen sizes, and the no-inline-styles rule.
+- `CHANGELOG.md`: what changed in each version.
 - `DEPLOY_AND_TEST.md`: deploy in 5 minutes, push updates safely, a phone test script, and a message for beta testers.
 - `QA-REPORT.md`: the audit, every bug fixed, and the design decisions.
 

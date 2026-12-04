@@ -2,6 +2,7 @@
   "name": "The Force Multiplication Fitness Program",
   "short_name": "FMF Program",
   "description": "The one-year training program for the military athlete. Works offline.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

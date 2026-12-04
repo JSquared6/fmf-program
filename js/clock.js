@@ -164,7 +164,12 @@ const Clock = {
     if (!b.done && b.segStart && sg.d != null) { const left = Math.ceil(sg.d - el); const key = b.i + ':' + left; if (left <= 3 && left >= 1 && Clock.lastBeep !== key) { Clock.lastBeep = key; if (!document.hidden) pip(); } }
     if (sg.cap && !b.done && el >= sg.cap && Clock.lastBeep !== 'cap' + b.i) { Clock.lastBeep = 'cap' + b.i; beep(); toast('Time cap reached'); }
     const status = b.done ? 'Done' : !b.startedAt ? 'Ready' : b.segStart ? sg.n : 'Paused · ' + sg.n;
-    if (bar) { bar.hidden = false; document.body.classList.add('timing'); $('#btLbl').textContent = b.label; $('#btTime').textContent = shown; $('#btState').textContent = status; bar.dataset.k = b.done ? 'done' : sg.k; }
+    if (bar) {
+      bar.hidden = false; document.body.classList.add('timing'); $('#btLbl').textContent = b.label; $('#btTime').textContent = shown; $('#btState').textContent = status; bar.dataset.k = b.done ? 'done' : sg.k;
+      // play/pause and stop right on the bar, so the timer can be run without opening it
+      const pb = $('#btBarPlay'), run = !!b.segStart; pb.dataset.run = run; pb.disabled = b.done;
+      pb.setAttribute('aria-label', b.done ? 'Timer finished' : run ? 'Pause' : b.startedAt ? 'Resume' : 'Start');
+    }
     const big = $('#btBig'); if (!big) return;
     big.textContent = shown; $('#btSeg').textContent = status; $('#btSheetBox').dataset.k = b.done ? 'done' : sg.k;
     $('#btTotal').textContent = `Total ${mmss(Clock.total())}`;
@@ -198,13 +203,13 @@ function clockSheetHTML() {
   </div>
   <div class="bt-btns"><button class="btn primary" id="btPlay">Start</button><button class="btn" id="btLap" hidden>Finish rep</button></div>
   <div class="bt-btns"><button class="btn small" id="btSkip">Skip segment</button><button class="btn small" id="btReset">Reset</button><button class="btn small" id="btEnd">Close timer</button></div>
-  <p class="muted" style="margin:0;font-size:13px">${esc(cfgSummary(b.cfg))} Keeps running if you lock the phone or leave this screen. Tap the bar at the top to come back.</p>
+  <p class="muted m0 fs13">${esc(cfgSummary(b.cfg))} Keeps running if you lock the phone or leave this screen. Tap the bar at the top to come back.</p>
   <ol class="bt-laps" id="btLaps"></ol>
   <details class="card"><summary><b>Change the timer</b></summary>${timerEditor(b.cfg)}</details>`;
 }
 function timerEditor(c) {
   const v = (k, d) => esc(c && c[k] != null ? (/(secs|every|work|rest|cap|between)/.test(k) ? mmss(c[k]) : c[k]) : d);
-  return `<div class="stack" id="btEdit" style="margin-top:8px">
+  return `<div class="stack mt8" id="btEdit">
     <div class="seg4" role="group" aria-label="Timer type">${[['up', 'Stopwatch'], ['down', 'Countdown'], ['every', 'Every X'], ['int', 'Work/Rest']].map(([k, l]) => `<button type="button" data-m="${k}" aria-pressed="${c && c.mode === k}">${l}</button>`).join('')}</div>
     <div class="grid3">
       <label class="f">Time (m:ss)<input data-e="time" inputmode="numeric" value="${v(c && c.mode === 'every' ? 'every' : c && c.mode === 'int' ? 'work' : c && c.mode === 'up' ? 'cap' : 'secs', '1:00')}" placeholder="1:00"></label>
@@ -234,7 +239,20 @@ $('#sheet').addEventListener('click', e => {
   else if (b.dataset.m) { $$('#btEdit [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (b.id === 'btApply') { const c = readEditor(); if (!c) return toast('Enter a time'); Clock.start(c, S.bt.label); }
 });
-$('#btBar').addEventListener('click', () => { if (S.bt) Clock.open(); });
+$('#btOpen').addEventListener('click', () => { if (S.bt) Clock.open(); });
+$('#btBarPlay').addEventListener('click', () => { if (S.bt) Clock.play(); });
+// Stop closes the timer. Once time has run, it takes a second tap within 3 seconds, so a bumped button can't lose a workout's time.
+$('#btBarStop').addEventListener('click', e => {
+  const b = e.currentTarget; if (!S.bt) return;
+  const started = S.bt.startedAt && !S.bt.done;
+  if (started && !b.dataset.armed) {
+    b.dataset.armed = '1'; b.setAttribute('aria-label', 'Tap again to stop and close the timer'); toast('Tap ■ again to stop the timer');
+    setTimeout(() => { delete b.dataset.armed; b.setAttribute('aria-label', 'Stop the timer'); }, 3000); return;
+  }
+  delete b.dataset.armed; b.setAttribute('aria-label', 'Stop the timer');
+  if (started) toast(`${S.bt.label}: stopped at ${mmss(Clock.total())}`);
+  Clock.close(); if ($('#btBig')) closeSheet();
+});
 
 // Buttons the session and library screens put next to timed work.
 function timerBtn(cfg, label, hold) {

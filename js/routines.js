@@ -14,11 +14,11 @@ function viewMy(mode, id) {
   return `<button class="back" data-back="#more">← More</button>
     <div class="cyc-head"><div class="row"><h2>My Workouts</h2><span class="spacer"></span><a class="btn small primary" href="#my/edit/new">+ New workout</a></div>
     <p>Build your own sessions from the book's exercises. Use them on rest weeks, between programs, or when you need something the program doesn't have.</p></div>
-    <div class="list" style="margin-top:12px">${list.map(r => {
+    <div class="list mt12">${list.map(r => {
       const runs = runsOf(r.id), last = runs.find(x => x.done);
-      return `<div class="li"><a class="t" href="#my/run/${esc(r.id)}" style="text-decoration:none;color:inherit"><b>${esc(r.name)}</b><span>${r.items.length} exercise${r.items.length === 1 ? '' : 's'}${last ? ` · last done ${fmtDate(last.date)}` : ''}${runs.filter(x => x.done).length ? ` · ${runs.filter(x => x.done).length}× done` : ''}</span></a>
+      return `<div class="li"><a class="t nodeco cinherit" href="#my/run/${esc(r.id)}"><b>${esc(r.name)}</b><span>${r.items.length} exercise${r.items.length === 1 ? '' : 's'}${last ? ` · last done ${fmtDate(last.date)}` : ''}${runs.filter(x => x.done).length ? ` · ${runs.filter(x => x.done).length}× done` : ''}</span></a>
         <a class="btn small" href="#my/edit/${esc(r.id)}">Edit</a><a class="btn small primary" href="#my/run/${esc(r.id)}">Start</a></div>`;
-    }).join('') || `<div class="card"><p style="margin:0 0 10px">No workouts yet. Tap <b>+ New workout</b>, name it, and add exercises from the library. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`}</div>`;
+    }).join('') || `<div class="card"><p class="m0 mb10">No workouts yet. Tap <b>+ New workout</b>, name it, and add exercises from the library. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`}</div>`;
 }
 AFTER.my = (mode, id) => {
   const v = $('#view');
@@ -35,19 +35,19 @@ function viewMyEdit(id) {
   const names = Object.keys(TY.exmap).sort();
   return `<button class="back" data-back="#my">← My Workouts</button>
   <div class="cyc-head"><h2>${existing ? 'Edit Workout' : 'New Workout'}</h2></div>
-  <form class="stack" id="rForm" autocomplete="off" style="margin-top:10px">
+  <form class="stack mt10" id="rForm" autocomplete="off">
     <label class="f">Name<input id="rName" value="${esc(draft.name)}" placeholder="Upper Body Pump" maxlength="60"></label>
     <label class="f">Notes (optional)<textarea id="rNotes" class="notes" placeholder="Warm up with the Upper Flow first.">${esc(draft.notes || '')}</textarea></label>
     <datalist id="exNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="stack" id="rItems">${draft.items.map((it, i) => itemCard(it, i, draft.items.length)).join('')}</div>
     <button type="button" class="btn wide" id="rAdd">+ Add exercise</button>
-    <div class="row"><button class="btn primary" style="flex:1">Save workout</button></div>
-    ${existing ? `<button type="button" class="btn ghost" id="rDel" style="color:var(--bad)">Delete this workout</button>` : ''}
+    <div class="row"><button class="btn primary grow">Save workout</button></div>
+    ${existing ? `<button type="button" class="btn ghost c-bad" id="rDel">Delete this workout</button>` : ''}
   </form>`;
 }
 function itemCard(it, i, n) {
   return `<div class="card stack ritem" data-i="${i}">
-    <div class="row"><span class="blk-id">${String.fromCharCode(65 + (i % 26))}</span><b style="flex:1">Exercise ${i + 1}</b>
+    <div class="row"><span class="blk-id">${String.fromCharCode(65 + (i % 26))}</span><b class="grow">Exercise ${i + 1}</b>
       <button type="button" class="btn small" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
       <button type="button" class="btn small" data-mv="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
       <button type="button" class="btn small" data-rm aria-label="Remove exercise">✕</button></div>
@@ -59,7 +59,7 @@ function itemCard(it, i, n) {
   </div>`;
 }
 function wireEditor(id) {
-  const redraw = () => { $('#rItems').innerHTML = draft.items.map((it, i) => itemCard(it, i, draft.items.length)).join(''); };
+  const redraw = () => { $('#rItems').innerHTML = draft.items.map((it, i) => itemCard(it, i, draft.items.length)).join(''); paint($('#rItems')); };
   $('#rName').addEventListener('input', e => draft.name = e.target.value);
   $('#rNotes').addEventListener('input', e => draft.notes = e.target.value);
   $('#rItems').addEventListener('input', e => { const c = e.target.closest('.ritem'), k = e.target.dataset.k; if (c && k) draft.items[+c.dataset.i][k] = e.target.value; });
@@ -102,13 +102,13 @@ function viewMyRun(rid) {
   }).join('');
   const past = runsOf(rid).filter(x => x.done).slice(0, 5);
   return `<button class="back" data-back="#my">← My Workouts</button>
-    <header class="s-head" style="--c:var(--accent)"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
+    <header class="s-head" data-c="var(--accent)"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
     ${r.notes ? `<p class="obj">${inline(r.notes)}</p>` : ''}
-    <div class="row" style="flex-wrap:wrap;gap:6px"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl" href="#my/edit/${esc(rid)}" style="text-decoration:none">Edit workout</a></div></header>
+    <div class="row wrap6"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
+    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl nodeco" href="#my/edit/${esc(rid)}">Edit workout</a></div></header>
     ${ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>` : ''}
     <div class="blocks">${blocks}</div>
-    <section class="blk" style="margin-top:10px"><h3>Notes</h3><textarea class="notes" id="runNotes" placeholder="How did it go?">${esc(run.notes || '')}</textarea></section>
+    <section class="blk mt10"><h3>Notes</h3><textarea class="notes" id="runNotes" placeholder="How did it go?">${esc(run.notes || '')}</textarea></section>
     <div class="complete-bar"><button class="btn ok wide" id="runDone">✓ Finish workout</button></div>
     ${past.length ? `<div class="sec-h"><h2>History</h2></div><div class="list">${past.map(x => `<div class="hrow"><div class="t">${fmtDate(x.date)}<span>${esc(runSummary(x))}</span></div></div>`).join('')}</div>` : ''}`;
 }

@@ -42,7 +42,7 @@ function setRows(sid, key, name, n, reps, loads, rest, kind) {
     h += `<div class="set ${hold ? 'has-hold' : ''}" data-k="${k}"><span class="sn">${k + 1}</span>${F.map(f => cells[f]).join('') || `<span class="set-done">${esc(tr || 'Round')}</span>`}${hold}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
   }
   const lab = { w: U(), r: 'reps', t: 'time' }, cols = F.length || 1, hasHold = (kind === 't' || kind === 'wt') && timeTarget(String(reps[0] || '').replace(/ reps?$/, ''));
-  return `<div class="sets k-${kind}" style="--cols:${cols}" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}">${KIND_NOTE[kind] ? `<div class="kind-note">${KIND_NOTE[kind]}</div>` : ''}<div class="set-h ${hasHold ? 'has-hold' : ''}"><span></span>${F.map(f => `<span>${lab[f]}</span>`).join('') || '<span>round</span>'}${hasHold ? '<span></span>' : ''}<span></span></div>${h}</div>`;
+  return `<div class="sets k-${kind}" data-cols="${cols}" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}">${KIND_NOTE[kind] ? `<div class="kind-note">${KIND_NOTE[kind]}</div>` : ''}<div class="set-h ${hasHold ? 'has-hold' : ''}"><span></span>${F.map(f => `<span>${lab[f]}</span>`).join('') || '<span>round</span>'}${hasHold ? '<span></span>' : ''}<span></span></div>${h}</div>`;
 }
 // The most recent other session or extra lift where this exercise was logged.
 // "30 s each side" → 0:30, "2 min" → 2:00, "1:30" → 1:30. Anything else has no time target.
@@ -140,15 +140,15 @@ function viewSession(id) {
   let body = d.blocks.map(b => blockHTML(id, b, ctx)).join('');
   const done = isDone(id);
   let h = `<button class="back" data-back>← ${esc(t.name)}</button>
-    <header class="s-head" style="--c:${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${inline(d.objective)}</p>` : ''}
-    <div class="row" style="flex-wrap:wrap;gap:6px">${done ? `<span class="pill" style="background:var(--ok);color:var(--ok-fg)">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
+    <div class="row wrap6">${done ? `<span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
     <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
     <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>
     <button class="pill tgl" data-timer='${esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }))}'>⏱ Stopwatch</button></div></header>`;
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
-  h += `<section class="blk" style="margin-top:10px"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
+  h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
   h += `<div class="complete-bar">${done
     ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
     : `<button class="btn ok wide" id="complete">✓ Mark complete</button>`}</div>`;
@@ -201,6 +201,7 @@ function storeSet(row) {
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
   S.logs[sid]._names[key] = box.dataset.name;
+  if (w || r || t) askPersist();   // the first real set: a good moment to ask the browser to keep the data
   const arr = S.logs[sid][key] = S.logs[sid][key] || [];
   for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {};   // no gaps when set 3 is logged before set 2
   const ok = row.querySelector('.chk').classList.contains('on');
@@ -221,7 +222,7 @@ function celebrate(id) {
 }
 /* ======================= EXERCISE / FLOW SHEETS ======================= */
 function sheet(html) {
-  const d = $('#sheet'); $('#sheetBody').innerHTML = html;
+  const d = $('#sheet'); $('#sheetBody').innerHTML = html; paint($('#sheetBody'));
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
   $('#sheetBody').scrollTop = 0;
 }

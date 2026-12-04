@@ -9,7 +9,7 @@ function viewTrain(trackKey) {
   if (!trainTrack) trainTrack = nx ? SESS[nx].track : 'entry';
   const t = trackOf(trainTrack);
   const doneMain = MAIN.filter(isDone).length;
-  let h = installBanner() + backupBanner();
+  let h = installBanner() + nudges();
   if (allDone) {
     h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>52 weeks. Done.</h2>
       <p>Every session is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the year one more time.</p>
@@ -20,15 +20,17 @@ function viewTrain(trackKey) {
       <h2>${esc(s.day.session)}</h2>
       <p>${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · ${esc(s.day.day)} · Session ${s.n} of ${tr.ids.length}</p>
       <a class="btn primary wide" href="#s/${nx}">Open session</a>
-      <div class="progress" aria-hidden="true"><span style="width:${(doneMain / MAIN.length * 100).toFixed(1)}%"></span></div>
+      <div class="progress" aria-hidden="true"><span data-pct="${(doneMain / MAIN.length * 100).toFixed(1)}"></span></div>
       <div class="eyebrow">${doneMain} of ${MAIN.length} sessions done</div></section>`;
   }
+  // outside the 52 weeks: small shortcuts, so they never compete with today's session
+  h += `<div class="quick"><a class="qlink" href="#lib/hotel" data-c="${COLORS.hotel}"><b>Traveling?</b><span>Hotel WODs</span></a><a class="qlink" href="#more/workouts" data-c="${COLORS.wod}"><b>Want extra work?</b><span>WODs &amp; Gut Checks</span></a></div>`;
   h += `<div class="cycles" role="tablist" aria-label="Cycles">${TRACKS.map(x => {
     const d = x.ids.filter(isDone).length;
-    return `<button class="cyc" role="tab" style="--c:${x.color}" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
+    return `<button class="cyc" role="tab" data-c="${x.color}" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
   }).join('')}</div>`;
   const td = t.ids.filter(isDone).length;
-  h += `<div class="cyc-head"><div class="row"><h2 style="color:${t.color === '#2B2B2B' ? 'var(--fg)' : t.color}">${esc(t.name)}</h2><span class="spacer"></span>${td ? `<button class="btn small ghost" id="resetTrack">Reset ${esc(t.key.startsWith('c') ? 'cycle' : t.name)}</button>` : ''}</div>
+  h += `<div class="cyc-head"><div class="row"><h2 class="tcol" data-c="${t.color === '#2B2B2B' ? 'var(--fg)' : t.color}">${esc(t.name)}</h2><span class="spacer"></span>${td ? `<button class="btn small ghost" id="resetTrack">Reset ${esc(t.key.startsWith('c') ? 'cycle' : t.name)}</button>` : ''}</div>
     <p>${esc(t.objective || '')}</p></div>`;
   h += `<div class="weeks">${t.weeks.map((w, wi) => {
     const hasInfo = w.notes.length || w.weekend.length || w.running;
@@ -39,18 +41,49 @@ function viewTrain(trackKey) {
       }).join('')}
       <div class="weekend" id="wk-${wi}" hidden>${w.notes.map(n => `<p>${inline(n)}</p>`).join('')}${w.weekend.map(n => `<p>${inline(n)}</p>`).join('')}</div></div></div>`;
   }).join('')}</div>`;
-  h += `<div class="sec-h"><h2>Read the Book</h2></div><div class="booklinks" style="margin-top:0">${bookButtons()}</div>`;
+  h += `<div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}`;
+  h += backupBanner();
   return h;
 }
+// Book links are small: they're used once or twice, not every workout.
 function bookButtons() {
-  return `<a class="btn primary" href="${BOOK_FILES.pdf}" target="_blank" rel="noopener">Read the Book (PDF)</a>
-    <a class="btn" href="${BOOK_FILES.epub}" download="FMF-Program.epub">Download for Kindle or Apple Books (EPUB)</a>
-    <button class="btn ghost" data-kindle>How to open it on Kindle</button>`;
+  return `<div class="booklinks"><a class="btn small" href="${BOOK_FILES.pdf}" target="_blank" rel="noopener">Read the book (PDF)</a>
+    <a class="btn small" href="${BOOK_FILES.epub}" download="FMF-Program.epub">Download EPUB</a></div>
+    <p class="fine"><button class="linkbtn" data-kindle>How to open the EPUB on Kindle or Apple Books</button></p>`;
+}
+
+/* ---------- nudges on Train: assessment, fuel and weigh-in reminders (in the app only: no server, no push) ---------- */
+const daysSince = d => isDay(d) ? Math.floor((Date.now() - new Date(d + 'T00:00:00').getTime()) / 864e5) : Infinity;
+function nudgeList() {
+  const st = S.settings, out = []; if (!st.welcomed || st.sample) return out;
+  const t = today(), shown = k => st.nudged[k] !== t;
+  // no test results yet: the program's loads come from them (On-Ramp needs none)
+  if (!st.assessDismissed && st.start !== 'onramp' && !S.tests.length && !S.combine.length)
+    out.push({ k: 'assess', c: 'var(--warn)', b: "You haven't done an assessment yet", s: 'The program works out your weights from your test results. Do the Entry Week tests, or log results you already know.',
+      acts: `<a class="btn small primary" href="#s/entry-0-0">Entry Week tests</a><button class="btn small" data-logtest>Log a result</button>`, x: 'Dismiss: I won\'t be reminded again' });
+  if (st.remindFuel && shown('fuel') && new Date().getHours() >= st.remindFuelHour && !S.food.some(f => f.date === t))
+    out.push({ k: 'fuel', c: COLORS.c4, b: "Log today's fuel", s: 'Nothing logged today yet.', acts: `<a class="btn small primary" href="#food">Log fuel</a>`, x: 'Hide until tomorrow' });
+  const lastBody = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
+  if (st.remindWeigh && shown('weigh') && daysSince(lastBody) >= st.remindWeighDays)
+    out.push({ k: 'weigh', c: COLORS.c5, b: lastBody ? 'Weigh-in due' : 'Log a weigh-in', s: lastBody ? `Last one ${fmtDate(lastBody)}. Bodyweight and waist keep your protein and calorie targets right.` : 'Bodyweight and waist set your protein and calorie targets.', acts: `<a class="btn small primary" href="#food">Weigh in</a>`, x: 'Hide until tomorrow' });
+  return out;
+}
+function nudges() {
+  const n = nudgeList(); if (!n.length) return '';
+  return `<div class="nudges">${n.map(x => `<div class="nudge" data-k="${x.k}" data-c="${x.c}"><div class="t"><b>${x.b}</b><span>${x.s}</span><div class="acts">${x.acts}</div></div><button class="x" data-nx="${x.k}" aria-label="${x.x}">✕</button></div>`).join('')}</div>`;
+}
+function wireNudges() {
+  const box = $('.nudges'); if (!box) return;
+  box.addEventListener('click', e => {
+    const x = e.target.closest('[data-nx]');
+    if (x) { const k = x.dataset.nx; if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time under Results.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
+    if (e.target.closest('[data-logtest]')) { go('#tests'); setTimeout(() => { if (route.name === 'tests') testForm(); }, 0); }
+  });
 }
 // Step-by-step help for getting the EPUB into Kindle (Send to Kindle) or Apple Books.
 function kindleHelp() {
   sheet(`<div class="sheet-h"><h2>Open the Book on Kindle</h2><button class="btn small" data-close>Close</button></div>
-    <p style="margin:0">First tap <b>Download for Kindle or Apple Books (EPUB)</b>. Then use whichever way is easiest:</p>
+    <p class="m0">First tap <b>Download for Kindle or Apple Books (EPUB)</b>. Then use whichever way is easiest:</p>
     <div class="card stack"><b>From your phone (Kindle app)</b>
       <ol class="lines"><li>Find the downloaded <b>FMF-Program.epub</b> (iPhone: the Files app, Downloads. Android: Files or Downloads).</li>
       <li>Tap <b>Share</b> and choose the <b>Kindle</b> app.</li>
@@ -63,11 +96,11 @@ function kindleHelp() {
       <ol class="lines"><li>Go to <b>amazon.com/sendtokindle</b> and sign in.</li><li>Drag in the EPUB file and click <b>Send</b>.</li></ol></div>
     <div class="card stack"><b>Apple Books instead</b>
       <ol class="lines"><li>Tap the downloaded EPUB in the Files app.</li><li>Tap <b>Share</b>, then <b>Books</b>.</li></ol></div>
-    <p class="muted" style="margin:0;font-size:13px">The PDF opens right in the app. Open it once with a signal and it's saved on this phone for offline reading.</p>`);
+    <p class="muted m0 fs13">The PDF opens right in the app. Open it once with a signal and it's saved on this phone for offline reading.</p>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-kindle]')) kindleHelp(); });
 AFTER.train = () => {
-  const v = $('#view'); wireInstallBanner(); wireBackupBanner();
+  const v = $('#view'); wireInstallBanner(); wireBackupBanner(); wireNudges();
   v.querySelector('.cycles').addEventListener('click', e => { const b = e.target.closest('.cyc'); if (!b) return; trainTrack = b.dataset.track; render(); });
   const sel = v.querySelector('.cyc[aria-pressed="true"]'), row = v.querySelector('.cycles'); if (sel) row.scrollLeft = sel.offsetLeft - row.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2;
   v.querySelectorAll('.wk-info').forEach(b => b.addEventListener('click', () => { const el = $('#wk-' + b.dataset.wk); el.hidden = !el.hidden; b.setAttribute('aria-expanded', !el.hidden); b.textContent = el.hidden ? 'Week notes' : 'Hide notes'; }));

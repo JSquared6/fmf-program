@@ -29,7 +29,7 @@ function firstTip(force) {
     <p>Put FMF Program on your home screen. It opens full screen, like a regular app, and works with no signal.</p>
     <ol class="tip-steps">${steps}</ol>
     <div class="bt-btns">${android && deferredInstall ? '<button class="btn primary" id="tipInstall">Install app</button>' : ''}<button class="btn ${android && deferredInstall ? '' : 'primary'}" data-close id="tipOk">Got it</button></div>
-    <p class="muted" style="font-size:12px;margin:0">Find these steps again any time under More.</p></div>`);
+    <p class="muted fs12 m0">Find these steps again any time under More.</p></div>`);
   S.settings.tipShown = true; save();
   const i = $('#tipInstall'); if (i) i.addEventListener('click', async () => { closeSheet(); if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { } deferredInstall = null; } });
 }
@@ -55,46 +55,22 @@ function wireInstallBanner() {
 
 /* ---------- backup reminder (once you have data, every 30 days) ---------- */
 function hasData() { return Object.keys(S.done).length || S.tests.length || Object.keys(S.logs).length || S.food.length; }
+// Everything the user has entered, counted, so a busy month asks for a backup sooner than every 30 days.
+function entryCount() { let n = S.tests.length + S.food.length + S.body.length + S.extra.length + S.combine.length; for (const o of Object.values(S.logs)) for (const [k, a] of Object.entries(o)) if (!k.startsWith('_') && Array.isArray(a)) n += a.length; return n; }
 function backupDue() {
   if (!hasData() || S.settings.sample) return false;
-  const last = S.settings.lastBackup; return !last || (Date.now() - new Date(last).getTime()) > 30 * 864e5;
+  const last = S.settings.lastBackup;
+  return !last || (Date.now() - new Date(last).getTime()) > 30 * 864e5 || entryCount() - S.settings.entriesAtBackup >= 100;
 }
+// A small row at the bottom of the screen: important, but not more important than training.
 function backupBanner() {
-  return backupDue() ? `<div class="banner warn" id="bkBanner"><div class="t"><b>Back up your training</b><span>${S.settings.lastBackup ? `Last backup ${fmtDate(S.settings.lastBackup)}.` : 'No backup yet.'} Your data lives only on this phone.</span></div><button class="btn small primary" data-bk>Back up</button></div>` : '';
+  if (!backupDue()) return '';
+  const n = entryCount() - S.settings.entriesAtBackup, last = S.settings.lastBackup;
+  return `<div class="minor-bar" id="bkBanner"><span><b>Back up your training.</b> ${last ? (n >= 100 ? `${n} new entries since ${fmtDate(last)}.` : `Last backup ${fmtDate(last)}.`) : 'No backup yet.'} It lives only on this phone.</span><button class="btn small" data-bk>Back up</button></div>`;
 }
 function wireBackupBanner() { const b = $('#bkBanner'); if (b) b.addEventListener('click', e => { if (e.target.closest('[data-bk]')) exportData(); }); }
 
-/* ---------- first-run welcome ---------- */
-function viewWelcome() {
-  const st = S.settings;
-  return `<section class="welcome">
-    <div class="eyebrow">Welcome</div><h1>Set up in 20 seconds</h1>
-    <p class="muted">Three quick choices. Change any of them later in Settings.</p>
-    <div class="card stack"><b>Units</b><div class="seg" id="wU"><button data-v="lb" aria-pressed="${st.units === 'lb'}">Pounds (lb)</button><button data-v="kg" aria-pressed="${st.units === 'kg'}">Kilograms (kg)</button></div>
-      <p class="muted" style="margin:0;font-size:13px">The book is written in pounds. The app converts your numbers and rounds worked-out loads to 2.5 kg plates.</p></div>
-    <div class="card stack"><b>Combine bracket</b><div class="seg" id="wB"><button data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div></div>
-    <div class="card stack"><b>Where do you start?</b>
-      <div class="list" id="wStart">
-        <button class="li" data-start="entry"><div class="t"><b>Entry Week</b><span>Ready to train 4–5 days a week. Test, then start Hypertrophy.</span></div><span class="chev">›</span></button>
-        <button class="li" data-start="onramp"><div class="t"><b>On-Ramp (8 weeks)</b><span>New to lifting or coming back from time off.</span></div><span class="chev">›</span></button>
-        <button class="li" data-start="pick"><div class="t"><b>I'm already partway through</b><span>Pick your cycle on the next screen. Check off what you've done.</span></div><span class="chev">›</span></button>
-      </div></div>
-    <button class="btn wide" id="wSample">Load a sample so I can look around</button>
-    <p class="muted" style="font-size:12px;margin:0">The sample fills in made-up tests, logs, and food so you can see the charts and worked-out weights. Remove it any time in Settings.</p>
-  </section>`;
-}
-AFTER.welcome = () => {
-  $('#wU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); render(); });
-  $('#wB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = b.dataset.v; save(); render(); });
-  $('#wStart').addEventListener('click', e => {
-    const b = e.target.closest('[data-start]'); if (!b) return;
-    S.settings.welcomed = true; save();
-    const k = b.dataset.start; trainTrack = k === 'onramp' ? 'onramp' : k === 'pick' ? 'c1' : 'entry';
-    if (k === 'pick') toast('Pick your cycle, then open a session and mark the ones you’ve done.');
-    go(k === 'entry' ? '#s/entry-0-0' : k === 'onramp' ? '#s/onramp-0-0' : '#train');
-  });
-  $('#wSample').addEventListener('click', loadSample);
-};
+/* ---------- first-run guide: js/onboard.js ---------- */
 function loadSample() { S = hydrate(buildSample()); save(); trainTrack = null; toast('Sample loaded. Remove it in Settings when you start for real.'); go('#train'); }
 function buildSample() {
   const keep = { ...S.settings };
@@ -144,7 +120,8 @@ $('#updBanner').addEventListener('click', () => {
 /* ---------- troubleshooting: clear the app's saved files, keep the user's data ---------- */
 async function resetCache() {
   flush();
-  try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (e) { }
-  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) { }
+  // only this app's caches and service worker: other apps on the same site are left alone
+  try { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('fmf-')).map(k => caches.delete(k))); } catch (e) { }
+  try { const here = new URL('./', location.href).href, regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(r => r.scope === here).map(r => r.unregister())); } catch (e) { }
   toast('App files cleared. Reloading…'); setTimeout(() => location.reload(), 700);
 }

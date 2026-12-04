@@ -98,5 +98,5 @@ function showProgress(name) {
     </div>` : '<p class="empty">Nothing logged for this exercise yet.</p>'}
     <h3>${weighted ? `Estimated 1RM (${U()})` : 'Best set (reps)'}</h3>${lineChart(main, weighted ? U() : 'reps')}
     ${weighted ? `<h3>Session volume (${U()})</h3>${lineChart(vol, U())}` : ''}
-    <p class="muted" style="font-size:12px;margin:0">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's a tracking guide, not a test. Your real 1RMs come from testing days.</p>`);
+    <p class="muted fs12 m0">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's a tracking guide, not a test. Your real 1RMs come from testing days.</p>`);
 }

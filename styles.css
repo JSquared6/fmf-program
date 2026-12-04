@@ -1,28 +1,24 @@
 /* FMF Program: mobile-first, follows the phone's light/dark setting, dark by default. Colors from the book cover. */
-@font-face{font-family:Oswald;font-weight:500;font-display:swap;src:url(fonts/oswald-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Oswald;font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
 
 :root{
   /* dark (default) */
   --bg:#161B15; --surface:#1E241C; --raised:#262E23; --line:#353F31; --fg:#F2EFE6; --muted:#B9B29B; --khaki:#D9CBA3;
   --accent:#E07A2F; --accent-fg:#1E241C; --ok:#7FA36B; --ok-fg:#10160E; --warn:#E0B44F; --bad:#E07A6A;
-  --f-d:Oswald,"Arial Narrow",sans-serif; --f-b:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-d:"Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-b:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg:#F2EFE6; --surface:#FFFFFF; --raised:#E8E3D4; --line:#D5CEB9; --fg:#1E241C; --muted:#5C6152; --khaki:#7A6A3E;
-  --accent:#B85A17; --accent-fg:#FFFFFF; --ok:#3F7A2E; --ok-fg:#FFFFFF; --warn:#8A6400; --bad:#B03A2E; color-scheme:light}}
+  --accent:#9E4C12; --accent-fg:#FFFFFF; --ok:#366A27; --ok-fg:#FFFFFF; --warn:#8A6400; --bad:#B03A2E; color-scheme:light}}
 :root[data-theme="light"]{
   --bg:#F2EFE6; --surface:#FFFFFF; --raised:#E8E3D4; --line:#D5CEB9; --fg:#1E241C; --muted:#5C6152; --khaki:#7A6A3E;
-  --accent:#B85A17; --accent-fg:#FFFFFF; --ok:#3F7A2E; --ok-fg:#FFFFFF; --warn:#8A6400; --bad:#B03A2E; color-scheme:light}
+  --accent:#9E4C12; --accent-fg:#FFFFFF; --ok:#366A27; --ok-fg:#FFFFFF; --warn:#8A6400; --bad:#B03A2E; color-scheme:light}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--f-b);min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--f-b);min-height:100dvh;overscroll-behavior-y:none;overflow-x:hidden}
 main,.card,.blk,.md,.li .t,.hrow .t{overflow-wrap:break-word}
 .tbl th,.tbl td{overflow-wrap:normal;word-break:normal;min-width:84px}
 .tbl td:first-child{min-width:110px}
@@ -48,7 +44,7 @@ header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;just
 main{max-width:720px;margin:0 auto;padding:14px 16px calc(96px + var(--safe-b))}
 main:focus{outline:none}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);
-  background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+  background:var(--surface);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)}
 .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
 .tabbar svg{width:24px;height:24px}
 .tabbar a[aria-current="page"]{color:var(--accent)}
@@ -144,8 +140,8 @@ label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted);m
 .ex-sub b{color:var(--fg);font-weight:600}
 .logbtn{margin-left:auto;flex:0 0 auto;background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted)}
 .logbtn.has{border-color:var(--ok);color:var(--ok)}
-.sets{display:grid;gap:6px}
-.set{display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:6px;align-items:center}
+.sets{display:grid;gap:8px}
+.set{display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:8px;align-items:center}
 .set .sn{font:600 12px/1 var(--f-b);color:var(--muted)}
 .set input{padding:8px;text-align:center}
 .set .chk{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
@@ -236,9 +232,9 @@ textarea.notes{min-height:70px;resize:vertical}
 tr.now td{background:color-mix(in srgb,var(--accent) 25%,transparent)}
 
 /* ---------- sheet, toast ---------- */
-dialog#sheet{border:none;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:88vh;max-height:88dvh;border-radius:16px 16px 0 0;background:var(--surface);color:var(--fg)}
+dialog#sheet{border:none;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:88dvh;border-radius:16px 16px 0 0;background:var(--surface);color:var(--fg)}
 dialog#sheet::backdrop{background:rgba(0,0,0,.55)}
-#sheetBody{padding:16px 16px calc(20px + var(--safe-b));overflow:auto;max-height:88vh;max-height:88dvh;display:grid;gap:12px}
+#sheetBody{padding:16px 16px calc(20px + var(--safe-b));overflow:auto;overscroll-behavior:contain;max-height:88dvh;display:grid;gap:12px}
 .sheet-h{display:flex;align-items:center;gap:8px}
 .sheet-h h2{flex:1;font-size:22px;text-transform:uppercase}
 .qr{background:#fff;padding:12px;border-radius:12px;justify-self:center}
@@ -319,17 +315,17 @@ header.top,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:m
 .set input::-webkit-outer-spin-button,.set input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .set .sn{text-align:center;font-size:14px}
 .set .chk{height:44px;font-size:18px;font-weight:700}
-.set-h{display:grid;grid-template-columns:30px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 48px;gap:6px;font:600 11px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.set-h{display:grid;grid-template-columns:30px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 48px;gap:8px;font:600 11px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
 .set.pr input[data-f=w]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .last{font-size:12px;color:var(--muted);background:var(--raised);border-radius:6px;padding:5px 8px}
 .logbtn{min-height:36px;min-width:56px;font-size:13px}
 .pill.tgl{border:1px solid var(--line);min-height:40px;padding:6px 12px;cursor:pointer}
 .pill.tgl[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
-@media (max-width:360px){.set,.set-h{grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:4px}}
+@media (max-width:360px){.set,.set-h{grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 48px;gap:8px}}
 
 /* ---------- rest timer ---------- */
-#restBar{position:fixed;left:0;right:0;bottom:calc(58px + var(--safe-b));z-index:25;margin:0 auto;max-width:720px;padding:0 10px 8px}
-#restBar .rest-row{display:flex;align-items:center;gap:6px;background:#1E241C;color:#F2EFE6;border:1px solid #353F31;border-radius:0 0 12px 12px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#restBar{position:fixed;left:0;right:0;bottom:calc(58px + var(--safe-b));z-index:25;margin:0 auto;max-width:720px;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+#restBar .rest-row{display:flex;align-items:center;gap:8px;background:#1E241C;color:#F2EFE6;border:1px solid #353F31;border-radius:0 0 12px 12px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #restBar .rest-fill{height:5px;background:#353F31;border-radius:12px 12px 0 0;overflow:hidden}
 #restBar .rest-fill span{display:block;height:100%;background:#E07A2F;transition:width .25s linear}
 #restBar .rest-txt{flex:1;min-width:0;display:grid}
@@ -340,7 +336,7 @@ header.top,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:m
 @media (orientation:landscape) and (max-height:500px){#restBar{bottom:calc(40px + var(--safe-b))}}
 
 /* ---------- chips + charts ---------- */
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .chart{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
@@ -393,7 +389,7 @@ button,a,.li,.sess,.chip,.cyc{touch-action:manipulation}
 @keyframes glow{from{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 45%,transparent)}}
 ::placeholder{color:var(--muted);opacity:.75}
 .empty::before{content:"";display:block;width:36px;height:36px;margin-bottom:8px;opacity:.5;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23B9B29B' stroke-width='4' stroke-dasharray='7 6'/%3E%3Cpath d='M32 32 L68 68 M68 32 L32 68' stroke='%23E07A2F' stroke-width='12'/%3E%3C/svg%3E")}
-.hrow .empty::before,.empty[style*="padding:0"]::before{display:none}
+.hrow .empty::before,.empty.p0::before{display:none}
 /* while typing, the number pad needs the room: hide the tab bar and floating buttons */
 body.typing .tabbar,body.typing .complete-bar{display:none}
 body.typing #restBar{bottom:calc(8px + var(--safe-b))}
@@ -419,7 +415,7 @@ body.typing #restBar{bottom:calc(8px + var(--safe-b))}
 .timer-btn svg{width:18px;height:18px;flex:0 0 auto;color:var(--accent)}
 .timer-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-timers{display:grid;gap:8px;margin-bottom:10px}
-#btBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + var(--safe-t));z-index:30;display:flex;align-items:center;gap:8px;width:min(720px,calc(100% - 20px));min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #353F31;background:#1E241C;color:#F2EFE6;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:left}
+#btBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + var(--safe-t));z-index:30;display:flex;align-items:center;gap:8px;width:min(720px,calc(100% - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));min-height:44px;padding:4px 4px 4px 0;border-radius:12px;border:1px solid #353F31;background:#1E241C;color:#F2EFE6;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:left}
 #btBar .bt-lbl{flex:1;min-width:0;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #btBar .bt-state{font-size:12px;color:#D9CBA3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
 #btBar b{font:700 24px/1 var(--f-d);font-variant-numeric:tabular-nums}
@@ -437,7 +433,7 @@ body.timing main{padding-top:64px}
 .bt-btns .btn.primary{min-height:56px;font-size:18px}
 .bt-laps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
 .bt-laps li{display:flex;justify-content:space-between;gap:10px}
-.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .seg4 button{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-weight:700;font-size:12px}
 .seg4 button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 
@@ -454,3 +450,214 @@ body.timing main{padding-top:64px}
 .timer-btn{min-width:0;flex:0 1 auto}
 .timer-btn span{min-width:0}
 .blk-timer .muted{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+
+/* ---------- first-run guide ---------- */
+.ob{display:grid;gap:14px;max-width:640px;margin:0 auto;min-height:calc(100dvh - 190px);grid-template-rows:auto 1fr auto}
+.ob-top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+.ob-dots{display:flex;gap:6px;flex:1}
+.ob-dot{height:4px;flex:1;border-radius:2px;background:var(--line)}
+.ob-dot[data-on="true"]{background:var(--accent)}
+.ob-skip{background:none;border:1px solid var(--line);color:var(--fg);font-weight:600;border-radius:999px;padding:6px 14px;min-height:36px}
+.ob-body{display:grid;gap:14px;align-content:start}
+.ob-body>p{margin:0}
+.ob-body h2{font-size:26px;text-transform:uppercase}
+.ob-hero{padding:18px 0 4px}
+.ob-hero h1{font-size:38px;text-transform:uppercase;margin-top:8px}
+.ob-hero h1 span{color:var(--accent);font-size:24px}
+.ob-small{font-size:13px}
+.ob-tight p{margin:0}
+.ob-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.ob-list.ticks{list-style:none;padding:0}
+.ob-list.ticks li{padding-left:28px;position:relative}
+.ob-list.ticks li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--ok);color:var(--ok-fg);font:700 12px/20px var(--f-b);text-align:center}
+.ob-two{display:grid;gap:12px}
+@media (min-width:600px){.ob-two{grid-template-columns:1fr 1fr}}
+.ob-path{border-left:6px solid var(--c)}
+.ob-path h3{font-size:20px;text-transform:uppercase;margin:4px 0 6px}
+.ob-path p{margin:0 0 6px}
+.ob-days{display:grid;gap:6px}
+.ob-days>div{padding:8px 10px;background:var(--raised);border-radius:8px;font-size:14px}
+.ob-days b{display:inline-block;min-width:44px;color:var(--accent)}
+.ob-line{display:grid;gap:6px;position:relative;padding-left:18px}
+.ob-line::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ob-cyc{position:relative;display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px}
+.ob-cyc::before{content:"";position:absolute;left:-19px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--c)}
+.ob-cyc b{font:700 16px/1.1 var(--f-d);text-transform:uppercase;letter-spacing:.03em}
+.ob-cyc span{font-size:13px;color:var(--muted);text-align:right}
+.ob-cyc i{font-style:normal;color:var(--accent);white-space:nowrap}
+.ob-cal{display:grid;gap:8px}
+.ob-calrow{display:grid;gap:8px;padding:12px}
+.ob-when{font:700 16px/1.1 var(--f-d);text-transform:uppercase;letter-spacing:.03em}
+.ob-calrow .ob-days>div{padding:6px 10px;font-size:13px}
+.ob-age{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.ob-age b{font:700 26px/40px var(--f-d);color:var(--fg)}
+.ob-pick{border-left:6px solid var(--c)}
+.ob-pick .t b .pill{display:inline-flex;margin-left:6px;background:var(--accent);color:var(--accent-fg);vertical-align:2px}
+.ob-nav{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:calc(64px + var(--safe-b));padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.ob-nav .btn:first-child:empty{display:none}
+#obStats summary{cursor:pointer}
+body:has(.ob) .tabbar{display:none}
+body:has(.ob) main{padding-bottom:var(--safe-b)}
+.ob-nav{bottom:var(--safe-b)}
+.linkbtn{background:none;border:none;padding:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px}
+.ob-minor{margin:18px 0 0;text-align:center}
+
+/* ---------- v1.6.0: size follows importance ----------
+   Tier 1 (workout actions) keeps the big targets. Tier 2 (nudges, shortcuts) is compact. Tier 3 (book, backup, share) is small. */
+.tcol{color:var(--c)}
+.cyc{border-left-color:var(--c)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qlink{display:grid;gap:0;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:var(--surface);color:var(--fg);text-decoration:none;min-height:44px;font-size:13px;line-height:1.3}
+.qlink b{font-weight:700;font-size:14px}
+.qlink span{color:var(--muted)}
+.nudges{display:grid;gap:8px;margin-bottom:12px}
+.nudge{display:flex;gap:6px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 4px 10px 12px}
+.nudge .t{flex:1;min-width:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.nudge .t b{color:var(--fg);font-size:15px}
+.nudge .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.nudge .x,.banner .x{background:none;border:none;color:var(--muted);min-width:44px;min-height:44px;font-size:15px;cursor:pointer}
+.sec-h.minor{margin:26px 0 8px}
+.sec-h.minor h2{font-size:15px;letter-spacing:.06em;color:var(--muted)}
+.booklinks{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.booklinks .btn{width:auto;flex:1 1 150px}
+.fine{font-size:12px;color:var(--muted);margin:8px 0 0}
+.fine .linkbtn{font-size:12px}
+.linkbtn{min-height:32px}
+.minor-bar{display:flex;align-items:center;gap:10px;margin-top:18px;padding:8px 8px 8px 12px;border:1px dashed var(--line);border-radius:8px;font-size:12px;color:var(--muted)}
+.minor-bar span{flex:1;min-width:0}
+.minor-bar b{color:var(--fg)}
+.minor-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.minor-links .linkbtn{font-size:13px}
+.mlist{margin-top:10px}
+.mlist.grouped{margin-top:18px}
+.mlist .li{min-height:60px}
+.mlist .li.accent{border-left:6px solid var(--c)}
+.mlist .when{display:block;margin-top:4px;font-size:12px;color:var(--fg);opacity:.8}
+.mico{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--raised);color:var(--accent);flex:none}
+.mico svg{width:20px;height:20px}
+.h-group{font-size:18px}
+.group-note{font-size:13px;margin:-4px 0 10px}
+/* header: Share with a friend is a small, quiet pill (tier 3) */
+.icon-btn{font-size:13px;padding:6px 11px;background:none;color:var(--muted)}
+.icon-btn svg{width:16px;height:16px}
+.m0{margin:0}
+/* timer bar: open area + play/pause + stop (each a 44 px target) */
+#btBar .bt-open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:none;color:inherit;text-align:left;padding:6px 6px 6px 14px;min-height:44px;cursor:pointer}
+#btBar .bt-ctl{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid #353F31;background:#262E23;color:#F2EFE6;cursor:pointer}
+#btBar .bt-ctl svg{width:20px;height:20px}
+#btBar .bt-ctl:disabled{opacity:.4}
+#btBar .bt-ctl .i-pause,#btBar .bt-ctl[data-run="true"] .i-play{display:none}
+#btBar .bt-ctl[data-run="true"] .i-pause{display:inline}
+#btBar .bt-ctl.stop[data-armed]{background:#E07A6A;border-color:#E07A6A;color:#1E241C}
+.mt10{margin-top:10px}
+.note{margin:0;font-size:13px}
+.tgl-row{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.tgl-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.tgl-row select{width:auto;display:inline-block;padding:4px 6px;margin-left:2px;font-size:16px}
+.crash{margin-top:14px;border-left:4px solid var(--bad)}
+.h-crash{font-size:24px;text-transform:uppercase}
+.crash-msg{white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto}
+html.framed body{display:none}
+
+/* ---------- v1.6.0 · pwa-fitness-ux pass ---------- */
+/* Numbers never shift sideways as they tick or change (timers, sets, weights, reps, PRs, totals).
+   !important because many rules set type with the font shorthand, which resets this. */
+*,*::before,*::after{font-variant-numeric:tabular-nums!important}
+/* Tier 1, used mid-workout: 48px targets with 8px between neighbours. */
+.btn{min-height:48px}
+.back{min-height:48px}
+.set input{min-height:48px}
+.set .chk{height:48px}
+.hold-btn{height:48px}
+#restBar button{min-height:48px}
+#btBar{min-height:48px}
+#btBar .bt-open{min-height:48px}
+#btBar .bt-ctl{width:48px;height:48px}
+.timer-btn{min-height:48px}
+.seg4 button{min-height:48px}
+.qlink{min-height:48px}
+.tgl-row{min-height:48px}
+.nudge .x,.banner .x{min-width:48px;min-height:48px}
+#updBanner{min-height:48px}
+.tabbar a{min-height:56px}
+/* Set check-off: a faint dashed tick until done, solid when done (not colour alone). */
+.set .chk:not(.on){color:color-mix(in srgb,var(--muted) 40%,transparent);border-style:dashed}
+/* A PR is labelled on the row, not just outlined in orange. */
+.set.pr .sn::after{content:"PR";display:block;margin-top:2px;font:800 10px/1 var(--f-b);letter-spacing:.04em;color:var(--accent)}
+/* Tiers 2-3, small and rarely used: they keep their small look, but the tap area grows to 48px invisibly. */
+.btn.small{min-height:40px}
+.linkbtn,.del,.wk-info,.ex-link,.chip,.logbtn,.ob-skip,.btn.small,.icon-btn,.pill.tgl{position:relative}
+.linkbtn::after,.del::after,.wk-info::after,.ex-link::after,.chip::after,.logbtn::after,.ob-skip::after,.btn.small::after,.icon-btn::after,.pill.tgl::after{
+  content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%)}
+.icon-btn{white-space:nowrap}
+.complete-bar .btn,.s-nav .btn{white-space:nowrap}
+
+/* ---------- tips tour (js/tour.js) ---------- */
+#coach{position:fixed;inset:0;z-index:90}
+.coach-ring{position:fixed;border-radius:12px;box-shadow:0 0 0 2px var(--accent),0 0 0 9999px rgba(10,13,9,.72);pointer-events:none}
+.coach-pop{position:fixed;display:grid;gap:6px;padding:14px 14px 10px;border-radius:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.coach-pop h2{font-size:20px}
+.coach-pop p{margin:0;line-height:1.45}
+.coach-n{font-size:12px;font-weight:600;color:var(--muted)}
+.coach-btns{display:flex;align-items:center;gap:8px;margin-top:6px}
+.coach-off{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.coach-ring,.coach-pop{transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}}
+
+/* ---------- utilities (replace inline style="" so the CSP can be style-src 'self') ----------
+   !important so each one wins exactly as the inline style it replaced did. Order matters: m0 before mt/mb. */
+.m0{margin:0!important}
+.mt4{margin-top:4px!important}.mt6{margin-top:6px!important}.mt8{margin-top:8px!important}.mt10{margin-top:10px!important}
+.mt12{margin-top:12px!important}.mt14{margin-top:14px!important}
+.mb6{margin-bottom:6px!important}.mb8{margin-bottom:8px!important}.mb10{margin-bottom:10px!important}
+.p0{padding:0!important}
+.fs12{font-size:12px!important}.fs13{font-size:13px!important}.fs14{font-size:14px!important}
+.grow{flex:1!important}.minw0{min-width:0!important}.wauto{width:auto!important}
+.wrap6{flex-wrap:wrap!important;gap:6px!important}.items-end{align-items:flex-end!important}
+.c-bad{color:var(--bad)!important}.bg-ok{background:var(--ok)!important;color:var(--ok-fg)!important}
+.nodeco{text-decoration:none!important}.cinherit{color:inherit!important}
+.bl-accent{border-left:6px solid var(--accent)!important}
+
+/* ---------- computers, displays and TVs ---------- */
+/* Pointer devices get hover feedback; touch never sees it. */
+@media (hover:hover) and (pointer:fine){
+  .li:hover,.qlink:hover,.stat:hover,.cyc:hover,.sess:hover,.hrow:hover,.day-row:hover{border-color:var(--accent)}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .tabbar a:hover{color:var(--fg)}
+  .linkbtn:hover,.back:hover{color:var(--fg)}
+}
+/* Tablets and up: sheets open as centred dialogs instead of sliding up from the bottom edge. */
+@media (min-width:700px){
+  dialog#sheet{margin:auto;max-width:600px;border-radius:16px}
+  #sheetBody{padding-bottom:20px;max-height:85dvh}
+  .md,.obj,.cyc-head + p{max-width:75ch}   /* comfortable line length for reading */
+}
+/* Computers: the tab bar becomes a side menu, and the content centres in the space beside it. */
+@media (min-width:1024px){
+  :root{--rail:216px}
+  body{padding-left:var(--rail)}
+  body:has(.ob){padding-left:0}
+  header.top{margin-left:calc(-1 * var(--rail));padding-left:24px;padding-right:24px}
+  body:has(.ob) header.top{margin-left:0}
+  .tabbar{top:0;right:auto;bottom:0;width:var(--rail);display:flex;flex-direction:column;gap:4px;padding:76px 12px 16px;border-top:none;border-right:1px solid var(--line);z-index:19}
+  .tabbar a{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:10px;font-size:15px;letter-spacing:0}
+  .tabbar a[aria-current="page"]{background:var(--raised)}
+  .tabbar svg{width:22px;height:22px}
+  main{padding:24px 32px 48px}
+  body.resting main{padding-bottom:140px}
+  .complete-bar,.ob-nav{bottom:0}
+  body.resting .complete-bar{bottom:96px}
+  #restBar{left:var(--rail);bottom:12px}
+  #btBar,#updBanner{left:calc(50% + var(--rail) / 2)}
+  #btBar{width:min(720px,calc(100% - var(--rail) - 40px))}
+  #toast{left:calc(50% + var(--rail) / 2);bottom:32px}
+  body:has(.ob) #toast{left:50%}
+}
+/* Large displays and TVs: scale the whole app up so it reads from across a room, with bolder focus rings for remotes and keyboards. */
+@media (min-width:1600px){
+  html{zoom:1.15}
+  :focus-visible{outline-width:3px;outline-offset:3px}
+}
+@media (min-width:2200px){html{zoom:1.5}}
+@media (min-width:3000px){html{zoom:2}}
+.scale-probe{position:fixed;left:100px;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none}

@@ -4,7 +4,7 @@
 /* ======================= RESULTS (tests, goals, PRs) ======================= */
 function viewTests() {
   const br = S.settings.bracket, b = bw();
-  let h = backupBanner() + `<div class="sec-h" style="margin-top:4px"><h2>Your Numbers</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
+  let h = `<div class="sec-h mt4"><h2>Your Numbers</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
   <div class="stat-grid">${Object.entries(TESTS).map(([k, t]) => {
     const l = latest(k); let s = '';
     if (t.tgt) { const tg = b ? r5(b * t.tgt[br]) : null; s = tg ? `Target ${fmtLoad(tg)} (${t.tgt[br]}× BW)` : `Target ${t.tgt[br]}× bodyweight`; if (l && tg && +l.value >= tg) s = '✓ ' + s; }
@@ -16,14 +16,15 @@ function viewTests() {
   h += `<div class="sec-h"><h2>Training Paces</h2></div><div class="card">${p || cp || rp ? `<ul class="lines">
     ${p ? `<li><b>Current pace:</b> ${mmss(p.cur)}/mi</li><li><b>1-mile pace:</b> ${mmss(p.mile)}/mi</li><li><b>800m pace:</b> ${mmss(p.m800)}/mi · 800 in ${mmss(p.m800 / 2)} · 400 in ${mmss(p.m800 / 4)}</li><li><b>Threshold:</b> ${mmss(p.thrLo)}–${mmss(p.thrHi)}/mi</li>` : ''}
     ${cp ? `<li><b>Combine pace:</b> ${mmss(cp)} per 800m · 800s ${mmss(cp - 5)} · 400s ${mmss(cp / 2 - 5)}</li>` : ''}
-    ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty" style="padding:0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</div>`;
-  h += `<div class="sec-h"><h2>Strength Ladder Goals</h2></div><form class="card stack" id="gForm"><p class="muted" style="margin:0;font-size:13px">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
+    ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</div>`;
+  h += `<div class="sec-h"><h2>Strength Ladder Goals</h2></div><form class="card stack" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
     <div class="grid3">${['squat', 'hex', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', hex: 'Hex Bar', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form>`;
   const prs = prTable();
   h += `<div class="sec-h"><h2>Lift PRs</h2><button class="btn small" id="logLift">+ Log a lift</button></div><div class="list">${prs.map(x => `<button class="li" data-prog="${esc(x.name)}"><div class="t"><b>${esc(x.name)}</b><span>${[x.w ? `Heaviest ${fmtW(x.w)} × ${x.wr || '?'}` : '', x.e ? `est. 1RM ${Math.round(+showW(x.e))}` : '', x.r ? `most reps ${x.r}` : '', `${x.n} sets`].filter(Boolean).join(' · ')}</span></div><span class="chev">›</span></button>`).join('') || '<p class="empty">Log sets inside a session (tap Log under any exercise) and your PRs and progress charts build here.</p>'}</div>`;
   const hist = [...S.tests].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
   h += `<div class="sec-h"><h2>Test History</h2></div><div class="list">${hist.map(t => `<div class="hrow"><div class="t"><b>${esc(TESTS[t.type].label)}: ${fmtVal(t.type, t.value)}</b><span>${fmtDate(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</span></div><button class="del" data-delt="${esc(t.id)}">Delete</button></div>`).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>`;
   h += `<div class="sec-h"><h2>Combine History</h2></div><div class="list">${[...S.combine].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(c => `<div class="hrow"><div class="t"><b>${c.tot} / 36</b><span>${fmtDate(c.date)} · ${c.br === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`).join('') || '<p class="empty">Score a Combine on the Combine tab.</p>'}</div>`;
+  h += backupBanner();
   return h;
 }
 function testForm(type) {
@@ -31,8 +32,8 @@ function testForm(type) {
   sheet(`<div class="sheet-h"><h2>Log a Test</h2><button class="btn small" data-close>Close</button></div>
   <form class="stack" id="tForm" autocomplete="off"><label class="f">Test<select id="tType">${opts}</select></label>
   <div class="grid2"><label class="f">Date<input type="date" id="tDate" value="${today()}"></label><label class="f"><span id="tLbl">Result</span><input id="tVal" inputmode="decimal"></label></div>
-  <label class="f" id="tSet3Wrap" hidden><span><input type="checkbox" id="tSet3" style="width:auto"> I did a hard set of 3, estimate my 1RM</span></label>
-  <p class="muted" id="tHelp" style="font-size:13px;margin:0"></p>
+  <label class="f" id="tSet3Wrap" hidden><span><input type="checkbox" id="tSet3" class="wauto"> I did a hard set of 3, estimate my 1RM</span></label>
+  <p class="muted fs13 m0" id="tHelp"></p>
   <label class="f">Note (optional)<input id="tNote" placeholder="Treadmill, 1% incline"></label>
   <button class="btn primary wide">Save</button></form>`);
   const upd = () => {

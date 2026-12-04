@@ -41,12 +41,12 @@ function viewCombine() {
   const f = S.cbDraft;
   const ev = (k, n, title, inputs, foot) => `<div class="ev"><div class="ev-h"><span class="eyebrow">${n}</span><b>${title}</b><span class="pts" id="pt-${k}">–</span></div><div class="grid2">${inputs}</div><div class="ev-f">${foot}</div></div>`;
   const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="${num ? 'numeric' : 'text'}" placeholder="${ph}" value="${esc(f[id])}"></label>`;
-  let h = `<div class="sec-h" style="margin-top:4px"><h2>Phantoms Combine</h2><span class="muted" style="font-size:12px">6 events · 36 points · 45:00</span></div>
-  <div class="clock"><div class="row" style="align-items:flex-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
-    <div style="flex:1;min-width:0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
+  let h = `<div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
+  <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
+    <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
     <div class="clock-bar"><span id="clkBar"></span></div><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
-  <div class="seg" style="margin-top:12px" role="group" aria-label="Bracket"><button data-br="M" aria-pressed="${br === 'M'}">Male</button><button data-br="F" aria-pressed="${br === 'F'}">Female</button></div>
-  <p class="muted" style="font-size:13px;margin:8px 0">Loads: hex bar ${L.dl} · kettlebells 2 × ${L.kb} · sandbag ${L.bag}</p>
+  <div class="seg mt12" role="group" aria-label="Bracket"><button data-br="M" aria-pressed="${br === 'M'}">Male</button><button data-br="F" aria-pressed="${br === 'F'}">Female</button></div>
+  <p class="muted fs13 m0 mt8 mb8">Loads: hex bar ${L.dl} · kettlebells 2 × ${L.kb} · sandbag ${L.bag}</p>
   <div class="stack" id="cbForm">
     <label class="f">Date<input type="date" data-cb="date" value="${esc(f.date)}"></label>
     ${ev('run', 'Blocks 1 + 7', '800m runs', inp('r1', 'Run 1 (m:ss)', '3:20') + inp('r2', 'Run 2 (m:ss)', '3:30'), 'Both times are added and scored as one event.')}
@@ -59,10 +59,10 @@ function viewCombine() {
   <div class="total"><div><div class="eyebrow">Total</div><div class="total-n"><span id="cbTotal">0</span><small> / 36</small></div></div><div class="row"><button class="btn" id="cbClear">Clear</button><button class="btn primary" id="cbSave">Save result</button></div></div>
   <div class="sec-h"><h2>Scoring Table · ${br === 'F' ? 'Female' : 'Male'}</h2></div>
   <div class="tbl"><table><thead><tr><th>Event</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody>${Object.keys(CB.TYPES).map(k => `<tr><td><b>${{ run: '800m runs', dl: 'Hex bar DL', carry: 'Carry medley', pp: 'DKB push press', gu: 'Sandbag get-ups', pu: 'Pull-ups' }[k]}</b></td>${CB.BANDS[br][k].map(v => `<td>${CB.TYPES[k] === 'time' ? '&lt;' + mmss(v) : v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="muted" style="font-size:12px">Below the 1-point line scores 0. Times are "under". Every band except male pull-ups is a first estimate.</p>
+  <p class="muted fs12">Below the 1-point line scores 0. Times are "under". Every band except male pull-ups is a first estimate.</p>
   <div class="sec-h"><h2>Timeline</h2></div><div class="tbl"><table id="cbTimeline"><thead><tr><th>Opens</th><th>Closes</th><th>Block</th><th>Event</th></tr></thead><tbody>${CB.BLOCKS.map((b, i) => `<tr data-b="${i}"><td>${mmss(b.at)}</td><td>${mmss(b.at + b.len)}</td><td>${b.name}</td><td>${esc(b.ev)}</td></tr>`).join('')}</tbody></table></div>
   <div class="sec-h"><h2>Rules</h2></div><div class="card">${md(TY.combine.rules)}</div>
-  <details class="card" style="margin-top:10px"><summary><b>Event standards</b></summary>${md(TY.combine.standards)}</details>`;
+  <details class="card mt10"><summary><b>Event standards</b></summary>${md(TY.combine.standards)}</details>`;
   return h;
 }
 function cbUpdate() {

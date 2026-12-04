@@ -3,6 +3,93 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.6.0 (2026-12-04): Guided Start, Tips Tour, and Every Screen Size
+
+New files: `js/onboard.js`, `js/tour.js`, `.nojekyll`. Removed: `fonts/` (the app now uses the phone's built-in fonts). Changed: `index.html`, `styles.css`, `sw.js`, `manifest.json`, `README.md` and most of `js/`.
+Saved data moves to schema 3. The change only adds fields, and older saves and backups upgrade automatically. The IndexedDB database version is unchanged (1).
+
+**Getting started**
+- **A first-run walkthrough** (8 short screens, swipe or tap Next) explains how the program is meant to be followed:
+  - when to do the assessments,
+  - On-Ramp versus starting the full program,
+  - why Entry Week comes first and Transition Weeks follow each cycle,
+  - what Gut Checks, Hotel WODs and extra WODs are for.
+  Anyone can skip all of it and start wherever they like.
+- **Profile, with no account or password.** Set a preferred name or username, first, middle and last name, birthday and gender in the walkthrough or under More → Your profile. Known stats (bodyweight, waist, a few test numbers) can be entered there too. Everything stays on the phone.
+- **More → How the program works** reopens the guide at any time.
+- **A tips tour:** the first time each main screen opens (Train, Session, Fuel, Results, More), 3–4 short tips point at the real controls. Turn tips off, or show them all again, in Settings.
+- **A full Phantoms Combine walkthrough** (12 tips) the first time the Combine tab opens:
+  - what the test is, and why and when to take it (it opens the program, closes every cycle, and closes the program),
+  - the Male/Female bracket and how the 45-minute clock works,
+  - each event in order: when its block opens, what to do, what to type in, and how it scores (6 points down to 1, using your bracket's real numbers and units),
+  - saving the score to Results → Combine History, and where the timeline, rules and event standards are.
+  A long tip that would cover its target scrolls the target to the top first.
+
+**Prompts and reminders (in-app, no server, no push)**
+- **No assessment logged yet?** Train shows a prompt with "Entry Week tests" and "Log a result". It can be dismissed for good.
+- **Fuel reminder** after a chosen time of day when nothing is logged today, and a **weigh-in reminder** every 1, 3, 7 or 14 days. Both can be turned off in Settings → Reminders.
+- **Backup reminder** also appears after 100 new entries since the last backup. It is now a small row at the bottom of Train and Results, not a big banner at the top.
+
+**Clearer layout**
+- **More is grouped like a phone's Settings app:**
+  - Additional Workouts: Hotel WODs for travel, the WOD Library and Gut Checks for going above and beyond, each with a "when to use it" line.
+  - Learn the Movements.
+  - Program Info: how the program works, tests, nutrition and a glossary.
+  - Settings & Backup.
+- **Train has two shortcuts:** "Traveling? Hotel WODs" and "Want extra work? WODs & Gut Checks".
+- **Size shows importance.** Mid-workout controls stay big. Rarely used things are small: book downloads, the Kindle help link, backup, the sample data and the share links. "How to open the EPUB on Kindle or Apple Books" is now a small link under the download buttons.
+- **Share with a friend:** the header button says so, with a new icon. The sheet is titled "Share with a Friend".
+- **The stopwatch banner** at the top has its own play/pause and stop buttons. Stop needs a second tap within 3 seconds.
+
+**Gym ergonomics and accessibility (pwa-fitness-ux pass)**
+- **Bigger, easier taps.**
+  - Workout controls (set boxes, check-offs, the rest timer, the stopwatch bar, main buttons) are now at least 48 px, with 8 px between neighbours.
+  - Small links keep their small look but get a 48 px tap area.
+- **Easier to read and check.**
+  - Numbers never shift sideways as they tick (timers, sets, weights, PRs, totals).
+  - A set not done yet shows a faint dashed tick, and a done set a solid tick. PR rows are labelled "PR", so nothing relies on colour alone.
+  - The light theme's orange and green now pass WCAG AA contrast on every background.
+- **iPhone and Android fixes.**
+  - All fields use 16 px text, so iPhones don't zoom in.
+  - Scrolling inside a sheet no longer moves the page behind it.
+  - The tab bar, rest bar and stopwatch bar stay clear of the notch in landscape.
+  - The `100vh` fallbacks are removed (`100dvh` only).
+
+**Computers, displays and TVs**
+- **From 1024 px wide**, the tab bar becomes a side menu and the content centres beside it.
+- **From 700 px wide**, sheets open as centred dialogs. Long text is limited to a comfortable line length, and mice get hover feedback.
+- **From 1600 px wide**, the whole app scales up (1.15×, then 1.5× from 2200 px and 2× from 3000 px) so it reads from across a room, with bolder focus rings for remotes and keyboards.
+
+**Security and reliability**
+- **Strict styles policy:** the Content-Security-Policy is now `style-src 'self'`, with no `unsafe-inline`. All 90 inline `style=""` attributes are gone. Colours, bar widths and grid columns come from `data-c`/`data-pct`/`data-cols` attributes, applied by `paint()` (which only accepts safe values) and every render and sheet.
+- **No blank screens.**
+  - A screen that fails to render shows a recovery card: Go to Train, Export backup, Reset app files, and details.
+  - Unknown or hostile links go to Train.
+  - Uncaught errors flush data to storage first.
+- **Two tabs or windows** of the app now pick up each other's saves instead of overwriting them (BroadcastChannel and storage events).
+- **Settings → About** shows whether the browser has granted persistent storage, and how much is used. The app asks for persistent storage after the first real entry or an import.
+- **Reset app files** only clears this app's caches and service worker, never other apps on the same domain.
+- **The service worker** only answers from its own caches.
+- **Other fixes:**
+  - the web app manifest gets an `id`,
+  - the apple-touch-icon declares its size,
+  - `.nojekyll` makes GitHub Pages serve the files as-is,
+  - the app breaks out of any page that tries to frame it.
+
+**Other fixes found in testing**
+- More's tips no longer count as seen when the app opens straight onto a More sub-page.
+- A tip with nothing to point at is tried again next time, instead of being marked seen.
+- The Settings storage line no longer raises an error when you leave the screen before it loads.
+
+**Testing.**
+- **Unit tests:** 80 pass. They include 5 new backup-parity and upgrade tests and 20 CSP guard tests.
+- **Fuzz suite** (fast-check): 39 files and 54 properties pass. It is now capped by default at 6 worker processes and 2 GB of memory each, at 10% scale, about 5 minutes. `FUZZ_SCALE=1` runs the deep version within the same caps.
+- **Browser chaos suite** (`fmf-tests/tests/e2e-chaos/chaos.cjs`, Playwright): 1,020 seeded random chains with 0 failures, on 6 screen sizes from iPhone SE to a 3840 px TV. It checks for:
+- errors and CSP violations,
+- script injection and broken text,
+- invalid saved data, and data lost on reload,
+- failures on an offline relaunch or with storage full.
+
 ## v1.5.3 (2026-12-04): Fuzz-Tested Hardening
 
 Changed files: `js/core.js`, `js/clock.js`, `js/timer.js`, `js/session.js`, `js/progress.js`, `js/fuel.js`, `js/results.js`, `js/routines.js`, `js/settings.js`, `sw.js`.

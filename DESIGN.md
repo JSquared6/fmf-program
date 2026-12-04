@@ -1,0 +1,59 @@
+# FMF Program: Design Rules
+
+For anyone changing how the app looks or reads.
+
+## 1. Size shows importance
+
+| Tier | What | Size |
+|---|---|---|
+| 1. Mid-workout | Set boxes, check-offs, rest timer, stopwatch bar, Open session, Next | At least **48 px** tall, **8 px** between neighbours. Never shrink these. |
+| 2. Helpful | Nudges, Train shortcuts, Log buttons, chips, toggles | Compact (36–44 px look); **48 px tap area** via the invisible `::after` hit box in `styles.css`. |
+| 3. Rarely used | Book downloads, Kindle help, backup reminder, sample data, share links, "Turn off tips" | Small buttons or text links, placed low on the page; same 48 px tap area. |
+
+## 2. Colour
+
+Tokens live at the top of `styles.css` (dark default, plus light). Keep the palette: dark green-black, warm cream, clay orange (`--accent`), khaki, sage green (`--ok`).
+
+- Text must pass WCAG AA (4.5:1) on `--bg`, `--surface` and `--raised` in both themes. The light theme's accent is `#9E4C12` for that reason.
+- Never show "done" or "PR" with colour alone. Add a tick, a label or a shape.
+- Cycle colours come from the book (`COLORS` in `js/model.js`), set with `data-c="…"`.
+
+## 3. Type
+
+- The phone's built-in fonts only (`system-ui`). No font files, and nothing from the internet.
+- Headings and labels: condensed, bold, all caps (`--f-d`). Body: `--f-b`.
+- Inputs and selects are at least **16 px**, so iPhones don't zoom in.
+- All numbers use tabular figures (a global rule), so timers and weights don't jiggle.
+
+## 4. Screen sizes
+
+| Width | Layout |
+|---|---|
+| under 700 px | Phone: bottom tab bar, sheets slide up from the bottom |
+| 700 px and up | Sessions and lists use two columns; sheets open centred; text is limited to about 75 characters per line |
+| 1024 px and up | The tab bar becomes a left side menu; content centres beside it |
+| 1600 / 2200 / 3000 px and up | The whole app scales up 1.15× / 1.5× / 2× for big displays and TVs, with bolder focus rings |
+
+- Fixed bars use `env(safe-area-inset-*)`. Use `100dvh`, never `100vh`.
+- Any JS that measures positions while the page is scaled must divide by `cssScale()` (`js/core.js`).
+
+## 5. No inline styles
+
+The Content-Security-Policy is `style-src 'self'`, so browsers ignore inline `style="…"` attributes and `<style>` blocks.
+
+- Use a class. Small utilities (`.m0`, `.mt10`, `.fs13`, …) sit at the end of `styles.css`.
+- For values computed in JS, use `data-c` (a colour), `data-pct` (a bar width) or `data-cols` (grid columns). `paint()` applies them safely, on render and whenever HTML is inserted.
+- Setting `element.style.x = …` from JS is allowed.
+- `fmf-tests/tests/7-csp-static.test.js` fails if an inline style comes back.
+
+## 6. Words
+
+- Plain language for someone who hasn't read the book: say what, when, how and why.
+- Buttons say exactly what happens ("Save weigh-in", not "Submit").
+- Errors say what went wrong and what to do.
+
+## 7. Releases
+
+- UI work never changes the IndexedDB version (`open('fmf-program', 1)`) or `SCHEMA_VERSION`.
+- A release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, once.
+- A new or renamed file goes into the `ASSETS` list in `sw.js`.

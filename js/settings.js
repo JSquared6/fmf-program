@@ -32,7 +32,7 @@ AFTER.settings = () => {
   const cs = $('#clrSample'); if (cs) cs.addEventListener('click', () => confirmTap(cs, 'Tap again to remove the sample', clearSample));
   $('#setBr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = b.dataset.v; save(); render(); });
   $('#setTheme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.theme = b.dataset.v; applyTheme(); save(); render(); });
-  $('#setMaint').addEventListener('input', e => { S.settings.maint = e.target.value.trim(); save(); });
+  $('#setMaint').addEventListener('input', e => { S.settings.maint = numText(e.target.value, 'cal', n => Math.round(n)); save(); });
   $('#exp').addEventListener('click', exportData);
   $('#imp').addEventListener('click', () => $('#impFile').click());
   $('#impFile').addEventListener('change', importData);
@@ -68,7 +68,7 @@ function importData(e) {
       if (!d || typeof d !== 'object' || Array.isArray(d) || !('done' in d) || !('tests' in d)) throw 0;
     } catch (err) { return toast("That file isn't an FMF backup"); }
     // A newer app may have saved data this version doesn't know about. Importing would quietly drop it.
-    if (Math.max(+d.schemaVersion || 0, +j.schemaVersion || 0) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
+    if (Math.max(schemaOf(d.schemaVersion), schemaOf(j.schemaVersion)) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
     try { next = hydrate(d); } catch (err) { return toast("That file isn't an FMF backup"); }
     flush();
     const prev = S, kept = await DB.keep('preimport', prev);

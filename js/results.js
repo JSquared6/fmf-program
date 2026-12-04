@@ -49,11 +49,12 @@ function testForm(type) {
     else if (t.unit === 'in') { const m = raw.match(/^(\d+)\s*[-' ]\s*(\d+)/); v = isKg() ? parseFloat(raw) / 2.54 : (m ? +m[1] * 12 + +m[2] : parseFloat(raw)); }
     else if (t.unit === 'lb') v = +fromW(parseFloat(raw));
     else v = parseFloat(raw);
-    const lim = { lb: [1, 2000], time: [1, 4 * 3600], in: [12, 180], reps: [0, 2000] }[t.unit] || [0, 2000];
-    if (v == null || isNaN(v) || v < lim[0] || v > lim[1] || (v <= 0 && t.unit !== 'reps')) return toast('Check the result');
+    v = testValue(t.unit, v);   // same limits and rounding as a restored backup
+    if (v == null) return toast('Check the result');
     let note = $('#tNote').value.trim();
-    if (t.kind === 'lift' && $('#tSet3').checked) { note = `Estimated from a set of 3 at ${fmtW(v)}${note ? ' · ' + note : ''}`; v = r5(v / 0.93); }
-    S.tests.push({ id: uid(), ts: Date.now(), type, date: $('#tDate').value || today(), value: v, note }); save(); closeSheet(); render();
+    if (t.kind === 'lift' && $('#tSet3').checked) { const est = r5(v / 0.93); if (testValue(t.unit, est) == null) return toast('Check the result'); note = `Estimated from a set of 3 at ${fmtW(v)}${note ? ' · ' + note : ''}`; v = est; }
+    const date = formDay($('#tDate').value); if (!date) return toast('Check the date');
+    S.tests.push({ id: uid(), ts: Date.now(), type, date, value: v, note }); save(); closeSheet(); render();
     toast(`${t.label}: ${fmtVal(type, v)} saved`);
   });
 }
@@ -70,8 +71,10 @@ function liftForm() {
     const sets = $$('#xSets .set').map(r => ({ w: r.querySelector('[data-f=w]').value.trim(), r: r.querySelector('[data-f=r]').value.trim() })).filter(x => x.w || x.r).map(x => ({ w: fromW(x.w), r: x.r }));
     if (sets.some(x => (x.w !== '' && !inRange(+x.w, 'weight')) || (x.r && !inRange(+x.r, 'reps')))) return toast('Check the weights and reps');
     if (!sets.length) return toast('Enter at least one set');
+    sets.forEach(x => { if (x.r) x.r = String(Math.round(+x.r) || 0); });   // reps are whole numbers
     const best = Math.max(...sets.map(x => +x.w || 0)); const prevBest = Math.max(0, ...allSets().filter(s => s.name === name).map(s => s.w));
-    S.extra.push({ id: uid(), name, date: $('#xDate').value || today(), sets }); save(); closeSheet(); render();
+    const date = formDay($('#xDate').value); if (!date) return toast('Check the date');
+    S.extra.push({ id: uid(), name, date, sets }); save(); closeSheet(); render();
     toast(best > prevBest && prevBest ? `New PR: ${name} ${fmtW(best)}` : 'Lift saved');
   });
 }

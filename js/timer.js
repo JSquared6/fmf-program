@@ -6,9 +6,11 @@ const Rest = {
   // "2 min", "90 s", "60–90 s", "2–3 min", "about 60–90 s", "1:30" → seconds (first number of a range)
   parse(txt) {
     const s = String(txt || '').toLowerCase();
-    let m = s.match(/(\d+):(\d{2})/); if (m) return +m[1] * 60 + +m[2];
+    // anything over 4 hours isn't a rest (a typo like "60000 s" in a custom workout): no timer rather than a broken one
+    const cap = n => (isFinite(n) && n >= 0 && n <= 4 * 3600) ? n : null;
+    let m = s.match(/(\d+):(\d{2})/); if (m) return cap(+m[1] * 60 + +m[2]);
     m = s.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*\d+(?:\.\d+)?\s*)?(min|s\b|sec)/); if (!m) return null;
-    return Math.round(m[2] === 'min' ? +m[1] * 60 : +m[1]);
+    return cap(Math.round(m[2] === 'min' ? +m[1] * 60 : +m[1]));
   },
   start(sec, label) {
     if (!sec || sec < 5) return;

@@ -115,7 +115,7 @@ function viewMyRun(rid) {
 // A blank load box on your own workout means "no note", not "bodyweight".
 // Only moves the library tags as bodyweight-only skip the weight box.
 function customKindLoad(name) {
-  const i = TY.exmap[name], e = i != null && TY.exercises[i], eq = (e && e.eq) || [];
+  const i = exIndex(name), e = i != null && TY.exercises[i], eq = (e && e.eq) || [];
   return eq.length && eq.every(q => q === 'Bodyweight' || q === 'Pull-Up Bar') ? 'bodyweight' : 'your choice';
 }
 function runSummary(run) {

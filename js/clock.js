@@ -74,15 +74,32 @@ function blockTimer(b) {
 }
 
 /* ---------- the engine: a list of segments, timed from stored timestamps ---------- */
+// A timer setup, checked: a known mode, durations of 0 s to 24 h, 1–999 rounds (at most 20 sets, ~8,000 segments).
+// Text from a custom workout ("EMOM 999999999") or a damaged backup can't freeze the phone building segments.
+// Idempotent and keeps key order, so a saved timer reads back exactly as it was.
+const CFG_SECS = ['secs', 'cap', 'every', 'work', 'rest', 'between'], CFG_COUNT = ['rounds', 'sets', 'reps'];
+function cleanCfg(c) {
+  if (!c || typeof c !== 'object' || !['down', 'up', 'every', 'int', 'laps'].includes(c.mode)) return null;
+  const out = {}, num = v => typeof v === 'number' && isFinite(v);
+  for (const k of Object.keys(c)) {
+    const v = c[k];
+    if (k === 'mode') out.mode = v;
+    else if (k === 'label') { if (typeof v === 'string') out.label = v; }
+    else if (CFG_SECS.includes(k)) out[k] = v == null && k === 'cap' ? null : num(v) ? Math.min(86400, Math.max(0, Math.round(v))) : 0;
+    else if (CFG_COUNT.includes(k)) out[k] = num(v) ? Math.min(k === 'sets' ? 20 : 999, Math.max(1, Math.round(v))) : 1;
+  }
+  if (out.sets && (out.rounds || 1) * out.sets > 4000) out.sets = Math.max(1, Math.floor(4000 / (out.rounds || 1)));
+  return out;
+}
 function buildSegs(c) {
-  const s = [];
-  if (c.mode === 'down') s.push({ k: 'work', d: c.secs, n: 'Go' });
+  const s = []; c = cleanCfg(c); if (!c) return s;
+  if (c.mode === 'down') s.push({ k: 'work', d: c.secs || 0, n: 'Go' });
   else if (c.mode === 'up') s.push({ k: 'up', d: null, n: 'Go', cap: c.cap || null });
-  else if (c.mode === 'every') for (let i = 0; i < c.rounds; i++) s.push({ k: 'work', d: c.every, n: `Round ${i + 1} of ${c.rounds}` });
+  else if (c.mode === 'every') for (let i = 0; i < c.rounds; i++) s.push({ k: 'work', d: c.every || 0, n: `Round ${i + 1} of ${c.rounds}` });
   else if (c.mode === 'int') {
     const sets = c.sets || 1;
     for (let j = 0; j < sets; j++) {
-      for (let i = 0; i < c.rounds; i++) { s.push({ k: 'work', d: c.work, n: `${sets > 1 ? `Set ${j + 1} · ` : ''}Work ${i + 1} of ${c.rounds}` }); if (c.rest && (i < c.rounds - 1)) s.push({ k: 'rest', d: c.rest, n: 'Rest' }); }
+      for (let i = 0; i < c.rounds; i++) { s.push({ k: 'work', d: c.work || 0, n: `${sets > 1 ? `Set ${j + 1} · ` : ''}Work ${i + 1} of ${c.rounds}` }); if (c.rest && (i < c.rounds - 1)) s.push({ k: 'rest', d: c.rest, n: 'Rest' }); }
       if (j < sets - 1) s.push({ k: 'rest', d: c.between || 60, n: `Rest before set ${j + 2}` });
     }
   } else if (c.mode === 'laps') for (let i = 0; i < c.reps; i++) { s.push({ k: 'up', d: null, n: `Rep ${i + 1} of ${c.reps}` }); if (c.rest && i < c.reps - 1) s.push({ k: 'rest', d: c.rest, n: 'Rest' }); }
@@ -92,15 +109,17 @@ const Clock = {
   tick: null, lastBeep: '',
   // S.bt = { label, cfg, segs, i, segStart (ms) | null when paused, segAcc (ms before pause), startedAt, laps: [], done, hold }
   start(cfg, label, hold) {
-    S.bt = { label: label || cfg.label, cfg, segs: buildSegs(cfg), i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false, hold: hold || null };
+    cfg = cleanCfg(cfg); if (!cfg) return;
+    S.bt = { label: (typeof label === 'string' && label) || cfg.label || 'Timer', cfg, segs: buildSegs(cfg), i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false, hold: hold || null };
     save(); Clock.open();
   },
   running: () => !!(S.bt && S.bt.segStart),
-  segElapsed: () => S.bt ? (S.bt.segAcc + (S.bt.segStart ? Date.now() - S.bt.segStart : 0)) / 1000 : 0,
+  // never negative, even if the phone's clock is set back mid-timer
+  segElapsed: () => S.bt ? Math.max(0, S.bt.segAcc + (S.bt.segStart ? Date.now() - S.bt.segStart : 0)) / 1000 : 0,
   total() { if (!S.bt) return 0; let t = 0; for (let k = 0; k < S.bt.i; k++) t += S.bt.laps[k] != null ? S.bt.laps[k] : (S.bt.segs[k].d || 0); return t + Clock.segElapsed(); },
   play() {
     const b = S.bt; if (!b || b.done) return;
-    if (b.segStart) { b.segAcc += Date.now() - b.segStart; b.segStart = null; Awake.off(); }
+    if (b.segStart) { b.segAcc = Math.max(0, b.segAcc + Date.now() - b.segStart); b.segStart = null; Awake.off(); }   // clock set back: never negative
     else { b.segStart = Date.now(); if (!b.startedAt) b.startedAt = Date.now(); Awake.on(); beep(); }
     save(); Clock.ensure(); Clock.draw();
   },
@@ -129,7 +148,7 @@ const Clock = {
     const b = S.bt; beep(); setTimeout(beep, 350); Awake.off();
     toast(`${b.label}: done in ${mmss(Clock.total())}`);
     // a hold timer fills in the set it was started from
-    if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = S.logs[sid] || { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
+    if (b.hold) { const { sid, key, k } = b.hold; const o = S.logs[sid] = Object.prototype.hasOwnProperty.call(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() }; o._names = o._names || {}; o._names[key] = b.hold.name; const arr = o[key] = o[key] || []; for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; arr[k] = Object.assign({}, arr[k], { t: b.cfg.secs || b.cfg.work || Math.round(Clock.total()), ok: true, at: Date.now() }); save(); if (route.name === 's' || route.name === 'my') render(); }
     Clock.draw();
   },
   reset() { if (!S.bt) return; S.bt = Object.assign(S.bt, { i: 0, segStart: null, segAcc: 0, startedAt: null, laps: [], done: false }); save(); Awake.off(); Clock.draw(); },
@@ -226,7 +245,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-timer]'); if (!b) return;
   let d; try { d = JSON.parse(b.dataset.timer); } catch (x) { return; }
   if (S.bt && !S.bt.done && S.bt.startedAt) {
-    if (S.bt.label === (d.label || d.cfg.label) && JSON.stringify(S.bt.cfg) === JSON.stringify(d.cfg)) return Clock.open();
+    if (S.bt.label === (d.label || d.cfg.label) && JSON.stringify(S.bt.cfg) === JSON.stringify(cleanCfg(d.cfg))) return Clock.open();
     if (!b.dataset.armed) { b.dataset.armed = '1'; toast('A timer is running. Tap again to replace it.'); setTimeout(() => delete b.dataset.armed, 3000); return; }
   }
   Clock.start(d.cfg, d.label || d.cfg.label, d.hold);

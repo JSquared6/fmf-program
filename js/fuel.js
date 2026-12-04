@@ -18,7 +18,7 @@ function dayTotals(entries) {
   return t;
 }
 function viewFood(day) {
-  const d = day || today();
+  const d = isDay(day) ? day : today();
   const items = S.food.filter(f => f.date === d);
   const tot = dayTotals(items);
   const b = bw(); const pLo = b ? Math.round(b * 0.7) : null, pHi = b ? Math.round(b * 1.0) : null;
@@ -61,7 +61,7 @@ function viewFood(day) {
   return h;
 }
 AFTER.food = day => {
-  const v = $('#view'); const d = day || today();
+  const v = $('#view'); const d = isDay(day) ? day : today();
   $('#fDay').addEventListener('change', e => go('#food/' + e.target.value));
   $('#fAdd').addEventListener('submit', e => {
     e.preventDefault();
@@ -69,13 +69,14 @@ AFTER.food = day => {
     if (!Object.values(vals).some(Boolean)) return toast('Enter at least one number');
     if (vals.cal && !inRange(+vals.cal, 'cal')) return toast('Calories must be 0–20,000');
     if (['p', 'c', 'f'].some(k => vals[k] && !inRange(+vals[k], 'macro'))) return toast('Grams must be 0–2,000');
-    S.food.push({ id: uid(), date: d, ...Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v === '' ? null : +v])), label: $('#fL').value.trim() });
+    S.food.push({ id: uid(), date: d, ...Object.fromEntries(Object.entries(vals).map(([k, v]) => [k, v === '' ? null : roundFood(+v, k === 'cal' ? 'cal' : 'macro')])), label: $('#fL').value.trim() });
     save(); render(); toast('Added');
   });
   $('#bAdd').addEventListener('submit', e => { e.preventDefault(); const w = $('#bW').value.trim(), wa = $('#bWa').value.trim(); if (!w && !wa) return toast('Enter a weight or a waist');
     if (w && !inRange(+fromW(w), 'bw')) return toast(`Bodyweight must be ${showW(50)}–${showW(700)} ${U()}`);
     if (wa && !inRange(+fromLen(wa), 'waist')) return toast(`Waist must be ${showLen(15)}–${showLen(80)} ${LEN()}`);
-    S.body.push({ id: uid(), date: $('#bD').value || today(), bw: w ? +fromW(w) : null, waist: wa ? +fromLen(wa) : null }); save(); render(); toast('Weigh-in saved'); });
+    const bd = formDay($('#bD').value); if (!bd) return toast('Check the date');
+    S.body.push({ id: uid(), date: bd, bw: w ? +fromW(w) : null, waist: wa ? +fromLen(wa) : null }); save(); render(); toast('Weigh-in saved'); });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.delf) confirmTap(b, 'Tap again', () => { S.food = S.food.filter(f => f.id !== b.dataset.delf); save(); render(); });

@@ -2,7 +2,9 @@
 'use strict';
 
 /* ======================= SESSION ======================= */
-function exLink(name) { const i = TY.exmap[name]; return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
+// The book's exercise index, by name. Own keys only: a custom exercise called "toString" isn't a book exercise.
+const exIndex = name => Object.prototype.hasOwnProperty.call(TY.exmap, name) ? TY.exmap[name] : null;
+function exLink(name) { const i = exIndex(name); return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
 // What each movement logs. Holds log time, bodyweight moves log reps, loaded lifts log weight and reps,
 // loaded carries log weight, sprints and shuttles log time, and rounds or complexes are just checked off.
 const KIND_FIELDS = { wr: ['w', 'r'], r: ['r'], t: ['t'], wt: ['w', 't'], w: ['w'], done: [] };
@@ -89,7 +91,7 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
 function lineItem(sid, key, line, ctx) {
   const parts = line.split(' · ');
   const name = parts[0].replace(/^\d+\.\s*/, '');
-  if (parts.length > 1 && TY.exmap[name] != null) {
+  if (parts.length > 1 && exIndex(name) != null) {
     return exItem(sid, key, { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' }, (parts[1].match(/^(\d+) ×/) || [])[1] || 3, ctx, false);
   }
   return null;
@@ -195,6 +197,7 @@ function storeSet(row) {
   let w = val('w'), r = val('r'), tv = val('t'), t = tv ? parseTime(tv, true) : '';
   if (w && (isNaN(+w) || !inRange(+fromW(w), 'weight'))) { if (get('w')) get('w').value = ''; w = ''; toast(`Weight must be 0–${showW(2000)} ${U()}`); }
   if (r && (isNaN(+r) || !inRange(+r, 'reps'))) { if (get('r')) get('r').value = ''; r = ''; toast('Reps must be 0–1000'); }
+  if (r) r = String(Math.round(+r) || 0);   // reps are whole numbers: "8.0", "0x8" or "1e1" never land in the log as typed
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
   S.logs[sid]._names[key] = box.dataset.name;

@@ -2,7 +2,8 @@
 'use strict';
 
 // Epley estimate. Only used for sets of 1–12 reps with a weight; beyond 12 the estimate isn't meaningful.
-const e1rm = (w, r) => (w > 0 && r >= 1 && r <= 12) ? (r === 1 ? w : w * (1 + r / 30)) : 0;
+// Only real loads count (finite, within the 2,000 lb typing limit), so a damaged value can never make an Infinity PR.
+const e1rm = (w, r) => (w > 0 && w <= LIMITS.weight[1] && r >= 1 && r <= 12) ? (r === 1 ? w : w * (1 + r / 30)) : 0;
 
 // Every logged set, from sessions and from extra lifts.
 function allSets() {
@@ -20,18 +21,19 @@ function allSets() {
 const hasHistory = name => allSets().some(s => s.name === name);
 
 function prTable() {
-  const m = {};
+  // keyed by Map, not a plain object: a lift the user names "toString" or "constructor" is just another lift
+  const m = new Map();
   allSets().forEach(s => {
-    if (!s.name) return;
-    const p = m[s.name] = m[s.name] || { name: s.name, w: 0, wr: 0, wd: '', e: 0, ed: '', r: 0, rd: '', vol: 0, vd: '', n: 0, days: {} };
+    if (!s.name || typeof s.name !== 'string') return;
+    let p = m.get(s.name); if (!p) m.set(s.name, p = { name: s.name, w: 0, wr: 0, wd: '', e: 0, ed: '', r: 0, rd: '', vol: 0, vd: '', n: 0, days: new Map() });
     p.n++;
     if (s.w > p.w || (s.w === p.w && s.r > p.wr)) { p.w = s.w; p.wr = s.r; p.wd = s.date; }
     const e = e1rm(s.w, s.r); if (e > p.e) { p.e = e; p.ed = s.date; }
     if (!s.w && s.r > p.r) { p.r = s.r; p.rd = s.date; }
-    p.days[s.sid] = (p.days[s.sid] || 0) + s.w * s.r;
-    if (p.days[s.sid] > p.vol) { p.vol = p.days[s.sid]; p.vd = s.date; }
+    const day = (p.days.get(s.sid) || 0) + s.w * s.r; p.days.set(s.sid, day);
+    if (day > p.vol) { p.vol = day; p.vd = s.date; }
   });
-  return Object.values(m).sort((a, b) => a.name.localeCompare(b.name));
+  return [...m.values()].map(p => { delete p.days; return p; }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // Called when a set is checked. Returns a short message for a new best, or null.

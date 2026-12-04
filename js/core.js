@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.5.3';
 const SCHEMA_VERSION = 2;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -13,7 +13,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const r5 = n => Math.round(n / 5) * 5;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const mmss = s => { if (s == null || isNaN(s)) return '—'; s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+// Anything that isn't a sane number of seconds (NaN, Infinity, or more than ~115 days) shows a dash, never "NaN:NaN" or "1e+22:00".
+const mmss = s => { if (s == null || !isFinite(s) || Math.abs(s) > 1e7) return '—'; s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function parseTime(v, bareSeconds) {
   v = String(v || '').trim(); if (!v) return null;
   let m = v.match(/^(\d{1,3})[:.](\d{1,2})$/); if (m) return +m[1] * 60 + +m[2];
@@ -21,7 +22,15 @@ function parseTime(v, bareSeconds) {
   m = v.match(/^\d{1,2}$/); if (m) return bareSeconds ? +v : +v * 60;
   return NaN;
 }
-const fmtDate = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return new Date(+y, +m - 1, +dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+// A real calendar day (YYYY-MM-DD), no more than a year ahead. Every saved date must pass this.
+function isDay(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s) || isNaN(Date.parse(s)) || new Date(s).toISOString().slice(0, 10) !== s) return false;
+  const t = new Date(); t.setFullYear(t.getFullYear() + 1);
+  return s <= `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+// A date typed into a form: blank means today; anything that isn't a real day is refused (null).
+const formDay = v => { v = String(v || '').trim(); return !v ? today() : isDay(v) ? v : null; };
+const fmtDate = d => { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return ''; const [y, m, dd] = d.split('-'); return new Date(+y, +m - 1, +dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
 function confirmTap(btn, label, fn) {
   if (btn.dataset.armed) { delete btn.dataset.armed; fn(); return; }
@@ -109,13 +118,14 @@ const isKg = () => S.settings.units === 'kg';
 const U = () => isKg() ? 'kg' : 'lb';
 const LEN = () => isKg() ? 'cm' : 'in';
 const trimN = n => String(+(+n).toFixed(2));
-const showW = lb => (lb === '' || lb == null || isNaN(+lb)) ? '' : trimN(isKg() ? +lb * KG : +lb);     // stored lb → shown
-const fromW = v => (v === '' || v == null || isNaN(+v)) ? '' : trimN(isKg() ? +v / KG : +v);          // shown → stored lb
+const finN = x => isFinite(x) ? trimN(x) : '';   // a number as text, or blank when it overflowed
+const showW = lb => (lb === '' || lb == null || !isFinite(+lb)) ? '' : finN(isKg() ? +lb * KG : +lb);     // stored lb → shown
+const fromW = v => (v === '' || v == null || !isFinite(+v)) ? '' : finN(isKg() ? +v / KG : +v);          // shown → stored lb (never "Infinity")
 const roundLoad = lb => isKg() ? Math.round(lb * KG / 2.5) * 2.5 : r5(lb);                         // a worked-out load, plate-friendly
 const fmtW = lb => `${showW(lb)} ${U()}`;
 const fmtLoad = lb => `${trimN(roundLoad(lb))} ${U()}`;
-const showLen = inch => (inch === '' || inch == null) ? '' : trimN(isKg() ? inch * 2.54 : inch);
-const fromLen = v => (v === '' || v == null || isNaN(+v)) ? '' : (isKg() ? +v / 2.54 : +v);
+const showLen = inch => (inch === '' || inch == null || !isFinite(+inch)) ? '' : trimN(isKg() ? inch * 2.54 : inch);
+const fromLen = v => (v === '' || v == null || !isFinite(+v)) ? '' : (isKg() ? +v / 2.54 : +v);
 // Sensible limits, so a slip of the thumb (0.0001, 99999) can't become a record. Values are in lb / inches / seconds.
 const LIMITS = { weight: [0, 2000], reps: [0, 1000], time: [0, 4 * 3600], bw: [50, 700], waist: [15, 80], cal: [0, 20000], macro: [0, 2000] };
 const inRange = (v, k) => v >= LIMITS[k][0] && v <= LIMITS[k][1];
@@ -132,15 +142,19 @@ const MIGRATIONS = {
     delete d.v; d.schemaVersion = 2; return d;
   },
 };
+// A saved schema number, read safely (a crafted file can put an object here that can't become a number).
+const schemaOf = v => (typeof v === 'number' || typeof v === 'string') ? (+v || 0) : 0;
 function migrate(d) {
   let v = +d.schemaVersion || +d.v || 1;
   while (v < SCHEMA_VERSION && MIGRATIONS[v]) { try { d = MIGRATIONS[v](d) || d; } catch (e) { } v++; d.schemaVersion = v; }
   return d;
 }
 // Logged sets keep weight, reps and time only when they're real numbers inside the same limits as typing them in.
+// Weights keep 2 decimals; reps and seconds are whole numbers (so nothing like "3e-323 reps" can ever show).
+const SET_NORM = { weight: n => +n.toFixed(2) || 0, reps: n => Math.round(n) || 0, time: n => Math.round(n) || 0 };
 function cleanSet(x) {
-  if (!x || typeof x !== 'object') return {};
-  const ok = (v, k) => (v === '' || v == null) ? v : (isFinite(+v) && inRange(+v, k)) ? (typeof v === 'number' ? v : String(+v)) : '';
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
+  const ok = (v, k) => (v === '' || v == null) ? v : (isFinite(+v) && inRange(+v, k)) ? (typeof v === 'number' ? SET_NORM[k](v) : String(SET_NORM[k](+v))) : '';
   const out = { ...x };
   if ('w' in out) out.w = ok(out.w, 'weight');
   if ('r' in out) out.r = ok(out.r, 'reps');
@@ -149,10 +163,11 @@ function cleanSet(x) {
 }
 function hydrate(d) {
   const b = BLANK(); if (!d || typeof d !== 'object' || Array.isArray(d)) return b;
-  if ((+d.schemaVersion || 0) > SCHEMA_VERSION) toast('This backup came from a newer version of the app. Update the app, then import it again.');
+  if (schemaOf(d.schemaVersion) > SCHEMA_VERSION) toast('This backup came from a newer version of the app. Update the app, then import it again.');
   // Drop keys that could tamper with object prototypes, at any depth, before anything reads the data.
   // Long strings are cut (names and labels to 200 characters, anything else to 5000), so one bad value can't stall the app.
-  d = migrate(JSON.parse(JSON.stringify(d), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined
+  // toString / valueOf keys are dropped too: an object carrying them can't be turned into text or a number.
+  d = migrate(JSON.parse(JSON.stringify(d), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' || k === 'toString' || k === 'valueOf') ? undefined
     : typeof v === 'string' ? v.slice(0, (k === 'name' || k === 'label') ? 200 : 5000) : v));
   for (const k of Object.keys(b)) {
     const v = d[k], def = b[k];
@@ -162,34 +177,81 @@ function hydrate(d) {
     else if (def === null) b[k] = (v && typeof v === 'object') ? v : null;
     else b[k] = v;
   }
-  if (b.timer && !(b.timer.end > 0)) b.timer = null;
-  if (b.bt && !(Array.isArray(b.bt.segs) && b.bt.segs.length && b.bt.cfg)) b.bt = null;
-  if (!b.clock || typeof b.clock !== 'object') b.clock = { start: null, acc: 0 };
+  const fin = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+  // Rest timer: a real end time, a sane length and a text label, or no timer at all.
+  if (b.timer) b.timer = (fin(b.timer.end, 1, 8.64e15) && fin(b.timer.total, 0, 1e7)) ? { end: b.timer.end, total: b.timer.total, label: typeof b.timer.label === 'string' ? b.timer.label : 'Rest' } : null;
+  b.bt = cleanBt(b.bt, fin);
+  b.clock = { start: fin(b.clock && b.clock.start, 0, 8.64e15) ? b.clock.start : null, acc: fin(b.clock && b.clock.acc, 0, 8.64e15) ? b.clock.acc : 0 };
+  if (b.cbDraft && (typeof b.cbDraft !== 'object' || Array.isArray(b.cbDraft))) b.cbDraft = null;
   b.schemaVersion = SCHEMA_VERSION;
   if (!['lb', 'kg'].includes(b.settings.units)) b.settings.units = 'lb';
   if (!['M', 'F'].includes(b.settings.bracket)) b.settings.bracket = 'M';
   if (!['system', 'dark', 'light'].includes(b.settings.theme)) b.settings.theme = 'system';
-  // Dates are real calendar days (YYYY-MM-DD), no more than a year ahead.
-  const maxDay = (() => { const t = new Date(); t.setFullYear(t.getFullYear() + 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
-  const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s && s <= maxDay;
+  b.settings.maint = numText(b.settings.maint, 'cal', n => Math.round(n));
+  for (const g of ['squat', 'hex', 'bench']) b.goals[g] = numText(b.goals[g], 'weight', trimN);
   const nn = v => (v === '' || v == null || !isFinite(+v) || +v < 0) ? null : +v;
-  b.food = b.food.filter(f => isDay(f.date)).map(f => ({ ...f, cal: nn(f.cal), p: nn(f.p), c: nn(f.c), f: nn(f.f) }));
+  if (b.settings.lastBackup !== '' && !isDay(b.settings.lastBackup)) b.settings.lastBackup = '';
+  for (const k of Object.keys(b.done)) if (b.done[k] !== true && !isDay(b.done[k])) delete b.done[k];
+  for (const k of Object.keys(b.notes)) if (typeof b.notes[k] !== 'string') delete b.notes[k];
+  const food = (v, k) => (nn(v) == null || !inRange(+v, k)) ? null : roundFood(+v, k);
+  b.food = b.food.filter(f => isDay(f.date)).map(f => ({ ...f, cal: food(f.cal, 'cal'), p: food(f.p, 'macro'), c: food(f.c, 'macro'), f: food(f.f, 'macro'), label: typeof f.label === 'string' ? f.label : '' }));
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
-  b.tests = b.tests.filter(t => Object.prototype.hasOwnProperty.call(TESTS, t.type) && isFinite(+t.value) && isDay(t.date));
-  b.routines = b.routines.filter(r => r.id && Array.isArray(r.items)).map(r => ({ ...r, name: String(r.name || 'Workout'), items: r.items.filter(i => i && i.name) }));
-  b.runs = b.runs.filter(r => r.id && r.rid && isDay(r.date));
+  b.tests = b.tests.filter(t => Object.prototype.hasOwnProperty.call(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
+  // Custom workouts: every field is text, as the editor saves it (sets 1–10), so no screen meets an object or a number.
+  const txt = v => typeof v === 'string' ? v : (typeof v === 'number' && Math.abs(v) < 1e6) ? String(+v.toFixed(2)) : '';   // never "5e-324" or "1e+21"
+  b.routines = b.routines.filter(r => r.id && Array.isArray(r.items)).map(r => ({ ...r, name: typeof r.name === 'string' && r.name ? r.name : 'Workout', notes: txt(r.notes),
+    items: r.items.filter(i => i && typeof i === 'object' && typeof i.name === 'string' && i.name).map(i => ({ ...i, sets: String(Math.min(10, Math.max(1, parseInt(i.sets) || 3))), reps: txt(i.reps), rest: txt(i.rest), load: txt(i.load) })) }));
+  b.runs = b.runs.filter(r => r.id && r.rid && isDay(r.date)).map(r => ('notes' in r ? { ...r, notes: txt(r.notes) } : r));
   // set arrays can have gaps (set 3 logged before set 2); keep the gaps as empty sets, never null
-  for (const sid in b.logs) { const o = b.logs[sid]; if (!o || typeof o !== 'object' || Array.isArray(o)) { delete b.logs[sid]; continue; } for (const k in o) if (Array.isArray(o[k])) o[k] = Array.from(o[k], cleanSet); }
-  b.extra = b.extra.filter(e => e.name && Array.isArray(e.sets) && isDay(e.date)).map(e => ({ ...e, sets: e.sets.map(cleanSet) }));
-  b.combine = b.combine.filter(c => isDay(c.date)).map(c => ({ ...c, br: ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket }));
+  for (const sid in b.logs) {
+    const o = b.logs[sid]; if (!o || typeof o !== 'object' || Array.isArray(o)) { delete b.logs[sid]; continue; }
+    if ('_date' in o && !isDay(o._date)) delete o._date;
+    if ('_names' in o) { const n = o._names; if (!n || typeof n !== 'object' || Array.isArray(n)) o._names = {}; else for (const k of Object.keys(n)) if (typeof n[k] !== 'string') delete n[k]; }
+    for (const k in o) { if (Array.isArray(o[k])) o[k] = Array.from(o[k], cleanSet); else if (!k.startsWith('_')) delete o[k]; }   // set lists are lists
+  }
+  b.extra = b.extra.filter(e => typeof e.name === 'string' && e.name && Array.isArray(e.sets) && isDay(e.date)).map(e => ({ ...e, sets: e.sets.map(cleanSet) }));
+  // a Combine total is recomputed from its scores, never trusted as saved
+  b.combine = b.combine.filter(c => isDay(c.date)).map(c => ({ ...c, tot: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? cbScore(c.fields, ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket).tot : 0, br: ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket, fields: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? c.fields : {} }));
   // Lists are capped (newest kept), so a giant file can't make every screen crawl.
   for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines', 'runs']) if (b[k].length > 20000) b[k] = b[k].slice(-20000);
   // Ids end up in links and attributes, so anything that isn't a plain token (as uid() makes) gets a fresh id.
   const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines']) b[k].forEach(x => { if ('id' in x && !SAFE_ID.test(String(x.id))) x.id = uid(); });
-  b.runs = b.runs.filter(r => SAFE_ID.test(String(r.id)) && SAFE_ID.test(String(r.rid)));
+  const okId = v => SAFE_ID.test(String(v)) && !(String(v) in Object.prototype);   // never "constructor", "toString", …
+  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines']) b[k].forEach(x => { if ('id' in x && !okId(x.id)) x.id = uid(); });
+  b.runs = b.runs.filter(r => okId(r.id) && okId(r.rid));
   return b;
+}
+// A typed number saved as text (maintenance calories, Strength Ladder goals): kept only inside its limits, else blank.
+function numText(v, k, norm) { if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return ''; const n = +String(v).trim(); return (String(v).trim() !== '' && isFinite(n) && inRange(n, k)) ? String(norm(n)) : ''; }
+// Calories are whole numbers, grams keep one decimal.
+const roundFood = (n, k) => k === 'cal' ? Math.round(n) : Math.round(n * 10) / 10;
+// A test result inside the same limits as the Log a Test form, rounded the same way; null when it can't be one.
+const TEST_LIMITS = { lb: [1, 2000], time: [1, 4 * 3600], in: [12, 180], reps: [0, 2000] };
+function testValue(unit, v) {
+  if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return null;
+  let n = +v; if (!isFinite(n)) return null;
+  n = unit === 'reps' || unit === 'time' ? Math.round(n) : Math.round(n * 100) / 100;
+  const lim = TEST_LIMITS[unit] || [0, 2000];
+  return n >= lim[0] && n <= lim[1] && (n > 0 || unit === 'reps') ? n : null;
+}
+// The workout timer (clock.js) is rebuilt from its setup, never trusted as saved: bad numbers can't hang or crash it.
+function cleanBt(bt, fin) {
+  if (!bt || typeof bt !== 'object' || Array.isArray(bt)) return null;
+  const cfg = cleanCfg(bt.cfg); if (!cfg) return null;
+  const segs = buildSegs(cfg); if (!segs.length) return null;
+  const i = Number.isInteger(bt.i) && bt.i >= 0 && bt.i <= segs.length ? bt.i : 0;
+  // the hold names a set to fill in when the timer ends; it must point at a real session slot, never at __proto__
+  const h = bt.hold, slot = v => typeof v === 'string' && v && v.length <= 200 && !['__proto__', 'constructor', 'prototype'].includes(v);
+  const hold = h && typeof h === 'object' && slot(h.sid) && slot(h.key) && Number.isInteger(h.k) && h.k >= 0 && h.k < 100
+    ? { sid: h.sid, key: h.key, k: h.k, name: typeof h.name === 'string' ? h.name : '' } : null;
+  return {
+    label: typeof bt.label === 'string' ? bt.label : (cfg.label || 'Timer'), cfg, segs, i,
+    segStart: fin(bt.segStart, 0, 8.64e15) ? bt.segStart : null, segAcc: fin(bt.segAcc, 0, 8.64e15) ? bt.segAcc : 0,
+    startedAt: fin(bt.startedAt, 0, 8.64e15) ? bt.startedAt : null,
+    laps: Array.isArray(bt.laps) ? bt.laps.slice(0, segs.length).map(x => fin(x, 0, 8.64e12) ? x : null) : [],
+    done: bt.done === true || i >= segs.length, hold,
+  };
 }
 let saveT;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.

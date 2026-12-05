@@ -3,6 +3,13 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.6.3 (2026-12-04): Book Links Work on Android, and a Calmer Opening
+
+Changed: `js/train.js`, `js/main.js`, `styles.css`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3). Removed the temporary `book/link-test*.pdf` files.
+
+- **The book's contents links work on Android.** On an Android home-screen app, "Read the book (PDF)" opened the book in a light in-app viewer that shows the PDF but ignores the links inside it, so the blue "Chapter N" words did nothing. It now hands the book to Chrome itself, which follows them (tested on the user's phone). If Chrome isn't installed, Android opens the plain address. Offline, the saved book opens the same way. iPhones, computers and Android in a Chrome tab are unchanged; so is the EPUB download.
+- **The opening animation runs about 25% slower**, every step stretched evenly: the app now appears after about 2.9 s instead of 2.3 s. Reduced-motion settings still skip it.
+
 ## v1.6.2 (2026-12-04): Tap Any Flow or Exercise Name to See How
 
 Changed: `js/session.js`, `js/library.js`, `styles.css`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3).

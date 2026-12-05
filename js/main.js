@@ -75,8 +75,8 @@ function splash() {
       const k = cssScale(), dx = ((mark.left + mark.width / 2) - (c.left + c.width / 2)) / k, dy = ((mark.top + mark.height / 2) - (c.top + c.height / 2)) / k;
       $('.sp-center').style.setProperty('--fly', `translate(${dx}px,${dy}px) scale(${mark.width / c.width})`);
       sp.classList.add('out');
-      setTimeout(() => { sp.remove(); res(); }, 550);
-    }, reduce ? 200 : 1750);
+      setTimeout(() => { sp.remove(); res(); }, 680);
+    }, reduce ? 200 : 2200);
   });
 }
 /* ======================= START ======================= */

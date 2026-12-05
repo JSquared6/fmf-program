@@ -114,14 +114,28 @@ AFTER.train = () => {
   const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
 
-// Book links while offline: open the book if it was saved on an earlier visit, otherwise say how to get it,
-// instead of a failed download.
+// Android home-screen app: a new-window link opens in a light in-app viewer that shows the PDF but ignores the
+// links inside it (the book's contents page). Chrome itself follows them, so the book is handed to Chrome; where
+// Chrome isn't installed, Android opens the plain address instead. Everywhere else the link opens as it is.
+const androidApp = () => /Android/i.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches;
+const inChrome = url => { const u = new URL(url, location.href);
+  return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`; };
+let openURL = url => { location.href = url; };   // a variable, so tests can watch it
+function openBook(a) {
+  if (a.hasAttribute('download')) { const x = document.createElement('a'); x.href = a.href; x.download = a.getAttribute('download'); document.body.appendChild(x); x.click(); x.remove(); }
+  else if (androidApp()) openURL(inChrome(a.href));
+  else open(a.href, '_blank', 'noopener');
+}
+// Book links: on an Android home-screen app the PDF goes to Chrome (above). Offline, the book opens if it was saved
+// on an earlier visit; otherwise the app says how to get it, instead of a failed download.
 document.addEventListener('click', e => {
-  const a = e.target.closest('.booklinks a'); if (!a || navigator.onLine) return;
+  const a = e.target.closest('.booklinks a'); if (!a) return;
+  const toChrome = !a.hasAttribute('download') && androidApp();
+  if (navigator.onLine && !toChrome) return;
   e.preventDefault();
+  if (navigator.onLine) return openBook(a);
   caches.match(a.href).then(hit => {
     if (!hit) return toast('The book saves to this phone the first time you open it with a signal.');
-    if (a.hasAttribute('download')) { const x = document.createElement('a'); x.href = a.href; x.download = a.getAttribute('download'); document.body.appendChild(x); x.click(); x.remove(); }
-    else open(a.href, '_blank', 'noopener');
+    openBook(a);
   }).catch(() => toast('The book saves to this phone the first time you open it with a signal.'));
 });

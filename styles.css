@@ -675,14 +675,7 @@ html.framed body{display:none}
 #saveWarn .row{gap:8px;align-items:center}
 @media (min-width:1024px){#saveWarn{left:calc(50% + var(--rail) / 2)}}
 
-/* ---------- v1.6.1 · flow movements printed where a flow is named, and the exercise picker in My Workouts ---------- */
-.flow-moves{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.flow-moves .eyebrow{margin:0 0 4px}
-.flow-moves ol{margin:0;padding-left:22px;display:grid;gap:2px}
-.flow-moves li::marker{color:var(--accent);font-weight:700}
-.flow-moves .dose{color:var(--muted);font-size:14px;margin-left:6px}
-.flow-moves .dose::before{content:"· "}
-.md + .flow-moves,.flow-moves + .flow-moves{margin-top:8px}
+/* ---------- v1.6.1 · the exercise picker in My Workouts ---------- */
 .pick-btn{width:100%;justify-content:space-between;text-align:left;min-height:48px;gap:10px}
 .pick-btn .grow{min-width:0;overflow-wrap:anywhere}
 .pick-btn.unset{color:var(--muted);border-style:dashed}
@@ -701,4 +694,3 @@ html.framed body{display:none}
 .pk-h{margin:16px 0 0;font-size:20px;text-transform:uppercase}
 .pk-sh{margin:6px 0 0;font:600 12px/1.2 var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .pk-g[hidden],.pk-s[hidden],.pk[hidden]{display:none}
-.flow-moves .ex-link{display:inline}

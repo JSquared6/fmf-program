@@ -125,81 +125,38 @@ function blockHTML(sid, b, ctx) {
     const rows = [['Distance / time', b.distance_or_time], ['Pace', b.pace], ['Zone', b.zone], ['Indoors', b.indoors], ['Note', b.note]].filter(r => r[1]);
     h += `<ul class="lines">${rows.map(([k, v]) => `<li><b>${k}:</b> ${linkNames(annotate(v, ctx))}</li>`).join('')}</ul>`;
   }
-  // Flows named in the title, unless the lines already spell out their movements by name.
-  const fseen = new Set(), spelled = k => (own(flowMoves(), k) ? flowMoves()[k] : []).some(m => (b.lines || []).some(l => l.startsWith(m.name.replace(/ \(.*\)$/, ''))));
-  let tk = flowKeys([b.title]).filter(k => !spelled(k));
   if (b.lines && b.lines.length) {
     let li = '', items = '';
-    b.lines.forEach((l, k) => {
-      const it = lineItem(sid, `${id}:L${k}`, l, ctx); if (it) { items += it; return; }
-      // a flow's movements sit under the line that names or describes it ("All five movements, one round")
-      let ks = flowKeys([l]);
-      if (tk.length && /movement|flow/i.test(l)) { ks = [...tk, ...ks]; tk = []; }
-      ks = ks.filter(x => !fseen.has(x) && fseen.add(x));
-      li += `<li>${linkNames(annotate(l, ctx))}${ks.map(x => flowMovesHTML(x, ks.length > 1)).join('')}</li>`;
-    });
+    b.lines.forEach((l, k) => { const it = lineItem(sid, `${id}:L${k}`, l, ctx); if (it) items += it; else li += `<li>${linkNames(annotate(l, ctx))}</li>`; });
     if (li) h += `<ul class="lines">${li}</ul>`;
     h += items;
   }
-  tk.filter(x => !fseen.has(x)).forEach(x => { h += flowMovesHTML(x, false); });   // the title names a flow and no line describes it
   return h + '</section>';
 }
-function flowLink(title) {
-  const m = title.match(/(Hip|Upper|Run) Flow|Weekend (?:Mobility )?Routine/); if (!m) return esc(title);
-  const i = TY.flows.findIndex(f => f.title.startsWith(m[1] ? 'The ' + m[1] + ' Flow' : 'The Weekend Routine'));
-  return i < 0 ? esc(title) : `<button class="ex-link" data-flow="${i}">${esc(title)}</button>`;
+/* ---------- flows: a flow's name opens it, like any exercise ---------- */
+// data-flow="<index in TY.flows>" opens a full flow or the Weekend Routine; data-qflow="Hip" opens a Quick Flow.
+const FLOW_RE = /^(Quick )?(Hip|Upper|Run) [Ff]low$|^Weekend Mobility Routine$/;
+function flowAttr(name) {
+  const m = name.match(FLOW_RE); if (!m) return '';
+  if (m[1]) return `data-qflow="${m[2]}"`;
+  const i = TY.flows.findIndex(f => f.title.startsWith(m[2] ? 'The ' + m[2] + ' Flow' : 'The Weekend Routine'));
+  return i < 0 ? '' : `data-flow="${i}"`;
 }
-/* ---------- flow movements, printed wherever a flow is named ---------- */
-// { Hip: [{ name, dose }], 'Quick Hip': [...], ... } read once from the book's flow pages.
-let _flowMoves = null;
-function flowMoves() {
-  if (_flowMoves) return _flowMoves;
-  const o = {};
-  ['Hip', 'Upper', 'Run'].forEach(k => {
-    const f = TY.flows.find(x => x.title.startsWith('The ' + k + ' Flow')); if (!f) return;
-    o[k] = [...f.md.matchAll(/^###\s+\d+\.\s+(.+)\n(?:\*\*Dose:\*\*\s*(.+))?/gm)].map(m => ({ name: m[1].trim(), dose: (m[2] || '').trim() }));
-  });
+function flowLink(title) {
+  const m = title.match(/(?:Quick )?(?:Hip|Upper|Run) Flow|Weekend Mobility Routine/), a = m && flowAttr(m[0]);
+  return a ? `<button class="ex-link" ${a}>${esc(title)}</button>` : esc(title);
+}
+// The Quick Flows' three movements each, read once from the book: { Hip: ['90/90 Shin Box', …], … }, full names.
+let _quick = null;
+function quickMoves() {
+  if (_quick) return _quick;
+  _quick = {};
   const q = TY.flows.find(x => x.title === 'Quick Flows');
   if (q) for (const m of q.md.matchAll(/^\|\s*\*\*Quick (Hip|Upper|Run) Flow\*\*\s*\|\s*(.+?)\s*\|\s*$/gm)) {
-    o['Quick ' + m[1]] = m[2].split('·').map(x => x.trim().replace(/^this week's /i, '')).filter(Boolean)
-      .map(n => (o[m[1]] || []).find(x => x.name === n || x.name.startsWith(n + ' ')) || { name: n, dose: '' });
+    const f = TY.flows.find(x => x.title.startsWith('The ' + m[1] + ' Flow')), full = f ? [...f.md.matchAll(/^###\s+\d+\.\s+(.+)$/gm)].map(x => x[1].trim()) : [];
+    _quick[m[1]] = m[2].split('·').map(x => x.trim().replace(/^this week's /i, '')).filter(Boolean).map(n => full.find(x => x === n || x.startsWith(n + ' ')) || n);
   }
-  return (_flowMoves = o);
-}
-// The flows a piece of text names, in order: "Quick Hip Flow (5 min)" → ['Quick Hip'].
-function flowKeys(texts) {
-  const out = [];
-  texts.forEach(t => { for (const m of String(t || '').matchAll(/\b(Quick )?(Hip|Upper|Run) Flow\b/gi)) { const k = (m[1] ? 'Quick ' : '') + m[2][0].toUpperCase() + m[2].slice(1).toLowerCase(); if (!out.includes(k)) out.push(k); } });
-  return out;
-}
-function flowMovesHTML(key, label) {
-  const mv = own(flowMoves(), key) ? flowMoves()[key] : null; if (!mv || !mv.length) return '';
-  return `<div class="flow-moves">${label ? `<div class="eyebrow">${esc(key)} Flow</div>` : ''}<ol>${mv.map(m => {
-    const i = exIndex(m.name) ?? exTitleIndex(m.name);
-    const alt = / \(Alternates Weekly\)$/.test(m.name), name = m.name.replace(/ \(Alternates Weekly\)$/, ''), dose = m.dose || (alt ? 'alternates weekly' : '');
-    return `<li>${i == null ? `<b>${esc(name)}</b>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`}${dose ? `<span class="dose">${esc(dose)}</span>` : ''}</li>`;
-  }).join('')}</ol></div>`;
-}
-// Library text: mark where each flow's movements go. They nest under the list item that names the flow (right after
-// its sentence, before any "Then …"), or under the line that describes them ("All five movements, one round") when only
-// a heading names the flow. A heading with nothing like that under it gets them straight after it.
-function withFlowMarks(src) {
-  const L = String(src || '').split('\n'), seen = new Set(), at = new Map();
-  const isList = l => /^\s*(?:[-*]|\d+\.) /.test(l || '');
-  L.forEach((l, i) => {
-    const ks = flowKeys([l]).filter(k => !seen.has(k)); if (!ks.length) return;
-    ks.forEach(k => seen.add(k));
-    let j = i;
-    if (!isList(l)) { let n = i + 1; while (n < L.length && !L[n].trim()) n++; if (isList(L[n]) && /movement|flow/i.test(L[n])) j = n; }
-    at.set(j, [...(at.get(j) || []), ...ks]);
-  });
-  return L.map((l, i) => {
-    const ks = at.get(i); if (!ks) return l;
-    const m = ks.map(k => `%%FLOW:${k}%%`).join('');
-    if (!isList(l)) return `${l}\n\n${m}\n`;
-    const s = l.match(/^(.*?\bFlow\b[^.]*\.)\s+(\S.*)$/i);
-    return s ? `${s[1]} ${m} ${s[2]}` : `${l} ${m}`;
-  }).join('\n');
+  return _quick;
 }
 // Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
 // Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
@@ -212,7 +169,7 @@ function nameIndex() {
   pickCatalog().forEach(c => c.items.forEach(it => { if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i); }));
   ['Dip', 'Stride'].forEach(n => idx.delete(n));   // too common as plain words
   const alt = [...idx.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return (_names = { idx, re: new RegExp(`(^|[^\\w-])((?:Quick )?(?:Hip|Upper|Run) Flow|Weekend Mobility Routine|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
+  return (_names = { idx, re: new RegExp(`(^|[^\\w-])((?:Quick )?(?:Hip|Upper|Run) [Ff]low|Weekend Mobility Routine|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
 }
 function linkNames(html) {
   const { idx, re } = nameIndex(); let depth = 0;
@@ -220,17 +177,11 @@ function linkNames(html) {
     if (part[0] === '<') { if (/^<button\b/i.test(part)) depth++; else if (/^<\/button>/i.test(part)) depth = Math.max(0, depth - 1); return part; }
     if (depth) return part;
     return part.replace(re, (m, pre, name, pl) => {
-      const f = name.match(/^(?:Quick )?(Hip|Upper|Run) Flow$|^Weekend Mobility Routine$/);
-      const i = f ? TY.flows.findIndex(x => x.title.startsWith(f[1] ? 'The ' + f[1] + ' Flow' : 'The Weekend Routine')) : idx.get(name);
-      if (i == null || i < 0) return m;
-      return `${pre}<button class="ex-link" ${f ? 'data-flow' : 'data-ex'}="${i}">${name}${pl}</button>`;
+      const f = FLOW_RE.test(name);
+      const a = f ? flowAttr(name) : idx.has(name) ? `data-ex="${idx.get(name)}"` : '';
+      return a && !(f && pl) ? `${pre}<button class="ex-link" ${a}>${name}${pl}</button>` : m;
     });
   }).join('');
-}
-function mdWithFlows(src, ctx) {
-  return linkNames(md(withFlowMarks(src), ctx))
-    .replace(/<p>((?:%%FLOW:[A-Za-z ]+%%)+)<\/p>/g, '$1')
-    .replace(/\s*%%FLOW:([A-Za-z ]+)%%\s*/g, (m, k) => flowMovesHTML(k));
 }
 function viewSession(id) {
   const s = SESS[id]; if (!s) return viewTrain();
@@ -271,6 +222,7 @@ AFTER.s = id => {
     else if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
+    else if (b.dataset.qflow !== undefined) showQuickFlow(b.dataset.qflow);
     else if (b.dataset.hold !== undefined) holdTimer(b);
     else if (b.dataset.f === 'ok') checkSet(b);
     else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); Sfx.triad(); Haptic.win(); celebrate(id); }
@@ -335,6 +287,8 @@ $('#sheet').addEventListener('click', e => {
   const c = e.target.closest('[data-close]'); if (c) { closeSheet(); }
   const x = e.target.closest('[data-ex]'); if (x) showExercise(+x.dataset.ex);
   const pg = e.target.closest('[data-prog]'); if (pg) showProgress(pg.dataset.prog);
+  const fl = e.target.closest('[data-flow]'); if (fl) showFlow(+fl.dataset.flow);
+  const qf = e.target.closest('[data-qflow]'); if (qf) showQuickFlow(qf.dataset.qflow);
 });
 function showExercise(i) {
   const e = TY.exercises[i];
@@ -344,8 +298,17 @@ function showExercise(i) {
 }
 function showFlow(i) {
   const f = TY.flows[i];
-  const extra = /^The Weekend Routine/.test(f.title) ? ['Hip', 'Upper', 'Run'].map(k => flowMovesHTML(k, true)).join('') : '';
-  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${md(f.md)}${extra}`);
+  // the Weekend Routine names the three flows: each opens its own movements
+  const body = /^The Weekend Routine/.test(f.title) ? linkNames(md(f.md)) : md(f.md);
+  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${body}`);
+}
+function showQuickFlow(k) {
+  const f = TY.flows.find(x => x.title.startsWith('The ' + k + ' Flow')), names = own(quickMoves(), k) ? quickMoves()[k] : [];
+  if (!f || !names.length) return;
+  const parts = f.md.split(/^(?=### )/m).filter(p => names.some(n => p.replace(/^###\s+\d+\.\s+/, '').startsWith(n)));
+  sheet(`<div class="sheet-h"><h2>Quick ${esc(k)} Flow</h2><button class="btn small" data-close>Close</button></div>
+    <p class="m0">The ${names.length} movements that matter most for the day, one round. Same reps and holds as the full ${esc(k)} Flow.</p>
+    ${md(parts.map((p, n) => p.replace(/^###\s+\d+\./, `### ${n + 1}.`)).join('\n'))}`);
 }
 
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.

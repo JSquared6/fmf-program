@@ -3,13 +3,14 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.6.2 (2026-12-04): Flow Movements Under Their Own Line, and Every Exercise Name Tappable
+## v1.6.2 (2026-12-04): Tap Any Flow or Exercise Name to See How
 
-Changed: `js/session.js`, `js/library.js`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3).
+Changed: `js/session.js`, `js/library.js`, `styles.css`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3).
 
-- **Flow movements sit under the line they belong to.** In v1.6.1 they could appear after a whole list, so they looked like part of the next item (for example under "Then the Dumbbell Complex"). Now they nest under the line that describes them ("All five movements, one round"), or right after "Hip Flow, one round." and before any "Then …". In the Weekend Mobility Routine, each flow's movements sit under its own line. Three program blocks already list their flow's movements by hand, so they get no second list.
-- **The flow's name opens its page.** "Hip Flow", "Upper Flow", "Run Flow", the Quick Flows and "Weekend Mobility Routine" can be tapped wherever they appear, as block titles already could.
-- **Every known exercise named in text can be tapped for how to do it**: mid-sentence ("Then the Dumbbell Complex, 3 rounds"), in plurals ("100 Strict Pull-Ups", "8 light Overhead Presses"), in session lines, notes, objectives and circuit titles, and in Hotel WODs, WODs and Gut Checks. Multi-movement pieces like the Dumbbell Complex open a page that lists each movement.
+- **Flows work like every other exercise.** The movement lists that v1.6.1 printed inside workouts are gone; they could look as if they belonged to the next item. Now "Hip Flow", "Upper Flow" and "Run Flow" can be tapped wherever they appear. The flow's page opens with each movement, its dose and how to do it.
+- **Quick Flows** ("Quick Hip Flow" and the others) open a page with just their three movements.
+- **Weekend Mobility Routine** can be tapped wherever it appears, and each flow named on its page opens that flow.
+- **Every known exercise named in text can be tapped**, wherever it appears: mid-sentence ("Then the Dumbbell Complex, 3 rounds"), in plurals ("100 Strict Pull-Ups", "8 light Overhead Presses"), in session lines, notes, objectives and circuit titles, and in Hotel WODs, WODs and Gut Checks. Multi-movement pieces like the Dumbbell Complex open a page listing each movement.
 
 ## v1.6.1 (2026-12-04): Flow Movements Where You Need Them, and an Exercise Picker
 

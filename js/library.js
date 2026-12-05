@@ -81,7 +81,7 @@ function viewLib(k, gi, ii) {
       <header class="s-head" data-c="${L.color === '#2B2B2B' ? 'var(--khaki)' : L.color}"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
       ${dates.length ? `<span class="pill bg-ok">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
       <div class="lib-timers">${libTimers(it, k)}</div>
-      <div class="card">${md(it.md, ctx)}</div>
+      <div class="card">${mdWithFlows(it.md, { ...ctx, links: true })}</div>
       <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok grow" id="libDone">✓ Done today</button></div></div>`;
   }
   return `<button class="back" data-back="#more/workouts">← Additional Workouts</button><div class="cyc-head"><h2>${esc(L.name)}</h2></div>
@@ -94,7 +94,10 @@ function viewLib(k, gi, ii) {
 }
 AFTER.lib = (k, gi, ii) => {
   const v = $('#view');
-  v.addEventListener('click', e => { const b = e.target.closest('[data-back]'); if (b) go(b.dataset.back); });
+  v.addEventListener('click', e => {
+    const b = e.target.closest('[data-back]'); if (b) go(b.dataset.back);
+    const x = e.target.closest('[data-ex]'); if (x) showExercise(+x.dataset.ex);
+  });
   const d = $('#libDone'); if (d) d.addEventListener('click', () => { const id = `${k}-${gi}-${ii}`; (S.libDone[id] = S.libDone[id] || []).push(today()); save(); render(); toast('Logged as done today'); });
   const l = $('#libLift'); if (l) l.addEventListener('click', liftForm);
 };

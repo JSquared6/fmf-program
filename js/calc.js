@@ -71,6 +71,12 @@ function inline(s) {
 function md(src, ctx) {
   const L = String(src || '').split('\n'); let h = '', i = 0;
   const A = t => ctx ? annotate(t, ctx) : inline(t);
+  // With ctx.links, a list item shaped "Name · reps · load" gets a how-to link on a known exercise name.
+  const LI = t => {
+    const k = t.indexOf(' · '); if (!ctx || !ctx.links || k < 1) return A(t);
+    const name = t.slice(0, k).trim(), i = exIndex(name) ?? exIndex(name.replace(/\s*\([^)]*\)$/, ''));
+    return i == null ? A(t) : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>${A(t.slice(k))}`;
+  };
   while (i < L.length) {
     const l = L[i];
     if (!l.trim()) { i++; continue; }
@@ -83,8 +89,8 @@ function md(src, ctx) {
       h += `<div class="tbl"><table><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${A(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       continue;
     }
-    if (/^\s*[-*] /.test(l)) { let li = ''; while (i < L.length && /^\s*[-*] /.test(L[i])) { li += `<li>${A(L[i].replace(/^\s*[-*] /, ''))}</li>`; i++; } h += `<ul>${li}</ul>`; continue; }
-    if (/^\s*\d+\. /.test(l)) { let li = ''; while (i < L.length && /^\s*\d+\. /.test(L[i])) { li += `<li>${A(L[i].replace(/^\s*\d+\. /, ''))}</li>`; i++; } h += `<ol>${li}</ol>`; continue; }
+    if (/^\s*[-*] /.test(l)) { let li = ''; while (i < L.length && /^\s*[-*] /.test(L[i])) { li += `<li>${LI(L[i].replace(/^\s*[-*] /, ''))}</li>`; i++; } h += `<ul>${li}</ul>`; continue; }
+    if (/^\s*\d+\. /.test(l)) { let li = ''; while (i < L.length && /^\s*\d+\. /.test(L[i])) { li += `<li>${LI(L[i].replace(/^\s*\d+\. /, ''))}</li>`; i++; } h += `<ol>${li}</ol>`; continue; }
     if (l.startsWith('>')) { let q = ''; while (i < L.length && L[i].startsWith('>')) { q += L[i].replace(/^>\s?/, '') + ' '; i++; } h += `<blockquote>${A(q)}</blockquote>`; continue; }
     const ps = [l]; i++; while (i < L.length && L[i].trim() && !/^(#|\||>|\s*[-*] |\s*\d+\. )/.test(L[i])) { ps.push(L[i]); i++; }
     h += `<p>${ps.map(A).join('<br>')}</p>`;

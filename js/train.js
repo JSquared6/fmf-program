@@ -39,7 +39,7 @@ function viewTrain(trackKey) {
         const s = SESS[id];
         return `<a class="sess ${isDone(id) ? 'done' : ''} ${id === nx ? 'next' : ''} ${/combine|test/i.test(s.day.session) ? 'test' : ''}" href="#s/${id}" title="${esc(s.day.session)}" aria-label="Session ${s.n}, ${esc(s.day.day)}: ${esc(s.day.session)}${isDone(id) ? ', done' : ''}"><b>${s.n}</b><i>${SHORTDAY[s.day.day] || ''}</i></a>`;
       }).join('')}
-      <div class="weekend" id="wk-${wi}" hidden>${w.notes.map(n => `<p>${inline(n)}</p>`).join('')}${w.weekend.map(n => `<p>${inline(n)}</p>`).join('')}</div></div></div>`;
+      <div class="weekend" id="wk-${wi}" hidden>${w.notes.map(n => `<p>${inline(n)}</p>`).join('')}${w.weekend.map(n => `<p>${weekendLinks(n)}</p>`).join('')}</div></div></div>`;
   }).join('')}</div>`;
   h += `<div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}`;
   h += backupBanner();
@@ -99,8 +99,14 @@ function kindleHelp() {
     <p class="muted m0 fs13">The PDF opens right in the app. Open it once with a signal and it's saved on this phone for offline reading.</p>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-kindle]')) kindleHelp(); });
+// "Weekend Mobility Routine" in the week notes opens the routine, with every flow movement listed.
+function weekendLinks(n) {
+  const i = TY.flows.findIndex(f => /^The Weekend Routine/.test(f.title));
+  return i < 0 ? inline(n) : inline(n).replace('Weekend Mobility Routine', `<button class="ex-link" data-flow="${i}">Weekend Mobility Routine</button>`);
+}
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireBackupBanner(); wireNudges();
+  v.addEventListener('click', e => { const f = e.target.closest('.weekend [data-flow]'); if (f) showFlow(+f.dataset.flow); });
   v.querySelector('.cycles').addEventListener('click', e => { const b = e.target.closest('.cyc'); if (!b) return; trainTrack = b.dataset.track; render(); });
   const sel = v.querySelector('.cyc[aria-pressed="true"]'), row = v.querySelector('.cycles'); if (sel) row.scrollLeft = sel.offsetLeft - row.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2;
   v.querySelectorAll('.wk-info').forEach(b => b.addEventListener('click', () => { const el = $('#wk-' + b.dataset.wk); el.hidden = !el.hidden; b.setAttribute('aria-expanded', !el.hidden); b.textContent = el.hidden ? 'Week notes' : 'Hide notes'; }));

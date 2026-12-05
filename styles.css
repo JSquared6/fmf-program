@@ -68,7 +68,7 @@ main:focus{outline:none}
 .hint{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;background:var(--raised);border-radius:0 6px 6px 0}
 input[type=text],input[type=number],input[type=date],input[type=search],input:not([type]),select,textarea{
   width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px}
-label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+label.f,div.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
@@ -674,3 +674,31 @@ html.framed body{display:none}
 #saveWarn p{margin:0;font-size:15px}
 #saveWarn .row{gap:8px;align-items:center}
 @media (min-width:1024px){#saveWarn{left:calc(50% + var(--rail) / 2)}}
+
+/* ---------- v1.6.1 · flow movements printed where a flow is named, and the exercise picker in My Workouts ---------- */
+.flow-moves{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.flow-moves .eyebrow{margin:0 0 4px}
+.flow-moves ol{margin:0;padding-left:22px;display:grid;gap:2px}
+.flow-moves li::marker{color:var(--accent);font-weight:700}
+.flow-moves .dose{color:var(--muted);font-size:14px;margin-left:6px}
+.flow-moves .dose::before{content:"· "}
+.md + .flow-moves,.flow-moves + .flow-moves{margin-top:8px}
+.pick-btn{width:100%;justify-content:space-between;text-align:left;min-height:48px;gap:10px}
+.pick-btn .grow{min-width:0;overflow-wrap:anywhere}
+.pick-btn.unset{color:var(--muted);border-style:dashed}
+.f .how{justify-self:start;margin-top:2px}
+#sheetBody .pk-top{position:sticky;top:-12px;z-index:2;margin:-12px -16px 0;padding:12px 16px 8px;background:var(--surface);border-bottom:1px solid var(--line);display:grid;gap:8px}
+.pk-q{margin:0}
+.pk-jump{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none}
+.pk-jump .chip{flex:none}
+.pick-list{display:grid;gap:6px}
+.pk-g,.pk-s{display:grid;gap:6px}
+.pk{min-height:48px;padding:8px 12px}
+.pk .t{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pk .t span{flex:none;max-width:45%;text-align:right}
+.pk-custom{border-style:dashed;border-color:var(--accent)}
+.pk-custom b{color:var(--accent)}
+.pk-h{margin:16px 0 0;font-size:20px;text-transform:uppercase}
+.pk-sh{margin:6px 0 0;font:600 12px/1.2 var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pk-g[hidden],.pk-s[hidden],.pk[hidden]{display:none}
+.flow-moves .ex-link{display:inline}

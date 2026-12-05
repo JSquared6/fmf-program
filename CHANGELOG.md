@@ -3,6 +3,33 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.6.1 (2026-12-04): Flow Movements Where You Need Them, and an Exercise Picker
+
+Changed: `js/session.js`, `js/library.js`, `js/calc.js`, `js/train.js`, `js/routines.js`, `styles.css`, `js/core.js` and `sw.js` (version only). No new files.
+Saved data is unchanged (still schema 3), so every save and backup works as before.
+
+**Flow movements, printed where a flow is named**
+- Wherever a session, Hotel WOD, WOD or the Weekend Mobility Routine says "Hip Flow", "Upper Flow" or "Run Flow", the movements are now listed right there, with their reps or hold times. Quick Flows list their three movements.
+- Every movement can be tapped for how to do it, like any other exercise.
+- Covers program sessions, Entry Week, the On-Ramp, Hotel WODs, WODs and the Weekend Mobility Routine. "Weekend Mobility Routine" in the week notes now opens the routine with all three flows listed.
+
+**How-to links in Hotel WODs and WODs**
+- Exercise names in their lists (for example "Squat Jump · 3 reps") can now be tapped for how to do them, as in the program.
+
+**My Workouts: an exercise picker**
+- Tapping an exercise in "Build a workout" opens a searchable list of 227 exercises from the book:
+  - **Custom exercise** first, for any movement that isn't in the book,
+  - **Run**,
+  - **Lift**, by muscle group (Arms, Back, Chest, Core, Legs, Shoulders, Total Body),
+  - **Swim, Row & Bike**,
+  - **Conditioning**,
+  - **Mobility**.
+- Every list is alphabetical. Jump buttons sit under the search box. Search matches names and group names, so "legs" lists every leg exercise.
+- A search with no match offers the typed name as a custom exercise.
+- Picked exercises show a "How to do it" link. Runs and mobility start with sensible sets, reps and rest (for example 1 × 20 min for a run).
+- Clearer wording: **Name this workout** for the whole workout; **Name this exercise** for a custom movement.
+- Workouts built before this update open and run exactly as before.
+
 ## v1.6.0 (2026-12-04): Guided Start, Tips Tour, and Every Screen Size
 
 New files: `js/onboard.js`, `js/tour.js`, `js/soundEffects.js`, `.nojekyll`. Removed: `fonts/` (the app now uses the phone's built-in fonts). Changed: `index.html`, `styles.css`, `sw.js`, `manifest.json`, `README.md` and most of `js/`.

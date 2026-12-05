@@ -3,7 +3,13 @@
 
 /* ======================= SESSION ======================= */
 // The book's exercise index, by name. Own keys only: a custom exercise called "toString" isn't a book exercise.
-const exIndex = name => own(TY.exmap, name) ? TY.exmap[name] : null;
+const exIndex = name => own(TY.exmap, name) ? TY.exmap[name] : pickIndex(name);
+// Any exercise by its book title. Where a title repeats, the fuller write-up wins.
+let _exTitles = null;
+function exTitleIndex(name) {
+  if (!_exTitles) { _exTitles = new Map(); TY.exercises.forEach((e, i) => { const j = _exTitles.get(e.title); if (j == null || TY.exercises[j].md.length < e.md.length) _exTitles.set(e.title, i); }); }
+  const i = _exTitles.get(name); return i == null ? null : i;
+}
 function exLink(name) { const i = exIndex(name); return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
 // What each movement logs. Holds log time, bodyweight moves log reps, loaded lifts log weight and reps,
 // loaded carries log weight, sprints and shuttles log time, and rounds or complexes are just checked off.
@@ -125,13 +131,60 @@ function blockHTML(sid, b, ctx) {
     if (li) h += `<ul class="lines">${li}</ul>`;
     h += items;
   }
+  const fk = flowKeys([b.title, ...(b.lines || [])]);
+  fk.forEach(k => { h += flowMovesHTML(k, fk.length > 1); });
   return h + '</section>';
 }
 function flowLink(title) {
-  const m = title.match(/(Hip|Upper|Run) Flow/); if (!m) return esc(title);
-  const i = TY.flows.findIndex(f => f.title.startsWith('The ' + m[1] + ' Flow'));
+  const m = title.match(/(Hip|Upper|Run) Flow|Weekend (?:Mobility )?Routine/); if (!m) return esc(title);
+  const i = TY.flows.findIndex(f => f.title.startsWith(m[1] ? 'The ' + m[1] + ' Flow' : 'The Weekend Routine'));
   return i < 0 ? esc(title) : `<button class="ex-link" data-flow="${i}">${esc(title)}</button>`;
 }
+/* ---------- flow movements, printed wherever a flow is named ---------- */
+// { Hip: [{ name, dose }], 'Quick Hip': [...], ... } read once from the book's flow pages.
+let _flowMoves = null;
+function flowMoves() {
+  if (_flowMoves) return _flowMoves;
+  const o = {};
+  ['Hip', 'Upper', 'Run'].forEach(k => {
+    const f = TY.flows.find(x => x.title.startsWith('The ' + k + ' Flow')); if (!f) return;
+    o[k] = [...f.md.matchAll(/^###\s+\d+\.\s+(.+)\n(?:\*\*Dose:\*\*\s*(.+))?/gm)].map(m => ({ name: m[1].trim(), dose: (m[2] || '').trim() }));
+  });
+  const q = TY.flows.find(x => x.title === 'Quick Flows');
+  if (q) for (const m of q.md.matchAll(/^\|\s*\*\*Quick (Hip|Upper|Run) Flow\*\*\s*\|\s*(.+?)\s*\|\s*$/gm)) {
+    o['Quick ' + m[1]] = m[2].split('·').map(x => x.trim().replace(/^this week's /i, '')).filter(Boolean)
+      .map(n => (o[m[1]] || []).find(x => x.name === n || x.name.startsWith(n + ' ')) || { name: n, dose: '' });
+  }
+  return (_flowMoves = o);
+}
+// The flows a piece of text names, in order: "Quick Hip Flow (5 min)" → ['Quick Hip'].
+function flowKeys(texts) {
+  const out = [];
+  texts.forEach(t => { for (const m of String(t || '').matchAll(/\b(Quick )?(Hip|Upper|Run) Flow\b/gi)) { const k = (m[1] ? 'Quick ' : '') + m[2][0].toUpperCase() + m[2].slice(1).toLowerCase(); if (!out.includes(k)) out.push(k); } });
+  return out;
+}
+function flowMovesHTML(key, label) {
+  const mv = own(flowMoves(), key) ? flowMoves()[key] : null; if (!mv || !mv.length) return '';
+  return `<div class="flow-moves">${label ? `<div class="eyebrow">${esc(key)} Flow</div>` : ''}<ol>${mv.map(m => {
+    const i = exIndex(m.name) ?? exTitleIndex(m.name);
+    const alt = / \(Alternates Weekly\)$/.test(m.name), name = m.name.replace(/ \(Alternates Weekly\)$/, ''), dose = m.dose || (alt ? 'alternates weekly' : '');
+    return `<li>${i == null ? `<b>${esc(name)}</b>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`}${dose ? `<span class="dose">${esc(dose)}</span>` : ''}</li>`;
+  }).join('')}</ol></div>`;
+}
+// Library text: after the line (and any list right under it) that names a flow, mark where its movements go.
+function withFlowMarks(src) {
+  const L = String(src || '').split('\n'), out = [], seen = new Set(); let pend = [];
+  const isList = l => /^\s*(?:[-*]|\d+\.) /.test(l || '');
+  const flush = () => { pend.forEach(k => out.push('', `%%FLOW:${k}%%`, '')); pend = []; };
+  L.forEach((l, i) => {
+    out.push(l);
+    flowKeys([l]).forEach(k => { if (!seen.has(k)) { seen.add(k); pend.push(k); } });
+    if (pend.length && !isList(L[i + 1])) flush();
+  });
+  flush();
+  return out.join('\n');
+}
+function mdWithFlows(src, ctx) { return md(withFlowMarks(src), ctx).replace(/<p>%%FLOW:([A-Za-z ]+)%%<\/p>/g, (m, k) => flowMovesHTML(k)); }
 function viewSession(id) {
   const s = SESS[id]; if (!s) return viewTrain();
   const t = trackOf(s.track), d = s.day;
@@ -244,7 +297,8 @@ function showExercise(i) {
 }
 function showFlow(i) {
   const f = TY.flows[i];
-  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${md(f.md)}`);
+  const extra = /^The Weekend Routine/.test(f.title) ? ['Hip', 'Upper', 'Run'].map(k => flowMovesHTML(k, true)).join('') : '';
+  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${md(f.md)}${extra}`);
 }
 
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.

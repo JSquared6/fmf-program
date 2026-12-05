@@ -694,3 +694,6 @@ html.framed body{display:none}
 .pk-h{margin:16px 0 0;font-size:20px;text-transform:uppercase}
 .pk-sh{margin:6px 0 0;font:600 12px/1.2 var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .pk-g[hidden],.pk-s[hidden],.pk[hidden]{display:none}
+
+/* ---------- v1.6.2 · every tappable exercise or flow name gets the same accent underline, so it stands out even inside a bold heading ---------- */
+.ex-link{text-decoration-color:var(--accent);text-decoration-thickness:2px}

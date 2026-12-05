@@ -11,6 +11,7 @@ Changed: `js/session.js`, `js/library.js`, `styles.css`, `js/core.js` and `sw.js
 - **Quick Flows** ("Quick Hip Flow" and the others) open a page with just their three movements.
 - **Weekend Mobility Routine** can be tapped wherever it appears, and each flow named on its page opens that flow.
 - **Every known exercise named in text can be tapped**, wherever it appears: mid-sentence ("Then the Dumbbell Complex, 3 rounds"), in plurals ("100 Strict Pull-Ups", "8 light Overhead Presses"), in session lines, notes, objectives and circuit titles, and in Hotel WODs, WODs and Gut Checks. Multi-movement pieces like the Dumbbell Complex open a page listing each movement.
+- **Every tappable name has the same orange underline**, so a flow or exercise stands out even inside a bold heading like "A. Hip Flow + Warm-Up".
 
 ## v1.6.1 (2026-12-04): Flow Movements Where You Need Them, and an Exercise Picker
 

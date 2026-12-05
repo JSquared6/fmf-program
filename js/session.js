@@ -105,7 +105,7 @@ function lineItem(sid, key, line, ctx) {
 function blockHTML(sid, b, ctx) {
   const id = b.id || '';
   const tc = blockTimer(b);
-  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${flowLink(b.title)}</h3></div>${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
+  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3></div>${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
@@ -117,22 +117,31 @@ function blockHTML(sid, b, ctx) {
     const name = b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
     const ex = { name, reps: b.reps, rpe: '', load: b.load };
     h += exItem(sid, id, ex, b.sets, ctx, true, b.rest);
-    if (b.note) h += `<div class="ex-sub">${annotate(b.note, ctx)}</div>`;
+    if (b.note) h += `<div class="ex-sub">${linkNames(annotate(b.note, ctx))}</div>`;
   } else if (b.exercises) {
     b.exercises.forEach((ex, k) => { h += exItem(sid, `${id}:${k}`, ex, b.rounds, ctx, false, k === b.exercises.length - 1 ? b.rest : ''); });
-    if (b.note) h += `<div class="ex-sub">${annotate(b.note, ctx)}</div>`;
+    if (b.note) h += `<div class="ex-sub">${linkNames(annotate(b.note, ctx))}</div>`;
   } else if (b.type === 'run') {
     const rows = [['Distance / time', b.distance_or_time], ['Pace', b.pace], ['Zone', b.zone], ['Indoors', b.indoors], ['Note', b.note]].filter(r => r[1]);
-    h += `<ul class="lines">${rows.map(([k, v]) => `<li><b>${k}:</b> ${annotate(v, ctx)}</li>`).join('')}</ul>`;
+    h += `<ul class="lines">${rows.map(([k, v]) => `<li><b>${k}:</b> ${linkNames(annotate(v, ctx))}</li>`).join('')}</ul>`;
   }
+  // Flows named in the title, unless the lines already spell out their movements by name.
+  const fseen = new Set(), spelled = k => (own(flowMoves(), k) ? flowMoves()[k] : []).some(m => (b.lines || []).some(l => l.startsWith(m.name.replace(/ \(.*\)$/, ''))));
+  let tk = flowKeys([b.title]).filter(k => !spelled(k));
   if (b.lines && b.lines.length) {
     let li = '', items = '';
-    b.lines.forEach((l, k) => { const it = lineItem(sid, `${id}:L${k}`, l, ctx); if (it) items += it; else li += `<li>${annotate(l, ctx)}</li>`; });
+    b.lines.forEach((l, k) => {
+      const it = lineItem(sid, `${id}:L${k}`, l, ctx); if (it) { items += it; return; }
+      // a flow's movements sit under the line that names or describes it ("All five movements, one round")
+      let ks = flowKeys([l]);
+      if (tk.length && /movement|flow/i.test(l)) { ks = [...tk, ...ks]; tk = []; }
+      ks = ks.filter(x => !fseen.has(x) && fseen.add(x));
+      li += `<li>${linkNames(annotate(l, ctx))}${ks.map(x => flowMovesHTML(x, ks.length > 1)).join('')}</li>`;
+    });
     if (li) h += `<ul class="lines">${li}</ul>`;
     h += items;
   }
-  const fk = flowKeys([b.title, ...(b.lines || [])]);
-  fk.forEach(k => { h += flowMovesHTML(k, fk.length > 1); });
+  tk.filter(x => !fseen.has(x)).forEach(x => { h += flowMovesHTML(x, false); });   // the title names a flow and no line describes it
   return h + '</section>';
 }
 function flowLink(title) {
@@ -171,20 +180,58 @@ function flowMovesHTML(key, label) {
     return `<li>${i == null ? `<b>${esc(name)}</b>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`}${dose ? `<span class="dose">${esc(dose)}</span>` : ''}</li>`;
   }).join('')}</ol></div>`;
 }
-// Library text: after the line (and any list right under it) that names a flow, mark where its movements go.
+// Library text: mark where each flow's movements go. They nest under the list item that names the flow (right after
+// its sentence, before any "Then …"), or under the line that describes them ("All five movements, one round") when only
+// a heading names the flow. A heading with nothing like that under it gets them straight after it.
 function withFlowMarks(src) {
-  const L = String(src || '').split('\n'), out = [], seen = new Set(); let pend = [];
+  const L = String(src || '').split('\n'), seen = new Set(), at = new Map();
   const isList = l => /^\s*(?:[-*]|\d+\.) /.test(l || '');
-  const flush = () => { pend.forEach(k => out.push('', `%%FLOW:${k}%%`, '')); pend = []; };
   L.forEach((l, i) => {
-    out.push(l);
-    flowKeys([l]).forEach(k => { if (!seen.has(k)) { seen.add(k); pend.push(k); } });
-    if (pend.length && !isList(L[i + 1])) flush();
+    const ks = flowKeys([l]).filter(k => !seen.has(k)); if (!ks.length) return;
+    ks.forEach(k => seen.add(k));
+    let j = i;
+    if (!isList(l)) { let n = i + 1; while (n < L.length && !L[n].trim()) n++; if (isList(L[n]) && /movement|flow/i.test(L[n])) j = n; }
+    at.set(j, [...(at.get(j) || []), ...ks]);
   });
-  flush();
-  return out.join('\n');
+  return L.map((l, i) => {
+    const ks = at.get(i); if (!ks) return l;
+    const m = ks.map(k => `%%FLOW:${k}%%`).join('');
+    if (!isList(l)) return `${l}\n\n${m}\n`;
+    const s = l.match(/^(.*?\bFlow\b[^.]*\.)\s+(\S.*)$/i);
+    return s ? `${s[1]} ${m} ${s[2]}` : `${l} ${m}`;
+  }).join('\n');
 }
-function mdWithFlows(src, ctx) { return md(withFlowMarks(src), ctx).replace(/<p>%%FLOW:([A-Za-z ]+)%%<\/p>/g, (m, k) => flowMovesHTML(k)); }
+// Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
+// Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
+// written in the book (Title Case, an optional plural "s"/"es"), longest first. No lookbehind: older iPhones lack it.
+let _names = null;
+function nameIndex() {
+  if (_names) return _names;
+  const idx = new Map();
+  Object.keys(TY.exmap).forEach(n => idx.set(esc(n), TY.exmap[n]));
+  pickCatalog().forEach(c => c.items.forEach(it => { if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i); }));
+  ['Dip', 'Stride'].forEach(n => idx.delete(n));   // too common as plain words
+  const alt = [...idx.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return (_names = { idx, re: new RegExp(`(^|[^\\w-])((?:Quick )?(?:Hip|Upper|Run) Flow|Weekend Mobility Routine|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
+}
+function linkNames(html) {
+  const { idx, re } = nameIndex(); let depth = 0;
+  return String(html).split(/(<[^>]*>)/).map(part => {
+    if (part[0] === '<') { if (/^<button\b/i.test(part)) depth++; else if (/^<\/button>/i.test(part)) depth = Math.max(0, depth - 1); return part; }
+    if (depth) return part;
+    return part.replace(re, (m, pre, name, pl) => {
+      const f = name.match(/^(?:Quick )?(Hip|Upper|Run) Flow$|^Weekend Mobility Routine$/);
+      const i = f ? TY.flows.findIndex(x => x.title.startsWith(f[1] ? 'The ' + f[1] + ' Flow' : 'The Weekend Routine')) : idx.get(name);
+      if (i == null || i < 0) return m;
+      return `${pre}<button class="ex-link" ${f ? 'data-flow' : 'data-ex'}="${i}">${name}${pl}</button>`;
+    });
+  }).join('');
+}
+function mdWithFlows(src, ctx) {
+  return linkNames(md(withFlowMarks(src), ctx))
+    .replace(/<p>((?:%%FLOW:[A-Za-z ]+%%)+)<\/p>/g, '$1')
+    .replace(/\s*%%FLOW:([A-Za-z ]+)%%\s*/g, (m, k) => flowMovesHTML(k));
+}
 function viewSession(id) {
   const s = SESS[id]; if (!s) return viewTrain();
   const t = trackOf(s.track), d = s.day;
@@ -194,7 +241,7 @@ function viewSession(id) {
   const done = isDone(id);
   let h = `<button class="back" data-back>← ${esc(t.name)}</button>
     <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
-    <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${inline(d.objective)}</p>` : ''}
+    <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
     <div class="row wrap6">${done ? `<span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
     <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
     <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>

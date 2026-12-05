@@ -97,6 +97,7 @@ AFTER.lib = (k, gi, ii) => {
   v.addEventListener('click', e => {
     const b = e.target.closest('[data-back]'); if (b) go(b.dataset.back);
     const x = e.target.closest('[data-ex]'); if (x) showExercise(+x.dataset.ex);
+    const f = e.target.closest('[data-flow]'); if (f) showFlow(+f.dataset.flow);
   });
   const d = $('#libDone'); if (d) d.addEventListener('click', () => { const id = `${k}-${gi}-${ii}`; (S.libDone[id] = S.libDone[id] || []).push(today()); save(); render(); toast('Logged as done today'); });
   const l = $('#libLift'); if (l) l.addEventListener('click', liftForm);

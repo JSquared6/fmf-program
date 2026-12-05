@@ -3,6 +3,14 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.6.2 (2026-12-04): Flow Movements Under Their Own Line, and Every Exercise Name Tappable
+
+Changed: `js/session.js`, `js/library.js`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3).
+
+- **Flow movements sit under the line they belong to.** In v1.6.1 they could appear after a whole list, so they looked like part of the next item (for example under "Then the Dumbbell Complex"). Now they nest under the line that describes them ("All five movements, one round"), or right after "Hip Flow, one round." and before any "Then …". In the Weekend Mobility Routine, each flow's movements sit under its own line. Three program blocks already list their flow's movements by hand, so they get no second list.
+- **The flow's name opens its page.** "Hip Flow", "Upper Flow", "Run Flow", the Quick Flows and "Weekend Mobility Routine" can be tapped wherever they appear, as block titles already could.
+- **Every known exercise named in text can be tapped for how to do it**: mid-sentence ("Then the Dumbbell Complex, 3 rounds"), in plurals ("100 Strict Pull-Ups", "8 light Overhead Presses"), in session lines, notes, objectives and circuit titles, and in Hotel WODs, WODs and Gut Checks. Multi-movement pieces like the Dumbbell Complex open a page that lists each movement.
+
 ## v1.6.1 (2026-12-04): Flow Movements Where You Need Them, and an Exercise Picker
 
 Changed: `js/session.js`, `js/library.js`, `js/calc.js`, `js/train.js`, `js/routines.js`, `styles.css`, `js/core.js` and `sw.js` (version only). No new files.

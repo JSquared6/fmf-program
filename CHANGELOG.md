@@ -33,8 +33,10 @@ Saved data moves to schema 4. The first launch moves the old single copy into th
 **Faster launch**
 - The full opening animation plays on the first launch only. Later launches open straight to Train (about 0.3 s on a 4x slower CPU with a year of data). Phones set to reduce motion never see it.
 
-**Tests** (in `fmf-tests`)
-- New `tests/12-v170-storage-and-whatsnew.test.js` (23 tests): the schema 3 → 4 move, month placement, a lost month recovered from the old copy, only changed months written, the spare copy's size, cut-off saves, ids, `u` and tombstones, merge import with undo, the storage meter, every What's new rule, and the faster launch.
+**Tests** (now in this repo, in `tests/`)
+- The test suites moved into the repo, in `tests/`. Unit suites are in `tests/suites/`, fuzzing in `tests/suites/fuzz/`, browser suites in `tests/suites/e2e-*`, and Playwright scripts in `tests/playwright/`. See `tests/README.md`.
+- The chaos suite no longer counts a typed name such as "NaN" as broken text.
+- New `tests/suites/12-v170-storage-and-whatsnew.test.js` (23 tests): the schema 3 → 4 move, month placement, a lost month recovered from the old copy, only changed months written, the spare copy's size, cut-off saves, ids, `u` and tombstones, merge import with undo, the storage meter, every What's new rule, and the faster launch.
 - `playwright/speed.js`: the speed budget on a 4x slower CPU (first open, later launch, screen changes, tap response, save time).
 - `playwright/year-sim.js`: size checks for the new layout, and the 2-year v1.6.3 save opened in v1.7.0 (same data, old copy deleted).
 - The suites read the new layout, and the fuzz invariants cover the new fields.

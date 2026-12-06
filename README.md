@@ -65,6 +65,7 @@ The app link is public, so anyone with the link can download the book.
 | `manifest.json`, `icons/` | Home-screen name, colors, and icons |
 | `book/` | The book as a PDF and an EPUB |
 | `vendor/qrcode.js` | The QR code maker (MIT). The app uses the phone's built-in fonts. |
+| `tests/` | The test suites (unit, fuzz, offline, chaos, Playwright). Not part of the app and not cached by the service worker. See `tests/README.md` |
 
 ## Rebuilding After a Book Change
 

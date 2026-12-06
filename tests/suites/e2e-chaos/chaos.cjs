@@ -159,7 +159,8 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     const norm = `(() => { const c = JSON.parse(JSON.stringify(S)); delete c._saved; delete c.settings.tipShown;
       if (c.timer && c.timer.end < Date.now() + 3000) c.timer = null;
       if (c.cbDraft && Object.entries(c.cbDraft).every(([k, v]) => k === 'date' || v === '')) c.cbDraft = null;
-      for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio', 'tombs']) c[k] = c[k].map(x => JSON.stringify(x)).sort();   // v1.7.0: lists come back grouped by month
+      const so = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, so(v[k])])) : Array.isArray(v) ? v.map(so) : v;   // key order is not data (v1.8.0: a new meal lands after u in memory, in slot order after a load)
+      for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio', 'tombs']) c[k] = c[k].map(x => JSON.stringify(so(x))).sort();   // v1.7.0: lists come back grouped by month
       return JSON.stringify(c); })()`;
     await page.waitForTimeout(350);   // let a pending screen change finish before the snapshot
     const before = await page.evaluate(`flush(), ${norm}`).catch(() => null);

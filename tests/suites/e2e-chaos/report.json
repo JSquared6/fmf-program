@@ -1,87 +1,87 @@
 {
- "when": "2026-12-06T18:47:09.163Z",
+ "when": "2026-12-06T19:46:43.846Z",
  "seed": 1,
  "chainsPerDevice": 170,
  "steps": 15,
  "totalChains": 1020,
- "seconds": 469,
+ "seconds": 459,
  "devices": [
   {
    "device": "iphone-se",
    "failures": 0,
    "actions": {
-    "type": 506,
-    "tap": 1402,
-    "reload": 68,
-    "escape": 136,
-    "go": 291,
-    "back": 139,
-    "select": 8
+    "type": 479,
+    "tap": 1437,
+    "reload": 74,
+    "escape": 125,
+    "go": 282,
+    "back": 144,
+    "select": 9
    }
   },
   {
    "device": "iphone-15",
    "failures": 0,
    "actions": {
-    "type": 487,
-    "go": 301,
-    "tap": 1421,
-    "back": 135,
-    "escape": 120,
-    "reload": 71,
-    "select": 15
+    "type": 507,
+    "go": 305,
+    "tap": 1385,
+    "escape": 126,
+    "back": 151,
+    "select": 7,
+    "reload": 69
    }
   },
   {
    "device": "pixel-7",
    "failures": 0,
    "actions": {
-    "type": 471,
-    "tap": 1427,
-    "back": 120,
-    "go": 314,
-    "reload": 74,
-    "escape": 137,
-    "select": 7
+    "type": 463,
+    "tap": 1430,
+    "back": 122,
+    "go": 307,
+    "reload": 82,
+    "escape": 135,
+    "select": 11
    }
   },
   {
    "device": "laptop-1366",
    "failures": 0,
    "actions": {
-    "type": 485,
-    "tap": 1409,
-    "back": 146,
-    "reload": 71,
-    "go": 304,
-    "escape": 123,
-    "select": 12
+    "type": 463,
+    "tap": 1417,
+    "back": 150,
+    "reload": 81,
+    "go": 302,
+    "escape": 133,
+    "select": 4
    }
   },
   {
    "device": "display-1920",
    "failures": 0,
    "actions": {
-    "type": 475,
-    "tap": 1386,
-    "go": 339,
-    "back": 124,
-    "escape": 138,
-    "reload": 81,
-    "select": 7
+    "type": 443,
+    "tap": 1408,
+    "go": 346,
+    "back": 126,
+    "escape": 144,
+    "reload": 79,
+    "select": 4
    }
   },
   {
    "device": "tv-3840",
    "failures": 0,
    "actions": {
-    "type": 508,
-    "tap": 1413,
-    "back": 116,
+    "type": 513,
+    "tap": 1400,
+    "back": 118,
     "go": 313,
-    "reload": 86,
-    "escape": 110,
-    "select": 4
+    "reload": 93,
+    "escape": 112,
+    "select": 1
    }
   }
  ],

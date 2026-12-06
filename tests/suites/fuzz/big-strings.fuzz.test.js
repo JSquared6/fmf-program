@@ -10,7 +10,7 @@ test('10 MB values import safely, get capped, and every screen still renders', a
     'routine name': b => { b.data.routines[0].name = big; },
     'session note': b => { b.data.notes['entry-0-0'] = big; },
     'set reps': b => { b.data.logs['sample-0'].B[0].r = '9'.repeat(10 * 1024 * 1024); },
-    'test note + food label': b => { b.data.tests[0].note = big; b.data.food[0].label = big; },
+    'test note + food label': b => { b.data.tests[0].note = big; b.data.fuel.find(f => f.x).x[0].name = big; },
   };
   for (const [name, mut] of Object.entries(cases)) {
     app.reset(); app.get('loadSample(); flush();');
@@ -20,7 +20,7 @@ test('10 MB values import safely, get capped, and every screen still renders', a
     expect(r.toast, name).toBe('Backup restored');
     expect([...badValues(app, app.S), ...schemaViolations(app, app.S)], name).toEqual([]);
     expect(JSON.stringify(app.S).length, name).toBeLessThan(2_000_000);
-    for (const h of ['#train', '#tests', '#food', '#my', '#settings', '#s/entry-0-0']) { app.nav(h); expect(brokenText(app), `${name} ${h}`).toBeNull(); }
+    for (const h of ['#train', '#tests', '#progress', '#food', '#food/history', '#my', '#settings', '#s/entry-0-0']) { app.nav(h); expect(brokenText(app), `${name} ${h}`).toBeNull(); }
     expect(Date.now() - t0, name).toBeLessThan(20_000);
   }
   // a 10 MB file that is not JSON at all, and a 10 MB number

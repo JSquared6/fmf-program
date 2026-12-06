@@ -48,10 +48,6 @@
     <span class="brand-txt">FMF <b>Program</b></span>
   </a>
   <div class="top-actions">
-    <button class="icon-btn" id="shareBtn" aria-label="Share this app with a friend">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Share with a friend</span>
-    </button>
   </div>
 </header>
 
@@ -60,8 +56,8 @@
 <nav class="tabbar" aria-label="Main">
   <a href="#train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/></svg><span>Train</span></a>
   <a href="#food" data-tab="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v6M4 3v6a3 3 0 0 0 3 3M17 21V3c-2 1-3 4-3 8h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fuel</span></a>
-  <a href="#combine" data-tab="combine"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Combine</span></a>
-  <a href="#tests" data-tab="tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Results</span></a>
+  <button type="button" id="quickBtn" class="tab-plus" aria-label="Quick log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Log</span></button>
+  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Progress</span></a>
   <a href="#more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></a>
 </nav>
 
@@ -98,6 +94,7 @@
 <script src="js/progress.js"></script>
 <script src="js/train.js"></script>
 <script src="js/session.js"></script>
+<script src="js/calories.js"></script>
 <script src="js/fuel.js"></script>
 <script src="js/results.js"></script>
 <script src="js/combine.js"></script>
@@ -108,6 +105,7 @@
 <script src="js/release.js"></script>
 <script src="js/onboard.js"></script>
 <script src="js/tour.js"></script>
+<script src="js/quicklog.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -68,7 +68,22 @@ export function schemaViolations(app, S) {
   if (S.settings.maint !== '' && !numStrIn(S.settings.maint, 0, 20000)) v.push(`settings.maint=${JSON.stringify(S.settings.maint).slice(0, 40)}`);
   for (const g of ['squat', 'hex', 'bench']) if (S.goals[g] !== '' && !numStrIn(S.goals[g], 0, 2000)) v.push(`goals.${g}=${JSON.stringify(S.goals[g]).slice(0, 40)}`);
   for (const [k, d] of Object.entries(S.done)) if (!isDay(d) && d !== true) v.push(`done.${k}=${JSON.stringify(d).slice(0, 30)}`);
-  for (const f of S.food) { if (!isDay(f.date)) v.push('food.date'); for (const k of ['cal', 'p', 'c', 'f']) if (f[k] != null && !finiteIn(f[k], 0, k === 'cal' ? 20000 : 2000)) v.push(`food.${k}=${f[k]}`); }
+  if ('food' in S) v.push('food is still there (v1.8.0 moved it into fuel)');
+  const meal = (m, where) => { if (!Array.isArray(m) || m.length !== 4 || m.every(x => x == null)) return v.push(`${where} not a meal`); m.forEach((x, i) => { if (x != null && !finiteIn(x, 0, i ? 2000 : 20000)) v.push(`${where}[${i}]=${x}`); }); };
+  const days = new Set();
+  for (const f of S.fuel) {
+    if (!isDay(f.date)) v.push('fuel.date'); if (days.has(f.date)) v.push(`fuel: two records for ${f.date}`); days.add(f.date);
+    for (const k of ['b', 'l', 'n', 's', 't']) if (k in f) meal(f[k], `fuel.${k}`);
+    if ('x' in f) { if (!Array.isArray(f.x) || f.x.length > 100) v.push('fuel.x'); else for (const e of f.x) { meal(e.v, 'fuel.x.v'); if (typeof e.name !== 'string' || e.name.length > 30) v.push('fuel.x.name'); } }
+    for (const k of Object.keys(f)) if (!['id', 'date', 'u', 'b', 'l', 'n', 's', 't', 'x'].includes(k)) v.push(`fuel.${k}`);
+  }
+  for (const c of S.cardio) {
+    if (!isDay(c.date)) v.push('cardio.date'); if (!['run', 'ruck'].includes(c.kind)) v.push('cardio.kind');
+    if (!finiteIn(c.mi, 0.1, 100)) v.push(`cardio.mi=${c.mi}`); if (!finiteIn(c.sec, 60, 86400)) v.push(`cardio.sec=${c.sec}`);
+    if (c.kind === 'ruck' && c.pack != null && !finiteIn(c.pack, 1, 200)) v.push(`cardio.pack=${c.pack}`);
+  }
+  if (S.profile.height !== '' && !numStrIn(S.profile.height, 48, 96)) v.push(`profile.height=${JSON.stringify(S.profile.height)}`);
+  if (typeof S.settings.fuelTotal !== 'boolean') v.push('settings.fuelTotal');
   for (const b of S.body) { if (!isDay(b.date)) v.push('body.date'); if (b.bw != null && !finiteIn(b.bw, 50, 700)) v.push(`body.bw=${b.bw}`); if (b.waist != null && !finiteIn(b.waist, 15, 80)) v.push(`body.waist=${b.waist}`); }
   const TLIM = { lb: [1, 2000], time: [1, 14400], in: [12, 180], reps: [0, 2000] };
   for (const t of S.tests) {
@@ -126,7 +141,7 @@ export function schemaViolations(app, S) {
   if (typeof st.splashSeen !== 'boolean') v.push(`settings.splashSeen=${JSON.stringify(st.splashSeen)}`);
   if (st.lastSeenVersion !== '' && !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(st.lastSeenVersion)) v.push(`settings.lastSeenVersion=${JSON.stringify(st.lastSeenVersion).slice(0, 30)}`);
   if (!st.toursSeen || typeof st.toursSeen !== 'object' || Array.isArray(st.toursSeen) || Object.entries(st.toursSeen).some(([x, val]) => !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(x) || val !== true)) v.push('settings.toursSeen');
-  for (const k of ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines']) for (const x of S[k]) { if ('u' in x && !finiteIn(x.u, 1, 8.64e15)) v.push(`${k}.u=${JSON.stringify(x.u)}`); if (x.del) v.push(`${k} holds a deleted record`); }
+  for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio']) for (const x of S[k]) { if ('u' in x && !finiteIn(x.u, 1, 8.64e15)) v.push(`${k}.u=${JSON.stringify(x.u)}`); if (x.del) v.push(`${k} holds a deleted record`); }
   if (!Array.isArray(S.tombs)) v.push('tombs not a list');
   else for (const t of S.tombs) if (!t || t.del !== true || !finiteIn(t.u, 1, 8.64e15) || typeof t.id !== 'string' || typeof t.k !== 'string') v.push(`tombs: ${JSON.stringify(t).slice(0, 60)}`);
   for (const k of ['tipsSeen', 'nudged']) {

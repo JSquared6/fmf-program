@@ -47,7 +47,7 @@ function serve() {
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const XSS = ['<img src=x onerror="window.__xss=1">', '"><svg onload=window.__xss=1>', "'-alert(1)-'", '<script>window.__xss=1</script>', 'javascript:window.__xss=1', '{{constructor.constructor("window.__xss=1")()}}', '${window.__xss=1}'];
 const TEXT = ['', ' ', '0', '-1', '-0', '1e309', '1e-320', 'NaN', 'Infinity', '999999999999', '3.14159', '0.5', '225', '5', '12:30', '99:99', 'abc', '١٢٣', '२२५', '🏋️‍♀️💪', 'Ünïcödé 体力', 'a'.repeat(300), '__proto__', 'constructor', 'toString', '‮evil', '\u0000', ...XSS];
-const HASHES = ['#train', '#food', '#combine', '#tests', '#more', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
+const HASHES = ['#train', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
   '#info/tests', '#info/nutrition', '#info/subs', '#lib/gut', '#lib/hotel', '#lib/wod', '#lib/gut/1', '#guide', '#guide/3', '#welcome', '#welcome/6', '#s/entry-0-0', '#s/c1-0-0', '#s/onramp-0-0', '#s/c4-2-3',
   '#s/__proto__', '#s/constructor', '#lib/__proto__', '#lib/gut/99/99', '#my/run/nope', '#food/2026-02-31', '#food/<img>', '#%E0%A4%A', '#' + encodeURIComponent('<svg onload=window.__xss=1>'), '#guide/9', '#welcome/-1', '#nope', '#'];
 const BROKEN = /\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;
@@ -159,7 +159,8 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     const norm = `(() => { const c = JSON.parse(JSON.stringify(S)); delete c._saved; delete c.settings.tipShown;
       if (c.timer && c.timer.end < Date.now() + 3000) c.timer = null;
       if (c.cbDraft && Object.entries(c.cbDraft).every(([k, v]) => k === 'date' || v === '')) c.cbDraft = null;
-      for (const k of ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'tombs']) c[k] = c[k].map(x => JSON.stringify(x)).sort();   // v1.7.0: lists come back grouped by month
+      const so = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, so(v[k])])) : Array.isArray(v) ? v.map(so) : v;   // key order is not data (v1.8.0: a new meal lands after u in memory, in slot order after a load)
+      for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio', 'tombs']) c[k] = c[k].map(x => JSON.stringify(so(x))).sort();   // v1.7.0: lists come back grouped by month
       return JSON.stringify(c); })()`;
     await page.waitForTimeout(350);   // let a pending screen change finish before the snapshot
     const before = await page.evaluate(`flush(), ${norm}`).catch(() => null);
@@ -194,7 +195,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     await page.evaluate(() => { const real = Storage.prototype.setItem; window.__realSet = real; Storage.prototype.setItem = function () { const e = new DOMException('full', 'QuotaExceededError'); throw e; }; });
     for (const h of ['#food', '#tests', '#train']) {
       await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(150);
-      await page.evaluate(() => { try { S.food.push({ id: uid(), date: today(), cal: 500, p: 30, c: null, f: null, label: 'quota' }); save(); flush(); } catch (e) { console.error('quota crash ' + e.message); } });
+      await page.evaluate(() => { try { { const r = fuelDayMake(today()); (r.x = r.x || []).push({ id: uid(), name: 'quota', v: [500, 30, null, null] }); } save(); flush(); } catch (e) { console.error('quota crash ' + e.message); } });
     }
     await page.evaluate(() => { Storage.prototype.setItem = window.__realSet; });
   } catch (e) { fail('quota', e.message); }

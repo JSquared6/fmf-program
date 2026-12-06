@@ -8,7 +8,8 @@ const TOURS = {
     { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Open session</b> to start. The app remembers where you left off.' },
     { sel: '.cycles', t: 'The program, in order', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. Tap one to see its weeks and sessions.' },
     { sel: '.quick', t: 'Traveling or want more?', d: '<b>Hotel WODs</b> need little or no equipment. Extra WODs and Gut Checks are there when you want to go above and beyond.' },
-    { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: food and weigh-ins. <b>Combine</b>: the test day. <b>Results</b>: your numbers and PRs. <b>More</b>: library, settings and backup.' },
+    { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a meal, a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
+    { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tiers, runs and PRs. <b>More</b>: library, settings and backup.' },
   ],
   session: [
     { sel: '.s-head', t: "Today's session", d: 'The goal for the day is at the top. Work through the blocks in order: A, then B, then C.' },
@@ -17,9 +18,10 @@ const TOURS = {
     { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Next</b> for the next session.' },
   ],
   fuel: [
-    { sel: '.rings', t: 'Today at a glance', d: 'Calories and protein against the targets for your current cycle. Carbs and fat are rough counts.' },
-    { sel: '#fAdd', t: 'Log what you eat', d: 'Enter whatever you track, even just calories, and tap <b>Add</b>.' },
-    { sel: '#bAdd', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough to see the trend.' },
+    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein against the targets for your current cycle. Carbs and fat are rough counts. Calories burned in training show beside them and are never subtracted.' },
+    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap a meal and enter whatever you track, even just calories. <b>Same as yesterday</b> copies a meal you repeat.' },
+    { sel: '.dayswitch', t: 'Fix another day', d: 'The arrows move a day at a time. Tap the date to jump to any day.' },
+    { sel: '#weighBtn', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough to see the trend. Add your waist to see your waist-to-height ratio.' },
   ],
   // The Combine tour walks the whole test in order. Loads, block times and scores are read from CB, so they always match the scorer.
   combine: [
@@ -33,12 +35,14 @@ const TOURS = {
     { sel: '#cbForm .ev:nth-of-type(4)', t: () => `${cbAt(4)} · Kettlebell push press`, d: () => `2 × ${cbL().kb}. One knee bend per rep, both arms locked out overhead, a moment of stillness. You can set the bells down and rest; the clock keeps going. Type the reps done before the block closes. ${cbBand('pp')}` },
     { sel: '#cbForm .ev:nth-of-type(5)', t: () => `${cbAt(5)} · Sandbag get-ups`, d: () => `${cbL().bag} on one shoulder. Standing, down flat on your back, back up to standing: one rep. Switch shoulders at the top. Type the reps done before the block closes. ${cbBand('gu')}` },
     { sel: '#cbForm .ev:nth-of-type(6)', t: () => `${cbAt(6)} · Pull-ups`, d: () => `One unbroken set from a dead hang, chin over the bar, no kipping. It's also your new pull-up max. Type your reps. Then the last 800m: its time goes in <b>Run 2</b>. ${cbBand('pu')}` },
-    { sel: '#view .total', t: 'Your score', d: "Each event's points show on its card as you type, and the total adds up here out of 36. Tap <b>Save result</b> when you finish. Every Combine shows in <b>Results → Combine History</b>, so you can see how far you have come." },
+    { sel: '#view .total', t: 'Your score', d: "Each event's points show on its card as you type, and the total adds up here out of 36. Tap <b>Save result</b> when you finish. Every Combine shows in <b>Progress → Combine History</b>, so you can see how far you have come." },
     { sel: '#cbTimeline', t: 'Read this before your first one', d: 'The timeline lists every block. While the clock runs, the current block lights up. Around it are the full scoring table, the rules and the event standards (what counts as a good rep).' },
   ],
   results: [
     { sel: '.stat-grid .stat', t: 'Your numbers', d: "Your latest test results next to the program's targets. Tap one to see its history." },
+    { sel: '.stat-grid .stat .s', t: 'Three tiers', d: '<b>Ready</b>, <b>Proven</b> and <b>Force Multiplier</b>. Lifts scale with your bodyweight and the broad jump with your height, so add both in your profile and weigh-ins.' },
     { sel: '#tAddBtn', t: 'Log a test', d: 'Did an assessment? Log it here. The Entry Week tests fill in most of these.' },
+    { sel: '#cAddBtn', t: 'Runs and rucks', d: 'Log a run or ruck with distance and time. No GPS needed. It counts toward calories burned.' },
     { sel: '#logLift', t: 'Lift PRs', d: 'Sets you log in sessions count automatically. Log a lift here if you did it outside the app.' },
   ],
   more: [
@@ -47,7 +51,7 @@ const TOURS = {
     { sel: 'a.li[href="#settings"]', t: 'Settings & backup', d: 'Units, reminders and tips. Your data lives only on this phone, so save a backup now and then.' },
   ],
 };
-const TOUR_OF = { train: 'train', s: 'session', food: 'fuel', combine: 'combine', tests: 'results', more: 'more' };
+const TOUR_OF = { train: 'train', s: 'session', food: 'fuel', combine: 'combine', tests: 'results', progress: 'results', more: 'more' };
 // Combine tour helpers: block start time, the bracket's loads, and a plain-words score range for one event.
 const cbAt = i => mmss(CB.BLOCKS[i].at);
 const cbL = () => cbLoads(S.settings.bracket);

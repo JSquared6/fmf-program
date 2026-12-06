@@ -12,7 +12,8 @@ function poisonText(s, p) {
   r.name = 'Routine ' + p; r.notes = 'Notes ' + p;
   r.items.forEach(i => Object.assign(i, { name: i.name + p, sets: '4' + p, reps: '8' + p, rest: '90 s' + p, load: 'load' + p }));
   r.id = 'sr' + p;
-  s.food.forEach(f => { f.label = 'Food ' + p; f.id = 'f' + p; });
+  s.fuel.forEach(f => { f.id = 'f' + p; (f.x || []).forEach(e => { e.name = 'Food ' + p; e.id = 'x' + p; }); });
+  s.cardio.forEach(c => { c.id = 'k' + p; c.kind = 'run' + p; });
   s.body.forEach(b => { b.id = 'b' + p; });
   s.tests.forEach(t => { t.note = 'Test note ' + p; t.id = 't' + p; });
   s.extra.forEach(e => { e.name = 'Extra ' + p; e.notes = 'x' + p; });
@@ -41,7 +42,7 @@ describe('XSS in imported text fields', () => {
   test('ids that are not plain tokens are replaced on import (and links stay inside the app)', async () => {
     app = await populated();
     await app.importText(backup(poisonText(app.snapshot(), XSS.script)));
-    const ids = app.get('[...S.routines, ...S.food, ...S.body, ...S.tests].map(x => x.id)');
+    const ids = app.get('[...S.routines, ...S.fuel, ...S.fuel.flatMap(f => f.x || []), ...S.cardio, ...S.body, ...S.tests].map(x => x.id)');
     for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
   });
 });
@@ -55,7 +56,7 @@ describe('dangerous URLs in imported data', () => {
       const s = app.snapshot();
       Object.assign(s.routines[0], { url: u, video: u, link: u, notes: u });
       s.routines[0].items[0].name = u; s.routines[0].items[0].video = u;
-      s.food[0].label = u; s.tests[0].note = u; s.settings.theme = u; s.settings.maint = u;
+      s.fuel[s.fuel.length - 1].x[0].name = u; s.tests[0].note = u; s.settings.theme = u; s.settings.maint = u;
       s.links = [u];                                              // an unknown top-level key
       await app.importText(backup(s));
       const pages = await app.visitAll();

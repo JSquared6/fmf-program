@@ -1,17 +1,18 @@
-/* FMF Program · Results tab: tests, targets, paces, Ladder goals, PRs, history. */
+/* FMF Program · Progress tab (Results before v1.8.0): tests and tiers, runs and rucks, paces, Ladder goals, PRs, history. */
 'use strict';
 
 /* ======================= RESULTS (tests, goals, PRs) ======================= */
+let cardioAll = false;   // Progress → Runs and Rucks: show every entry, not just the latest five
 function viewTests() {
   const br = S.settings.bracket, b = bw();
   let h = `<div class="sec-h mt4"><h2>Your Numbers</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
   <div class="stat-grid">${Object.entries(TESTS).map(([k, t]) => {
-    const l = latest(k); let s = '';
-    if (t.tgt) { const tg = b ? r5(b * t.tgt[br]) : null; s = tg ? `Target ${fmtLoad(tg)} (${t.tgt[br]}× BW)` : `Target ${t.tgt[br]}× bodyweight`; if (l && tg && +l.value >= tg) s = '✓ ' + s; }
-    else if (t.tgtTxt) { s = t.tgtTxt[br]; if (l && t.tgtVal && (t.lower ? l.value <= t.tgtVal[br] : l.value >= t.tgtVal[br])) s = '✓ ' + s; }
-    return `<button class="stat" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${s.startsWith('✓') ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></button>`;
+    const l = latest(k), s = tierText(k, br, l ? l.value : null), tr = l ? tierOf(k, l.value, br) : null;
+    return `<button class="stat" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></button>`;
   }).join('')}
-  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Log it in Fuel</span></div></div>`;
+  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in on Fuel</span></div></div>
+  <a class="li mt8" href="#combine"><div class="t"><b>Run the Phantoms Combine</b><span>Clock and scorer for test day</span></div><span class="chev">›</span></a>`;
+  h += `<div class="sec-h"><h2>Runs and Rucks</h2><button class="btn small" id="cAddBtn">+ Log</button></div>${S.cardio.length ? `<div class="list">${cardioList(cardioAll)}</div>${S.cardio.length > 5 && !cardioAll ? '<button class="linkbtn" id="cAll">Show all</button>' : ''}` : '<p class="empty">Log a run or ruck with the ＋ button. Distance and time is enough.</p>'}`;
   const p = paces(), cp = combinePace(), rp = ruckPace();
   h += `<div class="sec-h"><h2>Training Paces</h2></div><div class="card">${p || cp || rp ? `<ul class="lines">
     ${p ? `<li><b>Current pace:</b> ${mmss(p.cur)}/mi</li><li><b>1-mile pace:</b> ${mmss(p.mile)}/mi</li><li><b>800m pace:</b> ${mmss(p.m800)}/mi · 800 in ${mmss(p.m800 / 2)} · 400 in ${mmss(p.m800 / 4)}</li><li><b>Threshold:</b> ${mmss(p.thrLo)}–${mmss(p.thrHi)}/mi</li>` : ''}
@@ -34,19 +35,23 @@ function testForm(type) {
   <div class="grid2"><label class="f">Date<input type="date" id="tDate" value="${today()}"></label><label class="f"><span id="tLbl">Result</span><input id="tVal" inputmode="decimal"></label></div>
   <label class="f" id="tSet3Wrap" hidden><span><input type="checkbox" id="tSet3" class="wauto"> I did a hard set of 3, estimate my 1RM</span></label>
   <p class="muted fs13 m0" id="tHelp"></p>
+  ${S.profile.gender ? '' : `<div class="f"><span>Gender</span><div class="seg" id="tG"><button type="button" data-v="M" aria-pressed="${S.settings.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${S.settings.bracket === 'F'}">Female</button></div><span class="muted fs12">Sets your tiers. Asked once.</span></div>`}
+  <label class="f" id="tHtW" hidden>Height (${isKg() ? 'cm' : 'inches'})<input id="tHt" inputmode="decimal" placeholder="${isKg() ? '178' : '70'}"></label>
   <label class="f">Note (optional)<input id="tNote" placeholder="Treadmill, 1% incline"></label>
   <button class="btn primary wide">Save</button></form>`);
+  const tg = $('#tG'); if (tg) tg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#tG button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const upd = () => {
     const t = TESTS[$('#tType').value];
     $('#tLbl').textContent = t.unit === 'time' ? 'Time (m:ss)' : t.unit === 'in' ? (isKg() ? 'Distance (cm)' : 'Distance (inches or 7-3)') : t.unit === 'lb' ? `Weight (${U()})` : 'Reps';
-    $('#tVal').placeholder = t.unit === 'time' ? (t.label.includes('400') ? '1:12' : t.label.includes('Ruck') ? '52:00' : '14:30') : t.unit === 'in' ? (isKg() ? '221' : '7-3') : '';
+    $('#tVal').placeholder = t.unit === 'time' ? (t.label.includes('400') ? '1:12' : t.label.includes('Ruck') ? '52:00' : t.label.includes('Plank') ? '2:30' : '14:30') : t.unit === 'in' ? (isKg() ? '221' : '7-3') : '';
     $('#tSet3Wrap').hidden = t.kind !== 'lift';
     $('#tHelp').textContent = t.kind === 'lift' ? 'A hard set of 3 at RPE 9 is about 93% of your 1RM.' : '';
+    $('#tHtW').hidden = !(t.htx && !heightIn());
   };
   $('#tType').addEventListener('change', upd); upd();
   $('#tForm').addEventListener('submit', e => {
     e.preventDefault(); const type = $('#tType').value, t = TESTS[type]; let raw = $('#tVal').value.trim(), v;
-    if (t.unit === 'time') v = parseTime(raw);
+    if (t.unit === 'time') v = type === 'plank' && /^\d{1,3}$/.test(raw) ? +raw : parseTime(raw);   // a bare plank number is seconds ("150" is 2:30), a bare run number minutes (14)
     else if (t.unit === 'in') { const m = raw.match(/^(\d+)\s*[-' ]\s*(\d+)/); v = isKg() ? parseFloat(raw) / 2.54 : (m ? +m[1] * 12 + +m[2] : parseFloat(raw)); }
     else if (t.unit === 'lb') v = +fromW(parseFloat(raw));
     else v = parseFloat(raw);
@@ -55,6 +60,9 @@ function testForm(type) {
     let note = $('#tNote').value.trim();
     if (t.kind === 'lift' && $('#tSet3').checked) { const est = r5(v / 0.93); if (testValue(t.unit, est) == null) return toast('Check the result'); note = `Estimated from a set of 3 at ${fmtW(v)}${note ? ' · ' + note : ''}`; v = est; }
     const date = formDay($('#tDate').value); if (!date) return toast('Check the date');
+    const hv = !$('#tHtW').hidden && $('#tHt').value.trim().replace(',', '.');
+    if (hv) { const ht = Math.round((isKg() ? +hv / 2.54 : +hv) * 10) / 10; if (!inRange(ht, 'height')) return toast('Check the height'); S.profile.height = String(ht); }
+    const gp = $('#tG [aria-pressed="true"]'); if (gp) S.settings.bracket = S.profile.gender = gp.dataset.v;
     S.tests.push({ id: uid(), ts: Date.now(), type, date, value: v, note }); save(); closeSheet(); render();
     toast(`${t.label}: ${fmtVal(type, v)} saved`);
   });
@@ -82,8 +90,10 @@ function liftForm() {
 }
 AFTER.tests = () => {
   const v = $('#view'); wireBackupBanner();
+  $('#cAddBtn').addEventListener('click', () => cardioSheet());
+  const ca = $('#cAll'); if (ca) ca.addEventListener('click', () => { cardioAll = true; render(); });
   $('#tAddBtn').addEventListener('click', () => testForm('squat'));
   $('#logLift').addEventListener('click', liftForm);
-  v.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.test) testForm(b.dataset.test); if (b.dataset.prog) showProgress(b.dataset.prog); if (b.dataset.delt) confirmTap(b, 'Tap again', () => { S.tests = S.tests.filter(t => t.id !== b.dataset.delt); save(); render(); }); });
+  v.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.test) testForm(b.dataset.test); if (b.dataset.prog) showProgress(b.dataset.prog); if (b.dataset.delt) confirmTap(b, 'Tap again', () => { S.tests = S.tests.filter(t => t.id !== b.dataset.delt); save(); render(); }); if (b.dataset.delc) confirmTap(b, 'Tap again', () => { S.cardio = S.cardio.filter(c => c.id !== b.dataset.delc); save(); render(); }); });
   $('#gForm').addEventListener('input', e => { const k = e.target.dataset.g; if (k) { const v = e.target.value.trim(); if (v && !inRange(+fromW(v), 'weight')) { e.target.value = ''; return; } S.goals[k] = fromW(v); save(); } });
 };

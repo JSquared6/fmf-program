@@ -44,21 +44,35 @@ export async function setRowsProperty(runs) {
   app.close();
 }
 
-/** Fuel: food and weigh-in forms. */
+/** Fuel (v1.8.0): the meal sheet, the extra-entry sheet, the weigh-in sheet (with height) and Log a Run or Ruck. */
 export async function fuelProperty(runs) {
   const app = await fuzzApp();
   const w = app.w, $ = s => w.document.querySelector(s);
-  fc.assert(fc.property(fc.record({ cal: hostile, p: hostile, c: hostile, f: hostile, label: freeText }), hostile, hostile, fc.oneof(fc.constant(''), hostile), fc.boolean(), fc.constantFrom('lb', 'kg'), (food, bw, waist, date, rawMode, u) => {
-    if (app.S.food.length + app.S.body.length > 60) app.reset();
-    w.eval(`S.settings.units = '${u}'`); app.nav('#food');
-    for (const k of ['cal', 'p', 'c', 'f']) raw($('#f_' + k), rawMode).value = food[k];
-    $('#fL').value = food.label;
-    submit(w, $('#fAdd'));
-    check(app, `food ${JSON.stringify(food)}`);
-    app.nav('#food');
-    raw($('#bW'), rawMode).value = bw; raw($('#bWa'), rawMode).value = waist; if ($('#bD')) { if (rawMode) $('#bD').type = 'text'; $('#bD').value = date; }
+  const meal = fc.record({ cal: hostile, p: hostile, c: hostile, f: hostile });
+  fc.assert(fc.property(meal, freeText, fc.constantFrom('b', 'l', 'n', 's', 't'), hostile, hostile, hostile, fc.oneof(fc.constant(''), hostile),
+    fc.record({ dist: hostile, time: hostile, pack: hostile, kind: fc.constantFrom('run', 'ruck') }), fc.constantFrom('lb', 'kg'), fc.boolean(),
+    (m, name, slot, bw, waist, height, date, cardio, u, dayTotal) => {
+    if (app.S.fuel.length + app.S.body.length + app.S.cardio.length > 60) app.reset();
+    w.eval(`S.settings.units = '${u}'; S.settings.fuelTotal = ${dayTotal}`); app.nav('#food');
+    const fill = () => { for (const k of ['cal', 'p', 'c', 'f']) $('#m_' + k).value = m[k]; };
+    w.eval(`mealSheet(today(), '${slot}')`); fill(); submit(w, $('#mForm'));
+    check(app, `meal ${slot} ${JSON.stringify(m)}`);
+    w.eval('closeSheet()'); app.nav('#food');
+    w.eval(`extraSheet(today(), 'new')`);
+    if ($('#xNameF')) { $('#xNameF').value = name; fill(); submit(w, $('#mForm')); }
+    check(app, `extra ${JSON.stringify(name)} ${JSON.stringify(m)}`);
+    w.eval('closeSheet()'); app.nav('#food');
+    w.eval('weighSheet()');
+    $('#bW').value = bw; $('#bWa').value = waist; if ($('#bH')) $('#bH').value = height; $('#bD').type = 'text'; $('#bD').value = date;
     submit(w, $('#bAdd'));
-    check(app, `weigh-in bw=${JSON.stringify(bw)} waist=${JSON.stringify(waist)} date=${JSON.stringify(date)} ${u}`);
+    check(app, `weigh-in bw=${JSON.stringify(bw)} waist=${JSON.stringify(waist)} height=${JSON.stringify(height)} date=${JSON.stringify(date)} ${u}`);
+    w.eval('closeSheet()'); app.nav('#food');
+    w.eval(`cardioSheet('${cardio.kind}')`);
+    $('#cDist').value = cardio.dist; $('#cTime').value = cardio.time; $('#cPack').value = cardio.pack; $('#cDate').type = 'text'; $('#cDate').value = date;
+    submit(w, $('#cForm'));
+    check(app, `cardio ${JSON.stringify(cardio)} date=${JSON.stringify(date)} ${u}`);
+    w.eval('closeSheet()'); app.nav('#progress'); check(app, 'progress');
+    app.nav('#food/history'); check(app, 'fuel history');
     return true;
   }), { numRuns: runs });
   app.close();
@@ -72,19 +86,19 @@ export async function resultsProperty(runs) {
   fc.assert(fc.property(fc.constantFrom(...types), hostile, fc.boolean(), freeText, fc.oneof(fc.constant(''), hostile), fc.array(fc.tuple(hostile, hostile), { minLength: 1, maxLength: 4 }), hostile, fc.boolean(), fc.constantFrom('lb', 'kg'),
     (type, val, set3, note, date, sets, goal, rawMode, u) => {
       if (app.S.tests.length + app.S.extra.length > 60) app.reset();
-      w.eval(`S.settings.units = '${u}'`); app.nav('#tests');
+      w.eval(`S.settings.units = '${u}'`); app.nav('#progress');
       w.eval('testForm')(type);
       $('#tVal').value = val; $('#tNote').value = note; if (set3 && $('#tSet3')) $('#tSet3').checked = true;
       if (rawMode) $('#tDate').type = 'text'; $('#tDate').value = date;
       submit(w, $('#tForm'));
-      w.eval('closeSheet()'); app.nav('#tests');
+      w.eval('closeSheet()'); app.nav('#progress');
       check(app, `test ${type}=${JSON.stringify(val)} set3=${set3} date=${JSON.stringify(date)} ${u}`);
       w.eval('liftForm()');
       $('#xName').value = note || 'Bench Press'; if (rawMode) $('#xDate').type = 'text'; $('#xDate').value = date;
       while (w.document.querySelectorAll('#xSets .set').length < sets.length) $('#xMore').click();
       [...w.document.querySelectorAll('#xSets .set')].forEach((row, i) => { if (!sets[i]) return; raw(row.querySelector('[data-f=w]'), rawMode).value = sets[i][0]; raw(row.querySelector('[data-f=r]'), rawMode).value = sets[i][1]; });
       submit(w, $('#xForm'));
-      w.eval('closeSheet()'); app.nav('#tests');
+      w.eval('closeSheet()'); app.nav('#progress');
       check(app, `lift ${JSON.stringify(sets)} date=${JSON.stringify(date)} ${u}`);
       const g = w.document.querySelector('[data-g]');
       if (g) { raw(g, rawMode).value = goal; g.dispatchEvent(new w.Event('input', { bubbles: true })); check(app, `goal ${JSON.stringify(goal)}`); }

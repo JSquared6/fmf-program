@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
     Storage.prototype.setItem = ls ? function () { throw new DOMException('full', 'QuotaExceededError'); } : window.__ls;
     IDBObjectStore.prototype.put = idb ? function () { throw new DOMException('full', 'QuotaExceededError'); } : window.__put;
   }, [ls, idb]);
-  const saveNow = () => p.evaluate(() => { S.food.push({ id: uid(), date: today(), cal: 100, p: 5, c: null, f: null, label: 'x' }); return flush(); });
+  const saveNow = () => p.evaluate(() => { fuelDayMake(today()).s = [100, 5, null, null]; return flush(); });
   await p.goto(base + '#train');
   await setFail(true, false); await saveNow(); await p.waitForTimeout(200);
   ok('full localStorage alone (IndexedDB has the data): no warning', !(await vis('#saveWarn')));
@@ -96,7 +96,7 @@ const srv = http.createServer((q, r) => {
   await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]);
   await p.waitForFunction(() => typeof S === 'object');
   const now = await p.evaluate(async () => (await caches.keys()).join(','));
-  ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.food.length > 0));
+  ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.fuel.length > 0));
   ok('no page errors', errs.length === 0); if (errs.length) console.log(errs);
   await b.close(); srv.close();
 });

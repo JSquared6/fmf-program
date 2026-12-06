@@ -35,11 +35,13 @@ describe('wrong field types and boundary values', () => {
   test('wrong types fall back to defaults instead of crashing', async () => {
     app = await populated();
     const s = app.snapshot();
-    Object.assign(s, { routines: 'not-an-array', food: { a: 1 }, logs: [], settings: 'x', goals: 5, workouts: 'not-an-array' });
+    Object.assign(s, { routines: 'not-an-array', food: { a: 1 }, fuel: 'not-an-array', cardio: { a: 1 }, logs: [], settings: 'x', goals: 5, workouts: 'not-an-array' });
     const r = await app.importText(backup(s));
     expect(r.toast).toBe('Backup restored');
     expect(app.S.routines).toEqual([]);
-    expect(app.S.food).toEqual([]);
+    expect(app.S.fuel).toEqual([]);   // v1.8.0: food became fuel
+    expect(app.S.cardio).toEqual([]);
+    expect(app.S.food).toBeUndefined();
     expect(app.S.logs).toEqual({});
     expect(app.S.settings.units).toBe('lb');
     expect(app.S.workouts).toBeUndefined();
@@ -49,11 +51,16 @@ describe('wrong field types and boundary values', () => {
   test('negative, NaN and Infinity food/body numbers are dropped', async () => {
     app = await populated();
     const s = app.snapshot();
-    s.food = [{ id: 'a1', date: '2026-01-02', label: 'x', cal: -5, p: 'NaN', c: 'Infinity', f: '-Infinity' }];
+    s.schemaVersion = 4;   // a v1.7 backup: its food list moves into Fuel (v1.8.0)
+    s.food = [{ id: 'a1', date: '2026-01-02', label: 'x', cal: -5, p: 'NaN', c: 'Infinity', f: '-Infinity' }, { id: 'a2', date: '2026-01-03', label: 'y', cal: 500, p: -1, c: 'Infinity', f: 20 }];
+    s.fuel = [{ id: 'z1', date: '2026-01-04', b: [-5, 'NaN', 'Infinity', 100], l: ['Infinity', null, null, null] }];
     s.body = [{ id: 'b1', date: '2026-01-02', bw: 'Infinity', waist: -3 }, { id: 'b2', date: '2026-01-03', bw: 180, waist: 'NaN' }];
     await app.importText(backup(s));
-    expect(app.S.food[0]).toMatchObject({ cal: null, p: null, f: null });
-    expect(app.S.food[0].c).toBeNull();                      // AUDIT-2 #7: "Infinity" macros
+    const fuel = Object.fromEntries(app.S.fuel.map(f => [f.date, f]));
+    expect(fuel['2026-01-02']).toBeUndefined();              // nothing usable left in that entry
+    expect(fuel['2026-01-03'].x[0].v).toEqual([500, null, null, 20]);   // AUDIT-2 #7: "Infinity" macros
+    expect(fuel['2026-01-04'].b).toEqual([null, null, null, 100]);
+    expect(fuel['2026-01-04'].l).toBeUndefined();
     expect(app.S.body.map(({ u, ...r }) => r)).toEqual([{ id: 'b2', date: '2026-01-03', bw: 180, waist: null }]);   // u: last changed (v1.7.0)
   });
 
@@ -92,7 +99,7 @@ describe('wrong field types and boundary values', () => {
     app = await populated();
     const s = app.snapshot();
     const long = '<b>' + 'A'.repeat(120_000) + '</b>';
-    s.routines[0].name = long; s.food[0].label = long;
+    s.routines[0].name = long; s.fuel.find(f => f.x).x[0].name = long; s.cardio[0].kind = long;
     await app.importText(backup(s));
     const t0 = Date.now();
     const pages = await app.visitAll();
@@ -112,9 +119,14 @@ describe('wrong field types and boundary values', () => {
   test('invalid and far-future dates are rejected', async () => {
     app = await populated();
     const s = app.snapshot();
+    s.schemaVersion = 4;
     s.food = [{ id: 'd1', date: 'not-a-date', label: 'bad', cal: 100 }, { id: 'd2', date: '2999-01-01', label: 'future', cal: 100 }, { id: 'd3', date: '2026-01-02', label: 'ok', cal: 100 }];
+    s.fuel = [{ id: 'e1', date: '2999-02-01', b: [100, 1, 1, 1] }];
+    s.cardio = [{ id: 'k1', date: '2999-02-01', kind: 'run', mi: 3, sec: 1500 }, { id: 'k2', date: '2026-01-02', kind: 'run', mi: 3, sec: 1500 }];
     await app.importText(backup(s));
-    expect(app.S.food.map(f => f.id)).toEqual(['d3']);        // AUDIT-2 #8
+    expect(app.S.fuel.map(f => f.date)).toEqual(['2026-01-02']);        // AUDIT-2 #8
+    expect(app.S.fuel[0].x.map(e => e.id)).toEqual(['d3']);
+    expect(app.S.cardio.map(c => c.id)).toEqual(['k2']);
   });
 });
 

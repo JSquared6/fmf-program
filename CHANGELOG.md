@@ -3,6 +3,54 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.8.0 (2026-12-06): Meals on Fuel, Quick Log, Calories Burned, and the New Standards
+
+New files: `js/calories.js`, `js/quicklog.js`. Changed: `data.js`, `js/core.js`, `js/model.js`, `js/fuel.js`, `js/results.js`, `js/train.js`, `js/session.js`, `js/main.js`, `js/settings.js`, `js/library.js`, `js/onboard.js`, `js/release.js`, `js/whatsnew.js`, `js/tour.js`, `js/routines.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`.
+Saved data moves to schema 5. The IndexedDB database version is unchanged (1). v1.7 and older backups still import.
+
+**Fuel**
+- **One record per day.** `S.food` (a free list) becomes `S.fuel`: one record per day with four meals (`b`, `l`, `n`, `s`), an optional day total (`t`) and up to 12 named extras (`x`). Each meal is `[cal, p, c, f]`.
+- **Migration 4 → 5** groups the old food entries by day. Each old entry becomes a named extra on its day (its label, or "Entry"), so every day's totals stay exactly the same. A bad entry is skipped, never the whole list. The day's id comes from its date, so importing the same old backup twice never doubles a day. Old days with more than 12 entries keep them all (the cap is for adding new ones).
+- **The Fuel screen:** a ‹ day › switcher (tap the date to jump), calories and protein against the targets, carbs and fat as rough counts, Breakfast, Lunch, Dinner and Snack rows, **+ Add entry**, the weigh-in card and **See history and averages**.
+- **Meal sheet:** four number boxes, **Same as yesterday**, Save, and Clear this meal (tap twice).
+- **Settings → Fuel → Day total only:** one entry a day instead of meals. Switching never hides anything: each mode falls back to the other's numbers.
+- **Weigh-in sheet** asks for height once, and shows the **waist-to-height ratio** (waist ÷ height, cut to 2 decimals, as the Air Force reads it) with its band: "Under 0.50 · top score", "0.50 to 0.54", "0.55 or more · Air Force high-risk line". No points are shown.
+- The fuel-reminder nudge reads the new shape.
+
+**Calories burned (estimated)** (`js/calories.js`)
+- kcal = MET × bodyweight (kg) × hours, rounded to the nearest 10, always labeled as an estimate, never saved, and never subtracted from what you ate. Hidden until there is a weigh-in.
+- MET values from the 2024 Adult Compendium of Physical Activities: heavy lifting 6.0 (02050), moderate lifting 3.5 (02054), circuits 7.5 (02040), sprints and shuttles 11.0 for work time only (02078), mobility and warm-ups 2.3 (02101), runs by pace (12010 to 12135). Rucks use the Pandolf load-carriage equation, kept between 4 and 8 MET.
+- Time comes from the first to the last checked set of each block plus its rest, or the minutes in the block's title. A checked sprint rep with no time logged counts as 15 seconds of work. The workout timer's segments aren't kept as history, so they can't be used.
+- Shown on Fuel ("Burned in training"), on a finished session, and in the Session done sheet ("About 540 kcal · 58 min, estimated"). Train's pick-up card shows the session's planned length and estimate.
+
+**＋ Quick log and navigation**
+- New tab bar: **Train · Fuel · ＋ · Progress · More**. On a computer, ＋ is the first item of the side menu.
+- **＋** opens Quick Log from any screen: Log a meal (the next empty slot), Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Each reaches its form in two taps.
+- **Log a run or ruck** (new `S.cardio`): distance and time, a pack weight for a ruck, no GPS. Runs and rucks list under Progress with pace and estimate, and delete with two taps.
+- **Results is now Progress.** It links to the Combine and lists Runs and Rucks. Old `#tests` and `#combine` links still work.
+- **The Combine left the tab bar.** It's in ＋, under Progress, and Train shows a Combine card when one is next.
+- **Share with a friend** moved from the top bar to a row under More.
+
+**New standards** (from the book's standards update)
+- Three tiers for every test: **Ready**, **Proven** and **Force Multiplier**, for men and women. Lifts scale with bodyweight, the broad jump with height (the multiple × height rounded UP to the next half inch). The ruck's Force Multiplier is under 44:00.
+- **The plank** is a new test (a time where longer is better). A bare number is seconds ("150" is 2:30).
+- `data.js` is rebuilt from the book: the plank goes after the sit-ups on the 8 test days (Entry Week Tuesday, every Transition Week, the Final Week). Every block from D on moved down a letter on those days, so migration 4 → 5 moves anything logged against them too.
+- Height is saved in the profile (`profile.height`, inches) and asked at the first weigh-in or the first broad jump. Gender is asked at the first test when it isn't set.
+
+**Shorter first run**
+- The walkthrough is 3 screens: what the program is, On-Ramp or Entry Week, and where to start (with lb or kg). The full guide stays at More → How the program works. Existing users never see it again.
+- Empty states: Fuel says what to do when nothing is logged, Progress when no run is logged.
+
+**What's new** lists Quick log, Meals on Fuel, Calories burned (est.) and New standards, with a tour (the ＋ button, a meal, the weigh-in card, the Progress tab). The tips tours point at the moved controls.
+
+**Fixes found by the new tests**
+- A day record left with nothing in it is dropped instead of kept empty.
+- A deleted Fuel or run record in an imported file never comes back.
+
+**Tests**
+- All suites updated for the new data shape. New `tests/suites/13-v180-fuel-calories-standards.test.js` (27 tests): migration totals, double import, the plank letter shift, Day total only, calories hidden without a weigh-in, the exact MET sum, two workouts plus a run, kg gives the same estimate, the ruck range, planned lengths, WHtR edges and never NaN, every tier line for both genders, the jump target for every height, the plank as seconds, the tab bar and old links, Share in More, every ＋ target, logging and deleting a run, and the 3-screen first run.
+- Fuzzing covers the meal, extra, weigh-in (with height) and run or ruck sheets, and checks the new saved shapes.
+
 ## v1.7.0 (2026-12-06): Faster, Safer Saving, Smaller Backups, and What's New
 
 New file: `js/whatsnew.js`. Changed: `js/core.js`, `js/main.js`, `js/settings.js`, `js/tour.js`, `js/library.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`.

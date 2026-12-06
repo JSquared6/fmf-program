@@ -38,29 +38,72 @@ function pickup() {
 }
 function seqOf(id) { return SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN; }
 /* ======================= USER NUMBERS ======================= */
+// Target Standards (v1.8.0): three tiers per test, Ready / Proven / Force Multiplier, as in the book's Chapter 6.
+// tiers holds the line for each tier by gender. Lifts are a multiple of bodyweight (bwx), the broad jump a multiple of height (htx).
+// Times are seconds; lower is better where lower: true. txt keeps the book's wording for each tier.
+const TIER_NAMES = ['Ready', 'Proven', 'Force Multiplier'];
 const TESTS = {
-  squat: { label: 'Back Squat 1RM', unit: 'lb', kind: 'lift', tgt: { M: 1.5, F: 1.0 } },
-  bench: { label: 'Bench Press 1RM', unit: 'lb', kind: 'lift', tgt: { M: 1.2, F: 0.7 } },
-  hex: { label: 'Hex Bar Deadlift 1RM', unit: 'lb', kind: 'lift', tgt: { M: 2.0, F: 1.4 } },
+  squat: { label: 'Back Squat 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.25, 1.75, 2.0], F: [0.85, 1.15, 1.35] } },
+  bench: { label: 'Bench Press 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.0, 1.35, 1.6], F: [0.6, 0.75, 0.9] } },
+  hex: { label: 'Hex Bar Deadlift 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.5, 2.25, 2.5], F: [1.05, 1.6, 1.8] } },
   ohp: { label: 'Overhead Press 1RM', unit: 'lb', kind: 'lift' },
-  two: { label: '2-Mile Run', unit: 'time', lower: true, tgtTxt: { M: 'Target 13:25 · minimum 19:45', F: 'Target 15:30 · minimum 25:23' }, tgtVal: { M: 805, F: 930 } },
-  pushups: { label: '2-Min Push-Ups', unit: 'reps', tgtTxt: { M: 'Target 80–100 · minimum 40–50', F: 'Target 80–100 · minimum 40–50' }, tgtVal: { M: 80, F: 80 } },
-  situps: { label: '2-Min Sit-Ups', unit: 'reps', tgtTxt: { M: 'Target 80–100 · minimum 50', F: 'Target 80–100 · minimum 50' }, tgtVal: { M: 80, F: 80 } },
-  pullups: { label: 'Strict Pull-Ups', unit: 'reps', tgtTxt: { M: 'Target 15–20 · minimum 6–10', F: 'Target 15–20 · minimum 6–10' }, tgtVal: { M: 15, F: 15 } },
-  run400: { label: '400m Run', unit: 'time', lower: true, tgtTxt: { M: 'Target 1:01 · solid 1:12', F: 'Target 1:08 · solid 1:20' }, tgtVal: { M: 61, F: 68 } },
-  broad: { label: 'Broad Jump', unit: 'in', tgtTxt: { M: 'Target 8 ft 2 in · average 7 ft 3 in', F: 'Target 6 ft 6 in · average 5 ft 7 in' }, tgtVal: { M: 98, F: 78 } },
-  snatch: { label: '10-Min Snatch Test', unit: 'reps', tgtTxt: { M: '150+ operator standard · 100–149 solid', F: '150+ operator standard · 100–149 solid' }, tgtVal: { M: 150, F: 150 } },
-  ruck: { label: '4-Mile Ruck Test', unit: 'time', lower: true, tgtTxt: { M: 'Under 44:00 strong · about 52:00 solid', F: 'Under 44:00 strong · about 52:00 solid' }, tgtVal: { M: 2640, F: 2640 } },
+  two: { label: '2-Mile Run', unit: 'time', lower: true, tiers: { M: [1185, 805, 725], F: [1523, 930, 840] } },
+  pushups: { label: '2-Min Push-Ups', unit: 'reps', tiers: { M: [40, 80, 120], F: [40, 80, 120] }, txt: ['40–50', '80–100', '120'] },
+  situps: { label: '2-Min Sit-Ups', unit: 'reps', tiers: { M: [50, 80, 120], F: [50, 80, 120] }, txt: ['50', '80–100', '120'] },
+  plank: { label: 'Plank (Max Hold)', unit: 'time', tiers: { M: [90, 150, 220], F: [90, 150, 220] } },
+  pullups: { label: 'Strict Pull-Ups', unit: 'reps', tiers: { M: [6, 15, 24], F: [6, 15, 24] }, txt: ['6–10', '15–20', '24'] },
+  run400: { label: '400m Run', unit: 'time', lower: true, tiers: { M: [72, 61, 55], F: [80, 68, 61] } },
+  broad: { label: 'Broad Jump', unit: 'in', htx: true, tiers: { M: [1.25, 1.40, 1.50], F: [1.05, 1.20, 1.30] } },
+  snatch: { label: '10-Min Snatch Test', unit: 'reps', tiers: { M: [100, 125, 150], F: [100, 125, 150] } },
+  ruck: { label: '4-Mile Ruck Test', unit: 'time', lower: true, tiers: { M: [3600, 3120, 2640], F: [3600, 3120, 2640] }, under: true, txt: ['60:00', '52:00', 'under 44:00'] },
 };
+// The user's height in inches, or null. Height (v1.8.0) is asked once and kept in the profile.
+const heightIn = () => { const h = +S.profile.height; return h && inRange(h, 'height') ? h : null; };
+// Broad jump target for a height: the multiple × height, rounded UP to the next half inch (Jon, 2026-12-06).
+const jumpTarget = (mult, h) => Math.ceil(mult * h * 2 - 1e-9) / 2;
+// The three tier lines for a test, in the test's own unit (lb, seconds, inches, reps), or null when a lift needs
+// a bodyweight or the jump needs a height that isn't logged yet.
+function tierLines(type, br) {
+  const t = TESTS[type]; if (!t || !t.tiers) return null;
+  const m = t.tiers[br === 'F' ? 'F' : 'M'];
+  if (t.bwx) { const b = bw(); return b ? m.map(x => r5(b * x)) : null; }
+  if (t.htx) { const h = heightIn(); return h ? m.map(x => jumpTarget(x, h)) : null; }
+  return m;
+}
+// The highest tier a result reaches (0, 1 or 2), or -1 below Ready, or null when there's nothing to compare.
+function tierOf(type, value, br) {
+  const t = TESTS[type], L = tierLines(type, br); if (!L || value == null || !isFinite(+value)) return null;
+  let got = -1; const v = +value;
+  L.forEach((x, i) => { if (t.lower ? (t.under && i === 2 ? v < x : v <= x) : v >= x) got = i; });
+  return got;
+}
+// One line for a tile: the tier reached and the next one to chase, in the book's words.
+function tierText(type, br, value) {
+  const t = TESTS[type], L = tierLines(type, br);
+  if (!t || !t.tiers) return '';
+  const m = t.tiers[br === 'F' ? 'F' : 'M'];
+  if (!L) return t.bwx ? `Proven ${m[1]}× bodyweight · log a weigh-in` : t.htx ? `Proven ${m[1]}× height · add your height` : '';
+  const show = (i) => t.txt ? t.txt[i] : t.unit === 'time' ? mmss(L[i]) : t.unit === 'in' ? fmtVal(type, L[i]) : t.unit === 'lb' ? fmtLoad(L[i]) : String(L[i]);
+  const got = value == null ? null : tierOf(type, value, br);
+  if (got == null) return `Ready ${show(0)} · Proven ${show(1)}`;
+  if (got === 2) return `${TIER_NAMES[2]} ✓`;
+  if (got < 0) return `Next: Ready ${show(0)}`;
+  return `${TIER_NAMES[got]} ✓ · next ${TIER_NAMES[got + 1]} ${show(got + 1)}`;
+}
+/* Waist-to-height ratio (v1.8.0): waist ÷ height, cut (not rounded) to 2 decimals, as the Air Force reads it.
+   Bands follow the Air Force PFRA scoring chart: 0.49 or under earns full points, 0.55 is the high-risk line. No points are shown. */
+function whtr(waist, h) { if (!(+waist > 0) || !(+h > 0)) return null; const r = Math.floor(+waist / +h * 100 + 1e-9) / 100; return isFinite(r) && r > 0 && r < 2 ? r : null; }
+function whtrBand(r) { if (r == null) return ''; return r < 0.50 ? 'Under 0.50 · top score' : r < 0.55 ? '0.50 to 0.54' : '0.55 or more · Air Force high-risk line'; }
+const fmtRatio = r => r == null ? '—' : r.toFixed(2);
 const latest = type => S.tests.filter(t => t.type === type).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts)[0];
 const bw = () => { const b = [...S.body].filter(x => x.bw).sort((a, b) => b.date.localeCompare(a.date))[0]; return b ? +b.bw : null; };
 const lastCombine = () => [...S.combine].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
 function fmtVal(type, v) {
   const t = TESTS[type]; if (v == null || v === '') return '—';
   if (t.unit === 'time') return mmss(v);
-  if (t.unit === 'in') return `${Math.floor(v / 12)} ft ${Math.round(v % 12)} in`;
-  if (t.unit === 'lb') return fmtW(v);
   if (t.unit === 'in' && isKg()) return `${Math.round(v * 2.54)} cm`;
+  if (t.unit === 'in') { const ft = Math.floor(v / 12), inch = Math.round((v - ft * 12) * 2) / 2; return inch === 12 ? `${ft + 1} ft 0 in` : `${ft} ft ${inch} in`; }
+  if (t.unit === 'lb') return fmtW(v);
   return `${v}`;
 }
 function oneRM(lift) { const t = latest(lift); return t ? +t.value : null; }

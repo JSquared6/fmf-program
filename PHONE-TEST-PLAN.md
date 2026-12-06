@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.6.0)
+# FMF Program App: Phone Test Plan (v1.7.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -104,9 +104,26 @@ Turn **Airplane Mode off**.
 - [ ] **44. Light mode text.** In light mode, the orange links and labels are easy to read.
 - [ ] **45. Optional: a computer or TV.** Open the link on a computer. The tabs become a side menu on the left, content sits in the middle, and dialogs open centred. On a big display or TV browser, everything is larger and readable from a distance.
 
+## Part 6: New in v1.7.0 (Saving, Backups, What's New)
+
+Run Part 6 on a phone that had **v1.6.x** installed with real data, so the update and the move to the new saving layout are tested.
+
+- [ ] **V1. Update and What's new.** Open the app from the home-screen icon with a signal. Tap **"New version available · Tap to update"**. After the app reloads, a sheet slides up: **Updated to version 1.7.0**, **What's new**, "Your logs, tests and settings are all still here.", four items (Faster, safer saving; Smaller backups; See your storage; Opens faster) and one **Got it** button. Tap **Got it**.
+- [ ] **V2. Nothing lost.** Train, Fuel, Results and My Workouts show everything you had before the update: check marks, logged sets, food, weigh-ins, tests, Combine scores and your own workouts. **Settings → About** shows **1.7.0** and Data version **4**.
+- [ ] **V3. Once only.** Close the app fully and reopen it. The What's new sheet does **not** come back.
+- [ ] **V4. Not mid-workout.** (Needs a second update later, or skip.) If an update arrives while a session or rest timer is open, the What's new sheet waits and shows on the next launch instead.
+- [ ] **V5. Opens faster.** Close and reopen the app. There is no spinning crosshair: Train shows in about a second. (A brand-new install still shows the full animation once.)
+- [ ] **V6. Storage meter.** **More → Settings & Backup → Storage** shows **Your data** (a size in KB and a number of months), **Phone allows** (a size in GB) and **Protected**. No dashes, "NaN" or "undefined".
+- [ ] **V7. Smaller backup.** Under **Back up your data**, tap **Export a smaller backup (.json.gz)**. The file saves (or the share sheet opens) and its name ends in **.json.gz**. If the link is missing, note the phone model: the browser can't compress, and **Export backup** still works.
+- [ ] **V8. Import a .gz.** Log one test food entry. Tap **Import backup** and pick the .json.gz file. **"Backup restored"** shows and the test entry is gone. Tap **Undo the import**: it comes back.
+- [ ] **V9. Merge.** Log one food entry. Tap **Merge a backup with what's here** and pick the backup from V7. **"Backup merged"** shows, and both the new entry and everything from the backup are there.
+- [ ] **V10. Old backup.** Import a backup made with v1.6.x (a .json file). It imports as before.
+- [ ] **V11. What's new on demand.** **More → Program Info → What's new** lists version 1.7.0 and its four items.
+- [ ] **V12. A month of edits.** Log a set, delete a food entry, clear a check mark, then close and reopen the app. Everything is as you left it, and the deleted entry stays deleted.
+
 ## Results
 
-Passed: ____ / 48 (45 + U1–U3 on an upgraded phone)
+Passed: ____ / 60 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|
@@ -117,4 +134,4 @@ Send failures to Claude with the step number, your phone model, and a screenshot
 
 ## After Every Future Update
 
-Open the app from the home-screen icon with a signal. Within a minute or two, **"New version available · Tap to update"** appears at the bottom. Tap it. The app reloads on the new version, and your data stays. Then run steps 10, 13, 16, 22, 27 and 34 again.
+Open the app from the home-screen icon with a signal. Within a minute or two, **"New version available · Tap to update"** appears at the bottom. Tap it. The app reloads on the new version, and your data stays. Then run steps 10, 13, 16, 22, 27 and 34 again, and check the What's new sheet (V1, V3).

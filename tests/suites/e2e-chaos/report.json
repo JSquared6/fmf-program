@@ -1,0 +1,89 @@
+{
+ "when": "2026-12-06T18:47:09.163Z",
+ "seed": 1,
+ "chainsPerDevice": 170,
+ "steps": 15,
+ "totalChains": 1020,
+ "seconds": 469,
+ "devices": [
+  {
+   "device": "iphone-se",
+   "failures": 0,
+   "actions": {
+    "type": 506,
+    "tap": 1402,
+    "reload": 68,
+    "escape": 136,
+    "go": 291,
+    "back": 139,
+    "select": 8
+   }
+  },
+  {
+   "device": "iphone-15",
+   "failures": 0,
+   "actions": {
+    "type": 487,
+    "go": 301,
+    "tap": 1421,
+    "back": 135,
+    "escape": 120,
+    "reload": 71,
+    "select": 15
+   }
+  },
+  {
+   "device": "pixel-7",
+   "failures": 0,
+   "actions": {
+    "type": 471,
+    "tap": 1427,
+    "back": 120,
+    "go": 314,
+    "reload": 74,
+    "escape": 137,
+    "select": 7
+   }
+  },
+  {
+   "device": "laptop-1366",
+   "failures": 0,
+   "actions": {
+    "type": 485,
+    "tap": 1409,
+    "back": 146,
+    "reload": 71,
+    "go": 304,
+    "escape": 123,
+    "select": 12
+   }
+  },
+  {
+   "device": "display-1920",
+   "failures": 0,
+   "actions": {
+    "type": 475,
+    "tap": 1386,
+    "go": 339,
+    "back": 124,
+    "escape": 138,
+    "reload": 81,
+    "select": 7
+   }
+  },
+  {
+   "device": "tv-3840",
+   "failures": 0,
+   "actions": {
+    "type": 508,
+    "tap": 1413,
+    "back": 116,
+    "go": 313,
+    "reload": 86,
+    "escape": 110,
+    "select": 4
+   }
+  }
+ ],
+ "fails": []
+}

@@ -83,9 +83,11 @@ function maybeTour() {
   setTimeout(wait, 450);
 }
 
-function startTour(key) {
-  const steps = TOURS[key].filter(s => tourFind(s.sel));
-  if (!steps.length) return;   // nothing to point at right now: try again next time, don't count it as seen
+// key names a tips tour (TOURS). What's new tours (js/whatsnew.js) pass their own steps and what to do when they end.
+// Returns false when nothing in the list is on screen.
+function startTour(key, list, onDone) {
+  const steps = (list || TOURS[key] || []).filter(s => s && typeof s.sel === 'string' && tourFind(s.sel));
+  if (!steps.length) return false;   // nothing to point at right now: try again next time, don't count it as seen
   const box = document.createElement('div');
   box.id = 'coach'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'coachT');
   box.innerHTML = `<div class="coach-ring" aria-hidden="true"></div>
@@ -93,7 +95,7 @@ function startTour(key) {
       <div class="coach-btns"><button class="linkbtn coach-off" id="coachOff">Turn off tips</button><span class="spacer"></span>
         <button class="btn small" id="coachSkip">Skip</button><button class="btn primary" id="coachNext">Next</button></div></div>`;
   document.body.appendChild(box);
-  tour = { key, steps, i: 0, at: location.hash, back: document.activeElement };
+  tour = { key, steps, i: 0, at: location.hash, back: document.activeElement, onDone: typeof onDone === 'function' ? onDone : null };
   $('#coachNext').addEventListener('click', () => tour.i + 1 < tour.steps.length ? tourStep(tour.i + 1) : endTour(true));
   $('#coachSkip').addEventListener('click', () => endTour(true));
   $('#coachOff').addEventListener('click', () => { S.settings.tips = false; endTour(true); toast('Tips off. Turn them back on in Settings.'); });
@@ -105,6 +107,7 @@ function startTour(key) {
     }
   });
   tourStep(0);
+  return true;
 }
 
 function tourStep(i) {
@@ -148,9 +151,11 @@ addEventListener('resize', tourPlace);
 addEventListener('scroll', tourPlace, { passive: true });
 
 // done: this screen's tips count as seen. Leaving the screen mid-tour doesn't, so they show next time.
+// A What's new tour (onDone) counts as seen however it ends.
 function endTour(done) {
   if (!tour) return;
-  if (done) { S.settings.tipsSeen[tour.key] = true; save(); }
+  if (tour.onDone) tour.onDone();   // What's new tours run once, however they end
+  else if (done) { S.settings.tipsSeen[tour.key] = true; save(); }
   const back = tour.back; tour = null;
   const box = $('#coach'); if (box) box.remove();
   if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });

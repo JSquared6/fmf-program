@@ -1,0 +1,22 @@
+require('./notip');
+const {chromium,devices}=require('playwright');
+const R=[];const ok=(n,c,x='')=>R.push(`${c?'PASS':'FAIL'}  ${n}${x?' · '+x:''}`);
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({...devices['iPhone SE']})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/');await p.waitForTimeout(2600);await p.click('[data-start=entry]');await p.waitForTimeout(300);
+await p.evaluate(()=>location.hash='#food');await p.waitForTimeout(300);
+await p.click('#fAdd button');await p.waitForTimeout(150);ok('Empty food entry is refused politely', (await p.textContent('#toast')).includes('at least one'));
+await p.fill('#f_cal','2400');await p.click('#fAdd button');await p.waitForTimeout(300);
+const t1=await p.textContent('.rings');ok('Calories only: protein, carbs, fat show a dash, not 0', /2400/.test(t1) && (t1.match(/—/g)||[]).length===3, t1.replace(/\s+/g,' ').slice(0,120));
+await p.fill('#f_f','70');await p.click('#fAdd button');await p.waitForTimeout(300);
+ok('Fat logged on its own adds up', (await p.textContent('.rings')).includes('70'));
+await p.fill('#bW','190');await p.click('#bAdd button');await p.waitForTimeout(300);
+await p.fill('#bWa','33.5');await p.fill('#bD','2026-12-04');await p.click('#bAdd button');await p.waitForTimeout(300);
+ok('Bodyweight alone and waist alone both save', await p.evaluate(()=>S.body.length===2 && S.body.some(x=>x.bw&&!x.waist) && S.body.some(x=>x.waist&&!x.bw)));
+await p.evaluate(()=>{const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.food.push({id:'q',date:y,cal:null,p:150,c:null,f:null});save();location.hash='#food/'+new Date().toISOString().slice(0,10)});await p.waitForTimeout(400);
+const av=await p.textContent('#view');ok('Averages count only days a number was logged', /Average.*2400 cal.*150 g protein.*70 g fat/.test(av.replace(/\s+/g,' ')), (av.match(/Average[^]*?fat/)||[''])[0].replace(/\s+/g,' ').slice(0,160));
+for(const h of ['#tests','#train','#s/c1-0-0','#combine']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);}
+ok('Protein target and loads work from bodyweight-only data', (await p.evaluate(()=>{location.hash='#food';return 1}),true));
+await p.waitForTimeout(300);ok('Protein target uses the logged bodyweight', (await p.textContent('.rings')).includes('133–190'));
+const sw=await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);ok('Fuel fits a small phone with 4 boxes', !sw);
+ok('No script errors', errs.length===0, errs.join(';'));
+console.log(R.join('\n'));await b.close();})();

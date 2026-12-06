@@ -1,0 +1,86 @@
+/* FMF Program · What's new after an update (v1.7.0).
+   Shown once after the app updates, never mid-workout, and skipped on a fresh install (the walkthrough covers new users).
+   A release that moves controls is marked major and offers a short tour of just those controls, once.
+   The list reopens any time from More → Program Info → What's new. */
+'use strict';
+
+// Newest first. Up to 4 items per version: an icon (i, from WN_ICO), a short title (t) and one sentence (d).
+// major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
+// (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
+const WHATS_NEW = [
+  { v: '1.7.0', major: false, items: [
+    { i: 'save', t: 'Faster, safer saving', d: 'The app saves only what changed, one month at a time, so saving stays quick as your log grows.' },
+    { i: 'box', t: 'Smaller backups', d: 'Settings can export a compressed backup, and merge a backup with what is already on this phone.' },
+    { i: 'meter', t: 'See your storage', d: 'Settings shows how much space your training data uses and how much the phone allows.' },
+    { i: 'bolt', t: 'Opens faster', d: 'The opening animation plays on the first launch only. After that the app opens straight to Train.' },
+  ] },
+];
+const WN_ICO = {
+  save: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  meter: '<path d="M4 20V14M10 20V9M16 20V12M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  move: '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const wnIco = k => `<span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${own(WN_ICO, k) ? WN_ICO[k] : WN_ICO.plus}</svg></span>`;
+const WN_MAX = 6, WN_TOUR_MAX = 5;
+
+// Version numbers compare part by part ("1.10.0" is newer than "1.9.2").
+const verParts = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
+function verCmp(a, b) { const x = verParts(a), y = verParts(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; }
+// Everything newer than `from`, up to this version: the items (newest first, capped at 6) and the major versions with a tour not yet seen.
+function whatsNewSince(from) {
+  const vs = WHATS_NEW.filter(w => verCmp(w.v, from) > 0 && verCmp(w.v, APP_VERSION) <= 0).sort((a, b) => verCmp(b.v, a.v));
+  return { vs, items: vs.flatMap(w => w.items).slice(0, WN_MAX), major: vs.filter(w => w.major && Array.isArray(w.tour) && w.tour.length && !S.settings.toursSeen[w.v]) };
+}
+
+// Called once per launch, after the opening animation. Returns true when the sheet is showing.
+function maybeWhatsNew() {
+  const st = S.settings;
+  // a fresh install, or the walkthrough not done yet: nothing to explain, just remember this version
+  if (!st.lastSeenVersion || !(st.welcomed || st.guideSeen)) {
+    if (st.lastSeenVersion !== APP_VERSION) { st.lastSeenVersion = APP_VERSION; save(); }
+    return false;
+  }
+  if (verCmp(APP_VERSION, st.lastSeenVersion) <= 0) return false;
+  if (workoutActive()) return false;   // mid-workout: it waits for the next quiet launch
+  const n = whatsNewSince(st.lastSeenVersion);
+  st.lastSeenVersion = APP_VERSION; save();
+  if (!n.items.length) return false;
+  whatsNewSheet(n);
+  return true;
+}
+function whatsNewSheet(n) {
+  const tour = n.major.length > 0;
+  sheet(`<div class="wn"><p class="eyebrow m0">Updated to version ${esc(APP_VERSION)}</p><h2 class="wn-h">What's new</h2>
+    <p class="muted m0">Your logs, tests and settings are all still here.</p>
+    <ul class="wn-list">${wnItems(n.items)}</ul>
+    <div class="wn-btns">${tour ? '<button class="btn primary wide" id="wnTour">Show me around (30 seconds)</button><button class="btn wide" data-close>Got it</button>' : '<button class="btn primary wide" data-close>Got it</button>'}</div></div>`);
+  const b = $('#wnTour'); if (b) b.addEventListener('click', () => { closeSheet(); runWhatsNewTour(n.major); });
+}
+const wnItems = items => items.map(it => `<li>${wnIco(it.i)}<div><b>${esc(it.t)}</b><span>${esc(it.d)}</span></div></li>`).join('');
+
+// The tours of one or more major versions, as one tour of at most 5 steps on the first version's screen. Runs once:
+// however it ends (finished, skipped, or left), those versions count as seen.
+function runWhatsNewTour(majors) {
+  if (!majors.length) return;
+  const steps = majors.flatMap(w => w.tour).slice(0, WN_TOUR_MAX), at = majors[0].at || '#train';
+  const done = () => { for (const w of majors) S.settings.toursSeen[w.v] = true; save(); };
+  const begin = () => { if (!startTour('whatsnew', steps, done)) done(); };
+  if (location.hash !== at) { go(at); setTimeout(begin, 500); } else begin();
+}
+
+/* ---------- More → Program Info → What's new: every version, newest first ---------- */
+function viewWhatsNew() {
+  const list = WHATS_NEW.filter(w => verCmp(w.v, APP_VERSION) <= 0).sort((a, b) => verCmp(b.v, a.v));
+  return `<button class="back" data-back="#more/info">← Program Info</button><div class="cyc-head"><h2>What's New</h2><p>Every update, newest first.</p></div>
+    ${list.map(w => `<div class="card stack mt10"><b>Version ${esc(w.v)}</b><ul class="wn-list">${wnItems(w.items)}</ul>
+      ${w.major && Array.isArray(w.tour) && w.tour.length ? `<button class="linkbtn" data-replay="${esc(w.v)}">Replay tour</button>` : ''}</div>`).join('')}`;
+}
+function wireWhatsNew() {
+  $('#view').addEventListener('click', e => {
+    const r = e.target.closest('[data-replay]'); if (!r) return;
+    const w = WHATS_NEW.find(x => x.v === r.dataset.replay); if (w) runWhatsNewTour([w]);
+  });
+}

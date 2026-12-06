@@ -4,8 +4,8 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.6.3';
-const SCHEMA_VERSION = 3;   // bump when the saved data shape changes, and add a step to MIGRATIONS
+const APP_VERSION = '1.7.0';
+const SCHEMA_VERSION = 4;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
 const $ = (s, el = document) => el.querySelector(s);
@@ -116,6 +116,38 @@ const DB = {
     try { localStorage.removeItem('fmf-' + k); } catch (e) { }
     try { if (DB.db) DB.db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) { }
   },
+  // One save (v1.7.0): `meta` plus the month chunks that changed, in one IndexedDB transaction (all or nothing).
+  // puts are [key, value, json], chunks first and `meta` last, so a copy of `meta` never names a chunk that isn't there yet.
+  // localStorage keeps a spare copy of the keys in `mirror` (every key when IndexedDB is missing). drops are deleted from both;
+  // lsDrops (old months in the spare copy) only once IndexedDB has the save. If IndexedDB fails, the other keys go to
+  // localStorage too, when there's room. Resolves true once one store holds the whole save.
+  write(puts, mirror, drops, lsDrops) {
+    let lsOk = true, lsErr = null;
+    const lsPut = k => { const p = puts.find(x => x[0] === k); try { localStorage.setItem('fmf-' + k, p[2]); return true; } catch (e) { lsErr = lsErr || e; return false; } };
+    const lsDel = ks => { for (const k of ks) { try { localStorage.removeItem('fmf-' + k); } catch (e) { } } };
+    // chunks first, meta last (as puts are ordered)
+    for (const [k] of puts) if (mirror.has(k) && !lsPut(k)) lsOk = false;
+    lsDel(drops);
+    const lsAll = () => lsOk && puts.every(([k]) => mirror.has(k));
+    if (!DB.db) { saveTrouble(lsAll(), lsErr, null); return Promise.resolve(lsAll()); }
+    return new Promise(res => {
+      let settled = false;
+      const end = (ok, err) => { if (settled) return; settled = true; saveTrouble(ok, lsErr, err); res(ok); };
+      const fallback = err => {   // IndexedDB failed: the rest of the save goes to localStorage, then meta again (last)
+        let ok = lsOk;
+        for (const [k] of puts) if (!mirror.has(k) && !lsPut(k)) ok = false;
+        if (ok && !lsPut('meta')) ok = false;
+        end(ok, err);
+      };
+      try {
+        const tx = DB.db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+        for (const [k, , json] of puts) st.put(JSON.parse(json), k);
+        for (const k of drops) st.delete(k);
+        tx.oncomplete = () => { lsDel(lsDrops); end(true, null); };
+        tx.onerror = tx.onabort = () => fallback(tx.error || new Error('write failed'));
+      } catch (e) { fallback(e); }
+    });
+  },
 };
 // The phone (or the browser's share for this site) is out of space. Browsers name this differently.
 const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
@@ -130,10 +162,12 @@ function saveTrouble(saved, lsErr, idbErr) {
 const AFTER = {};   // per-view wiring, run after a view renders
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], food: [], body: [], routines: [], runs: [],
+  tombs: [],       // deleted records: { id, del: true, u, k: kind, d: date }, kept 180 days (v1.7.0)
   goals: { squat: '', hex: '', bench: '' },
   profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '' },   // optional, all on this phone
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
-    guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true },
+    guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
+    lastSeenVersion: '', toursSeen: {}, splashSeen: false },
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
@@ -176,7 +210,32 @@ const MIGRATIONS = {
     if (d.settings.welcomed) { d.settings.guideSeen = true; if (!d.settings.start) d.settings.start = 'free'; }
     d.schemaVersion = 3; return d;
   },
+  // v3 → v4 (app 1.7.0): every record gets a permanent id and a last-changed time u (ms). People already set up have seen
+  // the opening animation, and come from 1.6.3 for the "What's new" list. (The move into month chunks happens in startup.)
+  3: d => {
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    d.settings = obj(d.settings) ? d.settings : {};
+    if (d.settings.welcomed || d.settings.guideSeen) { if (!d.settings.lastSeenVersion) d.settings.lastSeenVersion = '1.6.3'; d.settings.splashSeen = true; }
+    const now = Date.now(), t = v => typeof v === 'number' && v >= 1 && v < 8.64e15;
+    // A record without an id gets one made from its contents, so the same old record always gets the same id
+    // (a backup imported twice, or merged with this phone, never doubles it). Identical records are told apart by count.
+    for (const k of REC_ARRAYS) if (Array.isArray(d[k])) {
+      const n = new Map();
+      for (const x of d[k]) if (obj(x)) {
+        if (!x.id) { const j = JSON.stringify(x), c = (n.get(j) || 0) + 1; n.set(j, c); x.id = 'm' + hashStr(k + j).toString(36) + (c > 1 ? '-' + c : ''); }
+        if (!t(x.u)) x.u = t(x.ts) ? x.ts : now;
+      }
+    }
+    if (obj(d.logs)) for (const o of Object.values(d.logs)) if (obj(o) && !t(o._u)) o._u = now;
+    d.schemaVersion = 4; return d;
+  },
 };
+// A short, stable number for a piece of text (FNV-1a, 32 bits).
+function hashStr(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+// Record lists that carry an id and a last-changed time u.
+const REC_ARRAYS = ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines'];
+const TOMB_KINDS = [...REC_ARRAYS, 'logs', 'done', 'notes'];
+const TOMB_DAYS = 180;
 // A saved schema number, read safely (a crafted file can put an object here that can't become a number).
 const schemaOf = v => (typeof v === 'number' || typeof v === 'string') ? (+v || 0) : 0;
 function migrate(d) {
@@ -194,6 +253,7 @@ function cleanSet(x) {
   if ('w' in out) out.w = ok(out.w, 'weight');
   if ('r' in out) out.r = ok(out.r, 'reps');
   if ('t' in out) out.t = ok(out.t, 'time');
+  if ('id' in out && !/^[A-Za-z0-9_-]{1,64}$/.test(String(out.id))) delete out.id;   // set rows get an id when first saved (v1.7.0)
   return out;
 }
 function hydrate(d) {
@@ -231,6 +291,10 @@ function hydrate(d) {
   st.remindFuelHour = Number.isInteger(st.remindFuelHour) && st.remindFuelHour >= 5 && st.remindFuelHour <= 23 ? st.remindFuelHour : 19;
   st.remindWeighDays = [1, 3, 7, 14].includes(st.remindWeighDays) ? st.remindWeighDays : 7;
   st.entriesAtBackup = Number.isInteger(st.entriesAtBackup) && st.entriesAtBackup >= 0 ? st.entriesAtBackup : 0;
+  // v1.7.0 settings: What's new, its one-time tours, and the full opening animation on first launch only
+  st.splashSeen = bool(st.splashSeen, false);
+  st.lastSeenVersion = typeof st.lastSeenVersion === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(st.lastSeenVersion) ? st.lastSeenVersion : '';
+  { const o = st.toursSeen; st.toursSeen = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [x, v] of Object.entries(o)) if (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(x) && v === true) st.toursSeen[x] = true; }
   for (const k of ['tipsSeen', 'nudged']) { const o = st[k]; st[k] = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [x, v] of Object.entries(o)) if (/^[a-z]{1,20}$/.test(x) && (v === true || isDay(v))) st[k][x] = v; }
   // profile: short text only, a real birthday, gender M / F or blank
   for (const k of ['preferred', 'first', 'middle', 'last']) b.profile[k] = typeof b.profile[k] === 'string' ? b.profile[k].slice(0, 40) : '';
@@ -262,12 +326,25 @@ function hydrate(d) {
   // a Combine total is recomputed from its scores, never trusted as saved
   b.combine = b.combine.filter(c => isDay(c.date)).map(c => ({ ...c, tot: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? cbScore(c.fields, ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket).tot : 0, br: ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket, fields: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? c.fields : {} }));
   // Lists are capped (newest kept), so a giant file can't make every screen crawl.
-  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines', 'runs']) if (b[k].length > 20000) b[k] = b[k].slice(-20000);
+  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines', 'runs', 'tombs']) if (b[k].length > 20000) b[k] = b[k].slice(-20000);
   // Ids end up in links and attributes, so anything that isn't a plain token (as uid() makes) gets a fresh id.
   const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
   const okId = v => SAFE_ID.test(String(v)) && !(String(v) in Object.prototype);   // never "constructor", "toString", …
   for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines']) b[k].forEach(x => { if ('id' in x && !okId(x.id)) x.id = uid(); });
   b.runs = b.runs.filter(r => okId(r.id) && okId(r.rid));
+  // v1.7.0: a last-changed time is a real time or nothing. A deleted record lives only in tombs, never in a list the screens read.
+  const okU = v => typeof v === 'number' && isFinite(v) && v >= 1 && v < 8.64e15;
+  for (const k of REC_ARRAYS) b[k] = b[k].filter(x => x.del !== true).map(x => { if ('u' in x && !okU(x.u)) { const { u, ...r } = x; return r; } return x; });
+  for (const o of Object.values(b.logs)) if ('_u' in o && !okU(o._u)) delete o._u;
+  // Tombstones: one per record (the newest), dropped after 180 days.
+  const cut = Date.now() - TOMB_DAYS * 864e5, tm = new Map();
+  for (const t of b.tombs) {
+    if (t.del !== true || !okU(t.u) || t.u < cut || !TOMB_KINDS.includes(t.k) || !okId(t.id)) continue;
+    const c = isDay(t.d) ? { id: String(t.id), del: true, u: t.u, k: t.k, d: t.d } : { id: String(t.id), del: true, u: t.u, k: t.k };
+    const key = t.k + ' ' + c.id, was = tm.get(key);
+    if (!was || was.u < c.u) tm.set(key, c);
+  }
+  b.tombs = [...tm.values()];
   return b;
 }
 // A typed number saved as text (maintenance calories, Strength Ladder goals): kept only inside its limits, else blank.
@@ -315,18 +392,175 @@ async function storageStatus() {
   const out = { persisted: 'Unknown on this browser', use: 'Unknown on this browser' };
   try {
     if (navigator.storage && navigator.storage.persisted) out.persisted = (await navigator.storage.persisted()) ? "Yes. The browser won't clear it to make room." : 'Not yet. Keep backing up.';
-    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (isFinite(e.usage)) out.use = `${(e.usage / 1048576).toFixed(1)} MB${isFinite(e.quota) && e.quota ? ` of ${e.quota > 2 ** 30 ? (e.quota / 2 ** 30).toFixed(1) + ' GB' : (e.quota / 1048576).toFixed(0) + ' MB'} allowed` : ''}`; }
+    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (isFinite(e.quota) && e.quota > 0) out.use = `${e.quota > 2 ** 30 ? (e.quota / 2 ** 30).toFixed(1) + ' GB' : (e.quota / 1048576).toFixed(0) + ' MB'}${isFinite(e.usage) ? `, ${(e.usage / 1048576).toFixed(1)} MB used by the app and the book` : ''}`; }
   } catch (e) { }
   return out;
 }
+/* ======================= SAVED-DATA LAYOUT (v1.7.0) =======================
+   One `meta` key (settings, profile, goals, tests, Combine scores, workouts, timers, and the list of months)
+   plus one `m-YYYY-MM` chunk per month of dated records. A save writes `meta` and only the months that changed.
+   The rest of the app only ever sees S, built exactly as before. */
+const MONTH_KEY = /^m-\d{4}-\d{2}$/;
+const CHUNK_ARRAYS = ['food', 'body', 'extra', 'runs'];   // dated records: by their date
+const CHUNK_MAPS = ['done', 'logs', 'notes'];             // by session: the first logged set's day, or the day it was done
+const monthOf = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? 'm-' + d.slice(0, 7) : null;
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const badKey = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
+function dayOfSession(s, id) {
+  const d = own(s.done, id) ? s.done[id] : null; if (typeof d === 'string') return d;
+  const l = own(s.logs, id) ? s.logs[id] : null; return l && typeof l._date === 'string' ? l._date : null;
+}
+function splitState(s) {
+  const meta = {}, chunks = {}, ch = m => chunks[m] || (chunks[m] = {});
+  for (const k of Object.keys(s)) if (!CHUNK_ARRAYS.includes(k) && !CHUNK_MAPS.includes(k) && k !== 'tombs') meta[k] = s[k];
+  for (const k of CHUNK_ARRAYS) { meta[k] = []; for (const x of s[k] || []) { const m = monthOf(x && x.date); if (m) (ch(m)[k] || (ch(m)[k] = [])).push(x); else meta[k].push(x); } }
+  for (const k of CHUNK_MAPS) {
+    meta[k] = {}; const src = s[k] || {};
+    for (const id of Object.keys(src)) {
+      if (badKey(id)) continue;
+      const v = src[id], m = monthOf(k === 'done' ? v : k === 'logs' ? (v && v._date) || dayOfSession(s, id) : dayOfSession(s, id));
+      (m ? (ch(m)[k] || (ch(m)[k] = {})) : meta[k])[id] = v;
+    }
+  }
+  meta.tombs = []; for (const t of s.tombs || []) { const m = monthOf(t && t.d); if (m) (ch(m).tombs || (ch(m).tombs = [])).push(t); else meta.tombs.push(t); }
+  meta.months = Object.keys(chunks).sort();
+  return { meta, chunks };
+}
+// meta plus its chunks, back into one state (hydrate() checks it as always).
+function joinState(meta, chunks) {
+  const d = {};
+  for (const k of Object.keys(meta)) if (!badKey(k) && k !== 'months') d[k] = meta[k];
+  for (const k of [...CHUNK_ARRAYS, 'tombs']) d[k] = Array.isArray(meta[k]) ? [...meta[k]] : [];
+  for (const k of CHUNK_MAPS) { d[k] = {}; if (isObj(meta[k])) for (const id of Object.keys(meta[k])) if (!badKey(id)) d[k][id] = meta[k][id]; }
+  for (const c of chunks) {
+    if (!isObj(c)) continue;
+    for (const k of [...CHUNK_ARRAYS, 'tombs']) if (Array.isArray(c[k])) d[k].push(...c[k]);
+    for (const k of CHUNK_MAPS) if (isObj(c[k])) for (const id of Object.keys(c[k])) if (!badKey(id)) d[k][id] = c[k][id];
+  }
+  return d;
+}
+const Store = { last: new Map(), size: new Map() };   // per key: the JSON last saved (chunks), and its size
+// What's saved now: `meta` and every month it lists (each key the newer of IndexedDB and localStorage).
+// null when nothing is saved in this layout yet. missing lists months that couldn't be read.
+async function loadAll() {
+  const meta = await DB.get('meta');
+  if (!isObj(meta)) return null;
+  const keys = (Array.isArray(meta.months) ? meta.months : []).filter(k => typeof k === 'string' && MONTH_KEY.test(k));
+  const got = await Promise.all(keys.map(k => DB.get(k)));
+  return { data: joinState(meta, got.filter(isObj)), meta, raw: keys.map((k, i) => [k, got[i]]), missing: keys.filter((k, i) => !isObj(got[i])) };
+}
+// After a load, remember what's stored, so the next save writes only what changed.
+function rememberStored(r) {
+  Store.last.clear(); Store.size.clear(); if (!r) return;
+  for (const [k, c] of r.raw) if (isObj(c)) { const { _saved, ...rest } = c; const j = JSON.stringify(rest); Store.last.set(k, j); Store.size.set(k, j.length); }
+  Store.size.set('meta', JSON.stringify(r.meta).length);
+}
+const dataBytes = () => [...Store.size.values()].reduce((a, n) => a + n, 0);
+
+/* ---------- last-changed times and tombstones (v1.7.0) ----------
+   Each save compares every record with how it looked at the last save. A new or changed record gets u = now;
+   a record that's gone leaves a tombstone { id, del: true, u, k, d } in S.tombs. No screen reads either. */
+const Stamp = { of: null, seen: new Map() };   // the state it describes, and "kind id" → { j: the record's JSON without u, d: its day }
+const sansU = (x, f) => JSON.stringify(x, function (k, v) { return this === x && k === f ? undefined : v; });
+const hasSet = x => x && (x.w || x.r || x.t || x.ok);
+function stamp(s, now, fresh) {
+  fresh = fresh || Stamp.of !== s;   // a whole new state (import, erase, sample): no tombstones for what it replaced
+  const seen = new Map();
+  const see = (k, id, x, uf, d) => {
+    const j = uf ? sansU(x, uf) : JSON.stringify(x), was = Stamp.seen.get(k + ' ' + id);
+    if (uf && (!(x[uf] >= 1) || (!fresh && (!was || was.j !== j)))) x[uf] = now;
+    seen.set(k + ' ' + id, { j, d: typeof d === 'string' ? d : '' });
+  };
+  for (const k of REC_ARRAYS) for (const x of s[k] || []) { if (!x.id) x.id = uid(); see(k, x.id, x, 'u', x.date); }
+  for (const id of Object.keys(s.logs || {})) {
+    const o = s.logs[id]; if (!isObj(o)) continue;
+    for (const a of Object.values(o)) if (Array.isArray(a)) for (const x of a) if (hasSet(x) && !x.id) x.id = uid();   // set rows get an id when first saved
+    see('logs', id, o, '_u', o._date || dayOfSession(s, id));
+  }
+  for (const id of Object.keys(s.done || {})) see('done', id, s.done[id], null, typeof s.done[id] === 'string' ? s.done[id] : null);
+  for (const id of Object.keys(s.notes || {})) see('notes', id, s.notes[id], null, dayOfSession(s, id));
+  if (!fresh) for (const [key, w] of Stamp.seen) if (!seen.has(key)) {
+    const sp = key.indexOf(' '), t = { id: key.slice(sp + 1), del: true, u: now, k: key.slice(0, sp) };
+    if (isDay(w.d)) t.d = w.d;
+    s.tombs.push(t);
+  }
+  if (s.tombs && s.tombs.length) s.tombs = s.tombs.filter(t => !seen.has(t.k + ' ' + t.id));   // a record that came back needs no tombstone
+  Stamp.of = s; Stamp.seen = seen;
+}
+const stampBase = s => stamp(s, Date.now(), true);
+
+// Two states into one (v1.7.0): the "Merge" import, and a month this phone couldn't read while the old copy still exists.
+// Records with the same id keep the newer u, and a tombstone wins when it's newer. Check marks and notes come from both,
+// the newer side winning where both have one. Settings, profile, goals and timers stay as they are on this phone (a).
+// Both states must come from hydrate(). The result goes through hydrate() again before use.
+function mergeState(a, b, bTime, aTime) {
+  aTime = +aTime || +a._saved || 0; bTime = +bTime || 0;
+  const out = { ...a }, tomb = new Map();
+  for (const t of [...a.tombs, ...b.tombs]) { const key = t.k + ' ' + t.id, w = tomb.get(key); if (!w || w.u < t.u) tomb.set(key, t); }
+  const gone = (k, id, u) => { const t = tomb.get(k + ' ' + id); return !!t && t.u >= (+u || 0); };
+  for (const k of REC_ARRAYS) {
+    const m = new Map(), loose = [];
+    for (const x of [...a[k], ...b[k]]) {
+      if (!x.id) { loose.push(x); continue; }
+      const w = m.get(x.id); if (!w || (+x.u || 0) > (+w.u || 0)) m.set(x.id, x);
+    }
+    out[k] = [...m.values()].filter(x => !gone(k, x.id, x.u)).concat(loose);
+  }
+  out.logs = {};
+  for (const [src, side] of [[a.logs, 0], [b.logs, 1]]) for (const id of Object.keys(src)) {
+    if (badKey(id)) continue;
+    const x = src[id], w = own(out.logs, id) ? out.logs[id] : null;
+    if (!w || (side && (+x._u || 0) > (+w._u || 0))) out.logs[id] = x;
+  }
+  for (const id of Object.keys(out.logs)) if (gone('logs', id, out.logs[id]._u)) delete out.logs[id];
+  for (const k of ['done', 'notes']) {
+    out[k] = {};
+    const first = bTime > aTime ? [a, aTime] : [b, bTime], then = bTime > aTime ? [b, bTime] : [a, aTime];   // the newer side goes last and wins
+    for (const [st, t] of [first, then]) for (const id of Object.keys(st[k])) if (!badKey(id) && !gone(k, id, t)) out[k][id] = st[k][id];
+  }
+  out.libDone = {};
+  for (const st of [a, b]) for (const id of Object.keys(st.libDone)) if (!badKey(id) && Array.isArray(st.libDone[id])) out.libDone[id] = [...new Set([...(own(out.libDone, id) ? out.libDone[id] : []), ...st.libDone[id]])];
+  const live = new Set(); for (const k of REC_ARRAYS) for (const x of out[k]) live.add(k + ' ' + x.id);
+  for (const k of ['logs', 'done', 'notes']) for (const id of Object.keys(out[k])) live.add(k + ' ' + id);
+  out.tombs = [...tomb.values()].filter(t => !live.has(t.k + ' ' + t.id));
+  return out;
+}
+
 let saveT;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 150); }
 function flush() {
-  clearTimeout(saveT); saveT = null; S._saved = Date.now();
+  clearTimeout(saveT); saveT = null; const t = S._saved = Date.now();
   if (!persistAsked && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) { try { if (hasOwnWork()) askPersist(); } catch (e) { } }
-  const p = DB.set('state', S); p.then(ok => { if (ok && DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { } });
+  stamp(S, t);
+  const { meta, chunks } = splitState(S), puts = [], drops = [];
+  for (const m of meta.months) {
+    const j = JSON.stringify(chunks[m]); Store.size.set(m, j.length);
+    if (Store.last.get(m) !== j) { Store.last.set(m, j); puts.push([m, chunks[m], j.slice(0, -1) + ',"_saved":' + t + '}']); }
+  }
+  for (const k of [...Store.last.keys()]) if (!own(chunks, k)) { drops.push(k); Store.last.delete(k); Store.size.delete(k); }
+  const mj = JSON.stringify(meta); Store.size.set('meta', mj.length); puts.push(['meta', meta, mj]);
+  // the spare copy in localStorage: `meta` plus this month and last month (everything when there's no IndexedDB)
+  const d = new Date(), cur = 'm-' + today().slice(0, 7); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  const prev = `m-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const mirror = new Set(DB.db ? ['meta', cur, prev] : puts.map(p => p[0])), lsDrops = [];
+  if (DB.db) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^fmf-m-/.test(k) && !mirror.has(k.slice(4))) lsDrops.push(k.slice(4)); } } catch (e) { }
+  const p = DB.write(puts, mirror, drops, lsDrops);
+  p.then(ok => {
+    if (!ok) { for (const [k] of puts) Store.last.delete(k); return; }   // not stored: write those months again next time
+    if (DB.bc) try { DB.bc.postMessage('saved'); } catch (e) { }
+  });
   return p;
+}
+// First launch on v1.7.0: write the new layout, read every key back, and only then delete the old single copy (`state`).
+async function moveToChunks() {
+  Store.last.clear();
+  if (!(await flush())) return false;
+  const back = await loadAll();
+  if (!back || back.missing.length || !(back.meta._saved >= S._saved - 60e3)) return false;
+  for (const [k, c] of back.raw) { const { _saved, ...rest } = c; if (Store.last.has(k) && JSON.stringify(rest) !== Store.last.get(k)) return false; }
+  DB.drop('state');
+  return true;
 }
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });

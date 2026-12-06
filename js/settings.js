@@ -43,14 +43,19 @@ function viewSettings(sub) {
     <div class="card stack"><b>Theme</b><div class="grid3" id="setTheme">${['system', 'dark', 'light'].map(t => `<button class="btn small ${st.theme === t ? 'primary' : ''}" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
     <div class="card stack"><b>Maintenance calories</b><input id="setMaint" type="number" min="0" inputmode="numeric" placeholder="e.g. 2800" value="${esc(st.maint || '')}"><p class="muted m0 fs13">Track 2 weeks without changing anything. If your weight held steady in week 2, that week's daily average is your maintenance.</p></div>
     <div class="card stack"><b>Back up your data</b><p class="muted m0 fs13">Everything lives on this phone only. Export a backup about once a month, and before you switch phones. ${st.lastBackup ? `Last backup: <b>${fmtDate(st.lastBackup)}</b>.` : '<b>No backup yet.</b>'}</p>
-      <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json" hidden>
+      <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json,application/gzip,.gz" hidden>
+      <div class="minor-links">${typeof CompressionStream === 'function' ? '<button class="linkbtn" id="expGz">Export a smaller backup (.json.gz)</button>' : ''}<button class="linkbtn" id="impMerge">Merge a backup with what's here</button></div>
+      <p class="muted m0 fs12">Import replaces what's on this phone, and you can undo it. Merge keeps both, and where an entry is in both, the newer one wins.</p>
       ${undoDate() ? `<button class="btn" id="undoImp">Undo the import from ${fmtDate(undoDate())}</button><p class="muted m0 fs13">Puts back the data this phone had before that backup was imported.</p>` : ''}</div>
+    <div class="card stack"><b>Storage</b>
+      <dl class="about"><dt>Your data</dt><dd id="stData">${storageLine()}</dd><dt>Phone allows</dt><dd id="stUse">Checking…</dd><dt>Protected</dt><dd id="stPersist">Checking…</dd></dl>
+      <p class="muted m0 fs13">Saved on this phone, one month at a time, so saving stays quick as your log grows.</p></div>
     <div class="card stack"><b>Start over</b><p class="muted m0 fs13">Clear every check mark and run the program again. Your logs, PRs, tests, and food history stay. To clear one cycle, use the Reset button on that cycle. To clear one session, open it and tap Reset this session.</p>
       <button class="btn" id="clrDone">Clear all check marks</button>
       ${st.sample ? '<button class="btn" id="clrSample">Remove the sample data</button>' : ''}
       <button class="btn c-bad" id="wipe">Erase everything on this phone</button></div>
     <div class="card stack"><b>About</b>
-      <dl class="about"><dt>App version</dt><dd>${APP_VERSION}</dd><dt>Data version</dt><dd>${SCHEMA_VERSION}</dd><dt>Installed</dt><dd>${isStandalone() ? 'Yes, running from the home screen' : 'No, running in the browser'}</dd><dt>Storage</dt><dd>${DB.db ? 'On this phone (IndexedDB)' : 'On this phone (backup storage)'}</dd><dt>Protected</dt><dd id="stPersist">Checking…</dd><dt>Space used</dt><dd id="stUse">Checking…</dd></dl>
+      <dl class="about"><dt>App version</dt><dd>${APP_VERSION}</dd><dt>Data version</dt><dd>${SCHEMA_VERSION}</dd><dt>Installed</dt><dd>${isStandalone() ? 'Yes, running from the home screen' : 'No, running in the browser'}</dd><dt>Storage</dt><dd>${DB.db ? 'On this phone (IndexedDB)' : 'On this phone (backup storage)'}</dd></dl>
       <p class="muted m0 fs13">Stuck on an old version, or a screen won't load? Reset the app files. Your training data stays.</p>
       <button class="btn" id="resetCache">Reset app files</button>
       <p class="muted m0 fs12">${esc(TY.title)} by ${esc(TY.author)}. QR codes: qrcode-generator (MIT).</p></div>
@@ -75,52 +80,81 @@ function wireSettings() {
   $('#setTheme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.theme = b.dataset.v; applyTheme(); save(); render(); });
   $('#setMaint').addEventListener('input', e => { S.settings.maint = numText(e.target.value, 'cal', n => Math.round(n)); save(); });
   $('#exp').addEventListener('click', exportData);
-  $('#imp').addEventListener('click', () => $('#impFile').click());
-  $('#impFile').addEventListener('change', importData);
+  $('#imp').addEventListener('click', () => { impMode = 'replace'; $('#impFile').click(); });
+  $('#impMerge').addEventListener('click', () => { impMode = 'merge'; $('#impFile').click(); });
+  $('#impFile').addEventListener('change', e => importData(e, impMode));
+  const eg = $('#expGz'); if (eg) eg.addEventListener('click', () => exportData(true));
   const ui = $('#undoImp'); if (ui) ui.addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to undo the import', undoImport));
   $('#clrDone').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear all check marks', () => { S.done = {}; save(); toast('All check marks cleared'); }));
   $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => { S = BLANK(); save(); clearUndo(); applyTheme(); toast('Everything erased'); go('#train'); }));
 }
 // On phones that can share files (iPhone, most Android), the backup opens the share sheet: Save to Files, Drive, email, or a message.
 // Elsewhere it downloads.
-async function exportData() {
+// gz === true (v1.7.0): the same backup, compressed (.json.gz), where the browser can compress. Plain JSON otherwise.
+async function exportData(gz) {
   flush();
-  const name = `fmf-backup-${today()}.json`;
-  const text = JSON.stringify({ app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: S }, null, 1);
+  let name = `fmf-backup-${today()}.json`, type = 'application/json';
+  const text = JSON.stringify({ app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: S }, null, gz === true ? 0 : 1);
+  let body = new Blob([text], { type });
+  if (gz === true && typeof CompressionStream === 'function') {
+    try { body = new Blob([await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()], { type: 'application/gzip' }); name += '.gz'; type = 'application/gzip'; } catch (e) { body = new Blob([text], { type }); }
+  }
   const done = () => { S.settings.lastBackup = today(); S.settings.entriesAtBackup = entryCount(); save(); if (route.name === 'settings' || route.name === 'tests' || route.name === 'train') render(); };
   try {
-    const file = new File([text], name, { type: 'application/json' });
+    const file = new File([body], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'FMF Program backup' }); done(); toast('Backup saved'); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(body); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); done(); toast('Backup saved to your downloads');
 }
 // Importing replaces everything on the phone, so the data from before is kept and can be put back from Settings.
 // Nothing changes unless the whole file checks out and the new data is safely saved.
-function importData(e) {
+// mode 'merge' (v1.7.0): keep what's here and add the backup's entries, the newer copy winning where both have one.
+// The undo works the same for both.
+let impMode = 'replace';
+const readAs = (blob, how) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error('read')); r[how](blob); });
+// A backup file as text: plain JSON, or a .json.gz (detected by its first two bytes), capped so a tiny file can't unpack into gigabytes.
+async function readBackup(f) {
+  const h = new Uint8Array(await readAs(f.slice(0, 2), 'readAsArrayBuffer'));
+  if (h[0] !== 0x1f || h[1] !== 0x8b) return readAs(f, 'readAsText');
+  if (typeof DecompressionStream !== 'function' || typeof TextDecoderStream !== 'function') throw new Error('gzip');
+  const rd = f.stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream()).getReader();
+  let out = '';
+  for (;;) { const { done, value } = await rd.read(); if (done) return out; out += value; if (out.length > 40e6) { try { rd.cancel(); } catch (x) { } throw new Error('big'); } }
+}
+function importData(e, mode) {
   const f = e.target.files[0]; e.target.value = '';   // cleared now, so the same file can be picked again
   if (!f) return;
   if (f.size > 20e6) return toast('That file is too big to be a backup');
-  const r = new FileReader();
-  r.onload = async () => {
-    let j, d, next;
+  (async () => {
+    let j, d, next, text;
+    try { text = await readBackup(f); } catch (err) {
+      return toast(err && err.message === 'big' ? 'That file is too big to be a backup' : err && err.message === 'gzip' ? "This phone can't open compressed backups. Export a plain one (.json) instead." : "Couldn't read that file");
+    }
     try {
-      j = JSON.parse(r.result); d = j && (j.data || j);
+      j = JSON.parse(text); d = j && (j.data || j);
       if (!d || typeof d !== 'object' || Array.isArray(d) || !('done' in d) || !('tests' in d)) throw 0;
     } catch (err) { return toast("That file isn't an FMF backup"); }
     // A newer app may have saved data this version doesn't know about. Importing would quietly drop it.
     if (Math.max(schemaOf(d.schemaVersion), schemaOf(j.schemaVersion)) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
-    try { next = hydrate(d); } catch (err) { return toast("That file isn't an FMF backup"); }
+    try { next = hydrate(d); if (mode === 'merge') next = hydrate(mergeState(S, next, Date.parse(j.exported) || +d._saved || 0, S._saved)); } catch (err) { return toast("That file isn't an FMF backup"); }
+    // this phone's own screen state stays: the What's new list it has seen, its tours, the opening animation
+    for (const k of ['lastSeenVersion', 'toursSeen', 'splashSeen']) next.settings[k] = S.settings[k];
     flush();
     const prev = S, kept = await DB.keep('preimport', prev);
     S = next;
     if (!(await flush())) { S = prev; if (kept) DB.drop('preimport'); return toast("Can't save the backup on this phone. Nothing was changed."); }
     try { if (kept) localStorage.setItem('fmf-undo-import', today()); else localStorage.removeItem('fmf-undo-import'); } catch (x) { }
-    persistAsked = false; askPersist(); applyTheme(); toast('Backup restored'); go('#train');
-  };
-  r.onerror = () => toast("Couldn't read that file");
-  r.readAsText(f);
+    persistAsked = false; askPersist(); applyTheme(); toast(mode === 'merge' ? 'Backup merged' : 'Backup restored'); go('#train');
+  })();
 }
+// Settings → Storage: how much this app's own data takes (the saved months and meta), as last saved.
+function storageLine() {
+  const n = dataBytes(), months = [...Store.size.keys()].filter(k => MONTH_KEY.test(k)).length;
+  if (!n) return 'Nothing saved yet';
+  return `${fmtBytes(n)} · ${months} ${months === 1 ? 'month' : 'months'} of entries`;
+}
+const fmtBytes = n => n < 1024 ? `${n} bytes` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 function undoDate() { try { return localStorage.getItem('fmf-undo-import') || ''; } catch (e) { return ''; } }
 function clearUndo() { DB.drop('preimport'); try { localStorage.removeItem('fmf-undo-import'); } catch (e) { } }
 async function undoImport() {

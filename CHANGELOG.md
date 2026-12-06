@@ -3,6 +3,42 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.7.0 (2026-12-06): Faster, Safer Saving, Smaller Backups, and What's New
+
+New file: `js/whatsnew.js`. Changed: `js/core.js`, `js/main.js`, `js/settings.js`, `js/tour.js`, `js/library.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`.
+Saved data moves to schema 4. The first launch moves the old single copy into the new layout by itself, and deletes the old copy only after the new one is written and read back. v1.6 and older backups still import. The IndexedDB database version is unchanged (1).
+
+**Saving (storage groundwork)**
+- **Saved by month.** Saved data now sits in a `meta` key (settings, profile, goals, tests, Combine scores, workouts, timers) plus one `m-YYYY-MM` key per month of dated entries (session logs and check marks, notes, food, weigh-ins, extra lifts, custom workout runs). A save writes `meta` and only the months that changed, in one IndexedDB transaction, still batched for 150 ms and flushed when the app is hidden.
+- **Smaller spare copy.** localStorage keeps `meta` plus this month and last month (everything when IndexedDB isn't available). The newer copy of each key wins on load. If IndexedDB fails mid-save, the rest of the save goes to localStorage when there's room. Two open tabs still pick up each other's saves.
+- **Sync-ready fields.** Every record has a permanent `id` and a last-changed time `u`, set automatically when it's created or edited. Logged set rows get an id when first saved. Old records without an id get one made from their contents, so the same old record always gets the same id.
+- **Tombstones.** A deleted record leaves `{ id, del: true, u }` for 180 days, so a merge knows it was deleted. No screen shows them.
+- Size on a heavy-use simulation: a year of training, four meals a day and weekly weigh-ins saves 0.55 MB (target under 1 MB). The localStorage spare copy is 16 KB (target under 500 KB). A save with two years of data takes about 40 ms on a 4x slower CPU.
+
+**Backups**
+- **Smaller backups.** Settings → Back up your data → **Export a smaller backup (.json.gz)**, where the browser can compress. Plain **Export backup** is unchanged.
+- **Import reads both**, told apart by the file's first bytes. A phone that can't unpack a .gz says so in plain words.
+- **Merge a backup with what's here** keeps both: records with the same id keep the newer one, newer deletions win, and settings stay as they are on this phone. **Import backup** still replaces everything, and both can be undone.
+- Importing a backup no longer changes this phone's What's new and opening-animation state.
+
+**Settings → Storage**
+- Shows your data's size and how many months it covers, how much space the phone allows, and whether the data is protected from being cleared.
+
+**What's new after an update**
+- After an update, a sheet lists what changed: "Updated to version X", up to 4 items per version (merged across skipped versions, newest first, at most 6), and "Your logs, tests and settings are all still here." It shows once, never mid-workout (it waits for the next quiet launch), and not on a fresh install.
+- Releases that move controls are marked major and add **Show me around (30 seconds)**: a tour of just those controls (at most 5 steps, run once, skipping any control not on screen). The tips-tour engine (`js/tour.js`) now runs these too.
+- **More → Program Info → What's new** lists every version, with **Replay tour** for major ones.
+- New saved settings: `lastSeenVersion`, `toursSeen`, `splashSeen` (checked in hydrate() and kept in backups). Phones updating from v1.6.x start from 1.6.3.
+
+**Faster launch**
+- The full opening animation plays on the first launch only. Later launches open straight to Train (about 0.3 s on a 4x slower CPU with a year of data). Phones set to reduce motion never see it.
+
+**Tests** (in `fmf-tests`)
+- New `tests/12-v170-storage-and-whatsnew.test.js` (23 tests): the schema 3 → 4 move, month placement, a lost month recovered from the old copy, only changed months written, the spare copy's size, cut-off saves, ids, `u` and tombstones, merge import with undo, the storage meter, every What's new rule, and the faster launch.
+- `playwright/speed.js`: the speed budget on a 4x slower CPU (first open, later launch, screen changes, tap response, save time).
+- `playwright/year-sim.js`: size checks for the new layout, and the 2-year v1.6.3 save opened in v1.7.0 (same data, old copy deleted).
+- The suites read the new layout, and the fuzz invariants cover the new fields.
+
 ## v1.6.3 (2026-12-04): Book Links Work on Android, and a Calmer Opening
 
 Changed: `js/train.js`, `js/main.js`, `styles.css`, `js/core.js` and `sw.js` (version only). Saved data is unchanged (still schema 3). Removed the temporary `book/link-test*.pdf` files.

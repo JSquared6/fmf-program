@@ -597,6 +597,19 @@ html.framed body{display:none}
 .coach-off{font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.coach-ring,.coach-pop{transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}}
 
+/* ---------- What's new after an update (v1.7.0) ---------- */
+.wn{display:grid;gap:10px}
+.wn-h{font-size:28px;text-transform:uppercase}
+.wn-list{list-style:none;margin:4px 0 0;padding:0;display:grid}
+.wn-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.wn-list li:last-child{border-bottom:0}
+.wn-list b{display:block;font-weight:700;font-size:16px}
+.wn-list span:not(.wn-ico){display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.wn-ico{flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:var(--raised);display:grid;place-items:center;color:var(--khaki)}
+.wn-ico svg{width:22px;height:22px}
+.wn-btns{display:grid;gap:10px;margin-top:6px}
+.wn-btns .btn{min-height:52px}
+
 /* ---------- utilities (replace inline style="" so the CSP can be style-src 'self') ----------
    !important so each one wins exactly as the inline style it replaced did. Order matters: m0 before mt/mb. */
 .m0{margin:0!important}

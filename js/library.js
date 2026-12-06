@@ -17,7 +17,8 @@ const MORE_SECTIONS = {
     { href: '#guide', title: 'How the program works', sub: 'On-Ramp or Entry Week, cycles, Transition Weeks' },
     { href: '#info/tests', title: 'Tests & Testing Calendar', sub: 'Protocols and when you test' },
     { href: '#info/nutrition', title: 'Nutrition Guide', sub: 'Calories, protein, rate of change' },
-    { href: '#glossary', title: 'Glossary', sub: `${TY.glossary.length} terms` }] },
+    { href: '#glossary', title: 'Glossary', sub: `${TY.glossary.length} terms` },
+    { href: '#info/new', title: "What's new", sub: `What changed in each update. This is version ${APP_VERSION}.` }] },
 };
 const ICO = {
   dumbbell: '<path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/>',
@@ -147,9 +148,10 @@ function viewGlossary() {
 }
 AFTER.glossary = () => { const q = $('#gQ'); q.addEventListener('input', () => { const s = q.value.toLowerCase().trim(); $$('#gList .card').forEach(c => c.hidden = s && !c.dataset.k.includes(s)); }); $('#view').addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); }); };
 function viewInfo(k) {
+  if (k === 'new') return viewWhatsNew();
   const back = `<button class="back" data-back="#more/info">← Program Info</button>`;
   if (k === 'nutrition') return back + `<div class="cyc-head"><h2>Nutrition</h2></div><div class="card mt10">${md(TY.nutrition)}</div>`;
   if (k === 'subs') return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Equipment Substitutions</h2></div><div class="card mt10">${md(TY.subs)}</div>`;
   return back + `<div class="cyc-head"><h2>Tests</h2></div><div class="card mt10">${md(TY.tests.minor)}</div><div class="sec-h"><h2>Testing Calendar</h2></div><div class="card">${md(TY.tests.calendar)}</div>`;
 }
-AFTER.info = () => $('#view').addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
+AFTER.info = k => { $('#view').addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); }); if (k === 'new') wireWhatsNew(); };

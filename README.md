@@ -48,7 +48,8 @@ The app link is public, so anyone with the link can download the book.
 | `index.html` | The page, the launch animation, the tab bar (a side menu on computers), the rest timer and stopwatch bars, the update banner |
 | `styles.css` | Look and layout. Dark by default, follows the phone's light or dark setting, works in portrait and landscape, and scales up for computers, displays and TVs. See `DESIGN.md` |
 | `data.js` | The whole program, built from the book by `_build/export_pwa.py`. Don't edit it by hand |
-| `js/core.js` | Settings, helpers, and storage (IndexedDB with a localStorage mirror) |
+| `js/core.js` | Settings, helpers, and storage (IndexedDB `meta` plus one key per month, with a smaller localStorage spare copy) |
+| `js/whatsnew.js` | What's new after an update, its one-time tours, and the What's new list in More |
 | `js/model.js` | Program structure and the user's test numbers |
 | `js/calc.js` | Turns the book's load rules into numbers; renders the book's text |
 | `js/soundEffects.js` | Synthesized sound effects (click, rest chime, celebration chord) and vibration cues. No audio files |

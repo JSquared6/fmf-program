@@ -18,7 +18,7 @@ async function train({ android, standalone, online = true }) {
   Object.defineProperty(app.w.navigator, 'onLine', { get: () => online, configurable: true });
   app.get(`S.settings.welcomed = true; window.__went = []; openURL = u => window.__went.push(u)`);
   app.w.open = (...args) => { app.w.__opened = args; };
-  app.w.location.hash = '#train'; await sleep(20); app.get('render()'); await sleep(5);
+  app.w.location.hash = '#more'; await sleep(20);   // v1.9.0: the book links live on More app.get('render()'); await sleep(5);
   return app;
 }
 

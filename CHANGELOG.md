@@ -3,6 +3,41 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.9.0 (2026-12-06): Progress Dashboard, New Train and Session, Insights
+
+New files: `js/charts.js`, `js/dash.js`, `js/insights.js`, `tests/suites/14-v190-progress.test.js`. Changed: `js/core.js`, `js/main.js`, `js/results.js`, `js/train.js`, `js/session.js`, `js/quicklog.js`, `js/library.js`, `js/routines.js`, `js/settings.js`, `js/tour.js`, `js/whatsnew.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`, and the tests whose controls moved.
+Saved data moves to schema 6 (`settings.dash` and `settings.ui`, plus `logs[id]._bd` for ticked blocks). The IndexedDB database version is unchanged (1). Older backups still import.
+
+**Progress** (`js/dash.js`, `js/charts.js`)
+- **Range chips:** Week, 4 wk, 12 wk, Cycle, Year, All. Cycle falls back to 4 weeks, and says so, before the first cycle starts.
+- **Tiles:** Sessions, Training time, Burned (est.), Bodyweight 7-day average, Waist and ratio, Calories eaten, Protein, PRs, Strength vs bodyweight. Each tile opens its chart on its own screen (`#progress/chart/<metric>`) with a back button and a working phone back gesture.
+- **Charts:** Daily, Weekly or Monthly, a one-line summary, a target band (calories, protein), a reference line (5 planned sessions a week, waist ratio 0.50), and small dots for days with nothing logged (never zero bars). The Calories chart has the macro split ring. Plain SVG, no library. Every number goes through one `safeNum()` path, so NaN, Infinity and "undefined" can't reach the screen.
+- **The app says what it changed:** a range over 92 days shows weekly, over 2 years monthly, and the Week range is always daily, with a short note each time.
+- **Edit:** star up to 4 tiles to show large at the top with a mini chart, reorder with ▲ ▼ or by dragging ≡, and Reset to default. Saved as `settings.dash = { focus, order }`. hydrate() drops unknown ids, repeats and extra stars.
+- **Remembered:** the range, each chart's Daily/Weekly/Monthly choice and the Exercise Guide's filters are saved in `settings.ui`. Scroll position on Progress, its lists, the libraries and Program map is kept for the visit. A backup import keeps this phone's `ui`.
+- Below the tiles: Tests (each opens its history), the latest Combine, Runs and Rucks (5, then See all), Lift PRs (top 5 by date, then See all), and Training Paces and Strength Ladder Goals folded. Delete moves into the test and run detail sheets.
+- Empty states: first time, and everything deleted.
+- Strength vs bodyweight uses each lift's Proven tier as the target.
+
+**Insights** (`js/insights.js`)
+- Bodyweight vs waist (12 weeks, stacked charts on one time axis, the four-way chips), strength vs bodyweight, estimated maintenance calories (14 days of calories and 3 weigh-ins in 3 weeks), protein per lb, ruck load vs bodyweight, and 2-mile vs bodyweight. Each one shows only with enough data, says what it needs until then, and is never saved.
+
+**Train and Program map**
+- Train: a Program map button, the Today card (session N of M, planned length and kcal, Start or Continue), This week in one row, the Next test card, and the Hotel and Extra shortcuts. The Combine card still shows when a Combine is next.
+- Program map (`#map`): the cycle tabs, the full session grid, week notes and resets. Old `#train/<cycle>` links still work. The book links are on More.
+
+**Session**
+- A sticky strip with the session name, Block X of Y, time since the first checked set, a bar per block, ⏱ and ⋯ (Screen stays on, Auto rest timer, Previous, Skip).
+- No Log buttons. The current block is open with its set rows. A block is done when every set is checked, or when its round tick is tapped (saved in `logs[id]._bd`). Done blocks fold to one line. Any block opens with a tap on its name.
+- **Finish workout** hides while the rest timer runs. It opens the finish summary: time, kcal (est.), sets, new PRs with the PR label, volume against the same day last week, a notes box, Next and Back to Train. It is a sheet, so the page stays on the session.
+
+**What's new and tours**
+- What's new 1.9.0 is a major release with a tour (range chips, a tile, Edit, the Insights card, Train). The Train, Session and Progress tips point at the new controls.
+
+**Tests**
+- New suite 14: every chart in every range and grouping on an empty install, the sample, 2 years of logging and 30, 60 and 90% of days missing, with no NaN, Infinity or "undefined"; averages against a plain count; Edit through a reload and a backup; Insights thresholds; Train, Program map, the strip, block ticks and the finish summary.
+- Suites 6, 10, 11, 12 and 13, harden.cjs and the chaos routes follow the moved controls.
+
 ## v1.8.0 (2026-12-06): Meals on Fuel, Quick Log, Calories Burned, and the New Standards
 
 New files: `js/calories.js`, `js/quicklog.js`. Changed: `data.js`, `js/core.js`, `js/model.js`, `js/fuel.js`, `js/results.js`, `js/train.js`, `js/session.js`, `js/main.js`, `js/settings.js`, `js/library.js`, `js/onboard.js`, `js/release.js`, `js/whatsnew.js`, `js/tour.js`, `js/routines.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`.

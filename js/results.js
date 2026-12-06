@@ -1,32 +1,93 @@
 /* FMF Program · Progress tab (Results before v1.8.0): tests and tiers, runs and rucks, paces, Ladder goals, PRs, history. */
 'use strict';
 
-/* ======================= RESULTS (tests, goals, PRs) ======================= */
-let cardioAll = false;   // Progress → Runs and Rucks: show every entry, not just the latest five
-function viewTests() {
-  const br = S.settings.bracket, b = bw();
-  let h = `<div class="sec-h mt4"><h2>Your Numbers</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
+/* ======================= PROGRESS (v1.9.0) =======================
+   #progress: the dashboard, then tests, runs and rucks, lift PRs, paces and Ladder goals.
+   Full screens (browse): chart/<metric>, edit, insights, test/<type>, tests (all history), prs, runs. Sheets are for entry and delete. */
+function viewTests(sub, a) {
+  if (sub === 'chart') return viewChart(a);
+  if (sub === 'edit') return viewDashEdit();
+  if (sub === 'insights') return viewInsights();
+  if (sub === 'test') return viewTestDetail(a);
+  if (sub === 'tests') return viewTestHistory();
+  if (sub === 'prs') return viewPRList();
+  if (sub === 'runs') return viewRunList();
+  return viewProgress();
+}
+// Anything logged at all: the dashboard has something to show.
+const progressData = () => Object.keys(S.done).length || Object.keys(S.logs).length || S.tests.length || S.combine.length || S.body.length || S.fuel.length || S.cardio.length || S.extra.length || S.runs.length;
+function viewProgress() {
+  const D = dashData(), br = S.settings.bracket, b = bw();
+  let h = `<div class="sec-h page-h mt4"><h2>Progress</h2><a class="btn small" href="#progress/edit" id="dashEdit">Edit</a></div>`;
+  if (!progressData()) h += S.tombs.length
+    ? `<div class="card stack empty-card"><b>Everything here was deleted</b><p class="muted m0">Restore a backup in Settings, or log something new and it shows up here.</p><a class="btn primary" href="#settings">Settings and backup</a></div>`
+    : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session, weigh in or log a meal, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
+  h += dashTop(D);
+  h += `<div class="sec-h"><h2>Tests</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
   <div class="stat-grid">${Object.entries(TESTS).map(([k, t]) => {
     const l = latest(k), s = tierText(k, br, l ? l.value : null), tr = l ? tierOf(k, l.value, br) : null;
-    return `<button class="stat" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></button>`;
+    return `<a class="stat nodeco cinherit" href="#progress/test/${k}" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></a>`;
   }).join('')}
-  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in on Fuel</span></div></div>
-  <a class="li mt8" href="#combine"><div class="t"><b>Run the Phantoms Combine</b><span>Clock and scorer for test day</span></div><span class="chev">›</span></a>`;
-  h += `<div class="sec-h"><h2>Runs and Rucks</h2><button class="btn small" id="cAddBtn">+ Log</button></div>${S.cardio.length ? `<div class="list">${cardioList(cardioAll)}</div>${S.cardio.length > 5 && !cardioAll ? '<button class="linkbtn" id="cAll">Show all</button>' : ''}` : '<p class="empty">Log a run or ruck with the ＋ button. Distance and time is enough.</p>'}`;
+  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in from ＋ or Fuel</span></div></div>`;
+  const c = lastCombine();
+  h += `<a class="li mt8" href="#combine"><div class="t"><b>Phantoms Combine${c ? `: ${c.tot} / 36` : ''}</b><span>${c ? `Latest ${fmtDate(c.date)} · tap for the clock and scorer` : 'Clock and scorer for test day'}</span></div><span class="chev">›</span></a>
+  <p class="m0 mt8"><a class="linkbtn" href="#progress/tests">See all test history</a></p>`;
+  h += `<div class="sec-h"><h2>Runs and Rucks</h2><button class="btn small" id="cAddBtn">+ Log</button></div>${S.cardio.length ? `<div class="list">${cardioList(false)}</div>${S.cardio.length > 5 ? '<p class="m0 mt8"><a class="linkbtn" href="#progress/runs">See all</a></p>' : ''}` : '<p class="empty">Log a run or ruck with the ＋ button. Distance and time is enough.</p>'}`;
+  const lastPR = x => ((x.wd || '') > (x.ed || '') ? x.wd : x.ed) || '';
+  const prs = prTable().sort((x, y) => lastPR(y).localeCompare(lastPR(x)) || x.name.localeCompare(y.name));
+  h += `<div class="sec-h"><h2>Lift PRs</h2><button class="btn small" id="logLift">+ Log a lift</button></div><div class="list">${prs.slice(0, 5).map(prRow).join('') || '<p class="empty">Log sets inside a session and your PRs and progress charts build here.</p>'}</div>${prs.length > 5 ? `<p class="m0 mt8"><a class="linkbtn" href="#progress/prs">See all ${prs.length}</a></p>` : ''}`;
   const p = paces(), cp = combinePace(), rp = ruckPace();
-  h += `<div class="sec-h"><h2>Training Paces</h2></div><div class="card">${p || cp || rp ? `<ul class="lines">
+  h += `<details class="card mt14 fold-card"><summary><b>Training Paces</b></summary>${p || cp || rp ? `<ul class="lines mt8">
     ${p ? `<li><b>Current pace:</b> ${mmss(p.cur)}/mi</li><li><b>1-mile pace:</b> ${mmss(p.mile)}/mi</li><li><b>800m pace:</b> ${mmss(p.m800)}/mi · 800 in ${mmss(p.m800 / 2)} · 400 in ${mmss(p.m800 / 4)}</li><li><b>Threshold:</b> ${mmss(p.thrLo)}–${mmss(p.thrHi)}/mi</li>` : ''}
     ${cp ? `<li><b>Combine pace:</b> ${mmss(cp)} per 800m · 800s ${mmss(cp - 5)} · 400s ${mmss(cp / 2 - 5)}</li>` : ''}
-    ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</div>`;
-  h += `<div class="sec-h"><h2>Strength Ladder Goals</h2></div><form class="card stack" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
-    <div class="grid3">${['squat', 'hex', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', hex: 'Hex Bar', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form>`;
-  const prs = prTable();
-  h += `<div class="sec-h"><h2>Lift PRs</h2><button class="btn small" id="logLift">+ Log a lift</button></div><div class="list">${prs.map(x => `<button class="li" data-prog="${esc(x.name)}"><div class="t"><b>${esc(x.name)}</b><span>${[x.w ? `Heaviest ${fmtW(x.w)} × ${x.wr || '?'}` : '', x.e ? `est. 1RM ${Math.round(+showW(x.e))}` : '', x.r ? `most reps ${x.r}` : '', `${x.n} sets`].filter(Boolean).join(' · ')}</span></div><span class="chev">›</span></button>`).join('') || '<p class="empty">Log sets inside a session (tap Log under any exercise) and your PRs and progress charts build here.</p>'}</div>`;
-  const hist = [...S.tests].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
-  h += `<div class="sec-h"><h2>Test History</h2></div><div class="list">${hist.map(t => `<div class="hrow"><div class="t"><b>${esc(TESTS[t.type].label)}: ${fmtVal(t.type, t.value)}</b><span>${fmtDate(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</span></div><button class="del" data-delt="${esc(t.id)}">Delete</button></div>`).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>`;
-  h += `<div class="sec-h"><h2>Combine History</h2></div><div class="list">${[...S.combine].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(c => `<div class="hrow"><div class="t"><b>${c.tot} / 36</b><span>${fmtDate(c.date)} · ${c.br === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`).join('') || '<p class="empty">Score a Combine on the Combine tab.</p>'}</div>`;
+    ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</details>`;
+  h += `<details class="card mt8 fold-card"><summary><b>Strength Ladder Goals</b></summary><form class="stack mt8" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
+    <div class="grid3">${['squat', 'hex', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', hex: 'Hex Bar', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
   h += backupBanner();
   return h;
+}
+const prRow = x => `<button class="li" data-prog="${esc(x.name)}"><div class="t"><b>${esc(x.name)}</b><span>${[x.w ? `Heaviest ${fmtW(x.w)} × ${x.wr || '?'}` : '', x.e ? `est. 1RM ${Math.round(+showW(x.e))}` : '', x.r ? `most reps ${x.r}` : '', `${x.n} sets`].filter(Boolean).join(' · ')}</span></div><span class="chev">›</span></button>`;
+const testRow = t => `<button class="hrow li-btn" data-tid="${esc(t.id)}"><div class="t"><b>${esc(TESTS[t.type].label)}: ${fmtVal(t.type, t.value)}</b><span>${fmtDate(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</span></div><span class="chev">›</span></button>`;
+const byDate = (a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0);
+function viewTestDetail(type) {
+  const t = TESTS[type], br = S.settings.bracket, list = S.tests.filter(x => x.type === type).sort(byDate), l = list[0];
+  const tr = l ? tierOf(type, l.value, br) : null;
+  const pts = [...list].reverse().map(x => ({ y: t.unit === 'time' ? Math.round(x.value / 60 * 100) / 100 : t.unit === 'lb' ? Math.round(+showW(x.value)) : t.unit === 'in' && isKg() ? Math.round(x.value * 2.54) : x.value, label: shortDay(x.date) }));
+  const unit = t.unit === 'time' ? 'min' : t.unit === 'lb' ? U() : t.unit === 'in' ? (isKg() ? 'cm' : 'in') : 'reps';
+  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>${esc(t.label)}</h2></div>
+    <div class="card stack mt10"><div class="row"><div class="grow"><span class="eyebrow">Latest</span><div class="big-v">${l ? fmtVal(type, l.value) : '—'}</div><span class="muted fs13">${l ? esc(fmtDate(l.date)) : 'Not tested yet'}</span></div><button class="btn primary small" data-logtest="${type}">+ Log</button></div>
+    ${t.tiers ? `<p class="m0 fs14 ${tr != null && tr >= 0 ? 'c-ok' : ''}">${esc(tierText(type, br, l ? l.value : null))}</p>` : ''}</div>
+    <h3 class="mt14">Over time (${unit}${t.lower ? ', lower is better' : ''})</h3>${lineChart(pts, unit)}
+    <div class="sec-h"><h2>History</h2></div><div class="list">${list.map(testRow).join('') || '<p class="empty">No results yet. Tap + Log to add one.</p>'}</div>`;
+}
+function viewTestHistory() {
+  const hist = [...S.tests].sort(byDate);
+  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Test History</h2><p>Every result, newest first. Tap one to delete it.</p></div>
+    <div class="list mt10">${hist.map(testRow).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>
+    <div class="sec-h"><h2>Combine History</h2></div><div class="list">${[...S.combine].sort(byDate).map(c => `<div class="hrow"><div class="t"><b>${c.tot} / 36</b><span>${fmtDate(c.date)} · ${c.br === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`).join('') || '<p class="empty">Score a Combine from ＋ → Run the Combine.</p>'}</div>`;
+}
+function viewPRList() {
+  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Lift PRs</h2><p>Every lift you've logged. Tap one for its chart.</p></div><div class="list mt10">${prTable().map(prRow).join('') || '<p class="empty">Log sets inside a session and your PRs build here.</p>'}</div>`;
+}
+function viewRunList() {
+  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Runs and Rucks</h2><p>Newest first. Tap one to delete it.</p></div><div class="list mt10">${cardioList(true) || '<p class="empty">Log a run or ruck with the ＋ button.</p>'}</div>`;
+}
+// Detail sheets: what was logged, and Delete (tap twice).
+function testSheet(id) {
+  const t = S.tests.find(x => x.id === id); if (!t) return;
+  sheet(`<div class="sheet-h"><h2>${esc(TESTS[t.type].label)}</h2><button class="btn small" data-close>Close</button></div>
+    <p class="big-v m0">${fmtVal(t.type, t.value)}</p><p class="muted m0">${esc(fmtDate(t.date))}${t.note ? ' · ' + esc(t.note) : ''}</p>
+    ${TESTS[t.type].tiers ? `<p class="m0 fs14">${esc(tierText(t.type, S.settings.bracket, t.value))}</p>` : ''}
+    <button class="btn wide" id="tDel">Delete this result</button>`);
+  $('#tDel').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to delete', () => { S.tests = S.tests.filter(x => x.id !== id); save(); closeSheet(); render(); toast('Result deleted'); }));
+}
+function runSheet(id) {
+  const c = S.cardio.find(x => x.id === id); if (!c) return;
+  const w = cardioBurn(c);
+  sheet(`<div class="sheet-h"><h2>${c.kind === 'ruck' ? 'Ruck' : 'Run'}</h2><button class="btn small" data-close>Close</button></div>
+    <div class="list">${cardioList(true, id)}</div>${w.need ? '<p class="muted fs13 m0">Add a weigh-in to see calories burned.</p>' : ''}
+    <button class="btn wide" id="cDel" data-delc="${esc(id)}">Delete this ${c.kind === 'ruck' ? 'ruck' : 'run'}</button>`);
+  $('#cDel').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to delete', () => { S.cardio = S.cardio.filter(x => x.id !== id); save(); closeSheet(); render(); toast('Deleted'); }));
 }
 function testForm(type) {
   const opts = Object.entries(TESTS).map(([k, t]) => `<option value="${k}" ${k === type ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
@@ -88,12 +149,20 @@ function liftForm() {
     toast(isPR ? `New PR: ${name} ${fmtW(best)}` : 'Lift saved');
   });
 }
-AFTER.tests = () => {
+AFTER.tests = (sub, arg) => {
   const v = $('#view'); wireBackupBanner();
-  $('#cAddBtn').addEventListener('click', () => cardioSheet());
-  const ca = $('#cAll'); if (ca) ca.addEventListener('click', () => { cardioAll = true; render(); });
-  $('#tAddBtn').addEventListener('click', () => testForm('squat'));
-  $('#logLift').addEventListener('click', liftForm);
-  v.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.test) testForm(b.dataset.test); if (b.dataset.prog) showProgress(b.dataset.prog); if (b.dataset.delt) confirmTap(b, 'Tap again', () => { S.tests = S.tests.filter(t => t.id !== b.dataset.delt); save(); render(); }); if (b.dataset.delc) confirmTap(b, 'Tap again', () => { S.cardio = S.cardio.filter(c => c.id !== b.dataset.delc); save(); render(); }); });
-  $('#gForm').addEventListener('input', e => { const k = e.target.dataset.g; if (k) { const v = e.target.value.trim(); if (v && !inRange(+fromW(v), 'weight')) { e.target.value = ''; return; } S.goals[k] = fromW(v); save(); } });
+  if (sub === 'edit') return wireDashEdit();
+  const on = (id, f) => { const el = $(id); if (el) el.addEventListener('click', f); };
+  on('#cAddBtn', () => cardioSheet()); on('#tAddBtn', () => testForm('squat')); on('#logLift', liftForm);
+  v.addEventListener('click', e => {
+    const bk = e.target.closest('[data-back]'); if (bk) return go(bk.dataset.back);
+    const rg = e.target.closest('[data-range]'); if (rg) { S.settings.ui.range = rg.dataset.range; save(); Haptic.tap(); return render(); }
+    const gp = e.target.closest('[data-grp]'); if (gp && sub === 'chart') { S.settings.ui.grp[arg] = gp.dataset.grp; save(); Haptic.tap(); return render(); }
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.prog) showProgress(b.dataset.prog);
+    else if (b.dataset.tid) testSheet(b.dataset.tid);
+    else if (b.dataset.run) runSheet(b.dataset.run);
+    else if (b.dataset.logtest) testForm(b.dataset.logtest);
+  });
+  const g = $('#gForm'); if (g) g.addEventListener('input', e => { const k = e.target.dataset.g; if (k) { const val = e.target.value.trim(); if (val && !inRange(+fromW(val), 'weight')) { e.target.value = ''; return; } S.goals[k] = fromW(val); save(); } });
 };

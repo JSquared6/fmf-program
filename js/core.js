@@ -4,8 +4,8 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.8.0';
-const SCHEMA_VERSION = 5;   // bump when the saved data shape changes, and add a step to MIGRATIONS
+const APP_VERSION = '1.9.0';
+const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
 const $ = (s, el = document) => el.querySelector(s);
@@ -38,6 +38,7 @@ const SAFE_COLOR = /^(#[0-9A-Fa-f]{3,8}|var\(--[a-z-]+\))$/;
 function paint(root = document) {
   root.querySelectorAll('[data-c]').forEach(el => { if (SAFE_COLOR.test(el.dataset.c)) el.style.setProperty('--c', el.dataset.c); });
   root.querySelectorAll('[data-pct]').forEach(el => { const n = +el.dataset.pct; el.style.width = (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) + '%'; });
+  root.querySelectorAll('[data-left]').forEach(el => { const n = +el.dataset.left; el.style.left = (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) + '%'; });
   root.querySelectorAll('[data-cols]').forEach(el => { const n = +el.dataset.cols; if (Number.isInteger(n) && n > 0 && n < 10) el.style.setProperty('--cols', n); });
 }
 // Big screens scale the page up (CSS zoom). Browsers differ on whether measured positions include that scale,
@@ -160,6 +161,10 @@ function saveTrouble(saved, lsErr, idbErr) {
   else SaveWarn.ok();
 }
 const AFTER = {};   // per-view wiring, run after a view renders
+// Progress metrics (v1.9.0), in their default order. Default focus: Bodyweight and Sessions.
+const DASH_IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'cal', 'protein', 'prs', 'strength'];
+const DASH_FOCUS = ['bw', 'sessions'], DASH_FOCUS_MAX = 4;
+const DASH_RANGES = ['wk', '4w', '12w', 'cyc', 'yr', 'all'];
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], fuel: [], body: [], routines: [], runs: [], cardio: [],
   // fuel (v1.8.0): one record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
@@ -170,7 +175,9 @@ const BLANK = () => ({
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
     guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
     lastSeenVersion: '', toursSeen: {}, splashSeen: false,
-    fuelTotal: false },   // v1.8.0: Fuel shows one day-total row instead of meal slots
+    fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
+    dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
+    ui: { range: '4w', grp: {}, mus: '', eq: '' } },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
@@ -264,6 +271,9 @@ const MIGRATIONS = {
     }
     d.schemaVersion = 5; return d;
   },
+  // v5 → v6 (app 1.9.0): Progress focus metrics and order (settings.dash), where people were (settings.ui), and blocks
+  // marked done in a session (logs[id]._bd). All new, all optional: hydrate() fills the defaults.
+  5: d => { d.schemaVersion = 6; return d; },
 };
 // A short, stable number for a piece of text (FNV-1a, 32 bits).
 function hashStr(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
@@ -350,6 +360,7 @@ function hydrate(d) {
   }).filter(r => r.mi && r.sec);
   b.profile.height = numText(b.profile.height, 'height', trimN);
   st.fuelTotal = bool(st.fuelTotal, false);
+  st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
   b.tests = b.tests.filter(t => own(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
@@ -364,6 +375,8 @@ function hydrate(d) {
     if ('_date' in o && !isDay(o._date)) delete o._date;
     if ('_names' in o) { const n = o._names; if (!n || typeof n !== 'object' || Array.isArray(n)) o._names = {}; else for (const k of Object.keys(n)) if (typeof n[k] !== 'string') delete n[k]; }
     for (const k in o) { if (Array.isArray(o[k])) o[k] = Array.from(o[k], cleanSet); else if (!k.startsWith('_')) delete o[k]; }   // set lists are lists
+    // v1.9.0: blocks marked done by hand, { A: true }. Block letters only.
+    if ('_bd' in o) { const x = o._bd; o._bd = {}; if (isObj(x)) for (const k of Object.keys(x)) if (/^[A-Z]{1,2}$/.test(k) && x[k] === true) o._bd[k] = true; if (!Object.keys(o._bd).length) delete o._bd; }
   }
   b.extra = b.extra.filter(e => typeof e.name === 'string' && e.name && Array.isArray(e.sets) && isDay(e.date)).map(e => ({ ...e, sets: e.sets.map(cleanSet) }));
   // a Combine total is recomputed from its scores, never trusted as saved
@@ -389,6 +402,19 @@ function hydrate(d) {
   }
   b.tombs = [...tm.values()];
   return b;
+}
+// v1.9.0: Progress focus and order hold known metric ids only, each once. Unknown ids are dropped; missing ones go at the end.
+function cleanDash(v) {
+  const ids = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && DASH_IDS.includes(x)))] : null;
+  const o = isObj(v) ? v : {}, f = ids(o.focus), ord = ids(o.order) || [];
+  return { focus: f ? f.slice(0, DASH_FOCUS_MAX) : [...DASH_FOCUS], order: [...ord, ...DASH_IDS.filter(x => !ord.includes(x))] };
+}
+// v1.9.0: the Progress range, the Daily / Weekly / Monthly choice per chart, and the Exercise Guide filters.
+function cleanUi(v) {
+  const o = isObj(v) ? v : {}, grp = {};
+  if (isObj(o.grp)) for (const k of Object.keys(o.grp)) if (DASH_IDS.includes(k) && ['d', 'w', 'm'].includes(o.grp[k])) grp[k] = o.grp[k];
+  const tag = x => typeof x === 'string' && /^[A-Za-z -]{0,20}$/.test(x) ? x : '';
+  return { range: DASH_RANGES.includes(o.range) ? o.range : '4w', grp, mus: tag(o.mus), eq: tag(o.eq) };
 }
 // A typed number saved as text (maintenance calories, Strength Ladder goals): kept only inside its limits, else blank.
 function numText(v, k, norm) { if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return ''; const n = +String(v).trim(); return (String(v).trim() !== '' && isFinite(n) && inRange(n, k)) ? String(norm(n)) : ''; }

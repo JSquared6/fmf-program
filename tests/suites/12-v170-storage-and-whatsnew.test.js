@@ -271,11 +271,11 @@ describe("What's new after an update", () => {
 
   test('an upgrade from 1.6.3 sees it once; a reload does not show it again', async () => {
     const app = keep(await bootLegacy(legacyState()));
-    expect(sheetText(app)).toMatch(/Updated to version 1\.8\.0/);
+    expect(sheetText(app)).toMatch(/Updated to version 1\.9\.0/);
     expect(sheetText(app)).toMatch(/Your logs, tests and settings are all still here\./);
-    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6);   // 1.8.0 and 1.7.0 together, capped at 6
-    expect(app.w.document.querySelector('#wnTour')).not.toBeNull();       // 1.8.0 moved controls: it offers the tour
-    expect(app.S.settings.lastSeenVersion).toBe('1.8.0');
+    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6);   // 1.9.0, 1.8.0 and 1.7.0 together, capped at 6
+    expect(app.w.document.querySelector('#wnTour')).not.toBeNull();       // 1.9.0 moved controls: it offers the tour
+    expect(app.S.settings.lastSeenVersion).toBe('1.9.0');
     await app.flush();
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
     expect(sheetText(again)).toBe('');
@@ -295,10 +295,10 @@ describe("What's new after an update", () => {
     const app = keep(await populated());
     app.get(`WHATS_NEW.push({ v: '1.6.5', major: false, items: [1, 2, 3, 4].map(n => ({ i: 'plus', t: 'Old ' + n, d: 'x' })) }, { v: '1.6.4', major: false, items: [{ i: 'plus', t: 'Older', d: 'x' }] })`);
     const n = app.get(`whatsNewSince('1.6.3')`);
-    expect(n.vs.map(w => w.v)).toEqual(['1.8.0', '1.7.0', '1.6.5', '1.6.4']);
+    expect(n.vs.map(w => w.v)).toEqual(['1.9.0', '1.8.0', '1.7.0', '1.6.5', '1.6.4']);
     expect(n.items).toHaveLength(6);
-    expect(n.items[0].t).toBe('Quick log');
-    expect(n.items[5].t).toBe('Smaller backups');
+    expect(n.items[0].t).toBe('Progress dashboard');
+    expect(n.items[5].t).toBe('Meals on Fuel');
     expect(app.get(`verCmp('1.10.0', '1.9.9') > 0 && verCmp('1.7.0', '1.7.0') === 0`)).toBe(true);
   });
 
@@ -324,10 +324,11 @@ describe("What's new after an update", () => {
     expect(app.w.document.querySelector('a.li[href="#info/new"]')).not.toBeNull();
     app.w.location.hash = '#info/new'; await sleep(5); app.get('render()');
     const v = app.w.document.querySelector('#view').textContent;
+    expect(v).toMatch(/Version 1\.9\.0/);
     expect(v).toMatch(/Version 1\.8\.0/);
     expect(v).toMatch(/Version 1\.7\.0/);
     expect(v).toMatch(/Version 1\.6\.9/);
-    expect(app.w.document.querySelectorAll('[data-replay]').length).toBe(2);   // 1.8.0 and 1.6.9 are major
+    expect(app.w.document.querySelectorAll('[data-replay]').length).toBe(3);   // 1.9.0, 1.8.0 and 1.6.9 are major
     app.w.document.querySelector('[data-replay]').click(); await sleep(600);
     expect(app.errors).toEqual([]);
   });

@@ -8,6 +8,18 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.9.0', major: true, at: '#progress', items: [
+    { i: 'meter', t: 'Progress dashboard', d: 'Tiles for sessions, time, calories, bodyweight, waist, fuel and PRs. Tap any tile for its chart, by day, week or month.' },
+    { i: 'save', t: 'Your focus', d: 'Tap Edit on Progress to star up to 4 numbers for the top and put the rest in your order.' },
+    { i: 'bolt', t: 'Insights', d: 'Your numbers read against each other, like bodyweight against waist. Each one shows once there is enough logged.' },
+    { i: 'plus', t: 'New Train and Session', d: "Today's session first and this week in one row. The full grid is on Program map. Sessions fold each block as you finish it." },
+  ], tour: [
+    { sel: '.range', t: 'Pick a range', d: 'Week, 4 weeks, 12 weeks, this cycle, a year or all time. The app remembers your choice.' },
+    { sel: '.dash-tile', t: 'Tap for the chart', d: 'Every tile opens its chart, with a Daily, Weekly or Monthly switch.' },
+    { sel: '#dashEdit', t: 'Make it yours', d: 'Star up to 4 numbers to show large at the top, and move the rest into your order.' },
+    { sel: '.insight-card', t: 'Insights', d: 'Your numbers compared with each other. Each card says what it needs before it shows.' },
+    { sel: '.tabbar [data-tab="train"]', t: 'Train is simpler', d: "Today's session, this week and your next test. The cycles and every session are under <b>Program map</b>." },
+  ] },
   { v: '1.8.0', major: true, at: '#food', items: [
     { i: 'plus', t: 'Quick log', d: 'The ＋ button in the middle of the tab bar logs a meal, a weigh-in, a run or ruck, or a test from any screen.' },
     { i: 'meal', t: 'Meals on Fuel', d: 'Log breakfast, lunch, dinner and snacks, or one day total. Use the arrows to fix another day.' },

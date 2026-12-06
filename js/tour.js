@@ -5,17 +5,18 @@
 // One tour per main screen. A step whose target isn't on screen right now is left out.
 const TOURS = {
   train: [
-    { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Open session</b> to start. The app remembers where you left off.' },
-    { sel: '.cycles', t: 'The program, in order', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. Tap one to see its weeks and sessions.' },
+    { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Start session</b>. The app remembers where you left off.' },
+    { sel: '.wk-row', t: 'This week', d: 'Five sessions a week. Done days are green and the next one is outlined. Tap any day to open it.' },
+    { sel: '#mapBtn', t: 'The whole program', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. <b>Program map</b> shows every week and session.' },
     { sel: '.quick', t: 'Traveling or want more?', d: '<b>Hotel WODs</b> need little or no equipment. Extra WODs and Gut Checks are there when you want to go above and beyond.' },
     { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a meal, a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
     { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tiers, runs and PRs. <b>More</b>: library, settings and backup.' },
   ],
   session: [
-    { sel: '.s-head', t: "Today's session", d: 'The goal for the day is at the top. Work through the blocks in order: A, then B, then C.' },
-    { sel: '.blk .logbtn', t: 'Log your sets', d: 'Tap <b>Log</b> under a lift to enter weight and reps. Grey numbers are a starting suggestion. Tap ✓ when a set is done.' },
-    { sel: '.s-head .row', t: 'Timers and screen', d: 'The rest timer starts by itself when you check off a set. <b>Stopwatch</b> is for timed work and keeps running at the top while you move around.' },
-    { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Next</b> for the next session.' },
+    { sel: '.s-strip', t: 'Where you are', d: 'The block you are on, time since your first set, and a bar for the whole session.' },
+    { sel: '.blk.cur .set', t: 'Log your sets', d: 'Grey numbers are a starting suggestion. Tap ✓ when a set is done and the rest timer starts. A block folds once every set is checked.' },
+    { sel: '#sMenu', t: 'Options', d: '<b>⋯</b> holds Screen stays on, Auto rest timer, and Previous or Skip. <b>⏱</b> is a stopwatch for timed work.' },
+    { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Finish workout</b> for your summary and the next session.' },
   ],
   fuel: [
     { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein against the targets for your current cycle. Carbs and fat are rough counts. Calories burned in training show beside them and are never subtracted.' },
@@ -39,7 +40,8 @@ const TOURS = {
     { sel: '#cbTimeline', t: 'Read this before your first one', d: 'The timeline lists every block. While the clock runs, the current block lights up. Around it are the full scoring table, the rules and the event standards (what counts as a good rep).' },
   ],
   results: [
-    { sel: '.stat-grid .stat', t: 'Your numbers', d: "Your latest test results next to the program's targets. Tap one to see its history." },
+    { sel: '.dash-tile', t: 'Your numbers', d: 'Each tile is a number for the range above it. Tap one for its chart. <b>Edit</b> picks what shows at the top.' },
+    { sel: '.stat-grid .stat', t: 'Your tests', d: "Your latest test results next to the program's targets. Tap one to see its history." },
     { sel: '.stat-grid .stat .s', t: 'Three tiers', d: '<b>Ready</b>, <b>Proven</b> and <b>Force Multiplier</b>. Lifts scale with your bodyweight and the broad jump with your height, so add both in your profile and weigh-ins.' },
     { sel: '#tAddBtn', t: 'Log a test', d: 'Did an assessment? Log it here. The Entry Week tests fill in most of these.' },
     { sel: '#cAddBtn', t: 'Runs and rucks', d: 'Log a run or ruck with distance and time. No GPS needed. It counts toward calories burned.' },
@@ -70,7 +72,7 @@ const tourFind = sel => [...document.querySelectorAll(sel)].find(tourShown);
 function maybeTour() {
   if (tour && location.hash !== tour.at) endTour(false);   // left the screen mid-tour
   // only on the screen each tour was written for (More's tips belong to the More list, not its sub-pages)
-  if (route.name === 'more' && route.args[0]) return;
+  if (['more', 'progress', 'tests', 'train'].includes(route.name) && route.args[0]) return;
   const key = own(TOUR_OF, route.name) && TOUR_OF[route.name];
   if (!key || tour || !S.settings.tips || !S.settings.welcomed || S.settings.tipsSeen[key]) return;
   try { if (localStorage.getItem('fmf-notip')) return; } catch (e) { }   // automated tests only

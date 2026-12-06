@@ -80,7 +80,7 @@ function viewMy(mode, id) {
       const runs = runsOf(r.id), last = runs.find(x => x.done);
       return `<div class="li"><a class="t nodeco cinherit" href="#my/run/${esc(r.id)}"><b>${esc(r.name)}</b><span>${r.items.length} exercise${r.items.length === 1 ? '' : 's'}${last ? ` · last done ${fmtDate(last.date)}` : ''}${runs.filter(x => x.done).length ? ` · ${runs.filter(x => x.done).length}× done` : ''}</span></a>
         <a class="btn small" href="#my/edit/${esc(r.id)}">Edit</a><a class="btn small primary" href="#my/run/${esc(r.id)}">Start</a></div>`;
-    }).join('') || `<div class="card"><p class="m0 mb10">No workouts yet. Tap <b>+ New workout</b>, name it, and pick exercises from the book's list, or add your own. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`}</div>`;
+    }).join('') || (S.tombs.some(t => t && t.k === 'routines') ? `<div class="card empty-card"><b>All your workouts were deleted</b><p class="m0 muted">Build a new one, or restore a backup from Settings.</p><a class="btn primary wide" href="#my/edit/new">Build a workout</a></div>` : `<div class="card"><p class="m0 mb10">No workouts yet. Tap <b>+ New workout</b>, name it, and pick exercises from the book's list, or add your own. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`)}</div>`;
 }
 AFTER.my = (mode, id) => {
   const v = $('#view');

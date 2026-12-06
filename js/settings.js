@@ -146,7 +146,7 @@ function importData(e, mode) {
     if (Math.max(schemaOf(d.schemaVersion), schemaOf(j.schemaVersion)) > SCHEMA_VERSION) return toast('This backup came from a newer version of the app. Update the app, then import it again.');
     try { next = hydrate(d); if (mode === 'merge') next = hydrate(mergeState(S, next, Date.parse(j.exported) || +d._saved || 0, S._saved)); } catch (err) { return toast("That file isn't an FMF backup"); }
     // this phone's own screen state stays: the What's new list it has seen, its tours, the opening animation
-    for (const k of ['lastSeenVersion', 'toursSeen', 'splashSeen']) next.settings[k] = S.settings[k];
+    for (const k of ['lastSeenVersion', 'toursSeen', 'splashSeen', 'ui']) next.settings[k] = S.settings[k];   // ui: this phone's view choices (v1.9.0)
     flush();
     const prev = S, kept = await DB.keep('preimport', prev);
     S = next;

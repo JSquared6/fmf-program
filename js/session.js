@@ -1,4 +1,4 @@
-/* FMF Program · One session: blocks, set logging, completion, how-to sheets. */
+/* FMF Program · One session: the strip, folding blocks, set logging, the finish summary, how-to sheets. */
 'use strict';
 
 /* ======================= SESSION ======================= */
@@ -82,16 +82,16 @@ function loadsFor(rule, ctx) {
 function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
 function exItem(sid, key, ex, rounds, ctx, open, rest) {
   ctx.lift = liftOf(ex.name);
-  const logged = S.logs[sid] && S.logs[sid][key] && S.logs[sid][key].some(x => x && (x.w || x.r || x.t || x.ok));
   const n = Math.min(10, parseInt(rounds) || 3);
   const reps = numList(ex.reps);
   // pre-fill weights from a computed load when the rule is a single % of 1RM
   const loads = loadsFor(ex.load, ctx);
   const sub = [ex.reps && `<b>${esc(ex.reps)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
   const load = ex.load && ex.load !== 'bodyweight' ? `<div class="ex-sub">${annotate(ex.load, ctx)}</div>` : '';
-  return `<div class="ex"><div class="ex-name">${exLink(ex.name)}<button class="logbtn ${logged ? 'has' : ''}" data-tog="${esc(key)}" aria-expanded="${open}">${logged ? 'Logged' : 'Log'}</button></div>
+  // v1.9.0: no Log button. The set rows are always there; the block around them folds.
+  return `<div class="ex"><div class="ex-name">${exLink(ex.name)}</div>
     <div class="ex-sub">${sub}</div>${load}
-    <div class="logwrap" data-for="${esc(key)}" ${open ? '' : 'hidden'}>${setRows(sid, key, ex.name, n, reps, loads, rest, logKind(ex))}</div></div>`;
+    <div class="logwrap" data-for="${esc(key)}">${setRows(sid, key, ex.name, n, reps, loads, rest, logKind(ex))}</div></div>`;
 }
 // On-Ramp and hand-written blocks: "Name · reps · load" lines become loggable when the name is a known exercise.
 function lineItem(sid, key, line, ctx) {
@@ -102,10 +102,20 @@ function lineItem(sid, key, line, ctx) {
   }
   return null;
 }
-function blockHTML(sid, b, ctx) {
-  const id = b.id || '';
-  const tc = blockTimer(b);
-  let h = `<section class="blk"><div class="blk-h"><span class="blk-id">${esc(id)}</span><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3></div>${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
+// A block's key for logs[id]._bd: its letter, or one from its place in the session.
+const blockKey = (b, i) => /^[A-Z]{1,2}$/.test(b.id || '') ? b.id : String.fromCharCode(65 + Math.min(25, i));
+// The short line a folded block shows: "4 rounds · Rest 60 s", or the minutes in its title.
+function blockPresc(b) {
+  const bits = [];
+  if (b.rounds) bits.push(`${b.rounds} rounds`); else if (b.sets) bits.push(`${b.sets} sets`);
+  if (b.rest) bits.push(`Rest ${b.rest}`);
+  if (!bits.length) { const m = /(\d{1,3})\s*min\b/i.exec(b.title || '') || /(\d{1,3})\s*min\b/i.exec(b.distance_or_time || ''); if (m) bits.push(`${m[1]} min`); }
+  return bits.join(' · ');
+}
+function blockHTML(sid, b, ctx, i) {
+  const id = b.id || '', bk = blockKey(b, i);
+  const tc = blockTimer(b), pr = blockPresc(b);
+  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}</div><div class="blk-body">${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
@@ -131,7 +141,7 @@ function blockHTML(sid, b, ctx) {
     if (li) h += `<ul class="lines">${li}</ul>`;
     h += items;
   }
-  return h + '</section>';
+  return h + '</div></section>';
 }
 /* ---------- flows: a flow's name opens it, like any exercise ---------- */
 // data-flow="<index in TY.flows>" opens a full flow or the Weekend Routine; data-qflow="Hip" opens a Quick Flow.
@@ -183,29 +193,81 @@ function linkNames(html) {
     });
   }).join('');
 }
+// The session strip's elapsed clock (cleared by render()), and the PRs set in this visit, for the finish summary.
+let sTick = null;
+const sessPRs = new Map();
+// Earliest checked set in this session: when the workout started.
+function sessStart(id) {
+  const o = own(S.logs, id) ? S.logs[id] : null; let t = 0;
+  if (o) for (const k of Object.keys(o)) if (!k.startsWith('_') && Array.isArray(o[k])) for (const x of o[k]) if (x && +x.at > 0 && (!t || +x.at < t)) t = +x.at;
+  return t;
+}
+// Each block: done (ticked, or every set checked), or not. The current block is the first one not done.
+function blockStates(id) {
+  const v = $('#view'), bd = (own(S.logs, id) && S.logs[id]._bd) || {};
+  return [...v.querySelectorAll('.blocks > .blk')].map(sec => {
+    const chk = [...sec.querySelectorAll('.chk')];
+    return !!bd[sec.dataset.bk] || (chk.length > 0 && chk.every(c => c.classList.contains('on')));
+  });
+}
+// Folds and ticks the blocks and redraws the strip, without a full render (so a half-typed set keeps its focus).
+function refreshBlocks(id) {
+  const v = $('#view'); if (!v || route.name !== 's') return;
+  const secs = [...v.querySelectorAll('.blocks > .blk')]; if (!secs.length) return;
+  const st = blockStates(id), cur = st.indexOf(false), done = isDone(id);
+  secs.forEach((sec, i) => {
+    const d = st[i], c = !done && i === cur;
+    sec.classList.toggle('done', d); sec.classList.toggle('cur', c); sec.classList.toggle('later', !d && !c);
+    if (c && !sec.dataset.touched) sec.classList.add('open');
+    else if (!sec.dataset.touched) sec.classList.remove('open');
+    const t = sec.querySelector('.blk-tick'); if (t) t.setAttribute('aria-pressed', d);
+  });
+  const n = st.filter(Boolean).length, lbl = $('#sBlk');
+  if (lbl) lbl.textContent = done ? `All ${secs.length} blocks` : `Block ${Math.min(secs.length, (cur < 0 ? secs.length : cur + 1))} of ${secs.length}`;
+  v.querySelectorAll('.sbar-seg i').forEach((x, i) => { x.className = st[i] ? 'ok' : i === cur && !done ? 'cur' : ''; });
+  return n;
+}
+function drawElapsed(id) {
+  const el = $('#sElapsed'); if (!el) return;
+  const t0 = sessStart(id); if (!t0) { el.textContent = 'not started'; return; }
+  const sec = Math.max(0, Math.round((Date.now() - t0) / 1000));
+  el.textContent = sec > 6 * 3600 ? 'started earlier' : `${mmss(sec)} elapsed`;
+}
 function viewSession(id) {
   const s = SESS[id]; if (!s) return viewTrain();
   const t = trackOf(s.track), d = s.day;
   const ctx = { missing: new Set(), wi: s.wi, lift: null };
   const seq = seqOf(id), pos = seq.indexOf(id);
-  let body = d.blocks.map(b => blockHTML(id, b, ctx)).join('');
+  let body = d.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('');
   const done = isDone(id);
-  let h = `<button class="back" data-back>← ${esc(t.name)}</button>
+  const sw = esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }));
+  let h = `<div class="s-strip" data-c="${t.color}"><div class="row"><button class="back m0" data-back aria-label="Back to Train">‹</button><b class="s-name">${esc(d.day)} · ${esc(d.session)}</b><span class="spacer"></span>
+      <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
+    <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div>
+    <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
     <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
-    <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
+    ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
-    <div class="row wrap6">${done ? `<span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
-    <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>
-    <button class="pill tgl" data-timer='${esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }))}'>⏱ Stopwatch</button></div></header>`;
+    ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span></div>` : ''}</header>`;
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
   h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
   h += `<div class="complete-bar">${done
     ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
-    : `<button class="btn ok wide" id="complete">✓ Mark complete</button>`}</div>`;
-  h += `<div class="s-nav">${seq[pos - 1] ? `<a class="btn ghost" href="#s/${seq[pos - 1]}">← Previous</a>` : '<span></span>'}${seq[pos + 1] ? `<a class="btn ghost" href="#s/${seq[pos + 1]}">Skip to next →</a>` : ''}</div>`;
+    : `<button class="btn ok wide" id="complete">Finish workout</button>`}</div>`;
   return h;
+}
+// ⋯: screen on, auto rest, and moving to the previous or next session.
+function sessionMenu(id) {
+  const seq = seqOf(id), pos = seq.indexOf(id), pv = seq[pos - 1], nx = seq[pos + 1];
+  sheet(`<div class="sheet-h"><h2>Session options</h2><button class="btn small" data-close>Close</button></div>
+    <div class="stack"><button class="btn wide tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
+    <button class="btn wide tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>
+    <div class="grid2">${pv ? `<a class="btn" href="#s/${pv}" data-close>← Previous</a>` : '<span></span>'}${nx ? `<a class="btn" href="#s/${nx}" data-close>Skip to next →</a>` : ''}</div></div>`);
+  const sb = $('#sheetBody');
+  const aw = sb.querySelector('#awake'), ar = sb.querySelector('#autorest');
+  aw.addEventListener('click', () => { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on('page').then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off('page'); aw.setAttribute('aria-pressed', S.settings.keepAwake); aw.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; });
+  ar.addEventListener('click', () => { S.settings.autoRest = !S.settings.autoRest; save(); ar.setAttribute('aria-pressed', S.settings.autoRest); ar.textContent = `Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}`; });
 }
 function missingText(m) {
   const w = [];
@@ -217,19 +279,26 @@ function missingText(m) {
 AFTER.s = id => {
   const v = $('#view');
   if (S.settings.keepAwake) Awake.on('page');
+  refreshBlocks(id); drawElapsed(id);
+  sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button');
+    if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; sec.classList.toggle('open'); } return; }
     if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go('#train'); }
-    else if (b.dataset.tog !== undefined) { const w = v.querySelector(`.logwrap[data-for="${CSS.escape(b.dataset.tog)}"]`); w.hidden = !w.hidden; b.setAttribute('aria-expanded', !w.hidden); }
+    else if (b.dataset.bd !== undefined) {
+      const o = S.logs[id] = S.logs[id] || {}; o._date = o._date || today(); o._bd = o._bd || {};
+      if (o._bd[b.dataset.bd]) delete o._bd[b.dataset.bd]; else o._bd[b.dataset.bd] = true;
+      if (!Object.keys(o._bd).length) delete o._bd;
+      save(); const sec = b.closest('.blk'); delete sec.dataset.touched; refreshBlocks(id); Haptic.tap();
+    }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
     else if (b.dataset.qflow !== undefined) showQuickFlow(b.dataset.qflow);
     else if (b.dataset.hold !== undefined) holdTimer(b);
-    else if (b.dataset.f === 'ok') checkSet(b);
+    else if (b.dataset.f === 'ok') { checkSet(b); refreshBlocks(id); }
+    else if (b.id === 'sMenu') sessionMenu(id);
     else if (b.id === 'complete') { S.done[id] = today(); save(); Rest.stop(true); Sfx.triad(); Haptic.win(); celebrate(id); }
     else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
-    else if (b.id === 'awake') { S.settings.keepAwake = !S.settings.keepAwake; save(); if (S.settings.keepAwake) Awake.on('page').then(ok => { if (!ok && !Awake.supported()) toast('This phone can\'t hold the screen on from a web app. Set Auto-Lock to Never while you train.'); }); else Awake.off('page'); b.setAttribute('aria-pressed', S.settings.keepAwake); b.textContent = `Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}`; }
-    else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); b.setAttribute('aria-pressed', S.settings.autoRest); b.textContent = `Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}`; }
   });
   v.addEventListener('focusin', keepInView);
   v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); if (e.target.id === 'sNotes') { S.notes[id] = e.target.value; save(); } });
@@ -263,20 +332,34 @@ function storeSet(row) {
   const ok = row.querySelector('.chk').classList.contains('on');
   const before = arr[k] || {};
   arr[k] = { w: fromW(w), r, t, ok, at: ok ? (before.at || Date.now()) : '' };
-  const btn = document.querySelector(`.logbtn[data-tog="${CSS.escape(key)}"]`); if (btn && (w || r || t || ok)) { btn.classList.add('has'); btn.textContent = 'Logged'; }
   save();
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
-  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); } }
+  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); const m = sessPRs.get(sid) || new Map(); m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
 }
+// Volume and sets checked in one session's logs.
+function sessVolume(sid) {
+  const o = own(S.logs, sid) ? S.logs[sid] : null; let vol = 0, sets = 0;
+  if (o) for (const k of Object.keys(o)) if (!k.startsWith('_') && Array.isArray(o[k])) for (const x of o[k]) if (x && x.ok) { sets++; vol += Math.max(0, +x.w || 0) * Math.max(0, +x.r || 0); }
+  return { vol: Math.round(vol), sets };
+}
+// The finish summary (v1.9.0): time, about kcal, sets, new PRs, volume against the same day last week, notes, what's next.
 function celebrate(id) {
-  const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1];
-  const t = trackOf(SESS[id].track), left = t.ids.filter(x => !isDone(x)).length;
-  const bl = burnLine(workoutBurn(id, S.done[id]));
-  sheet(`<div class="sheet-h"><h2>Session done</h2></div>
-    ${bl ? `<p class="burn-line">${esc(bl)}</p>` : ''}
-    <p>${left ? `${left} left in ${esc(t.name)}.` : `That's the last session of ${esc(t.name)}. Nice work.`}</p>
-    ${nx ? `<a class="btn primary wide" href="#s/${nx}" data-close>Next session: ${esc(SESS[nx].day.session)}</a>` : ''}
-    <a class="btn wide" href="#train" data-close>Back to the program</a>`);
+  const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1], s = SESS[id], t = trackOf(s.track);
+  const w = workoutBurn(id, S.done[id]), t0 = sessStart(id), el = t0 ? (Date.now() - t0) / 1000 : 0;
+  const sec = el > 60 && el < 6 * 3600 ? el : w && w.sec ? w.sec : 0;
+  const v = sessVolume(id), prev = seq[seq.indexOf(id) - 5], pv = prev ? sessVolume(prev).vol : 0;
+  const pct = v.vol && pv ? Math.round((v.vol - pv) / pv * 100) : null;
+  const prs = [...(sessPRs.get(id) || new Map()).entries()];
+  const stat = (big, unit, lbl) => `<div class="sum-stat"><b class="big-v">${big}${unit ? `<small> ${unit}</small>` : ''}</b><span>${lbl}</span></div>`;
+  sheet(`<div class="sheet-h"><h2>Session done</h2><button class="btn small" data-close>Close</button></div>
+    <section class="card sum-card"><div class="eyebrow">${esc(t.name)}${t.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · Session ${s.n}</div><h3 class="m0">${esc(s.day.session)}</h3>
+      <div class="sum-row">${stat(sec ? Math.max(1, Math.round(sec / 60)) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${stat(v.sets, '', 'Sets')}</div></section>
+    ${prs.length ? `<section class="card mt10"><span class="eyebrow">New PRs</span><div class="list">${prs.map(([n, x]) => `<div class="hrow"><span class="pr-tag">PR</span><div class="t"><b>${esc(n)}</b></div><span>${x.w ? esc(showW(x.w)) + ' × ' : ''}${esc(x.r)}${x.w ? '' : ' reps'}</span></div>`).join('')}</div></section>` : ''}
+    ${v.vol ? `<div class="card row mt10"><span>Volume</span><span class="spacer"></span><b>${esc(showW(v.vol))} ${U()}</b>${pct != null ? `<span class="${pct >= 0 ? 'c-ok' : 'muted'} ml8">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs last week</span>` : ''}</div>` : ''}
+    <label class="f mt10">How did it go? (optional)<textarea class="notes" id="sumNotes">${esc(S.notes[id] || '')}</textarea></label>
+    ${nx ? `<a class="btn primary wide" href="#s/${nx}" data-close>Next: ${esc(SESS[nx].day.day)} · ${esc(SESS[nx].day.session)}</a>` : ''}
+    <a class="btn wide" href="#train" data-close>Back to Train</a>`);
+  const n = $('#sumNotes'); if (n) n.addEventListener('input', () => { S.notes[id] = n.value; save(); const pn = $('#sNotes'); if (pn) pn.value = n.value; });
 }
 /* ======================= EXERCISE / FLOW SHEETS ======================= */
 function sheet(html) {
@@ -319,7 +402,7 @@ function keepInView(e) {
   if (!e.target.matches('input, textarea')) return;
   document.body.classList.add('typing');
   const el = e.target.closest('.set') || e.target;
-  setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { el.scrollIntoView(); } }, 300);
+  setTimeout(() => { if (typeof el.scrollIntoView !== 'function' || !el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { el.scrollIntoView(); } catch (y) { } } }, 300);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('typing'); }, 50));
 

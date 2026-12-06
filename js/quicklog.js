@@ -74,11 +74,13 @@ function cardioSheet(kind) {
     toast(`${k === 'ruck' ? 'Ruck' : 'Run'} saved${w.need ? '' : ` · ${fmtKcal(w.kcal)} (est.)`}`);
   });
 }
-// Progress → Runs and rucks: the latest five, newest first, each with its pace and estimate.
-function cardioList(all) {
-  const list = [...S.cardio].sort((a, b) => b.date.localeCompare(a.date)), shown = all ? list : list.slice(0, 5);
+// Progress → Runs and rucks: the latest five (all, or just one for its detail sheet), newest first, each with its pace and estimate.
+// Rows open a detail sheet, where Delete lives (v1.9.0).
+function cardioList(all, only) {
+  const list = [...S.cardio].sort((a, b) => b.date.localeCompare(a.date)).filter(c => !only || c.id === only), shown = all ? list : list.slice(0, 5);
   const dist = mi => isKg() ? `${trimN(Math.round(mi * KM * 100) / 100)} km` : `${trimN(mi)} mi`;
   const pace = c => `${mmss(c.sec / (isKg() ? c.mi * KM : c.mi))}/${isKg() ? 'km' : 'mi'}`;
   return shown.map(c => { const w = cardioBurn(c); const t = c.sec >= 3600 ? `${Math.floor(c.sec / 3600)}:${String(Math.floor(c.sec % 3600 / 60)).padStart(2, '0')}:${String(c.sec % 60).padStart(2, '0')}` : mmss(c.sec);
-    return `<div class="hrow"><div class="t"><b>${c.kind === 'ruck' ? 'Ruck' : 'Run'} · ${esc(dist(c.mi))} in ${esc(t)}</b><span>${fmtDate(c.date)} · ${esc(pace(c))}${c.kind === 'ruck' && c.pack ? ` · ${esc(fmtW(c.pack))} pack` : ''}${w.need ? '' : ` · ${fmtKcal(w.kcal)} (est.)`}</span></div><button class="del" data-delc="${esc(c.id)}">Delete</button></div>`; }).join('');
+    const inner = `<div class="t"><b>${c.kind === 'ruck' ? 'Ruck' : 'Run'} · ${esc(dist(c.mi))} in ${esc(t)}</b><span>${fmtDate(c.date)} · ${esc(pace(c))}${c.kind === 'ruck' && c.pack ? ` · ${esc(fmtW(c.pack))} pack` : ''}${w.need ? '' : ` · ${fmtKcal(w.kcal)} (est.)`}</span></div>`;
+    return only ? `<div class="hrow">${inner}</div>` : `<button class="hrow li-btn" data-run="${esc(c.id)}">${inner}<span class="chev">›</span></button>`; }).join('');
 }

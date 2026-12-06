@@ -47,7 +47,7 @@ function serve() {
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const XSS = ['<img src=x onerror="window.__xss=1">', '"><svg onload=window.__xss=1>', "'-alert(1)-'", '<script>window.__xss=1</script>', 'javascript:window.__xss=1', '{{constructor.constructor("window.__xss=1")()}}', '${window.__xss=1}'];
 const TEXT = ['', ' ', '0', '-1', '-0', '1e309', '1e-320', 'NaN', 'Infinity', '999999999999', '3.14159', '0.5', '225', '5', '12:30', '99:99', 'abc', '١٢٣', '२२५', '🏋️‍♀️💪', 'Ünïcödé 体力', 'a'.repeat(300), '__proto__', 'constructor', 'toString', '‮evil', '\u0000', ...XSS];
-const HASHES = ['#train', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
+const HASHES = ['#train', '#map', '#progress/chart/bw', '#progress/chart/cal', '#progress/edit', '#progress/insights', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
   '#info/tests', '#info/nutrition', '#info/subs', '#lib/gut', '#lib/hotel', '#lib/wod', '#lib/gut/1', '#guide', '#guide/3', '#welcome', '#welcome/6', '#s/entry-0-0', '#s/c1-0-0', '#s/onramp-0-0', '#s/c4-2-3',
   '#s/__proto__', '#s/constructor', '#lib/__proto__', '#lib/gut/99/99', '#my/run/nope', '#food/2026-02-31', '#food/<img>', '#%E0%A4%A', '#' + encodeURIComponent('<svg onload=window.__xss=1>'), '#guide/9', '#welcome/-1', '#nope', '#'];
 const BROKEN = /\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;

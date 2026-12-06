@@ -41,9 +41,11 @@ const srv = http.createServer((q, r) => {
   ok('persist not requested at launch', await p.evaluate(() => window.__persist) === 0);
   await p.goto(base + '#settings'); await p.click('#tipsOn'); await p.waitForTimeout(400);
   ok('persist not requested for a settings change', await p.evaluate(() => window.__persist) === 0);
-  await p.goto(base + '#s/c1-0-0'); await p.click('.blk .logbtn'); await p.click('.set .chk:not(.on)'); await p.waitForTimeout(400);
+  // v1.9.0: no Log button. Open the first block with sets (as a tap on its header does), then check a set.
+  await p.goto(base + '#s/c1-0-0'); await p.evaluate(() => { const b = document.querySelector('.blk:has(.set)'); b.dataset.touched = '1'; b.classList.add('open'); });
+  await p.click('.blk.open .set .chk:not(.on)'); await p.waitForTimeout(400);
   ok('persist requested after the first logged set', await p.evaluate(() => window.__persist) === 1);
-  await p.click('.set .chk:not(.on)'); await p.waitForTimeout(400);
+  await p.click('.blk.open .set .chk:not(.on)'); await p.waitForTimeout(400);
   ok('…and only once per launch', await p.evaluate(() => window.__persist) === 1);
   await p.evaluate(() => Rest.stop(true));
 

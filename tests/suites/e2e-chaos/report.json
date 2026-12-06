@@ -1,89 +1,106 @@
 {
- "when": "2026-12-06T19:46:43.846Z",
+ "when": "2026-12-06T23:37:50.087Z",
  "seed": 1,
  "chainsPerDevice": 170,
  "steps": 15,
  "totalChains": 1020,
- "seconds": 459,
+ "seconds": 510,
  "devices": [
   {
    "device": "iphone-se",
    "failures": 0,
    "actions": {
-    "type": 479,
-    "tap": 1437,
-    "reload": 74,
-    "escape": 125,
-    "go": 282,
-    "back": 144,
-    "select": 9
+    "type": 473,
+    "tap": 1436,
+    "reload": 67,
+    "escape": 134,
+    "go": 300,
+    "back": 137,
+    "select": 3
    }
   },
   {
    "device": "iphone-15",
-   "failures": 0,
+   "failures": 1,
    "actions": {
-    "type": 507,
-    "go": 305,
-    "tap": 1385,
-    "escape": 126,
-    "back": 151,
-    "select": 7,
-    "reload": 69
+    "type": 504,
+    "go": 315,
+    "tap": 1395,
+    "escape": 131,
+    "back": 129,
+    "reload": 69,
+    "select": 7
    }
   },
   {
    "device": "pixel-7",
    "failures": 0,
    "actions": {
-    "type": 463,
-    "tap": 1430,
-    "back": 122,
-    "go": 307,
-    "reload": 82,
-    "escape": 135,
-    "select": 11
+    "type": 477,
+    "tap": 1432,
+    "back": 128,
+    "go": 306,
+    "reload": 66,
+    "escape": 136,
+    "select": 5
    }
   },
   {
    "device": "laptop-1366",
    "failures": 0,
    "actions": {
-    "type": 463,
-    "tap": 1417,
-    "back": 150,
-    "reload": 81,
-    "go": 302,
-    "escape": 133,
-    "select": 4
+    "type": 485,
+    "tap": 1414,
+    "back": 131,
+    "reload": 87,
+    "go": 306,
+    "escape": 126,
+    "select": 1
    }
   },
   {
    "device": "display-1920",
    "failures": 0,
    "actions": {
-    "type": 443,
-    "tap": 1408,
-    "go": 346,
-    "back": 126,
-    "escape": 144,
-    "reload": 79,
-    "select": 4
+    "type": 441,
+    "tap": 1418,
+    "go": 337,
+    "back": 130,
+    "escape": 135,
+    "reload": 82,
+    "select": 7
    }
   },
   {
    "device": "tv-3840",
    "failures": 0,
    "actions": {
-    "type": 513,
-    "tap": 1400,
-    "back": 118,
-    "go": 313,
-    "reload": 93,
-    "escape": 112,
-    "select": 1
+    "type": 516,
+    "tap": 1391,
+    "back": 117,
+    "go": 327,
+    "reload": 82,
+    "escape": 115,
+    "select": 2
    }
   }
  ],
- "fails": []
+ "fails": [
+  {
+   "device": "iphone-15",
+   "chain": 87,
+   "kind": "broken-text",
+   "msg": "Infinity in: …ERCISE Close Run Lift Swim Conditioning Mobility ✎ Custom: “Infinity” Your own movement N",
+   "steps": [
+    "tap #rAdd \"+ Add exercise\"",
+    "reload",
+    "type input \"<script>window.__xss=1</script>\"",
+    "tap #rAdd \"+ Add exercise\"",
+    "type input#pkQ \"١٢٣\"",
+    "tap button \"Conditioning\"",
+    "type input#pkQ \"-0\"",
+    "type input#pkQ \"Infinity\""
+   ]
+  }
+ ]
 }

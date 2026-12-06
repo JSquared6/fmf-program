@@ -80,7 +80,7 @@ describe('upgrading a phone from v1.5.3', () => {
       food: [{ id: 'f1', date: '2026-11-01', cal: 2500, p: 180, c: null, f: null, label: 'Day' }], body: [], extra: [], combine: [], routines: [], runs: [], notes: {}, libDone: {},
       goals: { squat: '', hex: '', bench: '' }, settings: { units: 'lb', bracket: 'F', theme: 'dark', welcomed: true, lastBackup: '2026-11-01', tipShown: true }, _saved: 1 };
     const app = keep(await boot({ ls: { 'fmf-state': JSON.stringify(old) } }));
-    expect(app.get('APP_VERSION')).toMatch(/^1\.(6|7|8)\.\d+$/);   // any v1.6.x to v1.8.x opens old data the same way
+    expect(app.get('APP_VERSION')).toMatch(/^1\.(6|7|8|9)\.\d+$/);   // any v1.6.x to v1.8.x opens old data the same way
     expect(app.get('route.name')).toBe('train');
     const S = app.S;
     expect(S.schemaVersion).toBe(app.get('SCHEMA_VERSION'));

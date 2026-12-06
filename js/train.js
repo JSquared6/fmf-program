@@ -1,33 +1,68 @@
-/* FMF Program · Train tab: pick-up card, cycle tabs, numbered session grid, resets. */
+/* FMF Program · Train tab: Today card, this week, next test, shortcuts. Program map: cycle tabs, the session grid, resets. */
 'use strict';
 
 /* ======================= TRAIN (HOME) ======================= */
+// v1.9.0: today's session first, this week in one row, the next test, and shortcuts. The cycles and the full
+// 52-week grid live on Program map (#map), one tap from the header.
+const TEST_RE = /Phantoms Combine|\bTest\b|Retest/;
+function nextTest(from) {
+  if (!from) return null;
+  const seq = seqOf(from), i = seq.indexOf(from);
+  for (let k = i; k < seq.length; k++) { const id = seq[k]; if (!isDone(id) && TEST_RE.test(SESS[id].day.session)) return { id, away: k - i }; }
+  return null;
+}
 function viewTrain(trackKey) {
+  if (trackKey) trainTrack = trackKey;   // old #train/<cycle> links: Program map opens on that cycle
   const nx = pickup();
   const allDone = MAIN.every(isDone);
-  if (trackKey) trainTrack = trackKey;
-  if (!trainTrack) trainTrack = nx ? SESS[nx].track : 'entry';
-  const t = trackOf(trainTrack);
   const doneMain = MAIN.filter(isDone).length;
-  let h = installBanner() + nudges();
+  let h = `<div class="page-h"><h1>Train</h1><a class="btn small" id="mapBtn" href="#map">Program map</a></div>` + installBanner() + nudges();
   if (allDone) {
     h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>52 weeks. Done.</h2>
       <p>Every session is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the year one more time.</p>
       <button class="btn primary wide" id="restartAll">Start the program again</button></section>`;
   } else if (nx) {
-    const s = SESS[nx], tr = trackOf(s.track);
-    h += `<section class="pickup"><div class="eyebrow">Pick up here</div>
+    const s = SESS[nx], tr = trackOf(s.track), started = own(S.logs, nx);
+    const pl = plannedBurn(nx), bits = [`Session ${s.n} of ${tr.ids.length}`];
+    if (pl && pl.sec >= 1200 && pl.sec <= 7200) bits.push(`about ${fmtMin(pl.sec)}`);
+    if (pl && pl.kcal) bits.push(`${fmtKcal(pl.kcal)} (est.)`);
+    h += `<section class="pickup" data-c="${tr.color}"><div class="eyebrow">Today · ${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''}</div>
       <h2>${esc(s.day.session)}</h2>
-      <p>${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · ${esc(s.day.day)} · Session ${s.n} of ${tr.ids.length}</p>
-      ${(() => { const pl = planLine(plannedBurn(nx)); return pl ? `<p class="plan-line">${esc(pl)}</p>` : ''; })()}
-      <a class="btn primary wide" href="#s/${nx}">Open session</a>
+      <p>${esc(bits.join(' · '))}</p>
+      <a class="btn primary wide" id="startBtn" href="#s/${nx}">${started ? 'Continue session' : 'Start session'}</a>
       <div class="progress" aria-hidden="true"><span data-pct="${(doneMain / MAIN.length * 100).toFixed(1)}"></span></div>
       <div class="eyebrow">${doneMain} of ${MAIN.length} sessions done</div></section>`;
+    // This week, one row: tap a day to open it
+    const wk = s.week;
+    if (wk && wk.ids && wk.ids.length) {
+      const info = wk.notes.length || wk.weekend.length || wk.running;
+      h += `<div class="sec-h minor"><h2>This week</h2>${info ? `<button class="linkbtn" id="wkNotes">Week notes</button>` : ''}</div>
+        <div class="wk-row">${wk.ids.map(id => { const x = SESS[id]; return `<a class="wk-day ${isDone(id) ? 'done' : ''} ${id === nx ? 'next' : ''}" href="#s/${id}" aria-label="Session ${x.n}, ${esc(x.day.day)}: ${esc(x.day.session)}${isDone(id) ? ', done' : ''}${id === nx ? ', up next' : ''}"><b>${x.n}</b><i>${esc(SHORTDAY[x.day.day] || '')}</i></a>`; }).join('')}</div>`;
+    }
+    const nt = nextTest(nx);
+    if (nt) {
+      const x = SESS[nt.id], when = nt.away === 0 ? 'today' : nt.away < 5 ? `in ${nt.away} session${nt.away > 1 ? 's' : ''}` : `in about ${Math.round(nt.away / 5)} week${Math.round(nt.away / 5) > 1 ? 's' : ''}`;
+      h += `<a class="li next-test" href="#s/${nt.id}"><div class="t"><span class="eyebrow">Next test</span><b>${esc(x.day.session)}${trackOf(x.track).weeks.length > 1 ? ' · ' + esc(x.week.label) : ''}</b><span>${esc(when)}</span></div><span class="chev">›</span></a>`;
+    }
     // Combine left the tab bar in v1.8.0: when one is next, its clock is one tap from Train
     if (/combine/i.test(s.day.session)) h += `<a class="li combine-card" href="#combine"><div class="t"><b>Combine day</b><span>Open the Phantoms Combine clock and scorer</span></div><span class="chev">›</span></a>`;
   }
   // outside the 52 weeks: small shortcuts, so they never compete with today's session
-  h += `<div class="quick"><a class="qlink" href="#lib/hotel" data-c="${COLORS.hotel}"><b>Traveling?</b><span>Hotel WODs</span></a><a class="qlink" href="#more/workouts" data-c="${COLORS.wod}"><b>Want extra work?</b><span>WODs &amp; Gut Checks</span></a></div>`;
+  h += `<div class="quick"><a class="qlink" href="#lib/hotel" data-c="${COLORS.hotel}"><b>Traveling?</b><span>Hotel WODs</span></a><a class="qlink" href="#more/workouts" data-c="${COLORS.wod}"><b>Extra work</b><span>WODs &amp; Gut Checks</span></a></div>`;
+  h += backupBanner();
+  return h;
+}
+function weekNotesSheet(w) {
+  sheet(`<div class="sheet-h"><h2>${esc(w.label || 'Week notes')}</h2><button class="btn small" data-close>Close</button></div>
+    ${w.running ? `<p class="muted m0">${esc(w.running)}</p>` : ''}${w.notes.map(n => `<p>${inline(n)}</p>`).join('')}${w.weekend.map(n => `<p>${weekendLinks(n)}</p>`).join('')}`);
+}
+/* ======================= PROGRAM MAP ======================= */
+function viewMap(trackKey) {
+  const nx = pickup();
+  if (trackKey) trainTrack = trackKey;
+  if (!trainTrack) trainTrack = nx ? SESS[nx].track : 'entry';
+  const t = trackOf(trainTrack);
+  let h = `<button class="back" data-back="#train">← Train</button><div class="cyc-head"><h2>Program map</h2><p>Every cycle and session. Tap a number to open it.</p></div>`;
   h += `<div class="cycles" role="tablist" aria-label="Cycles">${TRACKS.map(x => {
     const d = x.ids.filter(isDone).length;
     return `<button class="cyc" role="tab" data-c="${x.color}" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
@@ -44,8 +79,6 @@ function viewTrain(trackKey) {
       }).join('')}
       <div class="weekend" id="wk-${wi}" hidden>${w.notes.map(n => `<p>${inline(n)}</p>`).join('')}${w.weekend.map(n => `<p>${weekendLinks(n)}</p>`).join('')}</div></div></div>`;
   }).join('')}</div>`;
-  h += `<div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}`;
-  h += backupBanner();
   return h;
 }
 // Book links are small: they're used once or twice, not every workout.
@@ -110,12 +143,19 @@ function weekendLinks(n) {
 }
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireBackupBanner(); wireNudges();
-  v.addEventListener('click', e => { const f = e.target.closest('.weekend [data-flow]'); if (f) showFlow(+f.dataset.flow); });
+  const wn = $('#wkNotes'); if (wn) wn.addEventListener('click', () => { const nx = pickup(); if (nx) weekNotesSheet(SESS[nx].week); });
+  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
+};
+AFTER.map = () => {
+  const v = $('#view');
+  v.addEventListener('click', e => {
+    const f = e.target.closest('.weekend [data-flow]'); if (f) showFlow(+f.dataset.flow);
+    const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back);
+  });
   v.querySelector('.cycles').addEventListener('click', e => { const b = e.target.closest('.cyc'); if (!b) return; trainTrack = b.dataset.track; render(); });
   const sel = v.querySelector('.cyc[aria-pressed="true"]'), row = v.querySelector('.cycles'); if (sel) row.scrollLeft = sel.offsetLeft - row.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2;
   v.querySelectorAll('.wk-info').forEach(b => b.addEventListener('click', () => { const el = $('#wk-' + b.dataset.wk); el.hidden = !el.hidden; b.setAttribute('aria-expanded', !el.hidden); b.textContent = el.hidden ? 'Week notes' : 'Hide notes'; }));
   const rt = $('#resetTrack'); if (rt) rt.addEventListener('click', () => confirmTap(rt, 'Tap again to clear this cycle', () => { trackOf(trainTrack).ids.forEach(id => delete S.done[id]); save(); toast('Check marks cleared'); render(); }));
-  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
 
 // Android home-screen app: a new-window link opens in a light in-app viewer that shows the PDF but ignores the

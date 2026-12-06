@@ -301,9 +301,11 @@ describe('tab bar, old links and ＋ Quick log', () => {
     app.w.location.hash = '#progress'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).toMatch(/Run · 3\.1 mi in 24:48/);
     expect(app.w.document.querySelector('#view').textContent).toMatch(/8:00\/mi/);
-    const del = app.w.document.querySelector('[data-delc]');
+    // v1.9.0: Delete lives in the run's detail sheet
+    app.w.document.querySelector('[data-run]').click(); await sleep(5);
+    const del = app.w.document.querySelector('#sheetBody [data-delc]');
     del.click(); expect(app.S.cardio).toHaveLength(1);
-    app.w.document.querySelector('[data-delc]').click(); expect(app.S.cardio).toHaveLength(0);
+    app.w.document.querySelector('#sheetBody [data-delc]').click(); expect(app.S.cardio).toHaveLength(0);
   });
 
   test('silly runs are refused with a plain message', async () => {

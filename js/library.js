@@ -105,8 +105,9 @@ AFTER.lib = (k, gi, ii) => {
   const d = $('#libDone'); if (d) d.addEventListener('click', () => { const id = `${k}-${gi}-${ii}`; (S.libDone[id] = S.libDone[id] || []).push(today()); save(); render(); toast('Logged as done today'); });
   const l = $('#libLift'); if (l) l.addEventListener('click', liftForm);
 };
-let exFilter = { q: '', mus: '', eq: '' };
+let exFilter = { q: '', mus: '', eq: '' }, exFilterLoaded = false;   // mus and eq are remembered in settings.ui (v1.9.0)
 function viewExercises() {
+  if (!exFilterLoaded) { exFilterLoaded = true; exFilter.mus = S.settings.ui.mus || ''; exFilter.eq = S.settings.ui.eq || ''; }
   const seen = new Set();
   const items = TY.exercises.map((e, i) => ({ ...e, i })).filter(e => { const k = e.title.toLowerCase(); if (seen.has(k) || e.md.length < 40 || /^(how to|the rules|what|why|when|which|sets|rest|progress)/i.test(e.title)) return false; seen.add(k); return true; });
   const MUS = ['Legs', 'Chest', 'Back', 'Shoulders', 'Arms', 'Trunk', 'Conditioning', 'Running', 'Mobility'];
@@ -133,7 +134,7 @@ AFTER.ex = () => {
   };
   q.addEventListener('input', () => { exFilter.q = q.value; filt(); }); filt();
   v.addEventListener('click', e => {
-    const c = e.target.closest('.chip'); if (c) { const k = c.dataset.f; exFilter[k] = exFilter[k] === c.dataset.v ? '' : c.dataset.v; $$(`.chip[data-f="${k}"]`).forEach(x => x.setAttribute('aria-pressed', exFilter[k] === x.dataset.v)); filt(); return; }
+    const c = e.target.closest('.chip'); if (c) { const k = c.dataset.f; exFilter[k] = exFilter[k] === c.dataset.v ? '' : c.dataset.v; S.settings.ui[k] = exFilter[k]; save(); $$(`.chip[data-f="${k}"]`).forEach(x => x.setAttribute('aria-pressed', exFilter[k] === x.dataset.v)); filt(); return; }
     const b = e.target.closest('[data-ex]'); if (b) showExercise(+b.dataset.ex);
     const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back);
   });

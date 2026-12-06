@@ -71,7 +71,8 @@ describe("a flow's name opens it, like any exercise (no inline lists)", () => {
 
   test('"Weekend Mobility Routine" in the week notes opens the routine', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; trainTrack = "c1"`); await go(app, "#train"); app.get("render()"); await sleep(10);
+    app.get(`S.settings.welcomed = true; trainTrack = "c1"`); await go(app, "#map");   // v1.9.0: the week grid moved to Program map
+    app.get("render()"); await sleep(10);
     const b = $(app, '.weekend [data-flow]'); expect(b).toBeTruthy();
     click(app, b); await sleep(10);
     expect($(app, '#sheet').open).toBe(true);

@@ -280,6 +280,8 @@ AFTER.s = id => {
   const v = $('#view');
   if (S.settings.keepAwake) Awake.on('page');
   refreshBlocks(id); drawElapsed(id);
+  // the strip sits right under the top bar, whatever its height (notch, text size)
+  const hd = $('header.top'), st = $('.s-strip'); if (hd && st && hd.offsetHeight) st.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px');
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
     const b = e.target.closest('button');

@@ -8,6 +8,17 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.8.0', major: true, at: '#food', items: [
+    { i: 'plus', t: 'Quick log', d: 'The ＋ button in the middle of the tab bar logs a meal, a weigh-in, a run or ruck, or a test from any screen.' },
+    { i: 'meal', t: 'Meals on Fuel', d: 'Log breakfast, lunch, dinner and snacks, or one day total. Use the arrows to fix another day.' },
+    { i: 'bolt', t: 'Calories burned (est.)', d: 'Finished workouts, runs and rucks show an estimate of calories burned, once you add a weigh-in.' },
+    { i: 'meter', t: 'New standards', d: 'Three tiers for every test (Ready, Proven, Force Multiplier), a new plank test, and a broad jump scaled to your height.' },
+  ], tour: [
+    { sel: '#quickBtn', t: 'Quick log', d: 'Tap <b>＋</b> from any screen to log a meal, weigh in, log a run or ruck, log a test, start a stopwatch or open the Combine.' },
+    { sel: '.slots .slot', t: 'Meals', d: 'Tap a meal to log it. <b>Same as yesterday</b> copies a meal you repeat. Prefer one number a day? Turn on Day total only in Settings.' },
+    { sel: '#weighBtn', t: 'Weigh-ins live here', d: 'Bodyweight sets your protein target and your calories burned. Add your waist to see your waist-to-height ratio.' },
+    { sel: '.tabbar [data-tab="progress"]', t: 'Results is now Progress', d: 'Your tests and tiers, runs and rucks, PRs and the Combine. The Combine left the tab bar: it is here, in ＋, and on Train when one is next.' },
+  ] },
   { v: '1.7.0', major: false, items: [
     { i: 'save', t: 'Faster, safer saving', d: 'The app saves only what changed, one month at a time, so saving stays quick as your log grows.' },
     { i: 'box', t: 'Smaller backups', d: 'Settings can export a compressed backup, and merge a backup with what is already on this phone.' },
@@ -21,6 +32,7 @@ const WN_ICO = {
   meter: '<path d="M4 20V14M10 20V9M16 20V12M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  meal: '<path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v6M4 3v6a3 3 0 0 0 3 3M17 21V3c-2 1-3 4-3 8h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   move: '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const wnIco = k => `<span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${own(WN_ICO, k) ? WN_ICO[k] : WN_ICO.plus}</svg></span>`;

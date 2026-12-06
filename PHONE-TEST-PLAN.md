@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.7.0)
+# FMF Program App: Phone Test Plan (v1.8.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -10,15 +10,15 @@ Phone and OS: ______________________ Date: __________ Tester: __________
 
 The app has three fixed parts on every screen.
 
-- **Top bar.** The FMF logo sits at the top left. Tap it any time to jump back to Train. **Share with a friend** sits at the top right.
-- **Tab bar.** Five tabs run along the bottom: **Train**, **Fuel**, **Combine**, **Results**, **More**. The tab you are on is highlighted.
+- **Top bar.** The FMF logo sits at the top left. Tap it any time to jump back to Train.
+- **Tab bar.** Along the bottom: **Train**, **Fuel**, an orange **＋** in the middle, **Progress**, **More**. The tab you are on is highlighted. **＋** logs anything from any screen.
 - **Back links.** Screens inside a tab show a **← back** link at the top left (for example **← More**). Your phone's own back gesture works too.
 
 Where things live:
 
 - **Train:** the orange **Pick up here** card, two shortcuts (**Traveling? Hotel WODs** and **Want extra work? WODs & Gut Checks**), a row of program tabs (**On-Ramp**, **Entry Week**, **Cycle 1**, and so on; swipe it sideways), then a grid of numbered session squares. A green check on a square means done. Small book buttons and the backup reminder sit at the very bottom.
 - **A session screen:** the title at the top, then a row of pill buttons: **Screen stays on**, **Auto rest timer**, and **⏱ Stopwatch**. Below that are the blocks, lettered A, B, C. Each exercise has a **Log** button on its right. Timed blocks show an orange **⏱ timer button** under the block title. **Next →** sits at the bottom.
-- **More:** grouped like a phone's Settings app. From the top: **Your profile**, **My Workouts**, **Additional Workouts** (Hotel WODs, WOD Library, Gut Checks), **Learn the Movements** (exercise guide, mobility flows, substitutions), **Program Info** (how the program works, tests, nutrition, glossary), **Settings & Backup**. Small links at the bottom: the book, **Share the app with a friend**, **How to save it as an app**.
+- **More:** grouped like a phone's Settings app. From the top: **Your profile**, **My Workouts**, **Additional Workouts** (Hotel WODs, WOD Library, Gut Checks), **Learn the Movements** (exercise guide, mobility flows, substitutions), **Program Info** (how the program works, tests, nutrition, glossary), **Settings & Backup**. **Share with a friend** sits under Settings & Backup. Small links at the bottom: the book and **How to save it as an app**.
 
 ## Part 0: Upgrading a Phone That Has v1.5.x (skip on a new phone)
 
@@ -121,9 +121,27 @@ Run Part 6 on a phone that had **v1.6.x** installed with real data, so the updat
 - [ ] **V11. What's new on demand.** **More → Program Info → What's new** lists version 1.7.0 and its four items.
 - [ ] **V12. A month of edits.** Log a set, delete a food entry, clear a check mark, then close and reopen the app. Everything is as you left it, and the deleted entry stays deleted.
 
+## Part 7: New in v1.8.0 (Fuel, Quick Log, Calories, Standards)
+
+Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so the move to meals is tested.
+
+- [ ] **W1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.8.0** with four items (Quick log, Meals on Fuel, Calories burned (est.), New standards) and **Show me around (30 seconds)**. Tap it. The tour points at the ＋ button, a meal, the weigh-in card and the Progress tab.
+- [ ] **W2. Food kept.** Open **Fuel** and use ‹ to go back to a day you logged food in v1.7.0. Each old entry shows as its own row with its old label, and the totals at the top match what v1.7.0 showed for that day.
+- [ ] **W3. Log a meal.** On today, tap **Breakfast**, enter 600 calories and 40 protein, tap **Save breakfast**. The row shows the numbers and the calories bar moves.
+- [ ] **W4. Same as yesterday.** On today, tap **Lunch**. If yesterday has a lunch, **Same as yesterday** fills it in. If not, the button is greyed out.
+- [ ] **W5. Day total only.** **Settings → Fuel → Day total only** on. Fuel shows one **Day total** row and the totals don't change. Turn it off again.
+- [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx**, with its band (for example "Under 0.50 · top score").
+- [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Six rows: Log a meal, Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
+- [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
+- [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Session done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
+- [ ] **W10. Planned length.** Train's **Pick up here** card shows "About N min · about N kcal, estimated" under the session name.
+- [ ] **W11. Tiers.** **Progress** tiles show Ready / Proven / Force Multiplier lines. With no height, the broad jump says "add your height". Log a **Plank** of 150: it saves as 2:30 and shows "Proven ✓ · next Force Multiplier 3:40".
+- [ ] **W12. Old links and Share.** **Progress** has a **Run the Phantoms Combine** row that opens the Combine. **More** has **Share with a friend** with a QR code. The top bar has no share button.
+- [ ] **W13. Computer.** On a laptop browser at full width, the side menu shows **＋ Log** as its first item.
+
 ## Results
 
-Passed: ____ / 60 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0)
+Passed: ____ / 73 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|
@@ -134,4 +152,4 @@ Send failures to Claude with the step number, your phone model, and a screenshot
 
 ## After Every Future Update
 
-Open the app from the home-screen icon with a signal. Within a minute or two, **"New version available · Tap to update"** appears at the bottom. Tap it. The app reloads on the new version, and your data stays. Then run steps 10, 13, 16, 22, 27 and 34 again, and check the What's new sheet (V1, V3).
+Open the app from the home-screen icon with a signal. Within a minute or two, **"New version available · Tap to update"** appears at the bottom. Tap it. The app reloads on the new version, and your data stays. Then run steps 10, 13, 16, 22, 27 and 34 again, and check the What's new sheet (V1, V3) and ＋ Quick log (W7).

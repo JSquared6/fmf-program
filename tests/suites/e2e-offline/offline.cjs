@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {   // like GitHub Pages: 404 for anythi
   await p.evaluate(() => { S.settings.welcomed = true; loadSample(); }); await p.waitForTimeout(400);
   const caches = await p.evaluate(async () => (await caches.keys()).join(','));
   await ctx.setOffline(true); errs = []; const before = hits;
-  const routes = ['', 'index.html', '?source=homescreen', 'index.html?x=1#combine', '#train', '#food', '#combine', '#tests', '#more', '#more/workouts', '#more/learn', '#more/info',
+  const routes = ['', 'index.html', '?source=homescreen', 'index.html?x=1#combine', '#train', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#more/workouts', '#more/learn', '#more/info',
     '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary', '#info/tests', '#info/nutrition', '#info/subs', '#lib/gut', '#lib/hotel', '#lib/wod', '#lib/gut/1',
     '#guide', '#guide/3', '#s/entry-0-0', '#s/c1-0-0', '#s/c4-2-3', '#food/2026-01-01', '#nope', 'nope', 'nope/deeper/path', 'js/', 'book/FMF-Program.pdf'];
   const rows = [];

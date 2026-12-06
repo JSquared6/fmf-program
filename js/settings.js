@@ -8,7 +8,9 @@ function viewProfile() {
   <form class="stack mt10" id="pForm" autocomplete="off">
     <div class="card stack"><label class="f">Preferred name or username<input id="pPref" maxlength="40" value="${esc(P.preferred)}" placeholder="What the app calls you"></label>
       <div class="grid3"><label class="f">First<input id="pFirst" maxlength="40" value="${esc(P.first)}"></label><label class="f">Middle<input id="pMid" maxlength="40" value="${esc(P.middle)}"></label><label class="f">Last<input id="pLast" maxlength="40" value="${esc(P.last)}"></label></div>
-      <div class="grid2"><label class="f">Birthday<input id="pBday" type="date" value="${esc(P.birthday)}"></label><div class="f ob-age"><span>Age</span><b id="pAge">${age ?? '—'}</b></div></div></div>
+      <div class="grid2"><label class="f">Birthday<input id="pBday" type="date" value="${esc(P.birthday)}"></label><div class="f ob-age"><span>Age</span><b id="pAge">${age ?? '—'}</b></div></div>
+      <label class="f">Height (${isKg() ? 'cm' : 'inches'})<input id="pHt" type="text" inputmode="decimal" value="${P.height ? esc(isKg() ? String(Math.round(P.height * 2.54)) : trimN(P.height)) : ''}" placeholder="${isKg() ? '178' : '70'}"></label>
+      <p class="muted note">Sets your broad jump tiers and your waist-to-height ratio.</p></div>
     <div class="card stack"><b>Gender</b><div class="seg" id="pG"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div>
       <p class="muted note">Sets your Phantoms Combine bracket and the book's loads for men or women.</p></div>
     <button class="btn primary wide">Save</button>
@@ -22,7 +24,9 @@ function wireProfile() {
   $('#pForm').addEventListener('submit', e => {
     e.preventDefault(); const v = id => $('#' + id).value.trim().slice(0, 40), bd = $('#pBday').value;
     if (bd && !isDay(bd)) return toast('Check the birthday');
-    Object.assign(S.profile, { preferred: v('pPref'), first: v('pFirst'), middle: v('pMid'), last: v('pLast'), birthday: bd }); save(); toast('Profile saved'); go('#more');
+    const hv = $('#pHt').value.trim().replace(',', '.'), ht = hv ? Math.round((isKg() ? +hv / 2.54 : +hv) * 10) / 10 : '';
+    if (hv && !inRange(ht, 'height')) return toast(isKg() ? 'Check the height, in cm' : 'Check the height, in inches');
+    Object.assign(S.profile, { preferred: v('pPref'), first: v('pFirst'), middle: v('pMid'), last: v('pLast'), birthday: bd, height: ht === '' ? '' : String(ht) }); save(); toast('Profile saved'); go('#more');
   });
 }
 function viewSettings(sub) {
@@ -30,7 +34,7 @@ function viewSettings(sub) {
   const st = S.settings, hours = [17, 18, 19, 20, 21];
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Settings</h2></div>
   <div class="stack mt10">
-    <a class="li" href="#settings/profile"><div class="t"><b>Your profile</b><span>${S.profile.preferred ? esc(S.profile.preferred) + ' · ' : ''}Name, birthday, gender</span></div><span class="chev">›</span></a>
+    <a class="li" href="#settings/profile"><div class="t"><b>Your profile</b><span>${S.profile.preferred ? esc(S.profile.preferred) + ' · ' : ''}Name, birthday, gender, height</span></div><span class="chev">›</span></a>
     <div class="card stack"><b>Units</b><div class="seg" id="setU"><button data-v="lb" aria-pressed="${st.units === 'lb'}">Pounds (lb)</button><button data-v="kg" aria-pressed="${st.units === 'kg'}">Kilograms (kg)</button></div><p class="muted m0 fs13">Switching converts how everything shows. Nothing you logged changes.</p></div>
     <div class="card stack"><b>Gender</b><div class="seg" id="setBr"><button data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div><p class="muted note">Sets your Combine bracket: loads, scoring, and target standards.</p></div>
     <div class="card stack"><b>Reminders</b><p class="muted note">Shown on the Train screen when you open the app. They can't alert you while the app is closed.</p>
@@ -41,6 +45,8 @@ function viewSettings(sub) {
     <div class="card stack"><b>Sound effects</b><label class="tgl-row"><input type="checkbox" id="sfxOn" ${st.sound ? 'checked' : ''}><span>Clicks, the rest-over chime, timer beeps and celebrations</span></label>
       <p class="muted m0 fs13">Made on the phone, nothing downloaded. Vibration still works on phones that have it.</p></div>
     <div class="card stack"><b>Theme</b><div class="grid3" id="setTheme">${['system', 'dark', 'light'].map(t => `<button class="btn small ${st.theme === t ? 'primary' : ''}" data-v="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+    <div class="card stack"><b>Fuel</b><label class="tgl-row"><input type="checkbox" id="fuelTotal" ${st.fuelTotal ? 'checked' : ''}><span>Day total only: one entry a day instead of meals</span></label>
+      <p class="muted m0 fs13">Switching keeps everything you logged. Totals stay the same either way.</p></div>
     <div class="card stack"><b>Maintenance calories</b><input id="setMaint" type="number" min="0" inputmode="numeric" placeholder="e.g. 2800" value="${esc(st.maint || '')}"><p class="muted m0 fs13">Track 2 weeks without changing anything. If your weight held steady in week 2, that week's daily average is your maintenance.</p></div>
     <div class="card stack"><b>Back up your data</b><p class="muted m0 fs13">Everything lives on this phone only. Export a backup about once a month, and before you switch phones. ${st.lastBackup ? `Last backup: <b>${fmtDate(st.lastBackup)}</b>.` : '<b>No backup yet.</b>'}</p>
       <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json,application/gzip,.gz" hidden>
@@ -66,6 +72,7 @@ function wireSettings() {
   // fills in a moment later; the screen may be gone by then
   storageStatus().then(s => { const p = $('#stPersist'), u = $('#stUse'); if (p) p.textContent = s.persisted; if (u) u.textContent = s.use; }).catch(() => { });
   $('#rFuel').addEventListener('change', e => { S.settings.remindFuel = e.target.checked; save(); });
+  $('#fuelTotal').addEventListener('change', e => { S.settings.fuelTotal = e.target.checked; save(); });
   $('#rWeigh').addEventListener('change', e => { S.settings.remindWeigh = e.target.checked; save(); });
   $('#rFuelH').addEventListener('change', e => { S.settings.remindFuelHour = +e.target.value; save(); });
   $('#rWeighD').addEventListener('change', e => { S.settings.remindWeighDays = +e.target.value; save(); });
@@ -99,7 +106,7 @@ async function exportData(gz) {
   if (gz === true && typeof CompressionStream === 'function') {
     try { body = new Blob([await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()], { type: 'application/gzip' }); name += '.gz'; type = 'application/gzip'; } catch (e) { body = new Blob([text], { type }); }
   }
-  const done = () => { S.settings.lastBackup = today(); S.settings.entriesAtBackup = entryCount(); save(); if (route.name === 'settings' || route.name === 'tests' || route.name === 'train') render(); };
+  const done = () => { S.settings.lastBackup = today(); S.settings.entriesAtBackup = entryCount(); save(); if (route.name === 'settings' || route.name === 'tests' || route.name === 'progress' || route.name === 'train') render(); };
   try {
     const file = new File([body], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'FMF Program backup' }); done(); toast('Backup saved'); return; }
@@ -182,4 +189,3 @@ async function share() {
     <div class="card fs14"><b>Then add it to the home screen</b><ul class="lines mt6"><li><b>iPhone:</b> open the link in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open the link in Chrome, tap ⋮, then Install app or Add to Home screen.</li></ul><p class="muted m0 mt6 fs13">After the first open it works with no signal.</p></div>`);
   $('#copyUrl').addEventListener('click', () => { const i = $('#shareUrl'); i.select(); try { navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => { document.execCommand('copy'); toast('Link copied'); }); } catch (e) { document.execCommand('copy'); toast('Link copied'); } });
 }
-$('#shareBtn').addEventListener('click', share);

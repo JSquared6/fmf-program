@@ -27,6 +27,7 @@ const ICO = {
   me: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/>',
   gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   build: '<path d="M4 20h16M6 16l9-9 3 3-9 9H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  share: '<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
 const ico = k => `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
 function viewMore(sec) {
@@ -35,15 +36,15 @@ function viewMore(sec) {
     <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
   const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
   return `<div class="list mlist">
-    <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, units' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
+    <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
   <div class="list mlist grouped">
     <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
     ${Object.entries(MORE_SECTIONS).map(([k, x]) => `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`).join('')}</div>
   <div class="list mlist grouped">
-    <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a></div>
+    <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a>
+    <button class="li" id="mShare">${ico('share')}<div class="t"><b>Share with a friend</b><span>A link and a QR code, free for them too</span></div><span class="chev">›</span></button></div>
   <div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}
   <div class="minor-links">
-    <button class="linkbtn" id="mShare">Share the app with a friend</button>
     ${isStandalone() ? '' : deferredInstall ? '<button class="linkbtn" id="mInstall">Install on this phone</button>' : '<button class="linkbtn" id="mTip">How to save it as an app</button>'}
   </div>
   <p class="muted fine">${esc(TY.title)} · ${esc(TY.author)} · App ${APP_VERSION}. Everything you log stays on this phone.</p>`;

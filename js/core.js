@@ -4,8 +4,8 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.7.0';
-const SCHEMA_VERSION = 4;   // bump when the saved data shape changes, and add a step to MIGRATIONS
+const APP_VERSION = '1.8.0';
+const SCHEMA_VERSION = 5;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
 const $ = (s, el = document) => el.querySelector(s);
@@ -161,13 +161,16 @@ function saveTrouble(saved, lsErr, idbErr) {
 }
 const AFTER = {};   // per-view wiring, run after a view renders
 const BLANK = () => ({
-  schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], food: [], body: [], routines: [], runs: [],
+  schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], fuel: [], body: [], routines: [], runs: [], cardio: [],
+  // fuel (v1.8.0): one record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
+  // cardio (v1.8.0): runs and rucks logged from Quick log { id, u, date, kind: 'run' | 'ruck', mi, sec, pack (lb, rucks) }
   tombs: [],       // deleted records: { id, del: true, u, k: kind, d: date }, kept 180 days (v1.7.0)
   goals: { squat: '', hex: '', bench: '' },
-  profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '' },   // optional, all on this phone
+  profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '', height: '' },   // height in inches (v1.8.0)   // optional, all on this phone
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
     guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
-    lastSeenVersion: '', toursSeen: {}, splashSeen: false },
+    lastSeenVersion: '', toursSeen: {}, splashSeen: false,
+    fuelTotal: false },   // v1.8.0: Fuel shows one day-total row instead of meal slots
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
@@ -190,7 +193,7 @@ const fmtLoad = lb => `${trimN(roundLoad(lb))} ${U()}`;
 const showLen = inch => (inch === '' || inch == null || !isFinite(+inch)) ? '' : trimN(isKg() ? inch * 2.54 : inch);
 const fromLen = v => (v === '' || v == null || !isFinite(+v)) ? '' : (isKg() ? +v / 2.54 : +v);
 // Sensible limits, so a slip of the thumb (0.0001, 99999) can't become a record. Values are in lb / inches / seconds.
-const LIMITS = { weight: [0, 2000], reps: [0, 1000], time: [0, 4 * 3600], bw: [50, 700], waist: [15, 80], cal: [0, 20000], macro: [0, 2000] };
+const LIMITS = { weight: [0, 2000], reps: [0, 1000], time: [0, 4 * 3600], bw: [50, 700], waist: [15, 80], cal: [0, 20000], macro: [0, 2000], height: [48, 96] };
 const inRange = (v, k) => v >= LIMITS[k][0] && v <= LIMITS[k][1];
 const bookLoad = lb => isKg() ? `${lb} lb (${Math.round(lb * KG)} kg)` : `${lb} lb`;   // the book's fixed loads keep their pounds
 // Merge saved or imported data over a blank state. Anything of the wrong type falls back to the default,
@@ -219,7 +222,7 @@ const MIGRATIONS = {
     const now = Date.now(), t = v => typeof v === 'number' && v >= 1 && v < 8.64e15;
     // A record without an id gets one made from its contents, so the same old record always gets the same id
     // (a backup imported twice, or merged with this phone, never doubles it). Identical records are told apart by count.
-    for (const k of REC_ARRAYS) if (Array.isArray(d[k])) {
+    for (const k of ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines']) if (Array.isArray(d[k])) {
       const n = new Map();
       for (const x of d[k]) if (obj(x)) {
         if (!x.id) { const j = JSON.stringify(x), c = (n.get(j) || 0) + 1; n.set(j, c); x.id = 'm' + hashStr(k + j).toString(36) + (c > 1 ? '-' + c : ''); }
@@ -229,11 +232,45 @@ const MIGRATIONS = {
     if (obj(d.logs)) for (const o of Object.values(d.logs)) if (obj(o) && !t(o._u)) o._u = now;
     d.schemaVersion = 4; return d;
   },
+  // v4 → v5 (app 1.8.0): the free-form food list becomes one Fuel record per day. Each old entry becomes a named extra
+  // on its day (its label, or "Entry"), so every day's totals stay exactly the same. Built entry by entry: a bad entry is
+  // skipped, never the whole list. The day's id comes from its date, so importing the same old backup twice never doubles it.
+  4: d => {
+    const days = new Map();
+    for (const f of Array.isArray(d.food) ? d.food : []) {
+      try {
+        if (!f || typeof f !== 'object' || typeof f.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) continue;
+        const v = ['cal', 'p', 'c', 'f'].map(k => (f[k] === '' || f[k] == null || !isFinite(+f[k])) ? null : +f[k]);
+        if (v.every(x => x == null)) continue;
+        let day = days.get(f.date);
+        if (!day) { day = { id: 'fd' + f.date.replace(/-/g, ''), date: f.date, x: [] }; days.set(f.date, day); }
+        const u = typeof f.u === 'number' && isFinite(f.u) && f.u >= 1 ? f.u : null;
+        if (u && !(day.u >= u)) day.u = u;
+        const id = typeof f.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(f.id) ? f.id : 'm' + hashStr('food' + JSON.stringify(f)).toString(36);
+        day.x.push({ id, name: typeof f.label === 'string' && f.label.trim() ? f.label.trim().slice(0, 30) : 'Entry', v });
+      } catch (e) { }
+    }
+    const old = Array.isArray(d.fuel) ? d.fuel : [];
+    d.fuel = [...old, ...[...days.values()].filter(x => !old.some(o => o && o.id === x.id))];
+    delete d.food;
+    // The book added a plank test after the sit-ups on 8 test days, so every block from D on moved down one letter.
+    // Anything logged against those blocks moves with them.
+    if (d.logs && typeof d.logs === 'object') for (const sid of PLANK_DAYS) {
+      const o = Object.prototype.hasOwnProperty.call(d.logs, sid) ? d.logs[sid] : null; if (!o || typeof o !== 'object') continue;
+      const mv = k => { const m = /^([D-Y])((:.*)?)$/.exec(k); return m ? String.fromCharCode(m[1].charCodeAt(0) + 1) + m[2] : k; };
+      const nx = {}; for (const k of Object.keys(o)) nx[k.startsWith('_') ? k : mv(k)] = o[k];
+      if (o._names && typeof o._names === 'object') { nx._names = {}; for (const k of Object.keys(o._names)) nx._names[mv(k)] = o._names[k]; }
+      d.logs[sid] = nx;
+    }
+    d.schemaVersion = 5; return d;
+  },
 };
 // A short, stable number for a piece of text (FNV-1a, 32 bits).
 function hashStr(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
 // Record lists that carry an id and a last-changed time u.
-const REC_ARRAYS = ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines'];
+const REC_ARRAYS = ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio'];
+// The test days that gained the plank block in v1.8.0 (Entry Week Tuesday and every Transition and Final Week Tuesday).
+const PLANK_DAYS = ['entry-0-1', 'c1-7-1', 'c2-4-1', 'c3-7-1', 'c4-11-1', 'c5-4-1', 'c6-6-1', 'c7-5-1'];
 const TOMB_KINDS = [...REC_ARRAYS, 'logs', 'done', 'notes'];
 const TOMB_DAYS = 180;
 // A saved schema number, read safely (a crafted file can put an object here that can't become a number).
@@ -305,8 +342,14 @@ function hydrate(d) {
   if (b.settings.lastBackup !== '' && !isDay(b.settings.lastBackup)) b.settings.lastBackup = '';
   for (const k of Object.keys(b.done)) if (b.done[k] !== true && !isDay(b.done[k])) delete b.done[k];
   for (const k of Object.keys(b.notes)) if (typeof b.notes[k] !== 'string') delete b.notes[k];
-  const food = (v, k) => (nn(v) == null || !inRange(+v, k)) ? null : roundFood(+v, k);
-  b.food = b.food.filter(f => isDay(f.date)).map(f => ({ ...f, cal: food(f.cal, 'cal'), p: food(f.p, 'macro'), c: food(f.c, 'macro'), f: food(f.f, 'macro'), label: typeof f.label === 'string' ? f.label : '' }));
+  b.fuel = cleanFuel(b.fuel);
+  b.cardio = b.cardio.filter(r => r.del !== true && isDay(r.date) && (r.kind === 'run' || r.kind === 'ruck')).map(r => {
+    const o = r.id != null ? { id: r.id } : {}; Object.assign(o, { date: r.date, kind: r.kind, mi: fin(+r.mi, 0.1, 100) ? Math.round(+r.mi * 100) / 100 : null, sec: fin(+r.sec, 60, 24 * 3600) ? Math.round(+r.sec) : null });
+    if (r.kind === 'ruck') o.pack = fin(+r.pack, 1, 200) ? Math.round(+r.pack * 10) / 10 : null;
+    if ('u' in r) o.u = r.u; return o;
+  }).filter(r => r.mi && r.sec);
+  b.profile.height = numText(b.profile.height, 'height', trimN);
+  st.fuelTotal = bool(st.fuelTotal, false);
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
   b.tests = b.tests.filter(t => own(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
@@ -326,11 +369,11 @@ function hydrate(d) {
   // a Combine total is recomputed from its scores, never trusted as saved
   b.combine = b.combine.filter(c => isDay(c.date)).map(c => ({ ...c, tot: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? cbScore(c.fields, ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket).tot : 0, br: ['M', 'F'].includes(c.br) ? c.br : b.settings.bracket, fields: (c.fields && typeof c.fields === 'object' && !Array.isArray(c.fields)) ? c.fields : {} }));
   // Lists are capped (newest kept), so a giant file can't make every screen crawl.
-  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines', 'runs', 'tombs']) if (b[k].length > 20000) b[k] = b[k].slice(-20000);
+  for (const k of ['extra', 'tests', 'combine', 'fuel', 'body', 'routines', 'runs', 'cardio', 'tombs']) if (b[k].length > 20000) b[k] = b[k].slice(-20000);
   // Ids end up in links and attributes, so anything that isn't a plain token (as uid() makes) gets a fresh id.
   const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
   const okId = v => SAFE_ID.test(String(v)) && !(String(v) in Object.prototype);   // never "constructor", "toString", …
-  for (const k of ['extra', 'tests', 'combine', 'food', 'body', 'routines']) b[k].forEach(x => { if ('id' in x && !okId(x.id)) x.id = uid(); });
+  for (const k of ['extra', 'tests', 'combine', 'fuel', 'body', 'routines', 'cardio']) b[k].forEach(x => { if ('id' in x && !okId(x.id)) x.id = uid(); });
   b.runs = b.runs.filter(r => okId(r.id) && okId(r.rid));
   // v1.7.0: a last-changed time is a real time or nothing. A deleted record lives only in tombs, never in a list the screens read.
   const okU = v => typeof v === 'number' && isFinite(v) && v >= 1 && v < 8.64e15;
@@ -351,6 +394,31 @@ function hydrate(d) {
 function numText(v, k, norm) { if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return ''; const n = +String(v).trim(); return (String(v).trim() !== '' && isFinite(n) && inRange(n, k)) ? String(norm(n)) : ''; }
 // Calories are whole numbers, grams keep one decimal.
 const roundFood = (n, k) => k === 'cal' ? Math.round(n) : Math.round(n * 10) / 10;
+/* Fuel days (v1.8.0). A meal is [cal, p, c, f]: each a number inside its limits, rounded as stored, or null.
+   An empty meal is left out of the record. Extras keep a short name (30 characters). One record per day (the newest wins). */
+const FUEL_SLOTS = ['b', 'l', 'n', 's'];
+const FUEL_EXTRAS_MAX = 12;   // a day takes at most 12 extras on screen; a restored backup keeps up to 100
+function cleanMeal(v) {
+  if (!Array.isArray(v)) return null;
+  const out = [0, 1, 2, 3].map(i => { const n = v[i]; if (n === '' || n == null || typeof n === 'object' || typeof n === 'boolean') return null; const k = i ? 'macro' : 'cal'; return isFinite(+n) && +n >= 0 && inRange(+n, k) ? roundFood(+n, k) : null; });
+  return out.some(x => x != null) ? out : null;
+}
+function cleanFuel(list) {
+  const byDay = new Map();
+  for (const r of list) {
+    if (!r || typeof r !== 'object' || r.del === true || !isDay(r.date)) continue;   // a deleted record never comes back
+    const o = {}; if (r.id != null) o.id = r.id; o.date = r.date; if ('u' in r) o.u = r.u;   // no id yet: the next save gives it one
+    for (const k of [...FUEL_SLOTS, 't']) { const m = cleanMeal(r[k]); if (m) o[k] = m; }
+    if (Array.isArray(r.x)) {
+      const x = r.x.filter(e => e && typeof e === 'object').map(e => ({ id: typeof e.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(e.id) ? e.id : uid(), name: typeof e.name === 'string' ? e.name.slice(0, 30) : '', v: cleanMeal(e.v) })).filter(e => e.v).slice(0, 100);
+      if (x.length) o.x = x;
+    }
+    if (!o.x && ![...FUEL_SLOTS, 't'].some(k => o[k])) continue;   // nothing left in the day: no empty record
+    const was = byDay.get(o.date);
+    if (!was || (+o.u || 0) >= (+was.u || 0)) byDay.set(o.date, o);
+  }
+  return [...byDay.values()];
+}
 // A test result inside the same limits as the Log a Test form, rounded the same way; null when it can't be one.
 const TEST_LIMITS = { lb: [1, 2000], time: [1, 4 * 3600], in: [12, 180], reps: [0, 2000] };
 function testValue(unit, v) {
@@ -401,7 +469,8 @@ async function storageStatus() {
    plus one `m-YYYY-MM` chunk per month of dated records. A save writes `meta` and only the months that changed.
    The rest of the app only ever sees S, built exactly as before. */
 const MONTH_KEY = /^m-\d{4}-\d{2}$/;
-const CHUNK_ARRAYS = ['food', 'body', 'extra', 'runs'];   // dated records: by their date
+const CHUNK_ARRAYS = ['fuel', 'body', 'extra', 'runs', 'cardio'];   // dated records: by their date
+const OLD_CHUNK_ARRAYS = ['food'];   // read from a v1.7 month, so the 1.8 migration can turn them into Fuel days
 const CHUNK_MAPS = ['done', 'logs', 'notes'];             // by session: the first logged set's day, or the day it was done
 const monthOf = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? 'm-' + d.slice(0, 7) : null;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -412,7 +481,7 @@ function dayOfSession(s, id) {
 }
 function splitState(s) {
   const meta = {}, chunks = {}, ch = m => chunks[m] || (chunks[m] = {});
-  for (const k of Object.keys(s)) if (!CHUNK_ARRAYS.includes(k) && !CHUNK_MAPS.includes(k) && k !== 'tombs') meta[k] = s[k];
+  for (const k of Object.keys(s)) if (!CHUNK_ARRAYS.includes(k) && !OLD_CHUNK_ARRAYS.includes(k) && !CHUNK_MAPS.includes(k) && k !== 'tombs') meta[k] = s[k];
   for (const k of CHUNK_ARRAYS) { meta[k] = []; for (const x of s[k] || []) { const m = monthOf(x && x.date); if (m) (ch(m)[k] || (ch(m)[k] = [])).push(x); else meta[k].push(x); } }
   for (const k of CHUNK_MAPS) {
     meta[k] = {}; const src = s[k] || {};
@@ -430,11 +499,11 @@ function splitState(s) {
 function joinState(meta, chunks) {
   const d = {};
   for (const k of Object.keys(meta)) if (!badKey(k) && k !== 'months') d[k] = meta[k];
-  for (const k of [...CHUNK_ARRAYS, 'tombs']) d[k] = Array.isArray(meta[k]) ? [...meta[k]] : [];
+  for (const k of [...CHUNK_ARRAYS, ...OLD_CHUNK_ARRAYS, 'tombs']) d[k] = Array.isArray(meta[k]) ? [...meta[k]] : [];
   for (const k of CHUNK_MAPS) { d[k] = {}; if (isObj(meta[k])) for (const id of Object.keys(meta[k])) if (!badKey(id)) d[k][id] = meta[k][id]; }
   for (const c of chunks) {
     if (!isObj(c)) continue;
-    for (const k of [...CHUNK_ARRAYS, 'tombs']) if (Array.isArray(c[k])) d[k].push(...c[k]);
+    for (const k of [...CHUNK_ARRAYS, ...OLD_CHUNK_ARRAYS, 'tombs']) if (Array.isArray(c[k])) d[k].push(...c[k]);
     for (const k of CHUNK_MAPS) if (isObj(c[k])) for (const id of Object.keys(c[k])) if (!badKey(id)) d[k][id] = c[k][id];
   }
   return d;

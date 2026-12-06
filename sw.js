@@ -1,10 +1,10 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.7.0';
+const VERSION = 'fmf-v1.8.0';
 const BOOK = 'fmf-book-v1';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
-  'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/train.js', 'js/session.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
+  'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/train.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', '404.html',
 ];
 

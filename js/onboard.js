@@ -1,8 +1,9 @@
-/* FMF Program · First-run guide: how the program is meant to be followed, an optional profile, and where to start.
-   Every screen can be skipped straight into the app. The guide (not the setup) is also under More → How the program works. */
+/* FMF Program · First run: three screens (what the program is, On-Ramp or Entry Week, where to start), since v1.8.0.
+   Height and gender are asked at the first weigh-in or test instead. Every screen can be skipped straight into the app.
+   The full guide is under More → How the program works. The 'you' screen is kept for old links only. */
 'use strict';
 
-const OB_STEPS = ['hello', 'start', 'entry', 'cycles', 'tests', 'beyond', 'you', 'pick'];
+const OB_STEPS = ['hello', 'start', 'pick'];
 const GUIDE_STEPS = ['start', 'entry', 'cycles', 'tests', 'beyond'];   // More → How the program works: the guide alone, no setup
 const OB_TITLES = { hello: 'Welcome', start: 'Where to start', entry: 'The Entry Week', cycles: 'Cycles and Transition Weeks', tests: 'When you test', beyond: 'Beyond the 52 weeks', you: 'About you', pick: 'Pick your start' };
 
@@ -26,9 +27,7 @@ function obScreen(step) {
       <div class="ob-hero"><div class="eyebrow">The Force Multiplication Fitness Program</div>
         <h1>One year.<br>Seven cycles.<br><span>Every day is interview day.</span></h1></div>
       <p>This app is the whole program from the book: every session, every test, your logs and PRs, and the weights worked out for you. It all stays on this phone.</p>
-      <div class="card stack ob-tight"><b>In the next two minutes:</b>
-        <ol class="ob-list"><li>Whether to start with the <b>On-Ramp</b> or the <b>Entry Week</b></li><li>How the year is laid out, and why there are <b>Transition Weeks</b></li><li>When you <b>test</b>, and what's there for <b>travel and extra work</b></li><li>A few optional details about you</li></ol></div>
-      <p class="muted ob-small">Already know the program? Tap <b>Skip</b> and start wherever you like. This guide stays under More.</p>`;
+      <p class="muted ob-small">Two more screens: where to start, then your first session. How the whole year is laid out is under <b>More → How the program works</b>.</p>`;
     case 'start': return `
       <h2>On-Ramp or Entry Week?</h2>
       <p>The Entry Week assumes you can already do all three:</p>
@@ -60,7 +59,7 @@ function obScreen(step) {
       <h2>When you test</h2>
       <p>The <b>Phantoms Combine</b> opens the program, closes every cycle, and closes the program. A few lifts and sprints are tested inside the cycles where they matter. The app puts every test on the right day, and your results feed the worked-out weights.</p>
       <div class="ob-cal">${obCalendar().map(r => `<div class="card ob-calrow"><b class="ob-when">${esc(r.when)}</b><div class="ob-days">${r.tests.map(t => `<div>${t}</div>`).join('')}</div></div>`).join('')}</div>
-      <p class="muted ob-small">You can log a test any time under <b>Results</b>, for example if you already know your 1RM.</p>`;
+      <p class="muted ob-small">You can log a test any time under <b>Progress</b>, for example if you already know your 1RM.</p>`;
     case 'beyond': return `
       <h2>Beyond the 52 weeks</h2>
       <p>Three libraries sit outside the program. None of them replace a program session.</p>
@@ -100,6 +99,7 @@ function obScreen(step) {
         <button class="li ob-pick" data-start="pick" data-c="var(--khaki)"><div class="t"><b>I'm partway through</b><span>Pick your cycle and check off what you've done.</span></div><span class="chev">›</span></button>
         <button class="li ob-pick" data-start="free" data-c="var(--line)"><div class="t"><b>Just let me in</b><span>Look around and start wherever you like.</span></div><span class="chev">›</span></button>
       </div>
+      <div class="row ob-units"><span class="muted ob-small">Units</span><div class="seg" id="obU"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div></div>
       <p class="muted ob-small ob-minor">Just browsing? <button class="linkbtn" id="obSample">Load sample data</button> to see the app filled in. Remove it any time in Settings.</p>`;
   }
   return '';
@@ -115,7 +115,7 @@ function viewWelcome(n) {
     <div class="ob-top"><div class="ob-dots" role="progressbar" aria-valuemin="1" aria-valuemax="${OB_STEPS.length}" aria-valuenow="${k + 1}" aria-label="Step ${k + 1} of ${OB_STEPS.length}: ${OB_TITLES[step]}">${OB_STEPS.map((_, i) => obDot(k, i)).join('')}</div>
       <button class="ob-skip" id="obSkip">Skip<span class="sr-only"> the guide and open the app</span></button></div>
     <div class="ob-body" id="obBody">${obScreen(step)}</div>
-    ${last ? '' : `<div class="ob-nav">${k ? `<button class="btn" id="obBack">Back</button>` : '<span></span>'}<button class="btn primary" id="obNext">${k === 0 ? 'Show me how it works' : step === 'you' ? 'Save and continue' : 'Next'}</button></div>`}
+    ${last ? '' : `<div class="ob-nav">${k ? `<button class="btn" id="obBack">Back</button>` : '<span></span>'}<button class="btn primary" id="obNext">${k === 0 ? 'Get started' : step === 'you' ? 'Save and continue' : 'Next'}</button></div>`}
   </section>`;
 }
 function obGo(k) { go(`#welcome/${k}`); }
@@ -153,6 +153,7 @@ AFTER.welcome = n => {
     $('#obYou').addEventListener('submit', e => { e.preventDefault(); obSaveYou(); obGo(k + 1); });
   }
   if (step === 'pick') {
+    $('#obU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $('#obPick').addEventListener('click', e => { const b = e.target.closest('[data-start]'); if (b) obFinish(b.dataset.start); });
     $('#obSample').addEventListener('click', () => { S.settings.guideSeen = true; loadSample(); });
   }

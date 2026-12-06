@@ -136,7 +136,7 @@ class Reload extends Cmd {
     const w = r.w;
     w.eval('flush()');
     // record lists come back grouped by month (v1.7.0), so they are compared in a fixed order
-    const canon = st => { const c = JSON.parse(JSON.stringify(st, (k, v) => k === '_saved' ? undefined : v)); for (const k of ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'tombs']) c[k] = c[k].map(x => JSON.stringify(x)).sort().map(x => JSON.parse(x)); return JSON.stringify(c); };
+    const canon = st => { const c = JSON.parse(JSON.stringify(st, (k, v) => k === '_saved' ? undefined : v)); for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio', 'tombs']) c[k] = c[k].map(x => JSON.stringify(x)).sort().map(x => JSON.parse(x)); return JSON.stringify(c); };
     const before = canon(w.eval('S'));
     w.eval(`S = hydrate(JSON.parse(${JSON.stringify(r.app.lsState())})); stampBase(S); render();`);
     const after = canon(w.eval('S'));
@@ -168,7 +168,7 @@ export const commandArbs = [
   fc.constantFrom('play', 'play', 'lap', 'skip', 'reset', 'close').map(op => new ClockCmd(op)),
   fc.oneof(fc.integer({ min: -3 * 3600e3, max: 6 * 3600e3 }), fc.constantFrom(1000, 15e3, 60e3, -60e3, 8 * 3600e3)).map(ms => new TimeJump(ms)),
   fc.constant(new ClearChecks()), fc.constant(new EraseAll()), fc.constant(new Reload()),
-  fc.constantFrom('#train', '#tests', '#food', '#more', '#combine', '#my').map(h => new Navigate(h)),
+  fc.constantFrom('#train', '#tests', '#progress', '#food', '#food/history', '#more', '#combine', '#my').map(h => new Navigate(h)),
 ];
 
 /** Invariants checked after EVERY step. */

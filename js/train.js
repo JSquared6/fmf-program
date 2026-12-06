@@ -19,9 +19,12 @@ function viewTrain(trackKey) {
     h += `<section class="pickup"><div class="eyebrow">Pick up here</div>
       <h2>${esc(s.day.session)}</h2>
       <p>${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · ${esc(s.day.day)} · Session ${s.n} of ${tr.ids.length}</p>
+      ${(() => { const pl = planLine(plannedBurn(nx)); return pl ? `<p class="plan-line">${esc(pl)}</p>` : ''; })()}
       <a class="btn primary wide" href="#s/${nx}">Open session</a>
       <div class="progress" aria-hidden="true"><span data-pct="${(doneMain / MAIN.length * 100).toFixed(1)}"></span></div>
       <div class="eyebrow">${doneMain} of ${MAIN.length} sessions done</div></section>`;
+    // Combine left the tab bar in v1.8.0: when one is next, its clock is one tap from Train
+    if (/combine/i.test(s.day.session)) h += `<a class="li combine-card" href="#combine"><div class="t"><b>Combine day</b><span>Open the Phantoms Combine clock and scorer</span></div><span class="chev">›</span></a>`;
   }
   // outside the 52 weeks: small shortcuts, so they never compete with today's session
   h += `<div class="quick"><a class="qlink" href="#lib/hotel" data-c="${COLORS.hotel}"><b>Traveling?</b><span>Hotel WODs</span></a><a class="qlink" href="#more/workouts" data-c="${COLORS.wod}"><b>Want extra work?</b><span>WODs &amp; Gut Checks</span></a></div>`;
@@ -61,11 +64,11 @@ function nudgeList() {
   if (!st.assessDismissed && st.start !== 'onramp' && !S.tests.length && !S.combine.length)
     out.push({ k: 'assess', c: 'var(--warn)', b: "You haven't done an assessment yet", s: 'The program works out your weights from your test results. Do the Entry Week tests, or log results you already know.',
       acts: `<a class="btn small primary" href="#s/entry-0-0">Entry Week tests</a><button class="btn small" data-logtest>Log a result</button>`, x: 'Dismiss: I won\'t be reminded again' });
-  if (st.remindFuel && shown('fuel') && new Date().getHours() >= st.remindFuelHour && !S.food.some(f => f.date === t))
+  if (st.remindFuel && shown('fuel') && new Date().getHours() >= st.remindFuelHour && !hasFuel(t))
     out.push({ k: 'fuel', c: COLORS.c4, b: "Log today's fuel", s: 'Nothing logged today yet.', acts: `<a class="btn small primary" href="#food">Log fuel</a>`, x: 'Hide until tomorrow' });
   const lastBody = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
   if (st.remindWeigh && shown('weigh') && daysSince(lastBody) >= st.remindWeighDays)
-    out.push({ k: 'weigh', c: COLORS.c5, b: lastBody ? 'Weigh-in due' : 'Log a weigh-in', s: lastBody ? `Last one ${fmtDate(lastBody)}. Bodyweight and waist keep your protein and calorie targets right.` : 'Bodyweight and waist set your protein and calorie targets.', acts: `<a class="btn small primary" href="#food">Weigh in</a>`, x: 'Hide until tomorrow' });
+    out.push({ k: 'weigh', c: COLORS.c5, b: lastBody ? 'Weigh-in due' : 'Log a weigh-in', s: lastBody ? `Last one ${fmtDate(lastBody)}. Bodyweight and waist keep your protein and calorie targets right.` : 'Bodyweight and waist set your protein and calorie targets.', acts: `<button class="btn small primary" data-weigh>Weigh in</button>`, x: 'Hide until tomorrow' });
   return out;
 }
 function nudges() {
@@ -76,8 +79,9 @@ function wireNudges() {
   const box = $('.nudges'); if (!box) return;
   box.addEventListener('click', e => {
     const x = e.target.closest('[data-nx]');
-    if (x) { const k = x.dataset.nx; if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time under Results.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
-    if (e.target.closest('[data-logtest]')) { go('#tests'); setTimeout(() => { if (route.name === 'tests') testForm(); }, 0); }
+    if (x) { const k = x.dataset.nx; if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time with the ＋ button.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
+    if (e.target.closest('[data-logtest]')) { go('#progress'); setTimeout(() => { if (route.name === 'progress') testForm(); }, 0); }
+    if (e.target.closest('[data-weigh]')) weighSheet();
   });
 }
 // Step-by-step help for getting the EPUB into Kindle (Send to Kindle) or Apple Books.

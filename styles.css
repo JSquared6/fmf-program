@@ -710,3 +710,56 @@ html.framed body{display:none}
 
 /* ---------- v1.6.2 · every tappable exercise or flow name gets the same accent underline, so it stands out even inside a bold heading ---------- */
 .ex-link{text-decoration-color:var(--accent);text-decoration-thickness:2px}
+
+/* ---------- v1.8.0 · tab bar with the centre ＋ Quick log button ---------- */
+.tabbar .tab-plus{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 0 7px;border:0;background:none;color:var(--muted);font:600 11px/1.2 var(--f-b);letter-spacing:.02em;min-height:56px;cursor:pointer}
+.tabbar .tab-plus svg{width:44px;height:44px;padding:9px;border-radius:50%;background:var(--accent);color:var(--accent-fg);margin-top:-14px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tabbar .tab-plus:active svg{transform:scale(.94)}
+@media (orientation:landscape) and (max-height:500px){.tabbar .tab-plus{grid-auto-flow:column;gap:6px;align-items:center;min-height:0;padding:4px}.tabbar .tab-plus svg{width:32px;height:32px;padding:6px;margin-top:0}}
+@media (min-width:1024px){
+  .tabbar .tab-plus{order:-1;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:8px;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-size:15px;letter-spacing:0}
+  .tabbar .tab-plus svg{width:22px;height:22px;padding:0;margin:0;background:none;box-shadow:none}
+}
+/* ---------- Quick log sheet ---------- */
+.ql{display:grid;gap:8px}
+.ql-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-align:left;font:inherit;cursor:pointer}
+.ql-row .t{display:grid;flex:1;min-width:0}
+.ql-row .t span{font-size:13px;color:var(--muted)}
+.ql-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--raised);color:var(--accent);flex:none}
+.ql-ico svg{width:22px;height:22px}
+/* ---------- Fuel: day switcher, targets, meal slots, weigh-in card ---------- */
+.fuel-h{align-items:center}
+.dayswitch{display:flex;align-items:center;gap:4px}
+.ds-btn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font-size:20px;cursor:pointer}
+.ds-btn:disabled{opacity:.35;cursor:default}
+.ds-lbl{position:relative;display:grid;place-items:center;min-width:96px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:700;font-size:15px;cursor:pointer}
+.ds-lbl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.fuel-tgt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.fuel-tgt .ft{display:grid;gap:2px;min-width:0}
+.fuel-tgt .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fuel-tgt b{font-size:20px;font-variant-numeric:tabular-nums}
+.fuel-tgt b small{font-size:13px;font-weight:500;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;background:var(--accent)}
+.bar span.ok{background:var(--ok)}
+.ft-burn{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.ft-burn:empty{display:none}
+.ft-burn b{font-size:15px}
+.slots{display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-align:left;font:inherit;cursor:pointer}
+.slot b{flex:none;width:84px}
+.slot > span{flex:1;min-width:0;font-size:14px;font-variant-numeric:tabular-nums}
+.slot i{font-style:normal;color:var(--muted);font-size:20px}
+.slot.add{justify-content:center;color:var(--accent);font-weight:600;border-style:dashed}
+.weigh{display:flex;align-items:center;gap:12px}
+.weigh .t{display:grid;flex:1;min-width:0}
+.meal-f input{font-size:16px}
+.day-row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none;font-size:14px}
+.day-row .num{text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- Train: planned length, Combine card · Session: calories burned ---------- */
+.plan-line,.burn-line{margin:4px 0 10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.combine-card{margin-top:10px;border-left:4px solid var(--accent)}
+.ob-units{align-items:center;gap:10px;margin-top:14px}
+/* one pressed look for every tappable row */
+.slot:active,.ql-row:active,.ds-btn:active,.day-row:active,.li:active{transform:scale(.985);background:var(--raised)}
+@media (prefers-reduced-motion:reduce){.slot:active,.ql-row:active,.ds-btn:active,.day-row:active,.li:active,.tabbar .tab-plus:active svg{transform:none}}

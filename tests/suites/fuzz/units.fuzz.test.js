@@ -7,7 +7,7 @@ const RUNS = scale(100_000);
 let app, f;
 beforeAll(async () => {
   app = await fuzzApp();
-  f = app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, dayTotals, roundLoad, fmtLoad, restParse: Rest.parse, TESTS, KG,
+  f = app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, sumMeals, whtr, jumpTarget, cleanMeal, roundLoad, fmtLoad, restParse: Rest.parse, TESTS, KG,
     setUnits: u => { S.settings.units = u; } })`);
 });
 const anyText = fc.oneof(advString, fc.string({ maxLength: 40 }), fc.stringMatching(/^\d{1,6}([:.]\d{1,3})?$/), fc.stringMatching(/^-?\d{0,4}(\.\d{0,3})?(e[+-]?\d{1,3})?$/));
@@ -122,11 +122,19 @@ describe('scoring and totals', () => {
       return ok(o.w, 2000) && ok(o.r, 1000) && ok(o.t, 14400);
     }), opts);
   });
-  test('dayTotals: totals are null or finite and ≥ 0 for food rows that passed import checks', () => {
-    const macro = fc.option(fc.double({ min: 0, max: 2000, noNaN: true }), { nil: null });
-    fc.assert(fc.property(fc.array(fc.record({ cal: fc.option(fc.double({ min: 0, max: 20000, noNaN: true }), { nil: null }), p: macro, c: macro, f: macro }), { maxLength: 40 }), rows => {
-      const t = f.dayTotals(rows);
-      return Object.values(t).every(x => x === null || (Number.isFinite(x) && x >= 0));
+  test('sumMeals: totals are null or finite and ≥ 0 for meals that passed the import checks (v1.8.0)', () => {
+    const any = fc.oneof(fc.double(), fc.constant(null), fc.string(), fc.constant(Infinity), fc.integer());
+    fc.assert(fc.property(fc.array(fc.array(any, { maxLength: 6 }), { maxLength: 40 }), rows => {
+      const t = f.sumMeals(rows.map(f.cleanMeal).filter(Boolean));
+      return t.length === 4 && t.every(x => x === null || (Number.isFinite(x) && x >= 0));
+    }), opts);
+  });
+  test('whtr and jumpTarget: never NaN, a ratio cut to 2 decimals, a jump target a half inch at most above the standard', () => {
+    fc.assert(fc.property(fc.oneof(fc.double(), fc.string(), fc.constant(null)), fc.oneof(fc.double(), fc.string(), fc.constant(null)), (w, h) => {
+      const r = f.whtr(w, h); return r === null || (Number.isFinite(r) && r > 0 && r < 2 && Math.abs(r * 100 - Math.round(r * 100)) < 1e-6);
+    }), opts);
+    fc.assert(fc.property(fc.double({ min: 48, max: 96, noNaN: true }), fc.constantFrom(1.05, 1.2, 1.25, 1.3, 1.4, 1.5), (h, m) => {
+      const t = f.jumpTarget(m, h); return Number.isFinite(t) && t * 2 === Math.round(t * 2) && t >= m * h - 1e-6 && t - m * h < 0.5;
     }), opts);
   });
   test('esc: output never contains a raw < > " \' and decodes back to the input', () => {

@@ -193,11 +193,12 @@ function viewSession(id) {
   let h = `<button class="back" data-back>← ${esc(t.name)}</button>
     <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     <h1>${esc(d.day)} · ${esc(d.session)}</h1>${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
+    ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
     <div class="row wrap6">${done ? `<span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span>` : ''}
     <button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
     <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button>
     <button class="pill tgl" data-timer='${esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }))}'>⏱ Stopwatch</button></div></header>`;
-  if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>`;
+  if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
   h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
   h += `<div class="complete-bar">${done
@@ -270,7 +271,9 @@ function storeSet(row) {
 function celebrate(id) {
   const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1];
   const t = trackOf(SESS[id].track), left = t.ids.filter(x => !isDone(x)).length;
+  const bl = burnLine(workoutBurn(id, S.done[id]));
   sheet(`<div class="sheet-h"><h2>Session done</h2></div>
+    ${bl ? `<p class="burn-line">${esc(bl)}</p>` : ''}
     <p>${left ? `${left} left in ${esc(t.name)}.` : `That's the last session of ${esc(t.name)}. Nice work.`}</p>
     ${nx ? `<a class="btn primary wide" href="#s/${nx}" data-close>Next session: ${esc(SESS[nx].day.session)}</a>` : ''}
     <a class="btn wide" href="#train" data-close>Back to the program</a>`);

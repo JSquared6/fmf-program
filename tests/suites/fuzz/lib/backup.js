@@ -39,7 +39,7 @@ export async function hydrateProperty(runs, seedTag) {
 export async function hydrateAnything(runs) {
   const app = await fuzzApp();
   const hydrate = app.get('hydrate');
-  const keys = fc.constantFrom('done', 'tests', 'logs', 'food', 'body', 'routines', 'runs', 'extra', 'combine', 'settings', 'goals', 'timer', 'bt', 'clock', 'cbDraft', 'notes', 'schemaVersion', 'v', '__proto__', 'constructor');
+  const keys = fc.constantFrom('done', 'tests', 'logs', 'food', 'fuel', 'cardio', 'body', 'routines', 'runs', 'extra', 'combine', 'settings', 'goals', 'timer', 'bt', 'clock', 'cbDraft', 'notes', 'schemaVersion', 'v', '__proto__', 'constructor');
   const anyState = fc.oneof(
     fc.jsonValue({ maxDepth: 4 }),
     fc.dictionary(keys, fc.jsonValue({ maxDepth: 4 }), { maxKeys: 12, noNullPrototype: true }),
@@ -64,8 +64,8 @@ export async function renderProperty(runs) {
     let parsed; try { parsed = JSON.parse(text); } catch (e) { return true; }
     const d = parsed && (parsed.data || parsed);
     w.S_tmp = d; w.eval('S = hydrate(window.S_tmp); delete window.S_tmp;');
-    const ids = app.get(`({ r: S.routines.map(r => r.id), s: Object.keys(S.logs).filter(k => SESS[k]).slice(0, 2), names: prTable().map(p => p.name).slice(0, 3), food: [...new Set(S.food.map(f => f.date))].slice(0, 1) })`);
-    const routes = ['#train', '#tests', '#food', '#combine', '#my', '#settings', '#more', ...ids.r.slice(0, 2).map(r => '#my/run/' + encodeURIComponent(r)), ...ids.s.map(s => '#s/' + s), ...ids.food.map(x => '#food/' + x)];
+    const ids = app.get(`({ r: S.routines.map(r => r.id), s: Object.keys(S.logs).filter(k => SESS[k]).slice(0, 2), names: prTable().map(p => p.name).slice(0, 3), food: [...new Set(S.fuel.map(f => f.date))].slice(0, 1) })`);
+    const routes = ['#train', '#tests', '#progress', '#food', '#food/history', '#combine', '#my', '#settings', '#more', ...ids.r.slice(0, 2).map(r => '#my/run/' + encodeURIComponent(r)), ...ids.s.map(s => '#s/' + s), ...ids.food.map(x => '#food/' + x)];
     for (const r of routes) {
       try { app.nav(r); } catch (e) { throw new Error(`render ${r} threw: ${e.message}\n${e.stack.split('\n').slice(1, 3).join(' | ')}`); }
       const bad = brokenText(app); if (bad) throw new Error(`${r} shows ${bad}`);

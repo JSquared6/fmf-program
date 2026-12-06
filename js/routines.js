@@ -234,7 +234,7 @@ function viewMyRun(rid) {
     ${r.notes ? `<p class="obj">${inline(r.notes)}</p>` : ''}
     <div class="row wrap6"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
     <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl nodeco" href="#my/edit/${esc(rid)}">Edit workout</a></div></header>
-    ${ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#tests">Add numbers</a></p>` : ''}
+    ${ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>` : ''}
     <div class="blocks">${blocks}</div>
     <section class="blk mt10"><h3>Notes</h3><textarea class="notes" id="runNotes" placeholder="How did it go?">${esc(run.notes || '')}</textarea></section>
     <div class="complete-bar"><button class="btn ok wide" id="runDone">✓ Finish workout</button></div>

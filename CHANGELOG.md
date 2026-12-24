@@ -18,6 +18,16 @@ No change to the saved data layout (still schema 6). New test type `dead` and ne
 - **Six new how-to pages** and a "No Leg Press or Hack Squat" swap table.
 - **Logged workouts keep their old version:** a session with sets logged for a movement that has since changed shows the workout as it was (`loggedOld()` in `js/model.js`).
 - New suite: `tests/suites/21-v1160-hypertrophy.test.js`.
+## v1.14.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
+
+No change to saved data (still schema 6).
+
+- **Train** shows today's session, this week, and at most one reminder (assessment, backup, weigh-in or fuel, then the install tip). Hiding one keeps the next quiet for 3 hours. The Next test line moved to Program map. The Combine day card is gone: a Combine session has **Open the Combine clock and scorer** at the top. Hotel WODs, the WOD Library and Gut Checks are in More → Additional Workouts, as before.
+- **Back** (`js/main.js`): the ← button and the phone's back both go to the screen you were just on, and ← names it. Going to a screen already behind you steps back to it, so Back never bounces between two screens. Next, Previous and Skip between sessions, and day changes on Fuel, don't pile up behind Back. Back with a sheet open closes the sheet. Any screen keeps its scroll position when you come back to it. The Combine screen has a ← button.
+- **Progress** shows the focus tiles, with the rest under **All numbers**. Tests, Phantoms Combine, Runs and Rucks, and Lift PRs are one row each and open their own screens, with a Log button at the top (the Combine opens on its clock and scorer).
+- **Design pass:** the session's back arrow, the block ticks, the Progress range chips, the Male and Female switch and the folded cards all have a 48px tap area. Day labels went from 10px to 12px. More has a title like the other tabs. Opening a screen moves keyboard and screen reader focus to it.
+- New tests: `tests/suites/19-v1140-simple.test.js` and `tests/playwright/nav.js` (real browser history).
+
 ## v1.13.0 (2026-12-24): Varied Mobility Flows
 
 No change to saved data (still schema 6). New file: `js/flows.js`.

@@ -211,7 +211,7 @@ describe('Insights stay hidden until there is enough data', () => {
 });
 
 describe('Train, Program map and the session', () => {
-  test('Train shows Today, this week and the next test; Program map has the cycles and resets', async () => {
+  test('Train shows Today and this week; Program map has the cycles and resets', async () => {
     const app = keep(await populated());
     await show(app, '#train');
     expect($(app, '.pickup #startBtn')).not.toBeNull();

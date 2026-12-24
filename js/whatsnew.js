@@ -8,6 +8,11 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.13.0', major: false, items: [
+    { i: 'move', t: '16 mobility flows', d: 'Five hip, five upper and three run flows take turns, so the warm-up changes through the week. Tap its name to see the movements.' },
+    { i: 'plus', t: 'Deep stretch weekends', d: 'The Weekend Mobility Routine is now one of three deep stretch flows plus any 5-minute flow you like.' },
+    { i: 'bolt', t: 'No more weighted face pulls', d: 'The Chest-Supported Rear Delt Fly takes their place. The banded face pull stays as a warm-up.' },
+  ] },
   { v: '1.9.2', major: false, items: [
     { i: 'meter', t: 'Less to log', d: 'Boxes show only for results worth tracking: lifts, pull-ups, push-ups, sit-ups, planks and runs. Everything else is one tap per set.' },
     { i: 'save', t: 'Nothing lost', d: 'Reps and times you logged before are still saved, and still show in the session where you logged them.' },

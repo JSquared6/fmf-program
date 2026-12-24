@@ -32,7 +32,7 @@ const EX_PICK = [
     'Hex Bar Deadlift', 'Floor Hinge Lift', 'Kettlebell and Dumbbell RDL', 'Good Morning', 'Hamstring Curl', 'Leg Extension', 'Reverse Lunge',
     'Walking Lunge', 'In-Place Lunge', 'Step-Up', 'Vested Step-Up', 'Kettlebell Swing'] },
   { g: 'Lift', sub: 'Shoulders', list: ['Arnold Press', 'Machine Shoulder Press', 'Overhead Press', 'Push Press', 'Kettlebell Press and Push Press=Press and Push Press',
-    'Seated Dumbbell Shoulder Press', 'Dumbbell Lateral Raise', 'Side-Lying Rear Raise', 'Upright Row', 'Push-Up to Pike', 'Turkish Get-Up', 'Halo',
+    'Seated Dumbbell Shoulder Press', 'Dumbbell Lateral Raise', REAR_DELT, 'Side-Lying Rear Raise', 'Upright Row', 'Push-Up to Pike', 'Turkish Get-Up', 'Halo',
     'Around the World', 'Figure 8', 'Kettlebell Slash to Halo'] },
   { g: 'Lift', sub: 'Total Body', list: ['Power Clean', 'Hang Power Clean', 'Thruster', 'Snatch to Overhead Squat', 'The Clean & Squat', 'The Clean-Lunge-Press',
     'Clean & Squat (Dumbbell or Kettlebell)', 'Clean-Lunge-Press (Dumbbell or Kettlebell)', 'Clean, Press & Walkout', 'The TY Barbell Complex',
@@ -42,12 +42,8 @@ const EX_PICK = [
   { g: 'Conditioning', list: ['Burpee', 'Man Makers', 'Squat Thrust', 'Box Jump', 'Seated Box Jump', 'Broad Jump', 'Jumping Lunge', 'Squat Jump', 'Ball Slam',
     'Ball Throw', 'Wall Ball', 'Medicine Ball Get-Up', 'Sandbag Toss and Chase=Toss and Chase', 'Sandbag Clean and Run=Clean and Run',
     'The 10-Minute Snatch Test'] },
-  { g: 'Mobility', list: ['Hip Flow=The Hip Flow (Lower-Body Days)', 'Upper Flow=The Upper Flow (Upper-Body Days)', 'Run Flow=The Run Flow (Run Days)',
-    'Quick Hip Flow', 'Quick Upper Flow', 'Quick Run Flow', 'Weekend Mobility Routine=The Weekend Routine (15–20 Minutes)', '90/90 Shin Box',
-    'Adductor Rock to Hip Walkout', 'Birddog to Gecko', 'Cat-Camel', "Child's Pose with Side Reach", 'Cobra', 'Deep Squat Hold', 'Downward Dog',
-    'Figure-4 Stretch', 'Frog Stretch', 'Glute Bridge', 'Hip Airplane', 'Instep Stretch', 'Leg Swings', 'Low Lunge Hip Flexor Stretch',
-    'Low Lunge with Rotation', 'PVC Shoulder Series', 'Pigeon Stretch', 'Push-Up to Down Dog', 'Shoulder Pass-Through', 'Squat to Stand', 'Supine Twist',
-    'T-Spine Rotation=T-Spine Rotation (Alternates Weekly)'] },
+  { g: 'Mobility', list: [...new Set([...FLOWS.map(f => `${flowName(f)}: ${f.sub}`), ...FLOWS.flatMap(f => (f.moves || []).map(m => m[0])),
+    'Weekend Mobility Routine=The Weekend Routine (15 Minutes)', 'Cobra', 'Deep Squat Hold', 'Downward Dog', 'PVC Shoulder Series', 'Supine Twist'])] },
 ];
 let _pick = null;
 // [{ g, sub, items: [{ label, i (exercise index or null), free }] }], sorted, built once.

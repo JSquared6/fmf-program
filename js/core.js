@@ -623,9 +623,13 @@ function mergeState(a, b, bTime, aTime) {
 }
 
 let saveT;
+// False until start() (js/main.js) has read the saved data. Until then S is only the blank starting state, and saving it
+// would write an empty log over the real one: a file that failed to load, or the app closed while still opening (v1.14.1).
+let dataRead = false;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 150); }
 function flush() {
+  if (!dataRead) return Promise.resolve(false);
   clearTimeout(saveT); saveT = null; const t = S._saved = Date.now();
   if (!persistAsked && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) { try { if (hasOwnWork()) askPersist(); } catch (e) { } }
   stamp(S, t);

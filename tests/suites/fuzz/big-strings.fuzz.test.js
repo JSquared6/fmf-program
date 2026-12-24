@@ -20,7 +20,7 @@ test('10 MB values import safely, get capped, and every screen still renders', a
     expect(r.toast, name).toBe('Backup restored');
     expect([...badValues(app, app.S), ...schemaViolations(app, app.S)], name).toEqual([]);
     expect(JSON.stringify(app.S).length, name).toBeLessThan(2_000_000);
-    for (const h of ['#train', '#tests', '#progress', '#food', '#food/history', '#my', '#settings', '#s/entry-0-0']) { app.nav(h); expect(brokenText(app), `${name} ${h}`).toBeNull(); }
+    for (const h of ['#train', '#tests', '#progress', '#food', '#food/history', '#food/body', '#my', '#settings', '#s/entry-0-0']) { app.nav(h); expect(brokenText(app), `${name} ${h}`).toBeNull(); }
     expect(Date.now() - t0, name).toBeLessThan(20_000);
   }
   // a 10 MB file that is not JSON at all, and a 10 MB number

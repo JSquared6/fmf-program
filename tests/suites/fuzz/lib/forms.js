@@ -72,7 +72,7 @@ export async function fuelProperty(runs) {
     submit(w, $('#cForm'));
     check(app, `cardio ${JSON.stringify(cardio)} date=${JSON.stringify(date)} ${u}`);
     w.eval('closeSheet()'); app.nav('#progress'); check(app, 'progress');
-    app.nav('#food/history'); check(app, 'fuel history');
+    app.nav('#food/history'); check(app, 'fuel history'); app.nav('#food/body'); check(app, 'body');
     return true;
   }), { numRuns: runs });
   app.close();

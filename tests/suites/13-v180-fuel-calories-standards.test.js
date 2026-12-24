@@ -186,14 +186,13 @@ describe('waist-to-height ratio', () => {
     for (const [w, h] of [[0, 70], [34, 0], ['', 70], [34, ''], [null, null], ['x', 70], [34, 'NaN'], [1e308, 70]]) expect(app.get(`fmtRatio(whtr(${JSON.stringify(w)}, ${JSON.stringify(h)}))`)).toBe('—');
   });
 
-  test('the weigh-in card shows the ratio once there is a height', async () => {
+  test('Body shows the ratio once there is a height', async () => {
     const app = keep(await boot());
     app.get(`S.settings.welcomed = true; S.body = [{ id: 'b', date: today(), bw: 180, waist: 34 }]`);
-    app.w.location.hash = '#food'; await sleep(5); app.get('render()');
-    expect(app.w.document.querySelector('.weigh').textContent).not.toMatch(/ratio/);
+    app.w.location.hash = '#food/body'; await sleep(5); app.get('render()');
+    expect(app.w.document.querySelector('.bd-f').textContent).not.toMatch(/0\.48/);
     app.get(`S.profile.height = '70'; render()`);
-    expect(app.w.document.querySelector('.weigh').textContent).toMatch(/ratio 0\.48/);
-    expect(app.w.document.querySelector('.weigh').textContent).toMatch(/Under 0\.50 · top score/);
+    expect(app.w.document.querySelector('.bd-f').textContent).toMatch(/0\.48 under 0\.50/);
   });
 });
 
@@ -262,7 +261,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
     }
     app.w.location.hash = '#food/history'; await sleep(5); app.get('render()');
     expect(app.get('route.name')).toBe('food');
-    expect(app.w.document.querySelector('#view').textContent).toMatch(/Weigh-Ins/);
+    expect(app.w.document.querySelector('#view').textContent).toMatch(/Past Days/);
     expect(app.errors).toEqual([]);
   });
 

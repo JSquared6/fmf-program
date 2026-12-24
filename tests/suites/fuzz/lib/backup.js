@@ -65,7 +65,7 @@ export async function renderProperty(runs) {
     const d = parsed && (parsed.data || parsed);
     w.S_tmp = d; w.eval('S = hydrate(window.S_tmp); delete window.S_tmp;');
     const ids = app.get(`({ r: S.routines.map(r => r.id), s: Object.keys(S.logs).filter(k => SESS[k]).slice(0, 2), names: prTable().map(p => p.name).slice(0, 3), food: [...new Set(S.fuel.map(f => f.date))].slice(0, 1) })`);
-    const routes = ['#train', '#tests', '#progress', '#food', '#food/history', '#combine', '#my', '#settings', '#more', ...ids.r.slice(0, 2).map(r => '#my/run/' + encodeURIComponent(r)), ...ids.s.map(s => '#s/' + s), ...ids.food.map(x => '#food/' + x)];
+    const routes = ['#train', '#tests', '#progress', '#food', '#food/history', '#food/body', '#combine', '#my', '#settings', '#more', ...ids.r.slice(0, 2).map(r => '#my/run/' + encodeURIComponent(r)), ...ids.s.map(s => '#s/' + s), ...ids.food.map(x => '#food/' + x)];
     for (const r of routes) {
       try { app.nav(r); } catch (e) { throw new Error(`render ${r} threw: ${e.message}\n${e.stack.split('\n').slice(1, 3).join(' | ')}`); }
       const bad = brokenText(app); if (bad) throw new Error(`${r} shows ${bad}`);

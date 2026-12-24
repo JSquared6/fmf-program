@@ -157,11 +157,11 @@ function prEvents() {
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
 }
-// Squat, bench and hex bar as multiples of bodyweight, against the Proven tier.
-const STRENGTH_LIFTS = [['squat', 'Back squat'], ['bench', 'Bench press'], ['hex', 'Hex bar deadlift']];
+// The main lifts as multiples of bodyweight, against the Proven tier. target is null for a lift without tiers (deadlift).
+const STRENGTH_LIFTS = [['squat', 'Back squat'], ['bench', 'Bench press'], ['dead', 'Deadlift'], ['hex', 'Hex bar deadlift']];
 function strengthRows() {
   const b = bw(), g = S.settings.bracket === 'F' ? 'F' : 'M'; if (!b) return [];
-  return STRENGTH_LIFTS.map(([k, label]) => { const l = latest(k); if (!l) return null; const x = safeNum(+l.value / b); return x == null ? null : { k, label, x: Math.round(x * 100) / 100, target: TESTS[k].tiers[g][1], date: l.date }; }).filter(Boolean);
+  return STRENGTH_LIFTS.map(([k, label]) => { const l = latest(k); if (!l) return null; const x = safeNum(+l.value / b); return x == null ? null : { k, label, x: Math.round(x * 100) / 100, target: TESTS[k].tiers ? TESTS[k].tiers[g][1] : null, date: l.date }; }).filter(Boolean);
 }
 
 /* ======================= TILES ======================= */
@@ -213,9 +213,9 @@ function tileOf(id, r, D, big) {
   }
   if (id === 'strength') {
     const rows = strengthRows();
-    if (!rows.length) return { v: '—', sub: bw() ? 'Log a squat, bench or hex bar 1RM' : 'Log a 1RM test and a weigh-in', mini: '' };
-    const at = rows.filter(x => x.x >= x.target).length;
-    return { v: `${at}/${rows.length}`, unit: ' at Proven', sub: rows.map(x => `${x.label.split(' ')[0]} ${x.x.toFixed(2)}×`).join(' · '), mini: '' };
+    if (!rows.length) return { v: '—', sub: bw() ? 'Log a squat, bench or deadlift 1RM' : 'Log a 1RM test and a weigh-in', mini: '' };
+    const T = rows.filter(x => x.target), at = T.filter(x => x.x >= x.target).length;
+    return { v: T.length ? `${at}/${T.length}` : rows[0].x.toFixed(2) + '×', unit: T.length ? ' at Proven' : '', sub: rows.map(x => `${x.label.split(' ')[0]} ${x.x.toFixed(2)}×`).join(' · '), mini: '' };
   }
   return { v: '—', sub: '', mini: '' };
 }
@@ -313,12 +313,12 @@ function prChart(r, D) {
 }
 function strengthChart() {
   const rows = strengthRows(), g = S.settings.bracket === 'F' ? 'women' : 'men';
-  if (!rows.length) return `<p class="empty">${bw() ? 'Log a back squat, bench press or hex bar 1RM test' : 'Log a 1RM test and a weigh-in'} to see your lifts as multiples of bodyweight.</p>`;
+  if (!rows.length) return `<p class="empty">${bw() ? 'Log a back squat, bench press or deadlift 1RM test' : 'Log a 1RM test and a weigh-in'} to see your lifts as multiples of bodyweight.</p>`;
   return `<p class="ch-sum">Your latest 1RMs ÷ your latest bodyweight</p><p class="muted fs14 m0">The mark is the book's Proven tier for ${g}.</p>${strengthBars(rows)}`;
 }
 function strengthBars(rows) {
-  return `<div class="card stack mt12 sbars">${rows.map(x => { const top = Math.max(x.x, x.target) * 1.15; return `<div><div class="row"><b class="grow">${esc(x.label)}</b><span class="num">${x.x.toFixed(2)}× <span class="muted">target ${x.target}×</span></span></div>
-    <div class="sbar"><span class="${x.x >= x.target ? 'ok' : ''}" data-pct="${(x.x / top * 100).toFixed(1)}"></span><i class="mark" data-left="${(x.target / top * 100).toFixed(1)}"></i></div></div>`; }).join('')}</div>`;
+  return `<div class="card stack mt12 sbars">${rows.map(x => { const top = Math.max(x.x, x.target || 0) * 1.15; return `<div><div class="row"><b class="grow">${esc(x.label)}</b><span class="num">${x.x.toFixed(2)}× ${x.target ? `<span class="muted">target ${x.target}×</span>` : ''}</span></div>
+    <div class="sbar"><span class="${x.target && x.x >= x.target ? 'ok' : ''}" data-pct="${(x.x / top * 100).toFixed(1)}"></span>${x.target ? `<i class="mark" data-left="${(x.target / top * 100).toFixed(1)}"></i>` : ''}</div></div>`; }).join('')}</div>`;
 }
 
 /* ======================= EDIT PROGRESS (#progress/edit) ======================= */

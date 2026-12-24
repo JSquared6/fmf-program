@@ -42,7 +42,7 @@ function viewProgress() {
     ${cp ? `<li><b>Combine pace:</b> ${mmss(cp)} per 800m · 800s ${mmss(cp - 5)} · 400s ${mmss(cp / 2 - 5)}</li>` : ''}
     ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</details>`;
   h += `<details class="card mt8 fold-card"><summary><b>Strength Ladder Goals</b></summary><form class="stack mt8" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
-    <div class="grid3">${['squat', 'hex', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', hex: 'Hex Bar', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
+    <div class="grid3">${['squat', 'dead', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', dead: 'Deadlift', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
   h += backupBanner();
   return h;
 }

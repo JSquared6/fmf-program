@@ -27,7 +27,7 @@ function progKinds() {
   if (_progKinds) return _progKinds;
   _progKinds = new Map();
   const see = ex => { if (_progKinds.get(ex.name) !== true) _progKinds.set(ex.name, logKind(ex) !== 'done'); };
-  for (const id of Object.keys(SESS)) for (const b of SESS[id].day.blocks) {
+  for (const id of Object.keys(SESS)) for (const b of [...SESS[id].day.blocks, ...(SESS[id].was ? SESS[id].was.blocks : [])]) {
     if (b.type === 'exercise') see({ name: blockExName(b), reps: b.reps, load: b.load });
     (b.exercises || []).forEach(see);
     (b.lines || []).forEach(l => { const ex = lineEx(l); if (ex) see(ex); });

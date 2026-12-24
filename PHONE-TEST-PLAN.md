@@ -174,9 +174,16 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
 - [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
 
+## Part 11: New in v1.12.0 (Hypertrophy Rework)
+
+- [ ] **H1. Long Arm Superset.** Program map → Hypertrophy → Week 2 → Thursday. The last block has four stations and a 30 on / 30 off timer for 28 rounds.
+- [ ] **H2. Deadlift numbers.** Log a **Deadlift 1RM** on Progress. Hypertrophy Week 1 Friday shows your weights for the four sets, and Pull-Up shows your reps from your Combine max.
+- [ ] **H3. Old workouts.** Open a Hypertrophy or Strength Friday you logged before this update. It still shows the hex bar and your sets.
+- [ ] **H4. Strength Ladder.** Progress → Strength Ladder Goals asks for Squat, Deadlift and Bench.
+
 ## Results
 
-Passed: ____ / 95 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2)
+Passed: ____ / 99 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + H1–H4 for v1.12.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

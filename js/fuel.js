@@ -79,7 +79,7 @@ function viewFood(day) {
   const D = dashData(), lw = lastOf('bw'), la = lastOf('waist'), rate = rateWords(weightRate(D));
   h += `<section class="card weigh mt12"><a class="t nodeco cinherit" href="#food/body"><span class="grow"><b>${lw || la ? [lw && esc(fmtW(lw.bw)), la && `${esc(showLen(la.waist))} ${LEN()} waist`].filter(Boolean).join(' · ') : 'Body'}</b><span class="muted fs14">${lw || la ? rate || `Last weigh-in ${esc(agoWords(lastBody().date))}` : 'Weight, waist and height'}</span></span><i aria-hidden="true">›</i></a>
     <button class="btn" id="weighBtn">Weigh in</button></section>
-  <p class="center mt10"><a class="linkbtn" href="#food/history">Past days</a></p>`;
+  <p class="center mt10"><a class="linkbtn past" href="#food/history">Past days</a></p>`;
   return h;
 }
 AFTER.food = day => {
@@ -148,7 +148,7 @@ function mealSheet(d, slot) {
     ${cur ? `<button type="button" class="btn small ghost" id="mClear">Clear ${esc(low)}</button>` : ''}</form>`);
   wireMealFields();
   $$('#sheetBody [data-recent]').forEach(b => b.addEventListener('click', () => { Haptic.tap(); put([...rec[+b.dataset.recent].v]); }));
-  const f = $('#m_cal'); if (f && !cur && !rec.length) setTimeout(() => { try { f.focus(); } catch (e) { } }, 50);
+  const f = $('#m_cal'); if (f && !cur && !rec.length) f.focus();
   const cl = $('#mClear'); if (cl) cl.addEventListener('click', () => confirmTap(cl, 'Tap again to clear', () => { const rr = fuelDay(d); if (rr) { delete rr[slot]; fuelTidy(rr); } save(); closeSheet(); render(); toast(`${name} cleared`); }));
   $('#mForm').addEventListener('submit', e => {
     e.preventDefault(); const got = readMeal();

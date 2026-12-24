@@ -800,6 +800,8 @@ label.f .last{text-align:center;font-weight:500}
 .chart .faint{fill:var(--muted);opacity:.45}
 .ch-sum{font-weight:700;font-size:16px;margin:0 0 2px}
 .seg3{grid-template-columns:repeat(3,1fr)}
+.seg3 button,#fDay,#htBtn{min-height:44px}
+.linkbtn.past{display:inline-flex;align-items:center;min-height:44px;padding:0 12px}
 @media (max-width:360px){.seg3 button{font-size:14px;letter-spacing:0;padding:9px 4px;white-space:nowrap}}
 .ring{width:64px;height:64px;flex:0 0 64px}
 .ring .rg-bg{fill:none;stroke:var(--raised);stroke-width:7}

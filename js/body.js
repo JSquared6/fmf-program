@@ -118,7 +118,7 @@ function weighSheet(id) {
     ${needH ? `<label class="f" id="bHw">Height (${isKg() ? 'cm' : "inches, or 5'10"})<input id="bH" type="text" inputmode="${isKg() ? 'decimal' : 'text'}" placeholder="${isKg() ? '178' : '70'}"></label><p class="muted fs14 m0">Asked once. It gives your waist-to-height ratio.</p>` : ''}
     <label class="f">Date<input type="date" id="bD" value="${cur ? esc(cur.date) : today()}" max="${today()}"></label>
     <button class="btn primary wide">Save weigh-in</button>${cur ? '<button type="button" class="btn small ghost" id="bDel">Delete this weigh-in</button>' : ''}</form>`);
-  if (!cur) setTimeout(() => { try { $('#bW').focus(); } catch (e) { } }, 50);
+  if (!cur) $('#bW').focus();
   const del = $('#bDel'); if (del) del.addEventListener('click', () => confirmTap(del, 'Tap again to delete', () => { S.body = S.body.filter(x => x.id !== id); save(); closeSheet(); render(); toast('Weigh-in deleted'); }));
   $('#bAdd').addEventListener('submit', e => {
     e.preventDefault(); const w = $('#bW').value.trim().replace(',', '.'), wa = $('#bWa').value.trim().replace(',', '.');

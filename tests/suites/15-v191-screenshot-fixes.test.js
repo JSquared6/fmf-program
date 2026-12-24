@@ -13,9 +13,9 @@ const click = (app, el) => el.dispatchEvent(new app.w.MouseEvent('click', { bubb
 describe('session blocks', () => {
   test('two blocks with the same name are told apart by their exercises', async () => {
     const app = keep(await boot());
-    await go(app, '#s/c1-0-1');
-    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Chest & Lats');
-    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['Bench Press + Pull-Up', 'Incline Bench Press (Barbell) + Lat Pulldown']);
+    await go(app, '#s/c1-0-3');
+    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Biceps & Triceps');
+    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['EZ-Bar Curl + Rope Pushdown', 'Incline Dumbbell Curl + EZ-Bar Skull Crusher']);
   });
 
   test('every rest in the program reads on its own', async () => {
@@ -31,17 +31,6 @@ describe('session blocks', () => {
     const app = keep(await boot());
     await go(app, '#s/c1-0-0');
     expect($(app, '#view').textContent).toMatch(/Cool-Down \(2 min\)Easy breathing/);
-  });
-
-  test('a flow opened from a session names this week\'s T-Spine Rotation', async () => {
-    const app = keep(await boot());
-    for (const [id, want] of [['c1-0-1', /This week: A\. Kneeling/], ['c1-1-1', /This week: B\. Thread the Needle/], ['c1-7-1', /This week: A\. Kneeling/]]) {
-      await go(app, '#s/' + id);
-      app.get(`showQuickFlow('Upper')`);
-      expect($(app, '#sheetBody').textContent, id).toMatch(want);
-    }
-    await go(app, '#train'); app.get(`showQuickFlow('Upper')`);
-    expect($(app, '#sheetBody').textContent).not.toMatch(/This week:/);
   });
 });
 
@@ -66,7 +55,7 @@ describe('book text and links', () => {
     expect(all).not.toMatch(/Results tab|Combine tab|movement is\. |test days are\./);
     expect(all).toMatch(/Estimate your 1RM and record it on the Progress tab/);
     expect(all).toMatch(/\*\*Dose:\*\* 6 reps each side/);
-    expect(all).toMatch(/\*\*Dose:\*\* 30 s each side/);
+    expect(all).toMatch(/\*\*Dose:\*\* 20 s each side/);
   });
 
   test('Dumbbell Thruster opens the Thruster page, and names in a line can wrap', async () => {

@@ -11,7 +11,7 @@ const MORE_SECTIONS = {
     { href: '#lib/gut', title: 'Gut Checks', sub: `${libCount(TY.gut)} benchmarks: 7 in the program, 10 extra`, c: 'var(--khaki)', when: 'The scheduled ones come up in your Transition Weeks. The others are yours any time.' }] },
   learn: { title: 'Learn the Movements', sub: 'Exercise guide, flows, substitutions', ico: 'book', items: () => [
     { href: '#ex', title: 'Exercise Guide', sub: 'How to do every movement in the program' },
-    { href: '#flows', title: 'Mobility Flows', sub: 'Hip, Upper, and Run flows, quick flows, weekend routine' },
+    { href: '#flows', title: 'Mobility Flows', sub: '13 five-minute flows, 3 deep stretch flows' },
     { href: '#info/subs', title: 'Equipment Substitutions', sub: 'Same job, different tool' }] },
   info: { title: 'Program Info', sub: 'How it works, tests, nutrition, glossary', ico: 'info', items: () => [
     { href: '#guide', title: 'How the program works', sub: 'On-Ramp or Entry Week, cycles, Transition Weeks' },
@@ -38,7 +38,7 @@ function viewMore(sec) {
   if (S2) return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
     <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
   const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
-  return `<div class="list mlist">
+  return `<div class="page-h"><h1>More</h1></div><div class="list mlist">
     <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
   <div class="list mlist grouped">
     <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
@@ -142,8 +142,9 @@ AFTER.ex = () => {
     const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back);
   });
 };
+const flowRows = keep => `<div class="list mt10">${TY.flows.map((f, i) => !keep(f) ? '' : `<button class="li" data-flow="${i}"><div class="t"><b>${esc(f.n ? flowName(f) : f.title)}</b>${f.n ? `<span>${esc(f.sub)}</span>` : ''}</div><span class="chev">›</span></button>`).join('')}</div>`;
 function viewFlows() {
-  return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Mobility Flows</h2></div><div class="list mt10">${TY.flows.map((f, i) => `<button class="li" data-flow="${i}"><div class="t"><b>${esc(f.title)}</b></div><span class="chev">›</span></button>`).join('')}</div>`;
+  return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Mobility Flows</h2></div>${flowRows(f => !f.kind)}${FLOW_KINDS.map(k => `<div class="eyebrow m0 mt14 mb6">${k === 'Deep' ? 'Deep stretch' : k} flows</div>${flowRows(f => f.n && f.kind === k)}`).join('')}`;
 }
 AFTER.flows = () => $('#view').addEventListener('click', e => { const b = e.target.closest('[data-flow]'); if (b) showFlow(+b.dataset.flow); const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
 function viewGlossary() {

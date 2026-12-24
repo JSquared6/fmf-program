@@ -53,20 +53,15 @@ function insightList(D) {
   // 2. Strength vs bodyweight
   {
     const rows = strengthRows();
-    const it = { id: 'strength', title: 'Strength vs bodyweight', ready: rows.length > 0, need: bw() ? 'Log a back squat, bench press or hex bar 1RM test.' : 'Log a 1RM test and a weigh-in.' };
-    if (it.ready) { const at = rows.filter(x => x.x >= x.target); Object.assign(it, { head: at.length === rows.length ? `All ${rows.length === 3 ? 'three lifts' : 'your tested lifts'} at Proven or better.` : `${at.length} of ${rows.length} lifts at Proven.`, line: rows.map(x => `${x.label} ${x.x.toFixed(2)}×`).join(' · '), body: strengthBars(rows) }); }
+    const it = { id: 'strength', title: 'Strength vs bodyweight', ready: rows.length > 0, need: bw() ? 'Log a back squat, bench press or deadlift 1RM test.' : 'Log a 1RM test and a weigh-in.' };
+    if (it.ready) { const T = rows.filter(x => x.target), at = T.filter(x => x.x >= x.target); Object.assign(it, { head: !T.length ? `${rows[0].label} at ${rows[0].x.toFixed(2)}× bodyweight.` : at.length === T.length ? `All ${T.length === 3 ? 'three lifts' : 'your tested lifts'} at Proven or better.` : `${at.length} of ${T.length} lifts at Proven.`, line: rows.map(x => `${x.label} ${x.x.toFixed(2)}×`).join(' · '), body: strengthBars(rows) }); }
     out.push(it);
   }
   // 3. Estimated maintenance calories: 14+ days of calories and 3+ weigh-ins in the last 21 days
   {
-    const r = { k: '3w', from: addDays(t, -20), to: t, days: 21 };
-    const cal = avgOver('cal', r, D), w = weighIns(r, D, 'bw');
-    const it = { id: 'maint', title: 'Your maintenance (estimated)', ready: cal.n >= 14 && w.length >= 3, need: `Log calories on 14 of 21 days (${cal.n} so far) and weigh in 3 times (${w.length} so far).` };
-    if (it.ready) {
-      const sl = slope(w.map(p => ({ x: dayNum(p.d), y: p.lb }))), est = sl == null ? null : Math.round((cal.avg - sl * 3500) / 50) * 50;
-      if (est == null || est < 1000 || est > 6000) Object.assign(it, { ready: false, need: 'Your weigh-ins jump around too much to estimate yet. Weigh in at the same time of day.' });
-      else Object.assign(it, { head: `About ${fmtNum(est)} kcal a day`, line: `From ${cal.n} days of meals and ${w.length} weigh-ins in the last 3 weeks.`, body: `<p class="muted fs13 m0">Your average intake, adjusted for how your weight moved (about 3,500 kcal per lb). An estimate, not a test.${S.settings.maint ? ` Your saved maintenance is ${Number(S.settings.maint).toLocaleString('en-US')}.` : ''}</p>` });
-    }
+    const e = maintEstimate(D);
+    const it = { id: 'maint', title: 'Your maintenance (estimated)', ready: e.ready, need: e.need };
+    if (it.ready) Object.assign(it, { head: `About ${fmtNum(e.est)} kcal a day`, line: `From ${e.n} days of meals and ${e.w} weigh-ins in the last 3 weeks.`, body: `<p class="muted fs13 m0">Your average intake, adjusted for how your weight moved (about 3,500 kcal per lb). An estimate, not a test.${S.settings.maint ? ` Your saved maintenance is ${Number(S.settings.maint).toLocaleString('en-US')}.` : ''}</p>` });
     out.push(it);
   }
   // 4. Protein per lb of bodyweight, the last 4 weeks

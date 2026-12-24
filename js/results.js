@@ -17,32 +17,27 @@ function viewTests(sub, a) {
 // Anything logged at all: the dashboard has something to show.
 const progressData = () => Object.keys(S.done).length || Object.keys(S.logs).length || S.tests.length || S.combine.length || S.body.length || S.fuel.length || S.cardio.length || S.extra.length || S.runs.length;
 function viewProgress() {
-  const D = dashData(), br = S.settings.bracket, b = bw();
+  const D = dashData();
   let h = `<div class="sec-h page-h mt4"><h2>Progress</h2><a class="btn small" href="#progress/edit" id="dashEdit">Edit</a></div>`;
   if (!progressData()) h += S.tombs.length
     ? `<div class="card stack empty-card"><b>Everything here was deleted</b><p class="muted m0">Restore a backup in Settings, or log something new and it shows up here.</p><a class="btn primary" href="#settings">Settings and backup</a></div>`
     : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session, weigh in or log a meal, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
   h += dashTop(D);
-  h += `<div class="sec-h"><h2>Tests</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
-  <div class="stat-grid">${Object.entries(TESTS).map(([k, t]) => {
-    const l = latest(k), s = tierText(k, br, l ? l.value : null), tr = l ? tierOf(k, l.value, br) : null;
-    return `<a class="stat nodeco cinherit" href="#progress/test/${k}" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></a>`;
-  }).join('')}
-  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in from ＋ or Fuel</span></div></div>`;
-  const c = lastCombine();
-  h += `<a class="li mt8" href="#combine"><div class="t"><b>Phantoms Combine${c ? `: ${c.tot} / 36` : ''}</b><span>${c ? `Latest ${fmtDate(c.date)} · tap for the clock and scorer` : 'Clock and scorer for test day'}</span></div><span class="chev">›</span></a>
-  <p class="m0 mt8"><a class="linkbtn" href="#progress/tests">See all test history</a></p>`;
-  h += `<div class="sec-h"><h2>Runs and Rucks</h2><button class="btn small" id="cAddBtn">+ Log</button></div>${S.cardio.length ? `<div class="list">${cardioList(false)}</div>${S.cardio.length > 5 ? '<p class="m0 mt8"><a class="linkbtn" href="#progress/runs">See all</a></p>' : ''}` : '<p class="empty">Log a run or ruck with the ＋ button. Distance and time is enough.</p>'}`;
-  const lastPR = x => ((x.wd || '') > (x.ed || '') ? x.wd : x.ed) || '';
-  const prs = prTable().sort((x, y) => lastPR(y).localeCompare(lastPR(x)) || x.name.localeCompare(y.name));
-  h += `<div class="sec-h"><h2>Lift PRs</h2><button class="btn small" id="logLift">+ Log a lift</button></div><div class="list">${prs.slice(0, 5).map(prRow).join('') || '<p class="empty">Log sets inside a session and your PRs and progress charts build here.</p>'}</div>${prs.length > 5 ? `<p class="m0 mt8"><a class="linkbtn" href="#progress/prs">See all ${prs.length}</a></p>` : ''}`;
+  // One row each: the details open on their own screens, with their own Log button.
+  const done = Object.keys(TESTS).filter(latest).length, c = lastCombine(), prs = prTable().length, runs = S.cardio.length;
+  const row = (href, t, s) => `<a class="li" href="${href}"><div class="t"><b>${t}</b><span>${esc(s)}</span></div><span class="chev">›</span></a>`;
+  h += `<div class="list mlist grouped prog-menu">
+    ${row('#progress/tests', 'Tests', done ? `${done} of ${Object.keys(TESTS).length} tested` : 'Not tested yet')}
+    ${row('#combine', 'Phantoms Combine', c ? `${c.tot} / 36 on ${fmtDate(c.date)}` : 'Clock and scorer for test day')}
+    ${row('#progress/runs', 'Runs and Rucks', runs ? `${runs} logged` : 'None logged yet')}
+    ${row('#progress/prs', 'Lift PRs', prs ? `${prs} lift${prs > 1 ? 's' : ''}` : 'They build as you log sets')}</div>`;
   const p = paces(), cp = combinePace(), rp = ruckPace();
   h += `<details class="card mt14 fold-card"><summary><b>Training Paces</b></summary>${p || cp || rp ? `<ul class="lines mt8">
     ${p ? `<li><b>Current pace:</b> ${mmss(p.cur)}/mi</li><li><b>1-mile pace:</b> ${mmss(p.mile)}/mi</li><li><b>800m pace:</b> ${mmss(p.m800)}/mi · 800 in ${mmss(p.m800 / 2)} · 400 in ${mmss(p.m800 / 4)}</li><li><b>Threshold:</b> ${mmss(p.thrLo)}–${mmss(p.thrHi)}/mi</li>` : ''}
     ${cp ? `<li><b>Combine pace:</b> ${mmss(cp)} per 800m · 800s ${mmss(cp - 5)} · 400s ${mmss(cp / 2 - 5)}</li>` : ''}
     ${rp ? `<li><b>Ruck interval pace:</b> ${mmss(rp)}/mi</li>` : ''}</ul>` : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'}</details>`;
   h += `<details class="card mt8 fold-card"><summary><b>Strength Ladder Goals</b></summary><form class="stack mt8" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
-    <div class="grid3">${['squat', 'hex', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', hex: 'Hex Bar', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
+    <div class="grid3">${['squat', 'dead', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', dead: 'Deadlift', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
   h += backupBanner();
   return h;
 }
@@ -61,16 +56,22 @@ function viewTestDetail(type) {
     <div class="sec-h"><h2>History</h2></div><div class="list">${list.map(testRow).join('') || '<p class="empty">No results yet. Tap + Log to add one.</p>'}</div>`;
 }
 function viewTestHistory() {
-  const hist = [...S.tests].sort(byDate);
-  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Test History</h2><p>Every result, newest first. Tap one to delete it.</p></div>
+  const hist = [...S.tests].sort(byDate), br = S.settings.bracket, b = bw();
+  return `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Tests</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
+    <div class="stat-grid">${Object.entries(TESTS).map(([k, t]) => {
+    const l = latest(k), s = tierText(k, br, l ? l.value : null), tr = l ? tierOf(k, l.value, br) : null;
+    return `<a class="stat nodeco cinherit" href="#progress/test/${k}" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></a>`;
+  }).join('')}
+  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in from ＋ or Fuel</span></div></div>
+    <div class="sec-h"><h2>Test History</h2></div>
     <div class="list mt10">${hist.map(testRow).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>
     <div class="sec-h"><h2>Combine History</h2></div><div class="list">${[...S.combine].sort(byDate).map(c => `<div class="hrow"><div class="t"><b>${c.tot} / 36</b><span>${fmtDate(c.date)} · ${c.br === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`).join('') || '<p class="empty">Score a Combine from ＋ → Run the Combine.</p>'}</div>`;
 }
 function viewPRList() {
-  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Lift PRs</h2><p>Every lift you've logged. Tap one for its chart.</p></div><div class="list mt10">${prTable().map(prRow).join('') || '<p class="empty">Log sets inside a session and your PRs build here.</p>'}</div>`;
+  return `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Lift PRs</h2><button class="btn small primary" id="logLift">+ Log a lift</button></div><p class="muted m0">Every lift you've logged. Tap one for its chart.</p><div class="list mt10">${prTable().map(prRow).join('') || '<p class="empty">Log sets inside a session and your PRs build here.</p>'}</div>`;
 }
 function viewRunList() {
-  return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>Runs and Rucks</h2><p>Newest first. Tap one to delete it.</p></div><div class="list mt10">${cardioList(true) || '<p class="empty">Log a run or ruck with the ＋ button.</p>'}</div>`;
+  return `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Runs and Rucks</h2><button class="btn small primary" id="cAddBtn">+ Log</button></div><p class="muted m0">Newest first. Tap one to delete it.</p><div class="list mt10">${cardioList(true) || '<p class="empty">Log a run or ruck with the ＋ button.</p>'}</div>`;
 }
 // Detail sheets: what was logged, and Delete (tap twice).
 function testSheet(id) {

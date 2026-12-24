@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.10.0)
+# FMF Program App: Phone Test Plan (v1.18.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -16,7 +16,7 @@ The app has three fixed parts on every screen.
 
 Where things live:
 
-- **Train:** a **Program map** button at the top right, the **Today** card with **Start session**, a **This week** row of five days (green is done, the outlined one is next), a **Next test** card, and two shortcuts (**Traveling? Hotel WODs** and **Extra work · WODs & Gut Checks**).
+- **Train:** a **Program map** button at the top right, the **Today** card with **Start session**, a **This week** row of five days (green is done, the outlined one is next), and at most one reminder. Hotel WODs and extra work are in **More → Additional Workouts**.
 - **Program map** (from Train): the row of program tabs (**On-Ramp**, **Entry Week**, **Cycle 1**, and so on; swipe it sideways), then the grid of numbered session squares. A green check on a square means done.
 - **A session screen:** a strip at the top with the session name, **Block X of Y**, the time since your first set, a progress bar, **⏱** (stopwatch) and **⋯** (Screen stays on, Auto rest timer, Previous, Skip). Below it are the blocks, lettered A, B, C. The block you're on is open with its set boxes. Done blocks fold to one line with a green tick. Timed blocks show an orange **⏱ timer button** when open. **Finish workout** sits at the bottom.
 - **Progress:** range chips (Week to All), your starred tiles large at the top, the other tiles, an Insights card, then tests, runs and rucks, lift PRs, training paces and Strength Ladder goals. **Edit** is at the top right.
@@ -130,9 +130,9 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 - [ ] **W1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.8.0** with four items (Quick log, Meals on Fuel, Calories burned (est.), New standards) and **Show me around (30 seconds)**. Tap it. The tour points at the ＋ button, a meal, the weigh-in card and the Progress tab.
 - [ ] **W2. Food kept.** Open **Fuel** and use ‹ to go back to a day you logged food in v1.7.0. Each old entry shows as its own row with its old label, and the totals at the top match what v1.7.0 showed for that day.
 - [ ] **W3. Log a meal.** On today, tap **Breakfast**, enter 600 calories and 40 protein, tap **Save breakfast**. The row shows the numbers and the calories bar moves.
-- [ ] **W4. Same as yesterday.** On today, tap **Lunch**. If yesterday has a lunch, **Same as yesterday** fills it in. If not, the button is greyed out.
+- [ ] **W4. Recent meals.** On today, tap **Lunch**. Lunches you logged before are listed at the top. Tap one and it saves.
 - [ ] **W5. Day total only.** **Settings → Fuel → Day total only** on. Fuel shows one **Day total** row and the totals don't change. Turn it off again.
-- [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx**, with its band (for example "Under 0.50 · top score").
+- [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx** on Body (tap your numbers), with its band (for example "under 0.50").
 - [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Six rows: Log a meal, Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
 - [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
 - [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Session done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
@@ -146,7 +146,7 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **X1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.9.0** with four items (Progress dashboard, Your focus, Insights, New Train and Session) and **Show me around (30 seconds)**. Tap it. The tour points at the range chips, a tile, **Edit**, the Insights card and the Train tab.
-- [ ] **X2. Train.** Train shows **Today** with the session name, "Session N of M · about N min · about N kcal (est.)" and **Start session** (or **Continue session** if you already logged a set). **This week** shows 5 days. Tap a day: it opens that session. **Next test** names the next Combine or test.
+- [ ] **X2. Train.** Train shows **Today** with the session name, "About N min" when the session has a planned length, and **Start session** (or **Continue session** if you already logged a set). (Changed in v1.14.0, see Part 10.)
 - [ ] **X3. Program map.** Tap **Program map**. The cycle tabs and the full grid of sessions are there, with **Week notes** and **Reset**. The phone's back gesture returns to Train.
 - [ ] **X4. Session strip.** Open today's session. The strip shows **Block 1 of N** and "not started". Check a set: it says "0:0X elapsed" and keeps counting. Scroll: the strip stays at the top.
 - [ ] **X5. Folding blocks.** Check every set of the open block: it folds to one line with a green tick and the next block opens. Tap a folded block's name: it opens. Tap the round tick on a block with no sets (a flow): it ticks and folds.
@@ -158,25 +158,68 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **X11. Edit.** Tap **Edit**. Star two more tiles (four in all). Try a fifth: a toast says up to 4. Move one with ▲ ▼, then drag one by **≡**. Tap **Done**: the starred tiles are large at the top in your order. Close the app fully and reopen: still the same. **Reset to default** (tap twice) puts it back.
 - [ ] **X12. Insights.** Tap the Insights card. Cards without enough data say what they need. With 3 waist measurements over 3 weeks, **Bodyweight vs waist** shows two stacked charts and the four-way chips.
 - [ ] **X13. Remembered.** Pick **12 wk**, open a chart and pick **Monthly**, set a muscle filter in the Exercise Guide. Leave and come back (and close and reopen the app): all three are kept. Scroll down Progress, open a chart, go back: the scroll position is kept.
-- [ ] **X14. Delete in sheets.** On Progress, tap a test row: its sheet has **Delete** (tap twice). Tap a run: its sheet has **Delete**.
+- [ ] **X14. Delete in sheets.** In Progress → **Tests**, tap a test row: its sheet has **Delete** (tap twice). In **Runs and Rucks**, tap a run: its sheet has **Delete**.
 
 ## Part 9: New in v1.9.1 (Fixes From Phone Screenshots)
 
 - [ ] **Y1. Folded blocks.** Program map → Hypertrophy → Week 1 → Monday. Block C reads **Glutes & Hamstrings** on a normal line, with "Walk back to the start" beside it. Tuesday's two **Chest & Lats** blocks name their exercises.
 - [ ] **Y2. PRs.** In a lift you have never logged, check the ramp sets: no **PR** label. In a later workout, a heavier set shows it.
-- [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
+- [ ] **Y3. Entry Week, Tuesday, Upper Flow 1.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
-## Part 10: New in v1.10.0 (Gym Manuals)
+## Part 10: New in v1.9.2 (Less to Log)
 
-- [ ] **Z1. The list.** **More → Gym Manuals** shows Manual 0 to Manual 7, each with pages, size and **Download**.
-- [ ] **Z2. Download.** From the home-screen app, tap **Download** on Manual 1. On Android the PDF downloads. On iPhone the share sheet opens, with **Print** and **Save to Files**. You can get back to the app.
-- [ ] **Z3. Print.** Print pages 17 to 20, Letter, landscape, two-sided, **flip on short edge**. The backs are the right way up and the wide margin is on the left of odd pages.
-- [ ] **Z4. Airplane mode.** Manual 1 downloads again. A manual you never downloaded shows a short message instead of an error.
+- [ ] **L1. Check-only sets.** Program map → Hypertrophy → Week 1 → Monday. The broad jumps and sprints have one ✓ per set and no boxes. Back Squat still has weight and reps.
+- [ ] **L2. Timed holds.** On a side plank, tap ⏱. When it ends, that set is checked.
+- [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
+- [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
+
+## Part 11: New in v1.13.0 (Mobility Flows)
+
+- [ ] **M1. Today's flow.** Program map → Hypertrophy → Week 1. Monday opens with **Quick Hip Flow 1**, Friday with **Quick Hip Flow 2**. Tap the name: three movements with how to do each. No movements are listed in the workout itself.
+- [ ] **M2. The list.** More → Learn the Movements → **Mobility Flows**: five hip, five upper, three run, three deep stretch. Each opens.
+- [ ] **M3. Weekend.** Program map → Hypertrophy → Week 1 notes: **Weekend Mobility Routine (Deep Flow 1)**. Both names open.
+- [ ] **M4. Pick one.** Hotel WOD 1: tap **Hip Flow**. A list of five opens, and each opens its flow.
+- [ ] **M5. Rear delts.** Hypertrophy → Week 1 → Tuesday: **Chest-Supported Rear Delt Fly**, no Face Pull. Its name opens the how-to page.
+
+## Part 12: New in v1.14.0 (Simpler Train, Back, Progress)
+
+- [ ] **Z1. Train.** Only today's session, this week and at most one reminder show. Hide the reminder with ✕: no other one takes its place.
+- [ ] **Z2. Back from the map.** Program map → tap a session → ← : you are on Program map. The phone's back does the same.
+- [ ] **Z3. Back with a sheet open.** In a session tap ⋯, then use the phone's back: the sheet closes and you stay in the session.
+- [ ] **Z4. Combine day.** Open a Combine session (Entry Week, Monday). **Open the Combine clock and scorer** at the top opens the Combine, and ← returns to the session.
+- [ ] **Z5. Progress.** Two focus tiles, **All numbers**, then one row each for Tests, Combine, Runs and Rucks, and Lift PRs. Each opens its own screen with a Log button.
+
+## Part 13: New in v1.14.1 (Safer Start-Up)
+
+- [ ] **S1. Close while opening.** With some sets logged, close the app fully, open it and swipe it away at once. Do that five times. Open it again: every log is still there.
+
+## Part 14: New in v1.15.0 (Fuel and Body)
+
+- [ ] **F1. Fuel.** Calories and protein left show first. Log a lunch with only the three grams: calories fill in by themselves.
+- [ ] **F2. Repeat a meal.** On a new day tap **+** next to a meal you logged before and tap a recent one. It saves in one tap.
+- [ ] **F3. Body.** Tap your weight on Fuel. The trend, waist, ratio and height show. ← returns to Fuel.
+- [ ] **F4. Fix a weigh-in.** On Body, tap a weigh-in, change it and save. Then delete one (it asks for a second tap).
+- [ ] **F5. Height.** Tap the height on Body and enter it as 5'10. The ratio updates.
+- [ ] **F6. Target.** After 3 weeks of meals and weigh-ins, a weigh-in offers a target. **Keep** changes nothing. **Use this target** changes Fuel.
+
+## Part 15: New in v1.16.0 (Hypertrophy Rework)
+
+- [ ] **H1. Long Arm Superset.** Program map → Hypertrophy → Week 2 → Thursday. The last block has four stations and a 30 on / 30 off timer for 28 rounds.
+- [ ] **H2. Deadlift numbers.** Log a **Deadlift 1RM** on Progress. Hypertrophy Week 1 Friday shows your weights for the four sets, and Pull-Up shows your reps from your Combine max.
+- [ ] **H3. Old workouts.** Open a Hypertrophy or Strength Friday you logged before this update. It still shows the hex bar and your sets.
+- [ ] **H4. Strength Ladder.** Progress → Strength Ladder Goals asks for Squat, Deadlift and Bench.
+
+## Part 16: New in v1.18.0 (Gym Manuals)
+
+- [ ] **P1. The list.** **More → Gym Manuals** shows Manual 0 to Manual 7, each with pages, size and **Download**.
+- [ ] **P2. Download.** From the home-screen app, tap **Download** on Manual 1. On Android the PDF downloads. On iPhone the share sheet opens, with **Print** and **Save to Files**. You can get back to the app.
+- [ ] **P3. Print.** Print pages 17 to 20, Letter, landscape, two-sided, **flip on short edge**. The backs are the right way up and the wide margin is on the left of odd pages.
+- [ ] **P4. Airplane mode.** Manual 1 downloads again. A manual you never downloaded shows a short message instead of an error.
 
 ## Results
 
-Passed: ____ / 95 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z4 for v1.10.0)
+Passed: ____ / 120 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0 + P1–P4 for v1.18.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

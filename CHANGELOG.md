@@ -3,16 +3,82 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.10.0 (2026-12-24): Gym Manuals to Print
+## v1.18.0 (2026-12-24): Gym Manuals to Print
 
-New files: `js/manuals.js`, `manuals/` (eight PDFs, 6.3 MB in all), `tests/suites/16-v1100-manuals.test.js`. No change to saved data (still schema 6).
+New files: `js/manuals.js`, `manuals/` (eight PDFs, 6.3 MB in all), `tests/suites/23-manuals.test.js`. No change to saved data (still schema 6).
 
 - **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
 - **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` and `MANUAL_CACHE` (`js/manuals.js`) together when a PDF changes.
 - **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing. So does a failed download or a missing file.
 - **iPhone home-screen app:** Download opens the share sheet, with Print and Save to Files.
 - The app link is public, so anyone with the link can download the manuals.
-- Tests: the stateful fuzz model follows the v1.9.1 PR rule (it still expected a PR on a first workout).
+## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
+
+No change to the saved data layout (still schema 6). New test type `dead` and new goal `goals.dead`; `goals.hex` is kept.
+
+- **`js/program.js`** (new) holds every program change made since the book was printed, applied once as the app loads. `data.js` is untouched. Delete the file when the book has the changes and `data.js` is rebuilt.
+- **Hypertrophy, Mondays:** the heavy squat is supersetted with hamstring curls. Leg press, hack squat (1.5 reps, then no lockout) and barbell walking lunges replace the split squat, floor hinge, kettlebell lunge and leg extension. Core work sits inside the leg supersets.
+- **Tuesdays:** the incline press alternates barbell and dumbbell, with a triangle bar row. The shoulder press changes every week. The last superset stays lateral raises and rear delt flies.
+- **Thursdays:** triangle bar pulldown and incline cable lat sweep. Long Arm Superset in Weeks 2, 4 and 6 (28, 20 and 40 min, 30 s on and 30 s off, with a timer).
+- **Fridays:** the deadlift (hex bar in Week 4) with pull-ups at 25% of the Combine max, then deficit RDLs or front squats.
+- **Strength:** the Friday Strength Ladder and the Week 7 1RM use the deadlift.
+- **Tests:** the Entry Week and Transition Week 2 test the deadlift, Transition Week 1 the hex bar. Speed & Peak says what to do without a recent hex bar 1RM.
+- **Deadlift 1RM** is a test, a Strength Ladder goal, a first-run number and a line in Strength vs bodyweight. It has no Ready, Proven or Force Multiplier tiers yet, because the book has none.
+- **Six new how-to pages** and a "No Leg Press or Hack Squat" swap table.
+- **Logged workouts keep their old version:** a session with sets logged for a movement that has since changed shows the workout as it was (`loggedOld()` in `js/model.js`).
+- New suite: `tests/suites/22-v1160-hypertrophy.test.js`.
+## v1.15.0 (2026-12-24): Simpler Fuel, a Body Screen, a Target That Follows You
+
+No change to saved data (still schema 6).
+
+- **Fuel** leads with calories and protein left. Meals are one list. Each row shows calories and protein, and the rest shows when the meal is opened.
+- **Recent meals:** the meal sheet offers the last 3 different ones for that meal, read from the log. One tap logs it. This replaces Same as yesterday. With all three grams filled in, calories add up by themselves.
+- **Body** (`#food/body`, new file `js/body.js`): weight trend, waist, waist-to-height ratio, height and weigh-ins. Tap a weigh-in to edit or delete it. Fuel History is now Past Days and holds food only.
+- **Weight trend:** each weigh-in pulls the line by 1 - e^(-days since the last / 14).
+- **Calorie target:** after a weigh-in, at most once a week, the app offers a target when its estimate is 100 or more off the saved maintenance. It is only saved when accepted, and it is never offered under 1,500 (men) or 1,200 (women) a day.
+- **Maintenance estimate** (also on Insights): today and days under half of a usual day no longer count, and the 3 weigh-ins must span 2 weeks.
+- New suite: `tests/suites/21-v1150-fuel-body.test.js`.
+
+## v1.14.1 (2026-12-24): Nothing Is Saved Before Your Log Is Read
+
+No change to saved data (still schema 6).
+
+- **Fixed: a bad launch could empty the log.** Closing the app while it was still opening, or a launch where a file failed to load, saved the blank starting state over the real log. `flush()` in `js/core.js` now does nothing until `start()` has read the saved data (`dataRead`).
+- New suite: `tests/suites/20-never-save-before-load.test.js`, and a missing-file check in `tests/suites/e2e-offline/harden.cjs`, which now exits non-zero when a check fails.
+
+## v1.14.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
+
+No change to saved data (still schema 6).
+
+- **Train** shows today's session, this week, and at most one reminder (assessment, backup, weigh-in or fuel, then the install tip). Hiding one keeps the next quiet for 3 hours. The Next test line moved to Program map. The Combine day card is gone: a Combine session has **Open the Combine clock and scorer** at the top. Hotel WODs, the WOD Library and Gut Checks are in More → Additional Workouts, as before.
+- **Back** (`js/main.js`): the ← button and the phone's back both go to the screen you were just on, and ← names it. Going to a screen already behind you steps back to it, so Back never bounces between two screens. Next, Previous and Skip between sessions, and day changes on Fuel, don't pile up behind Back. Back with a sheet open closes the sheet. Any screen keeps its scroll position when you come back to it. The Combine screen has a ← button.
+- **Progress** shows the focus tiles, with the rest under **All numbers**. Tests, Phantoms Combine, Runs and Rucks, and Lift PRs are one row each and open their own screens, with a Log button at the top (the Combine opens on its clock and scorer).
+- **Design pass:** the session's back arrow, the block ticks, the Progress range chips, the Male and Female switch and the folded cards all have a 48px tap area. Day labels went from 10px to 12px. More has a title like the other tabs. Opening a screen moves keyboard and screen reader focus to it.
+- New tests: `tests/suites/19-v1140-simple.test.js` and `tests/playwright/nav.js` (real browser history).
+
+## v1.13.0 (2026-12-24): Varied Mobility Flows
+
+No change to saved data (still schema 6). New file: `js/flows.js`.
+
+- **16 flows** replace the three: five hip, five upper, three run, and three deep stretch flows for weekends. `js/flows.js` puts them in place as the app loads; `data.js` is untouched, and the book and manuals still show the old flows.
+- **Rotation** (`programFlows()`): each kind runs 1, 2, 3 and starts over, from Week 1 of Hypertrophy to the Final Week. The On-Ramp has its own count, and Entry Week is set by hand. A session's block reads "Hip Flow 2 (5 min)"; tapping it opens that flow. Movements are listed inside a workout only in Entry Week, as before.
+- **T-Spine Rotation** on its own is gone. The Kneeling T-Spine Rotation is in Upper 1 and Thread the Needle in Upper 3, which never fall in the same week.
+- **"Hip Flow" with no number** (Hotel WODs, your own workouts) opens a list to pick from.
+- **Weekend Mobility Routine:** one deep flow (about 10 minutes) plus any 5-minute flow.
+- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name, in their session and in Progress.
+- New suite: `tests/suites/18-v1130-flows.test.js`.
+
+## v1.9.2 (2026-12-24): Less to Log
+
+No change to saved data (still schema 6).
+
+- **Boxes only where the result is tracked** (`logKind()` in `js/session.js`). Loaded lifts log weight and reps. Pull-ups, chin-ups, push-ups, sit-ups and Combine deadlift and push press sets log reps. The plank, for-time work and runs of 400m or more log time. The farmer carry logs weight.
+- **Everything else is one ✓ per set**, side by side: jumps, sprints, shuttles, throws, sandbag work, bodyweight legs and core, side planks and other holds, warm-up drills. Timed holds keep their ⏱, which checks the set when it ends.
+- **Nothing logged is lost.** Reps and times typed before stay saved when a set is checked again, and show as "Logged" under the checks in that session.
+- **Lift PRs** lists only movements the app logs, plus anything added with Log a lift. Old jump and drill reps stay in their sessions.
+- **Last time** also shows times, and only for what the movement still logs.
+- **Prone Start** replaces "Ground Start" everywhere. The change is made as `data.js` loads (`js/model.js`), so a rebuilt `data.js` stays right. Saved workouts with the old name still open the how-to page.
+- New suite: `tests/suites/17-v192-simpler-logging.test.js`.
 
 ## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
 

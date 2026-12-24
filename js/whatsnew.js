@@ -8,8 +8,44 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
-  { v: '1.10.0', major: false, items: [
+  { v: '1.18.0', major: false, items: [
     { i: 'box', t: 'Print a gym manual', d: 'More → Gym Manuals has a PDF for On-Ramp and each cycle. Download one, print it and carry it to the gym.' },
+  ] },
+  { v: '1.16.0', major: false, items: [
+    { i: 'bolt', t: 'New Hypertrophy cycle', d: 'Every main lift has a partner. Leg press, hack squat and more back work are in, and shoulders switch between dumbbells and the barbell each week.' },
+    { i: 'plus', t: 'Long Arm Superset', d: 'Thursdays in Weeks 2, 4 and 6 run 28, 20 and 40 minutes of arms, 30 s on and 30 s off, with its own timer.' },
+    { i: 'meter', t: 'Deadlift first', d: 'Hypertrophy and Strength now use the deadlift. Log a Deadlift 1RM on Progress to see your weights. The hex bar stays in the other cycles.' },
+    { i: 'save', t: 'Your log is safe', d: 'Workouts you already logged keep showing what you did.' },
+  ] },
+  { v: '1.15.0', major: true, at: '#food', items: [
+    { i: 'meal', t: 'Fuel shows what is left', d: 'Calories and protein left for the day come first. A recent meal logs in one tap.' },
+    { i: 'meter', t: 'Body', d: 'Your weight trend, waist, height and waist-to-height ratio on one screen. Tap a weigh-in to fix it.' },
+    { i: 'bolt', t: 'A target that follows you', d: 'After 3 weeks of meals and weigh-ins, the app works out what you burn and suggests a calorie target. You decide.' },
+  ], tour: [
+    { sel: '.fuel-tgt', t: 'What is left', d: 'Calories and protein left for the day.' },
+    { sel: '.slots .slot', t: 'One tap for repeats', d: 'Tap a meal and pick one you logged before, or type new numbers.' },
+    { sel: '.weigh', t: 'Body', d: 'Tap your numbers for your weight trend, waist and height. <b>Weigh in</b> logs a new one.' },
+  ] },
+  { v: '1.14.1', major: false, items: [
+    { i: 'save', t: 'Safer start-up', d: 'Closing the app while it is still opening, or a file that fails to load, can no longer clear your log.' },
+  ] },
+  { v: '1.14.0', major: true, at: '#train', items: [
+    { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
+    { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },
+    { i: 'meter', t: 'A shorter Progress screen', d: 'Your focus numbers first. Tests, runs and rucks, and lift PRs each have their own screen.' },
+  ], tour: [
+    { sel: '.pickup', t: 'Start here', d: "Your next workout. On Combine day, the clock and scorer open from inside the session." },
+    { sel: '#mapBtn', t: 'Program map', d: 'Every cycle and session, and when your next test is.' },
+    { sel: '.tabbar [data-tab="more"]', t: 'Traveling?', d: 'Hotel WODs, extra workouts and Gut Checks are in <b>More</b>, under Additional Workouts.' },
+    ] },
+  { v: '1.13.0', major: false, items: [
+    { i: 'move', t: '16 mobility flows', d: 'Five hip, five upper and three run flows take turns, so the warm-up changes through the week. Tap its name to see the movements.' },
+    { i: 'plus', t: 'Deep stretch weekends', d: 'The Weekend Mobility Routine is now one of three deep stretch flows plus any 5-minute flow you like.' },
+    { i: 'bolt', t: 'No more weighted face pulls', d: 'The Chest-Supported Rear Delt Fly takes their place. The banded face pull stays as a warm-up.' },
+  ] },
+  { v: '1.9.2', major: false, items: [
+    { i: 'meter', t: 'Less to log', d: 'Boxes show only for results worth tracking: lifts, pull-ups, push-ups, sit-ups, planks and runs. Everything else is one tap per set.' },
+    { i: 'save', t: 'Nothing lost', d: 'Reps and times you logged before are still saved, and still show in the session where you logged them.' },
   ] },
   { v: '1.9.1', major: false, items: [
     { i: 'move', t: 'Clearer workout blocks', d: 'Folded blocks name their exercises, so two Chest & Lats blocks are easy to tell apart, and long rest notes no longer squeeze the title.' },
@@ -34,7 +70,7 @@ const WHATS_NEW = [
     { i: 'meter', t: 'New standards', d: 'Three tiers for every test (Ready, Proven, Force Multiplier), a new plank test, and a broad jump scaled to your height.' },
   ], tour: [
     { sel: '#quickBtn', t: 'Quick log', d: 'Tap <b>＋</b> from any screen to log a meal, weigh in, log a run or ruck, log a test, start a stopwatch or open the Combine.' },
-    { sel: '.slots .slot', t: 'Meals', d: 'Tap a meal to log it. <b>Same as yesterday</b> copies a meal you repeat. Prefer one number a day? Turn on Day total only in Settings.' },
+    { sel: '.slots .slot', t: 'Meals', d: 'Tap a meal to log it. A recent meal logs in one tap. Prefer one number a day? Turn on Day total only in Settings.' },
     { sel: '#weighBtn', t: 'Weigh-ins live here', d: 'Bodyweight sets your protein target and your calories burned. Add your waist to see your waist-to-height ratio.' },
     { sel: '.tabbar [data-tab="progress"]', t: 'Results is now Progress', d: 'Your tests and tiers, runs and rucks, PRs and the Combine. The Combine left the tab bar: it is here, in ＋, and on Train when one is next.' },
   ] },

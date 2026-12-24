@@ -106,8 +106,8 @@ describe('food → Fuel (schema 4 → 5)', () => {
 });
 
 describe('calories burned (estimated)', () => {
-  // c1-0-0: A Quick Hip Flow (5 min) and B Sprint Warm-Up (6 min) count by their planned minutes; D Back Squat (rest 2 min) by its sets.
-  const logSquat = (app, at0) => app.get(`S.done['c1-0-0'] = today(); S.logs['c1-0-0'] = { _date: today(), D: [{ w: '225', r: '5', ok: true, at: ${at0} }, { w: '225', r: '5', ok: true, at: ${at0 + 600000} }] }`);
+  // c1-0-0: A Quick Hip Flow (5 min) and B Sprint Warm-Up (6 min) count by their planned minutes; D Back Squat (rest 2 min, as it was logged before v1.16.0) by its sets.
+  const logSquat = (app, at0) => app.get(`S.done['c1-0-0'] = today(); S.logs['c1-0-0'] = { _date: today(), _names: { D: 'Back Squat' }, D: [{ w: '225', r: '5', ok: true, at: ${at0} }, { w: '225', r: '5', ok: true, at: ${at0 + 600000} }] }`);
 
   test('hidden without a weigh-in: the hint shows instead, never NaN', async () => {
     const app = keep(await boot());
@@ -186,14 +186,13 @@ describe('waist-to-height ratio', () => {
     for (const [w, h] of [[0, 70], [34, 0], ['', 70], [34, ''], [null, null], ['x', 70], [34, 'NaN'], [1e308, 70]]) expect(app.get(`fmtRatio(whtr(${JSON.stringify(w)}, ${JSON.stringify(h)}))`)).toBe('—');
   });
 
-  test('the weigh-in card shows the ratio once there is a height', async () => {
+  test('Body shows the ratio once there is a height', async () => {
     const app = keep(await boot());
     app.get(`S.settings.welcomed = true; S.body = [{ id: 'b', date: today(), bw: 180, waist: 34 }]`);
-    app.w.location.hash = '#food'; await sleep(5); app.get('render()');
-    expect(app.w.document.querySelector('.weigh').textContent).not.toMatch(/ratio/);
+    app.w.location.hash = '#food/body'; await sleep(5); app.get('render()');
+    expect(app.w.document.querySelector('.bd-f').textContent).not.toMatch(/0\.48/);
     app.get(`S.profile.height = '70'; render()`);
-    expect(app.w.document.querySelector('.weigh').textContent).toMatch(/ratio 0\.48/);
-    expect(app.w.document.querySelector('.weigh').textContent).toMatch(/Under 0\.50 · top score/);
+    expect(app.w.document.querySelector('.bd-f').textContent).toMatch(/0\.48 under 0\.50/);
   });
 });
 
@@ -223,7 +222,7 @@ describe('three tiers, the plank, and the broad jump scaled to height', () => {
     app.get(`S.settings.welcomed = true; S.tests.push({ id: 't', ts: 1, type: 'broad', date: today(), value: 100 }, { id: 'u', ts: 2, type: 'squat', date: today(), value: 300 })`);
     expect(app.get(`tierText('broad', 'M', 100)`)).toBe('Proven 1.4× height · add your height');
     expect(app.get(`tierText('squat', 'M', 300)`)).toBe('Proven 1.75× bodyweight · log a weigh-in');
-    app.w.location.hash = '#progress'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#progress/tests'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).not.toMatch(/NaN|undefined/);
   });
 
@@ -262,7 +261,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
     }
     app.w.location.hash = '#food/history'; await sleep(5); app.get('render()');
     expect(app.get('route.name')).toBe('food');
-    expect(app.w.document.querySelector('#view').textContent).toMatch(/Weigh-Ins/);
+    expect(app.w.document.querySelector('#view').textContent).toMatch(/Past Days/);
     expect(app.errors).toEqual([]);
   });
 
@@ -298,7 +297,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
     app.w.document.querySelector('#cTime').value = '24:48';
     app.w.document.querySelector('#cForm').dispatchEvent(new app.w.Event('submit', { cancelable: true }));
     expect(app.S.cardio).toEqual([expect.objectContaining({ kind: 'run', mi: 3.1, sec: 1488, date: app.get('today()') })]);
-    app.w.location.hash = '#progress'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#progress/runs'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).toMatch(/Run · 3\.1 mi in 24:48/);
     expect(app.w.document.querySelector('#view').textContent).toMatch(/8:00\/mi/);
     // v1.9.0: Delete lives in the run's detail sheet

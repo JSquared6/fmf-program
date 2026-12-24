@@ -108,6 +108,13 @@ const srv = http.createServer((q, r) => {
   ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.fuel.length > 0));
   await p.goto(base + '#more/manuals'); await p.waitForTimeout(300); await ctx.setOffline(true);
   ok('manual: still saved after the app updates', await where() === 'fmf-manuals-v1' && await manual()); await ctx.setOffline(false);
+  // ---- 4. a launch where data.js never arrives must not save anything over the real log
+  { const x = await b.newContext({ serviceWorkers: 'block' }), q = await x.newPage(); await q.addInitScript(() => localStorage.setItem('fmf-notip', '1'));
+    const n = () => q.evaluate(() => [S.fuel.length, S.body.length, Object.keys(S.logs).length].join()); await q.goto(base); await q.waitForTimeout(500);
+    await q.evaluate(() => { loadSample(); return flush(); }); await q.reload(); await q.waitForTimeout(500); const want = await n();
+    await q.route('**/data.js', r => r.abort()); await q.reload(); await q.waitForTimeout(500);
+    await q.unroute('**/data.js'); await q.reload(); await q.waitForTimeout(500);
+    ok('a launch without data.js leaves the log as it was', !/^0/.test(want) && await n() === want); await x.close(); }
   ok('no page errors', errs.length === 0); if (errs.length) console.log(errs);
   if (failed) process.exitCode = 1;
   await b.close(); srv.close();

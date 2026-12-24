@@ -1,9 +1,9 @@
-/* FMF Program · Gym manuals: one print-ready PDF per cycle, downloaded from More → Gym Manuals (v1.10.0).
+/* FMF Program · Gym manuals: one print-ready PDF per cycle, downloaded from More → Gym Manuals (v1.18.0).
    The PDFs sit in manuals/ and are not part of the install. Each one is saved on the phone the first time it is
    downloaded, in its own cache. Whenever a PDF changes, raise MANUAL_CACHE here and MANUALS in sw.js together. */
 'use strict';
 
-// pages and kb describe the files in manuals/. tests/suites/16-v1100-manuals.test.js fails if they drift.
+// pages and kb describe the files in manuals/. tests/suites/23-manuals.test.js fails if they drift.
 const MANUALS = [
   { n: 0, k: 'onramp', name: 'On-Ramp', sub: 'The 8-week base before the program', file: 'FMF-Manual-0-On-Ramp.pdf', pages: 42, kb: 558 },
   { n: 1, k: 'c1', name: 'Hypertrophy', sub: 'Entry Week, 7 training weeks and Transition Week 1', file: 'FMF-Manual-1-Hypertrophy.pdf', pages: 42, kb: 915 },

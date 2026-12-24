@@ -47,7 +47,7 @@ function serve() {
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const XSS = ['<img src=x onerror="window.__xss=1">', '"><svg onload=window.__xss=1>', "'-alert(1)-'", '<script>window.__xss=1</script>', 'javascript:window.__xss=1', '{{constructor.constructor("window.__xss=1")()}}', '${window.__xss=1}'];
 const TEXT = ['', ' ', '0', '-1', '-0', '1e309', '1e-320', 'NaN', 'Infinity', '999999999999', '3.14159', '0.5', '225', '5', '12:30', '99:99', 'abc', '١٢٣', '२२५', '🏋️‍♀️💪', 'Ünïcödé 体力', 'a'.repeat(300), '__proto__', 'constructor', 'toString', '‮evil', '\u0000', ...XSS];
-const HASHES = ['#train', '#map', '#progress/chart/bw', '#progress/chart/cal', '#progress/edit', '#progress/insights', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#more/manuals', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
+const HASHES = ['#train', '#map', '#progress/chart/bw', '#progress/chart/cal', '#progress/edit', '#progress/insights', '#food', '#food/history', '#food/body', '#combine', '#tests', '#progress', '#more', '#more/manuals', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
   '#info/tests', '#info/nutrition', '#info/subs', '#lib/gut', '#lib/hotel', '#lib/wod', '#lib/gut/1', '#guide', '#guide/3', '#welcome', '#welcome/6', '#s/entry-0-0', '#s/c1-0-0', '#s/onramp-0-0', '#s/c4-2-3',
   '#s/__proto__', '#s/constructor', '#lib/__proto__', '#lib/gut/99/99', '#my/run/nope', '#food/2026-02-31', '#food/<img>', '#%E0%A4%A', '#' + encodeURIComponent('<svg onload=window.__xss=1>'), '#guide/9', '#welcome/-1', '#nope', '#'];
 const BROKEN = /\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;
@@ -88,6 +88,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
   await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => { });
 
   const step = async () => {
+    if (!page.url().startsWith(base)) { await page.goto(base); await page.waitForTimeout(400); return 'reopened (a late back left the app)'; }
     const r = R();
     if (r < 0.55) {   // tap something that's on screen (inside the open sheet or tip first, like a person would)
       const n = await page.evaluate(seed => {
@@ -125,6 +126,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     if (r < 0.87) { const h = pick(HASHES); await page.evaluate(h => { location.hash = h; }, h); return 'go ' + h; }
     if (r < 0.92) {   // back; if that leaves the app (back past the first page), come straight back in like a person would
       await page.goBack({ timeout: 2000 }).catch(() => { });
+      await page.waitForTimeout(150);   // the page can change just after goBack returns
       if (!page.url().startsWith(base)) { await page.goto(base); await page.waitForTimeout(400); return 'back (left the app, reopened)'; }
       return 'back';
     }
@@ -137,8 +139,10 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     current = [];
     // start each chain from: what's there now, the sample data, or a brand-new phone
     const start = R();
-    if (start < 0.15) { await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('fmf-program'); }); await page.reload(); await page.waitForTimeout(500); current.push('fresh phone'); }
-    else if (start < 0.45) { await page.evaluate(() => { try { closeSheet(); loadSample(); } catch (e) { } }); current.push('sample'); }
+    // "Clear app files" reloads the app 700 ms after the tap, so a reload can land here: wait for it and try once more
+    const calm = async fn => { try { await page.evaluate(fn); } catch (e) { if (!/context was destroyed/.test(e.message)) throw e; await page.waitForLoadState(); await page.waitForTimeout(500); await page.evaluate(fn); } };
+    if (start < 0.15) { await calm(() => { localStorage.clear(); indexedDB.deleteDatabase('fmf-program'); }); await page.reload(); await page.waitForTimeout(500); current.push('fresh phone'); }
+    else if (start < 0.45) { await calm(() => { try { closeSheet(); loadSample(); } catch (e) { } }); current.push('sample'); }
     for (let s = 0; s < STEPS; s++) {
       let what;
       try { what = await step(); } catch (e) { what = 'step error: ' + e.message.split('\n')[0]; }

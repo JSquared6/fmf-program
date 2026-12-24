@@ -8,9 +8,8 @@ const TOURS = {
     { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Start session</b>. The app remembers where you left off.' },
     { sel: '.wk-row', t: 'This week', d: 'Five sessions a week. Done days are green and the next one is outlined. Tap any day to open it.' },
     { sel: '#mapBtn', t: 'The whole program', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. <b>Program map</b> shows every week and session.' },
-    { sel: '.quick', t: 'Traveling or want more?', d: '<b>Hotel WODs</b> need little or no equipment. Extra WODs and Gut Checks are there when you want to go above and beyond.' },
     { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a meal, a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
-    { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tiers, runs and PRs. <b>More</b>: library, settings and backup.' },
+    { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tests, runs and PRs. <b>More</b>: Hotel WODs for travel, extra workouts, settings and backup.' },
   ],
   session: [
     { sel: '.s-strip', t: 'Where you are', d: 'The block you are on, time since your first set, and a bar for the whole session.' },
@@ -19,10 +18,10 @@ const TOURS = {
     { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Finish workout</b> for your summary and the next session.' },
   ],
   fuel: [
-    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein against the targets for your current cycle. Carbs and fat are rough counts. Calories burned in training show beside them and are never subtracted.' },
-    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap a meal and enter whatever you track, even just calories. <b>Same as yesterday</b> copies a meal you repeat.' },
+    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein left against the targets for your current cycle. Calories burned in training are never subtracted.' },
+    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap <b>+</b> and pick a recent meal in one tap, or type whatever you track, even just calories.' },
     { sel: '.dayswitch', t: 'Fix another day', d: 'The arrows move a day at a time. Tap the date to jump to any day.' },
-    { sel: '#weighBtn', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough to see the trend. Add your waist to see your waist-to-height ratio.' },
+    { sel: '.weigh', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough. Tap your numbers to open <b>Body</b>: weight trend, waist and height.' },
   ],
   // The Combine tour walks the whole test in order. Loads, block times and scores are read from CB, so they always match the scorer.
   combine: [
@@ -41,11 +40,7 @@ const TOURS = {
   ],
   results: [
     { sel: '.dash-tile', t: 'Your numbers', d: 'Each tile is a number for the range above it. Tap one for its chart. <b>Edit</b> picks what shows at the top.' },
-    { sel: '.stat-grid .stat', t: 'Your tests', d: "Your latest test results next to the program's targets. Tap one to see its history." },
-    { sel: '.stat-grid .stat .s', t: 'Three tiers', d: '<b>Ready</b>, <b>Proven</b> and <b>Force Multiplier</b>. Lifts scale with your bodyweight and the broad jump with your height, so add both in your profile and weigh-ins.' },
-    { sel: '#tAddBtn', t: 'Log a test', d: 'Did an assessment? Log it here. The Entry Week tests fill in most of these.' },
-    { sel: '#cAddBtn', t: 'Runs and rucks', d: 'Log a run or ruck with distance and time. No GPS needed. It counts toward calories burned.' },
-    { sel: '#logLift', t: 'Lift PRs', d: 'Sets you log in sessions count automatically. Log a lift here if you did it outside the app.' },
+    { sel: '.prog-menu', t: 'Tests, runs and PRs', d: 'Each opens its own screen, with a Log button at the top.' },
   ],
   more: [
     { sel: 'a.li[href="#more/workouts"]', t: 'Extra workouts', d: 'Hotel WODs for travel, plus extra WODs and Gut Checks for going beyond the plan.' },

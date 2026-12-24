@@ -13,14 +13,17 @@ const BOOK_TEXT = [
   // flow doses read like the workout lines: "Dose: 6 each side" is 6 reps each side
   [/^\*\*Dose:\*\* .*$/gm, l => l.replace(/\b(\d+)(?= each side| front to back| side to side|,|$)/g, '$1 reps')],
 ];
+// "Prone start", not "ground start" (Jon, v1.9.2): the same sprint, from face down at the line.
+const proneStart = s => s.replace(/\bGround(?=[ -]Start)/g, 'Prone').replace(/\bground(?=[ -]start)/g, 'prone');
 function fixBookText(o) {
   for (const k of Object.keys(o)) {
     const v = o[k];
-    if (typeof v === 'string') { let s = v; for (const [re, to] of BOOK_TEXT) s = s.replace(re, to); if (s !== v) o[k] = s; }
+    if (typeof v === 'string') { let s = v; for (const [re, to] of BOOK_TEXT) s = s.replace(re, to); s = proneStart(s); if (s !== v) o[k] = s; }
     else if (v && typeof v === 'object') fixBookText(v);
   }
 }
 fixBookText(TY);
+for (const k of Object.keys(TY.exmap)) if (proneStart(k) !== k) { TY.exmap[proneStart(k)] = TY.exmap[k]; delete TY.exmap[k]; }
 // Dumbbell versions the book teaches with the barbell or kettlebell movement (Hotel Moves): same technique, same page.
 for (const [n, of] of [['Dumbbell Thruster', 'Thruster'], ['Dumbbell Push Press', 'Push Press'], ['Dumbbell Swing', 'Kettlebell Swing'], ['Dumbbell Snatch', 'Kettlebell Snatch']]) {
   const i = TY.exercises.findIndex(e => e.title === of);
@@ -33,6 +36,7 @@ const TRACKS = [];
 const SESS = {};      // id -> session
 const MAIN = [];      // ordered ids: entry + cycles
 function buildModel() {
+  programFlows();   // js/flows.js: which flow each day gets
   const add = (key, name, short, objective, weeks) => {
     const t = { key, name, short, objective, color: COLORS[key], weeks: [], ids: [] };
     let n = 0;
@@ -41,6 +45,8 @@ function buildModel() {
       (w.days || []).forEach((d, di) => {
         const id = `${key}-${wi}-${di}`; n++;
         SESS[id] = { id, track: key, wi, di, n, day: d, week: wk };
+        // A day the program changed (js/program.js) keeps its old version for a workout logged before the change.
+        if (d.was) { SESS[id].was = d.was; Object.defineProperty(SESS[id], 'day', { enumerable: true, get: () => loggedOld(id, d) ? d.was : d }); }
         wk.ids.push(id); t.ids.push(id);
       });
       t.weeks.push(wk);
@@ -51,6 +57,23 @@ function buildModel() {
   add('onramp', 'On-Ramp', 'Optional', TY.onramp.intro ? TY.onramp.intro.split('\n')[0] : 'An optional 8-week build before the Entry Week.', TY.onramp.weeks.map(w => ({ ...w, label: w.label })));
   add('entry', 'Entry Week', 'Start here', 'Test everything and learn the flows. Your numbers set every load that follows.', [{ ...TY.entry, label: 'Entry Week' }]);
   TY.cycles.forEach(c => add('c' + c.number, c.name, 'Cycle ' + c.number, c.objective, c.weeks));
+}
+// The movement each logging key of a day belongs to: { 'D': 'Back Squat', 'E:0': … }.
+const _dayKeys = new WeakMap();
+function dayKeys(d) {
+  if (_dayKeys.has(d)) return _dayKeys.get(d);
+  const m = new Map();
+  for (const b of d.blocks) { const id = b.id || ''; if (b.type === 'exercise') m.set(id, blockExName(b)); (b.exercises || []).forEach((x, k) => m.set(`${id}:${k}`, x.name)); }
+  _dayKeys.set(d, m); return m;
+}
+// True when this session holds a set of a movement that only the day's old version has in that place.
+function loggedOld(id, d) {
+  const o = own(S.logs, id) ? S.logs[id] : null; if (!o || !o._names) return false;
+  const now = dayKeys(d), old = dayKeys(d.was);
+  return Object.keys(o).some(k => {
+    if (k.startsWith('_') || !Array.isArray(o[k]) || !own(o._names, k) || !o[k].some(x => x && (x.ok || x.w || x.r || x.t))) return false;
+    const n = proneStart(o._names[k]); return n !== now.get(k) && (n === old.get(k) || (n === 'Face Pull' && old.get(k) === REAR_DELT));
+  });
 }
 const trackOf = k => TRACKS.find(t => t.key === k);
 const isDone = id => !!S.done[id];
@@ -70,6 +93,7 @@ const TIER_NAMES = ['Ready', 'Proven', 'Force Multiplier'];
 const TESTS = {
   squat: { label: 'Back Squat 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.25, 1.75, 2.0], F: [0.85, 1.15, 1.35] } },
   bench: { label: 'Bench Press 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.0, 1.35, 1.6], F: [0.6, 0.75, 0.9] } },
+  dead: { label: 'Deadlift 1RM', unit: 'lb', kind: 'lift' },   // conventional (v1.16.0). The book has no tiers for it yet
   hex: { label: 'Hex Bar Deadlift 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.5, 2.25, 2.5], F: [1.05, 1.6, 1.8] } },
   ohp: { label: 'Overhead Press 1RM', unit: 'lb', kind: 'lift' },
   two: { label: '2-Mile Run', unit: 'time', lower: true, tiers: { M: [1185, 805, 725], F: [1523, 930, 840] } },

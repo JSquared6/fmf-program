@@ -9,6 +9,7 @@ function liftOf(name) {
   if (/back squat|^squat|\bsquat \(strength ladder\)/.test(n)) return 'squat';
   if (/bench press/.test(n) && !/dumbbell|incline|close-grip/.test(n)) return 'bench';
   if (/hex bar|trap bar/.test(n)) return 'hex';
+  if (/^(?:conventional )?deadlift/.test(n)) return 'dead';
   if (/^overhead press/.test(n)) return 'ohp';
   return null;
 }

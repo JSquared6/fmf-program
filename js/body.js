@@ -42,7 +42,7 @@ const TARGET_FLOOR = { M: 1500, F: 1200 };
 function targetOffer() {
   const e = maintEstimate(dashData()); if (!e.ready) return null;
   const cur = +S.settings.maint, asked = S.settings.nudged.target;
-  if (isDay(asked) && daysSince(asked) < 6) return null;
+  if (isDay(asked) && daysSince(asked) < 7) return null;
   if (cur && Math.abs(e.est - cur) < 100) return null;
   const next = calTarget(e.est); return next.lo < TARGET_FLOOR[S.settings.bracket] ? null : { e, next, now: calTarget() };
 }
@@ -69,7 +69,8 @@ function readHeight(v) {
 }
 const heightErr = () => isKg() ? 'Height must be 122–243 cm' : "Height must be 48–96 inches, like 70 or 5'10";
 function bodyChart(k, r, D) {
-  const all = trendOf(weighIns({ from: D.first || r.from, to: r.to }, D, k)), at = new Map(all.map(p => [p.d, p]));
+  const run = addDays(r.from, -180), from = D.first && D.first > run ? D.first : run;   // earlier weigh-ins settle the line before the chart starts
+  const all = trendOf(weighIns({ from, to: r.to }, D, k)), at = new Map(all.map(p => [p.d, p]));
   const pts = [...eachDay(r.from, r.to)].map(d => { const p = at.get(d); return { v: p ? p.t : null, raw: p ? [p.v] : [], label: shortDay(d) }; });
   return lineChart2(pts, { dp: 1, unit: ' ' + (k === 'bw' ? U() : LEN()), plain: true });
 }
@@ -111,7 +112,7 @@ function heightSheet() {
 /* ---------- the weigh-in sheet, new or to fix an old one. Height is asked the first time, so the ratio can show. ---------- */
 function weighSheet(id) {
   const cur = id ? S.body.find(x => x.id === id) : null; if (id && !cur) return;
-  const needH = !cur && !heightIn(), lw = cur ? null : lastOf('bw'), la = cur ? null : lastOf('waist');
+  const units = S.settings.units, needH = !cur && !heightIn(), lw = cur ? null : lastOf('bw'), la = cur ? null : lastOf('waist');
   const f = (i, l, v, last) => `<label class="f">${l}<input id="${i}" class="lg" type="text" inputmode="decimal" value="${esc(v)}">${last ? `<span class="last">Last time ${esc(last)}</span>` : ''}</label>`;
   sheet(`${sheetTop(cur ? 'Edit Weigh-In' : 'Weigh In')}
   <form class="stack" id="bAdd" autocomplete="off"><div class="grid2">${f('bW', `Bodyweight (${U()})`, cur ? showW(cur.bw) : '', lw && showW(lw.bw))}${f('bWa', `Waist (${LEN()})`, cur ? showLen(cur.waist) : '', la && showLen(la.waist))}</div>
@@ -121,7 +122,8 @@ function weighSheet(id) {
   if (!cur) $('#bW').focus();
   const del = $('#bDel'); if (del) del.addEventListener('click', () => confirmTap(del, 'Tap again to delete', () => { S.body = S.body.filter(x => x.id !== id); save(); closeSheet(); render(); toast('Weigh-in deleted'); }));
   $('#bAdd').addEventListener('submit', e => {
-    e.preventDefault(); const w = $('#bW').value.trim().replace(',', '.'), wa = $('#bWa').value.trim().replace(',', '.');
+    e.preventDefault(); if (S.settings.units !== units) { closeSheet(); return toast('Units changed. Enter it again'); }   // changed in another tab
+    const w = $('#bW').value.trim().replace(',', '.'), wa = $('#bWa').value.trim().replace(',', '.');
     if (!w && !wa) return toast('Enter a weight or a waist');
     if (w && (!isFinite(+w) || !inRange(+fromW(w), 'bw'))) return toast(`Bodyweight must be ${showW(50)}–${showW(700)} ${U()}`);
     if (wa && (!isFinite(+wa) || !inRange(+fromLen(wa), 'waist'))) return toast(`Waist must be ${showLen(15)}–${showLen(80)} ${LEN()}`);

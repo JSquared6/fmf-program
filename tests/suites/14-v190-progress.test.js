@@ -201,6 +201,9 @@ describe('Insights stay hidden until there is enough data', () => {
     expect(get('protein')).toBe(false);
     app.get(`S.body.push({ id: 'a', date: '${day(18)}', bw: 190 }, { id: 'b', date: '${day(9)}', bw: 190 }, { id: 'c', date: '${day(1)}', bw: 190 }); S.fuel.push({ id: 'g', date: '${day(15)}', b: [2600, 150, 250, 80] }); save();`);
     expect(get('protein')).toBe(true);
+    expect(get('maint')).toBe(true);   // the 14th finished day
+    app.get('S.fuel.pop(); save()'); expect(get('maint')).toBe(false);   // 13 finished days, weigh-ins in place
+    app.get(`S.fuel.push({ id: 'g', date: '${day(15)}', b: [2600, 150, 250, 80] }); save()`);
     expect(app.get(`insightList(dashData()).find(x => x.id === 'maint')`).ready).toBe(true);
     expect(get('two')).toBe(false);
     app.get(`S.tests.push({ id: 't1', date: '${day(40)}', type: 'two', value: 960, ts: 1 }, { id: 't2', date: '${day(2)}', type: 'two', value: 930, ts: 2 }); save();`);

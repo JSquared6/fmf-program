@@ -80,7 +80,7 @@ describe('Body', () => {
   test('one odd weigh-in barely moves the trend', async () => {
     const app = keep(await boot());
     const t = app.get(`trendOf(Array.from({ length: 10 }, (_, i) => ({ d: addDays(today(), i - 9), v: i === 9 ? 195 : 185 })))`);
-    expect(t.at(-1).t - 185).toBeLessThan(1);
+    expect(t.at(-1).t).toBeGreaterThan(185); expect(t.at(-1).t - 185).toBeLessThan(1);
   });
 });
 
@@ -92,8 +92,20 @@ describe('the calorie target', () => {
     expect($(app, '#tgtUse')).not.toBeNull(); expect(app.S.settings.maint).toBe('2700');
     $(app, '#tgtUse').click(); expect(app.S.settings.maint).toBe('2900');
     app.get(`S.settings.maint = '2000'`); weigh(app, 185.2); expect($(app, '#sheet').open).toBe(false);
+    for (const n of [1, 3, 6]) { app.get(`S.settings.nudged.target = addDays(today(), -${n})`); expect(app.get('targetOffer()')).toBeNull(); }
     app.get(`S.settings.nudged.target = addDays(today(), -7)`); expect(app.get('!!targetOffer()')).toBe(true);
     expect(app.get('hydrate(JSON.parse(JSON.stringify(S))).settings.nudged.target')).toMatch(/^\d{4}-/);
+  });
+  test('kg mode gives the same estimate, and very old logs still chart', async () => {
+    const app = keep(await boot()); log(app, 2450, 0.9); app.get(`S.body.push({ id: 'n', date: today(), bw: 185.2 })`);
+    const lb = app.get('maintEstimate(dashData()).est'); app.get(`S.settings.units = 'kg'`);
+    expect(app.get('maintEstimate(dashData()).est')).toBe(lb);
+    app.get(`S.body.push({ id: 'old', date: addDays(today(), -5000), bw: 200 })`); await show(app, '#food/body');
+    expect(app.get(`bodyChart('bw', { from: addDays(today(), -27), to: today() }, dashData())`)).toMatch(/<circle|<path|<polyline/);
+  });
+  test('units changed in another tab: an open weigh-in is not saved in the wrong unit', async () => {
+    const app = keep(await boot()); app.get(`S.settings.welcomed = true; S.settings.units = 'kg'; S.profile.height = '70'; weighSheet()`);
+    $(app, '#bW').value = '80'; app.get(`S.settings.units = 'lb'`); submit(app, '#bAdd'); expect(app.S.body).toHaveLength(0);
   });
   test('close to the saved number, or very low: not offered', async () => {
     const app = keep(await boot()); log(app, 2450, 0.9, `S.settings.maint = '2850'`); weigh(app, 185.2);
@@ -102,7 +114,7 @@ describe('the calorie target', () => {
     expect(low.get('maintEstimate(dashData()).ready')).toBe(true); expect(low.get('targetOffer()')).toBeNull();
   });
   test("today and half-logged days don't drag the estimate down; weigh-ins must span 2 weeks", async () => {
-    const app = keep(await boot()); log(app, 2800, 0, `[2, 5, 9].forEach(n => { fuelDay(addDays(today(), -n)).b = [400, null, null, null]; }); fuelDayMake(today()).b = [300, null, null, null]`); weigh(app, 187);
+    const app = keep(await boot()); log(app, 2800, 0, `[2, 5, 9].forEach(n => { fuelDay(addDays(today(), -n)).b = [400, null, null, null]; }); fuelDayMake(today()).b = [2000, null, null, null]`); weigh(app, 187);
     expect(app.get('maintEstimate(dashData())')).toMatchObject({ est: 2800, n: 18 });
     app.get(`S.body = [0, 1, 2].map(n => ({ id: 'q' + n, date: addDays(today(), -n), bw: 187 + n }))`);
     expect(app.get('maintEstimate(dashData()).ready')).toBe(false);

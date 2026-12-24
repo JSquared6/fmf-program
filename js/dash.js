@@ -230,7 +230,7 @@ function dashTop(D) {
   const rest = dash.order.filter(x => !dash.focus.includes(x));
   return `${rangeChips(r.k)}${r.note ? `<p class="adapt">${esc(r.note)}</p>` : ''}
     ${dash.focus.length ? `<div class="eyebrow mt12 mb6">★ Your focus</div><div class="focus">${dash.focus.map(id => tileHTML(id, r, D, true)).join('')}</div>` : ''}
-    <div class="tiles mt8">${rest.map(id => tileHTML(id, r, D, false)).join('')}</div>
+    ${rest.length ? `<details class="more-tiles mt8"${dash.focus.length ? '' : ' open'}><summary>All numbers</summary><div class="tiles mt8">${rest.map(id => tileHTML(id, r, D, false)).join('')}</div></details>` : ''}
     ${insightCard(D)}`;
 }
 

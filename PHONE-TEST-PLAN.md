@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.1)
+# FMF Program App: Phone Test Plan (v1.11.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -16,7 +16,7 @@ The app has three fixed parts on every screen.
 
 Where things live:
 
-- **Train:** a **Program map** button at the top right, the **Today** card with **Start session**, a **This week** row of five days (green is done, the outlined one is next), a **Next test** card, and two shortcuts (**Traveling? Hotel WODs** and **Extra work · WODs & Gut Checks**).
+- **Train:** a **Program map** button at the top right, the **Today** card with **Start session**, a **This week** row of five days (green is done, the outlined one is next), and at most one reminder. Hotel WODs and extra work are in **More → Additional Workouts**.
 - **Program map** (from Train): the row of program tabs (**On-Ramp**, **Entry Week**, **Cycle 1**, and so on; swipe it sideways), then the grid of numbered session squares. A green check on a square means done.
 - **A session screen:** a strip at the top with the session name, **Block X of Y**, the time since your first set, a progress bar, **⏱** (stopwatch) and **⋯** (Screen stays on, Auto rest timer, Previous, Skip). Below it are the blocks, lettered A, B, C. The block you're on is open with its set boxes. Done blocks fold to one line with a green tick. Timed blocks show an orange **⏱ timer button** when open. **Finish workout** sits at the bottom.
 - **Progress:** range chips (Week to All), your starred tiles large at the top, the other tiles, an Insights card, then tests, runs and rucks, lift PRs, training paces and Strength Ladder goals. **Edit** is at the top right.
@@ -146,7 +146,7 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **X1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.9.0** with four items (Progress dashboard, Your focus, Insights, New Train and Session) and **Show me around (30 seconds)**. Tap it. The tour points at the range chips, a tile, **Edit**, the Insights card and the Train tab.
-- [ ] **X2. Train.** Train shows **Today** with the session name, "Session N of M · about N min · about N kcal (est.)" and **Start session** (or **Continue session** if you already logged a set). **This week** shows 5 days. Tap a day: it opens that session. **Next test** names the next Combine or test.
+- [ ] **X2. Train.** Train shows **Today** with the session name, "About N min" when the session has a planned length, and **Start session** (or **Continue session** if you already logged a set). (Changed in v1.11.0, see Part 10.)
 - [ ] **X3. Program map.** Tap **Program map**. The cycle tabs and the full grid of sessions are there, with **Week notes** and **Reset**. The phone's back gesture returns to Train.
 - [ ] **X4. Session strip.** Open today's session. The strip shows **Block 1 of N** and "not started". Check a set: it says "0:0X elapsed" and keeps counting. Scroll: the strip stays at the top.
 - [ ] **X5. Folding blocks.** Check every set of the open block: it folds to one line with a green tick and the next block opens. Tap a folded block's name: it opens. Tap the round tick on a block with no sets (a flow): it ticks and folds.
@@ -158,7 +158,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **X11. Edit.** Tap **Edit**. Star two more tiles (four in all). Try a fifth: a toast says up to 4. Move one with ▲ ▼, then drag one by **≡**. Tap **Done**: the starred tiles are large at the top in your order. Close the app fully and reopen: still the same. **Reset to default** (tap twice) puts it back.
 - [ ] **X12. Insights.** Tap the Insights card. Cards without enough data say what they need. With 3 waist measurements over 3 weeks, **Bodyweight vs waist** shows two stacked charts and the four-way chips.
 - [ ] **X13. Remembered.** Pick **12 wk**, open a chart and pick **Monthly**, set a muscle filter in the Exercise Guide. Leave and come back (and close and reopen the app): all three are kept. Scroll down Progress, open a chart, go back: the scroll position is kept.
-- [ ] **X14. Delete in sheets.** On Progress, tap a test row: its sheet has **Delete** (tap twice). Tap a run: its sheet has **Delete**.
+- [ ] **X14. Delete in sheets.** In Progress → **Tests**, tap a test row: its sheet has **Delete** (tap twice). In **Runs and Rucks**, tap a run: its sheet has **Delete**.
 
 ## Part 9: New in v1.9.1 (Fixes From Phone Screenshots)
 
@@ -167,9 +167,17 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
+## Part 10: New in v1.11.0 (Simpler Train, Back, Progress)
+
+- [ ] **Z1. Train.** Only today's session, this week and at most one reminder show. Hide the reminder with ✕: no other one takes its place.
+- [ ] **Z2. Back from the map.** Program map → tap a session → ← : you are on Program map. The phone's back does the same.
+- [ ] **Z3. Back with a sheet open.** In a session tap ⋯, then use the phone's back: the sheet closes and you stay in the session.
+- [ ] **Z4. Combine day.** Open a Combine session (Entry Week, Monday). **Open the Combine clock and scorer** at the top opens the Combine, and ← returns to the session.
+- [ ] **Z5. Progress.** Two focus tiles, **All numbers**, then one row each for Tests, Combine, Runs and Rucks, and Lift PRs. Each opens its own screen with a Log button.
+
 ## Results
 
-Passed: ____ / 91 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1)
+Passed: ____ / 96 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z5 for v1.11.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

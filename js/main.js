@@ -6,16 +6,84 @@
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span.ex-link')) { e.preventDefault(); e.target.click(); } });
 let route = { name: 'train', args: [] };
 let trainTrack = null;   // selected cycle tab on Train
-function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-// Lists people come back to keep their scroll position (v1.9.0): Progress, the Exercise Guide, the libraries, Program map.
+/* ---------- navigation (v1.11.0): Back always goes to the screen you were just on ----------
+   navStack is this visit's trail of screens and navPos is where we are in it. It mirrors the browser's history (each entry's
+   state holds its place, n), so the ← button on a screen and the phone's own back button or swipe do the same thing.
+   - Going to a screen already behind us steps back to it, so Back never bounces between two screens.
+   - Stepping from session to session, or day to day on Fuel, swaps the screen: Back leaves for where you came from.
+   - Train is always at the bottom of the trail. */
+const normHash = h => h && h !== '#' ? h : '#train';
+const NAV_SWAP = [/^#s\//, /^#food(\/\d{4}-\d{2}-\d{2})?$/];   // screens of one kind: moving between two of them swaps
+let navStack = [normHash(location.hash)], navPos = 0;
+let navBusy = 0, navNext = null, navBounce = false, navSwap = false;
+const navSave = () => { try { sessionStorage.setItem('fmf-nav', JSON.stringify(navStack)); } catch (e) { } };
+const navStamp = () => { try { history.replaceState({ n: navPos }, ''); } catch (e) { } navSave(); };
+function navStart() {
+  const here = normHash(location.hash), st = history.state;
+  let old = null; try { old = JSON.parse(sessionStorage.getItem('fmf-nav')); } catch (e) { }
+  // a reload: pick the trail up where it was
+  if (st && Number.isInteger(st.n) && Array.isArray(old) && old.every(x => typeof x === 'string' && x[0] === '#') && old[st.n] === here) { navStack = old; navPos = st.n; return; }
+  navStack = ['#train']; navPos = 0;
+  // opened straight on another screen: put Train underneath it, so Back has somewhere to go
+  if (here !== '#train') { try { history.replaceState({ n: 0 }, '', '#train'); history.pushState({ n: 1 }, '', here); navStack.push(here); navPos = 1; } catch (e) { navStack = [here]; } navSave(); }
+  else navStamp();
+}
+function navSteps(k) { navBusy = Date.now(); history.go(k); }
+function go(hash) {
+  hash = normHash(hash); const here = normHash(location.hash);
+  if (navBusy && Date.now() - navBusy < 500) return;   // a step back is on its way: a double tap doesn't take two
+  if (here === hash) return render();
+  // leaving the welcome screens: they don't stay behind Back
+  if (route.name === 'welcome' && !/^#welcome/.test(hash) && navPos > 0) { if (hash !== '#train') navNext = hash; return navSteps(-navPos); }
+  const k = navStack.lastIndexOf(hash, navPos - 1);
+  if (navPos > 0 && k >= 0) return navSteps(k - navPos);
+  if (NAV_SWAP.some(r => r.test(here) && r.test(hash)) && navPos > 0) { navSwap = true; location.replace(hash); return; }
+  location.hash = hash;
+}
+// Every link to a screen goes through go(), so links follow the same rules as buttons.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.target) return;
+  e.preventDefault(); go(a.getAttribute('href'));
+});
+// What the ← button calls a screen.
+const SCREEN_NAMES = { guide: 'How the program works', welcome: 'Welcome', train: 'Train', map: 'Program map', s: 'Session', food: 'Fuel', combine: 'Phantoms Combine', tests: 'Progress', progress: 'Progress', more: 'More', lib: 'Library', my: 'My Workouts', settings: 'Settings', glossary: 'Glossary', flows: 'Mobility Flows', ex: 'Exercise Guide', info: 'Reference' };
+function screenName(hash) {
+  const [n, a, b] = normHash(hash).slice(1).split('/');
+  if (n === 's' && own(SESS, a)) return SESS[a].day.session;
+  if (n === 'lib' && own(LIBS, a)) return LIBS[a].name;
+  if (n === 'more' && own(MORE_SECTIONS, a)) return MORE_SECTIONS[a].title;
+  if (n === 'progress' && a) return ({ tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
+  if (n === 'food' && a === 'history') return 'Fuel History';
+  if (n === 'settings' && a === 'profile') return 'Your Profile';
+  if (n === 'info') return ({ new: "What's New", nutrition: 'Nutrition', subs: 'Equipment Substitutions' })[a] || 'Tests';
+  return own(SCREEN_NAMES, n) ? SCREEN_NAMES[n] : 'Back';
+}
+// Points each ← button at the screen we came from, and names it.
+function wireBack(root) {
+  if (navPos < 1) return;
+  const prev = navStack[navPos - 1], name = screenName(prev);
+  $$('[data-back]', root).forEach(b => { b.dataset.back = prev; if (b.classList.contains('m0')) b.setAttribute('aria-label', `Back to ${name}`); else b.textContent = `← ${name}`; });
+}
+// Long lists keep their scroll position when reopened; any screen keeps it when you come Back to it.
 const scrollMem = new Map(), KEEP_SCROLL = /^#(progress|tests|ex|map|lib\/[a-z]+|food\/history|progress\/(tests|prs|runs|insights))$/;
-let lastHash = location.hash;
+let lastHash = normHash(location.hash);
 window.addEventListener('hashchange', () => {
-  if (KEEP_SCROLL.test(lastHash)) scrollMem.set(lastHash, window.scrollY || 0);
-  lastHash = location.hash;
+  const here = normHash(location.hash), st = history.state;
+  navBusy = 0;
+  if (navBounce) { navBounce = false; if (here === lastHash) return; }
+  const known = st && Number.isInteger(st.n) && navStack[st.n] === here, back = known && st.n < navPos;
+  // the phone's back with a sheet open closes the sheet and stays on the screen
+  if (back && !navNext && $('#sheet').open && st.n === navPos - 1) { closeSheet(); navBounce = true; history.go(1); return; }
+  if (known) navPos = st.n;
+  else if (navSwap) { navStack[navPos] = here; navStamp(); }
+  else { navStack = navStack.slice(0, ++navPos); navStack.push(here); navStamp(); }
+  navSwap = false;
+  if (navNext) { const h = navNext; navNext = null; route = { name: 'train', args: [] }; lastHash = here; return void (location.hash = h); }
+  scrollMem.set(lastHash, window.scrollY || 0);
+  lastHash = here;
   closeSheet(); render();
-  const y = KEEP_SCROLL.test(location.hash) ? scrollMem.get(location.hash) || 0 : 0;
-  window.scrollTo(0, y);
+  window.scrollTo(0, back || KEEP_SCROLL.test(here) ? scrollMem.get(here) || 0 : 0);
 });
 function render() {
   let parts; try { parts = (location.hash.slice(1) || 'train').split('/').map(decodeURIComponent); } catch (e) { parts = ['train']; }
@@ -30,7 +98,7 @@ function render() {
     progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), food: () => !a[0] || a[0] === 'history' || /^\d{4}-\d{2}-\d{2}$/.test(a[0]), train: () => !a[0] || !!trackOf(a[0]) }[route.name];
   // unknown screens (old bookmarks, typos, hostile links) go home instead of half-rendering
   const known = ['welcome', 'guide', 'train', 'map', 's', 'food', 'combine', 'tests', 'progress', 'more', 'lib', 'my', 'settings', 'glossary', 'flows', 'ex', 'info'];
-  if (!known.includes(route.name) || (valid && !valid())) { history.replaceState(null, '', '#train'); route = { name: 'train', args: [] }; }
+  if (!known.includes(route.name) || (valid && !valid())) { history.replaceState({ n: navPos }, '', '#train'); navStack[navPos] = lastHash = '#train'; navSave(); route = { name: 'train', args: [] }; }
   const tab = { guide: 'more', welcome: 'train', s: 'train', train: 'train', map: 'train', food: 'food', combine: 'progress', tests: 'progress', progress: 'progress', more: 'more', lib: 'more', ex: 'more', settings: 'more', my: 'more', glossary: 'more', flows: 'more', info: 'more' }[route.name] || 'train';
   $$('.tabbar a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const V = { guide: viewGuide, welcome: viewWelcome, train: viewTrain, map: viewMap, s: viewSession, food: viewFood, combine: viewCombine, tests: viewTests, progress: viewTests, more: viewMore, lib: viewLib, my: viewMy, settings: viewSettings, glossary: viewGlossary, flows: viewFlows, ex: viewExercises, info: viewInfo }[route.name] || viewTrain;
@@ -40,11 +108,11 @@ function render() {
   clearInterval(sTick); sTick = null;   // the session strip's elapsed clock
   // a fresh #view each time, so handlers from the last screen never stack up
   const old = $('#view'), fresh = old.cloneNode(false); old.replaceWith(fresh);
-  const names = { guide: 'How the program works', welcome: 'Welcome', train: 'Train', map: 'Program map', s: 'Session', food: 'Fuel', combine: 'Phantoms Combine', tests: 'Progress', progress: 'Progress', more: 'More', lib: 'Library', my: 'My Workouts', settings: 'Settings', glossary: 'Glossary', flows: 'Mobility Flows', ex: 'Exercise Guide', info: 'Reference' };
+  const names = SCREEN_NAMES;
   let html;
   try { html = V(...route.args) || ''; } catch (err) { return crashCard(err); }
   fresh.innerHTML = (/<h1[\s>]/.test(html) ? '' : `<h1 class="sr-only">${names[route.name] || 'FMF Program'}</h1>`) + html;
-  paint(fresh);
+  paint(fresh); wireBack(fresh);
   document.title = route.name === 'train' ? 'FMF Program' : `${names[route.name] || 'FMF'} · FMF Program`;
   const after = AFTER[route.name === 'progress' ? 'tests' : route.name]; if (after) { try { after(...route.args); } catch (err) { return crashCard(err); } }
   try { maybeTour(); } catch (e) { }
@@ -66,7 +134,7 @@ function crashCard(err) {
     <button class="btn" id="cHome">Go to Train</button>
     <button class="btn small" id="cReset">Reset app files (keeps your data)</button>
     <details><summary class="muted">Details for support</summary><pre class="crash-msg">${esc(String(err && (err.stack || err.message) || err)).slice(0, 1500)}</pre></details></section>`;
-  $('#cHome').addEventListener('click', () => { history.replaceState(null, '', '#train'); try { render(); } catch (e) { } });
+  $('#cHome').addEventListener('click', () => { history.replaceState({ n: navPos }, '', '#train'); navStack[navPos] = lastHash = '#train'; navSave(); try { render(); } catch (e) { } });
   $('#cExp').addEventListener('click', exportData);
   $('#cAgain').addEventListener('click', () => { try { render(); } catch (e) { } });
   $('#cReset').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to reset app files', resetCache));
@@ -117,6 +185,7 @@ function splash() {
   }
   stampBase(S);
   applyTheme();
+  navStart();
   render();
   if (S.timer) Rest.ensure();
   if (S.bt) { Clock.ensure(); Clock.draw(); if (Clock.running()) Awake.on('stopwatch'); }

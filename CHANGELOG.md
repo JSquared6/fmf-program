@@ -3,6 +3,15 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.11.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
+
+No change to saved data (still schema 6). Version 1.10.0 is the gym manual downloads branch.
+
+- **Train** shows today's session, this week, and at most one reminder (assessment, backup, weigh-in or fuel, then the install tip). Hiding one keeps the next quiet for 3 hours. The Next test line moved to Program map. The Combine day card is gone: a Combine session has **Open the Combine clock and scorer** at the top. Hotel WODs, the WOD Library and Gut Checks are in More → Additional Workouts, as before.
+- **Back** (`js/main.js`): the ← button and the phone's back both go to the screen you were just on, and ← names it. Going to a screen already behind you steps back to it, so Back never bounces between two screens. Next, Previous and Skip between sessions, and day changes on Fuel, don't pile up behind Back. Back with a sheet open closes the sheet. Any screen keeps its scroll position when you come back to it. The Combine screen has a ← button.
+- **Progress** shows the focus tiles, with the rest under **All numbers**. Tests, Phantoms Combine, Runs and Rucks, and Lift PRs are one row each and open their own screens, with the Log button at the top.
+- New tests: `tests/suites/17-v1110-simple.test.js` and `tests/playwright/nav.js` (real browser history).
+
 ## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
 
 No change to saved data (still schema 6).

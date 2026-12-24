@@ -504,15 +504,6 @@ body:has(.ob) main{padding-bottom:var(--safe-b)}
    Tier 1 (workout actions) keeps the big targets. Tier 2 (nudges, shortcuts) is compact. Tier 3 (book, backup, share) is small. */
 .tcol{color:var(--c)}
 .cyc{border-left-color:var(--c)}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.qlink{display:grid;gap:0;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:var(--surface);color:var(--fg);text-decoration:none;font-size:13px;line-height:1.3}
-.qlink b{font-weight:700;font-size:14px}
-.qlink span{color:var(--muted)}
-.nudges{display:grid;gap:8px;margin-bottom:12px}
-.nudge{display:flex;gap:6px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 4px 10px 12px}
-.nudge .t{flex:1;min-width:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}
-.nudge .t b{color:var(--fg);font-size:15px}
-.nudge .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .nudge .x,.banner .x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer}
 .sec-h.minor{margin:26px 0 8px}
 .sec-h.minor h2{font-size:15px;letter-spacing:.06em;color:var(--muted)}
@@ -571,7 +562,6 @@ html.framed body{display:none}
 #btBar .bt-ctl{width:48px;height:48px}
 .timer-btn{min-height:48px}
 .seg4 button{min-height:48px}
-.qlink{min-height:48px}
 .tgl-row{min-height:48px}
 .nudge .x,.banner .x{min-width:48px;min-height:48px}
 #updBanner{min-height:48px}
@@ -629,7 +619,7 @@ html.framed body{display:none}
 /* ---------- computers, displays and TVs ---------- */
 /* Pointer devices get hover feedback; touch never sees it. */
 @media (hover:hover) and (pointer:fine){
-  .li:hover,.qlink:hover,.stat:hover,.cyc:hover,.sess:hover,.hrow:hover,.day-row:hover{border-color:var(--accent)}
+  .li:hover,.stat:hover,.cyc:hover,.sess:hover,.hrow:hover,.day-row:hover{border-color:var(--accent)}
   .btn:hover{border-color:var(--muted)}
   .btn.primary:hover{filter:brightness(1.08)}
   .tabbar a:hover{color:var(--fg)}
@@ -760,7 +750,6 @@ html.framed body{display:none}
 .day-row .num{text-align:right;font-variant-numeric:tabular-nums}
 /* ---------- Train: planned length, Combine card · Session: calories burned ---------- */
 .plan-line,.burn-line{margin:4px 0 10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.combine-card{margin-top:10px;border-left:4px solid var(--accent)}
 .ob-units{align-items:center;gap:10px;margin-top:14px}
 /* one pressed look for every tappable row */
 .slot:active,.ql-row:active,.ds-btn:active,.day-row:active,.li:active{transform:scale(.985);background:var(--raised)}
@@ -847,8 +836,6 @@ html.framed body{display:none}
 .wk-day.done{background:var(--ok);border-color:var(--ok);color:var(--ok-fg)}
 .wk-day.done i{color:var(--ok-fg)}
 .wk-day.next{border:2px solid var(--accent)}
-.next-test{margin-top:12px}
-.next-test .eyebrow{display:block}
 /* Session strip and folding blocks */
 .s-strip{position:sticky;top:calc(52px + var(--safe-t));z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);margin:0 -16px 10px;padding:6px 16px 8px;border-bottom:1px solid var(--line)}
 .s-strip .row{gap:6px}
@@ -883,3 +870,26 @@ body.resting .complete-bar{display:none}
 .sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .sum-stat{display:grid;gap:4px}
 .sum-stat span{font-size:12px;color:var(--muted)}
+
+/* v1.14.0: one slim reminder, Program map's next test, and Progress folded to the essentials */
+.nudge,#instBanner{display:flex;align-items:center;gap:8px;margin:18px 0 0;padding:8px 4px 8px 12px;background:none;border:1px solid var(--line);border-radius:10px}
+.nudge .t{flex:1;min-width:0;display:grid;font-size:13px;color:var(--muted)}
+.nudge .t b{color:var(--fg);font-size:14px}
+.next-test{font-size:14px;color:var(--muted);margin-bottom:10px}
+.more-tiles>summary{cursor:pointer;font-weight:600;color:var(--muted);min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;list-style:none}
+.more-tiles>summary::-webkit-details-marker{display:none}
+.more-tiles>summary::after{content:"›";transition:transform .15s}
+.more-tiles[open]>summary::after{transform:rotate(90deg)}
+.pickup h2+.btn{margin-top:14px}
+.cb-open{margin-top:12px}
+/* v1.14.0 design pass: every control on these screens has a 48px tap area, and no label is under 12px */
+.wk-row{gap:8px}
+.wk-day i,.sess i{font-size:12px;letter-spacing:.02em}
+.s-strip .back{position:relative;z-index:1;min-width:44px;min-height:48px;padding:0;justify-content:flex-start;font-size:28px;color:var(--fg)}
+.s-strip .back+.s-name{margin-left:-18px}
+.blk-tick{position:relative;border-color:var(--muted)}
+.blk-tick::after{content:"";position:absolute;inset:-9px}
+.chips.range{padding:6px 0;margin:-6px 0}
+.seg button,.booklinks .btn{min-height:48px}
+details.card>summary{min-height:48px;margin:-10px 0;display:flex;align-items:center;cursor:pointer}
+details.card[open]>summary{margin-bottom:0}

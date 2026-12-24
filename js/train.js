@@ -1,9 +1,9 @@
-/* FMF Program · Train tab: Today card, this week, next test, shortcuts. Program map: cycle tabs, the session grid, resets. */
+/* FMF Program · Train tab: Today card, this week, one reminder. Program map: next test, cycle tabs, the session grid, resets. */
 'use strict';
 
 /* ======================= TRAIN (HOME) ======================= */
-// v1.9.0: today's session first, this week in one row, the next test, and shortcuts. The cycles and the full
-// 52-week grid live on Program map (#map), one tap from the header.
+// v1.14.0: today's session, this week in one row, and at most one reminder. Nothing else. The cycles, the full
+// 52-week grid and the next test live on Program map (#map); Hotel WODs and extra work live in More.
 const TEST_RE = /Phantoms Combine|\bTest\b|Retest/;
 function nextTest(from) {
   if (!from) return null;
@@ -16,19 +16,17 @@ function viewTrain(trackKey) {
   const nx = pickup();
   const allDone = MAIN.every(isDone);
   const doneMain = MAIN.filter(isDone).length;
-  let h = `<div class="page-h"><h1>Train</h1><a class="btn small" id="mapBtn" href="#map">Program map</a></div>` + installBanner() + nudges();
+  let h = `<div class="page-h"><h1>Train</h1><a class="btn small" id="mapBtn" href="#map">Program map</a></div>`;
   if (allDone) {
     h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>52 weeks. Done.</h2>
       <p>Every session is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the year one more time.</p>
       <button class="btn primary wide" id="restartAll">Start the program again</button></section>`;
   } else if (nx) {
     const s = SESS[nx], tr = trackOf(s.track), started = own(S.logs, nx);
-    const pl = plannedBurn(nx), bits = [`Session ${s.n} of ${tr.ids.length}`];
-    if (pl && pl.sec >= 1200 && pl.sec <= 7200) bits.push(`about ${fmtMin(pl.sec)}`);
-    if (pl && pl.kcal) bits.push(`${fmtKcal(pl.kcal)} (est.)`);
+    const pl = plannedBurn(nx), min = pl && pl.sec >= 1200 && pl.sec <= 7200 ? `About ${fmtMin(pl.sec)}` : '';
     h += `<section class="pickup" data-c="${tr.color}"><div class="eyebrow">Today · ${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''}</div>
       <h2>${esc(s.day.session)}</h2>
-      <p>${esc(bits.join(' · '))}</p>
+      ${min ? `<p>${esc(min)}</p>` : ''}
       <a class="btn primary wide" id="startBtn" href="#s/${nx}">${started ? 'Continue session' : 'Start session'}</a>
       <div class="progress" aria-hidden="true"><span data-pct="${(doneMain / MAIN.length * 100).toFixed(1)}"></span></div>
       <div class="eyebrow">${doneMain} of ${MAIN.length} sessions done</div></section>`;
@@ -39,17 +37,8 @@ function viewTrain(trackKey) {
       h += `<div class="sec-h minor"><h2>This week</h2>${info ? `<button class="linkbtn" id="wkNotes">Week notes</button>` : ''}</div>
         <div class="wk-row">${wk.ids.map(id => { const x = SESS[id]; return `<a class="wk-day ${isDone(id) ? 'done' : ''} ${id === nx ? 'next' : ''}" href="#s/${id}" aria-label="Session ${x.n}, ${esc(x.day.day)}: ${esc(x.day.session)}${isDone(id) ? ', done' : ''}${id === nx ? ', up next' : ''}"><b>${x.n}</b><i>${esc(SHORTDAY[x.day.day] || '')}</i></a>`; }).join('')}</div>`;
     }
-    const nt = nextTest(nx);
-    if (nt) {
-      const x = SESS[nt.id], when = nt.away === 0 ? 'today' : nt.away < 5 ? `in ${nt.away} session${nt.away > 1 ? 's' : ''}` : `in about ${Math.round(nt.away / 5)} week${Math.round(nt.away / 5) > 1 ? 's' : ''}`;
-      h += `<a class="li next-test" href="#s/${nt.id}"><div class="t"><span class="eyebrow">Next test</span><b>${esc(x.day.session)}${trackOf(x.track).weeks.length > 1 ? ' · ' + esc(x.week.label) : ''}</b><span>${esc(when)}</span></div><span class="chev">›</span></a>`;
-    }
-    // Combine left the tab bar in v1.8.0: when one is next, its clock is one tap from Train
-    if (/combine/i.test(s.day.session)) h += `<a class="li combine-card" href="#combine"><div class="t"><b>Combine day</b><span>Open the Phantoms Combine clock and scorer</span></div><span class="chev">›</span></a>`;
   }
-  // outside the 52 weeks: small shortcuts, so they never compete with today's session
-  h += `<div class="quick"><a class="qlink" href="#lib/hotel" data-c="${COLORS.hotel}"><b>Traveling?</b><span>Hotel WODs</span></a><a class="qlink" href="#more/workouts" data-c="${COLORS.wod}"><b>Extra work</b><span>WODs &amp; Gut Checks</span></a></div>`;
-  h += backupBanner();
+  h += reminder();
   return h;
 }
 function weekNotesSheet(w) {
@@ -63,6 +52,11 @@ function viewMap(trackKey) {
   if (!trainTrack) trainTrack = nx ? SESS[nx].track : 'entry';
   const t = trackOf(trainTrack);
   let h = `<button class="back" data-back="#train">← Train</button><div class="cyc-head"><h2>Program map</h2><p>Every cycle and session. Tap a number to open it.</p></div>`;
+  const nt = nextTest(nx);
+  if (nt) {
+    const x = SESS[nt.id], wks = Math.round(nt.away / 5), when = nt.away === 0 ? 'today' : nt.away < 5 ? `in ${nt.away} session${nt.away > 1 ? 's' : ''}` : `in about ${wks} week${wks > 1 ? 's' : ''}`;
+    h += `<p class="next-test m0">Next test: <a class="linkbtn" href="#s/${nt.id}">${esc(x.day.session)}</a>, ${esc(when)}</p>`;
+  }
   h += `<div class="cycles" role="tablist" aria-label="Cycles">${TRACKS.map(x => {
     const d = x.ids.filter(isDone).length;
     return `<button class="cyc" role="tab" data-c="${x.color}" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
@@ -88,33 +82,42 @@ function bookButtons() {
     <p class="fine"><button class="linkbtn" data-kindle>How to open the EPUB on Kindle or Apple Books</button></p>`;
 }
 
-/* ---------- nudges on Train: assessment, fuel and weigh-in reminders (in the app only: no server, no push) ---------- */
+/* ---------- the reminder on Train: assessment, backup, weigh-in or fuel, most important first (in the app only: no server, no push) ---------- */
 const daysSince = d => isDay(d) ? Math.floor((Date.now() - new Date(d + 'T00:00:00').getTime()) / 864e5) : Infinity;
 function nudgeList() {
   const st = S.settings, out = []; if (!st.welcomed || st.sample) return out;
   const t = today(), shown = k => st.nudged[k] !== t;
   // no test results yet: the program's loads come from them (On-Ramp needs none)
-  if (!st.assessDismissed && st.start !== 'onramp' && !S.tests.length && !S.combine.length)
-    out.push({ k: 'assess', c: 'var(--warn)', b: "You haven't done an assessment yet", s: 'The program works out your weights from your test results. Do the Entry Week tests, or log results you already know.',
-      acts: `<a class="btn small primary" href="#s/entry-0-0">Entry Week tests</a><button class="btn small" data-logtest>Log a result</button>`, x: 'Dismiss: I won\'t be reminded again' });
+  const nx = pickup(), testing = nx && ['entry', 'onramp'].includes(SESS[nx].track);   // Today is already the Entry Week tests
+  if (!st.assessDismissed && !testing && st.start !== 'onramp' && !S.tests.length && !S.combine.length)
+    out.push({ k: 'assess', b: 'No test results yet', s: 'Your weights are worked out from them.', act: '<button class="btn small" data-logtest>Log a test</button>', x: "Dismiss: I won't be reminded again" });
+  if (backupDue() && shown('backup')) {
+    const n = entryCount() - st.entriesAtBackup, last = st.lastBackup;
+    out.push({ k: 'backup', b: 'Back up your training', s: last ? (n >= 100 ? `${n} new entries since ${fmtDate(last)}.` : `Last backup ${fmtDate(last)}.`) : 'It lives only on this phone.', act: '<button class="btn small" data-bk>Back up</button>', x: 'Hide until tomorrow' });
+  }
+  const lastWeigh = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
+  if (st.remindWeigh && shown('weigh') && daysSince(lastWeigh) >= st.remindWeighDays)
+    out.push({ k: 'weigh', b: 'Weigh-in due', s: lastWeigh ? `Last one ${fmtDate(lastWeigh)}.` : 'Sets your protein and calorie targets.', act: '<button class="btn small" data-weigh>Weigh in</button>', x: 'Hide until tomorrow' });
   if (st.remindFuel && shown('fuel') && new Date().getHours() >= st.remindFuelHour && !hasFuel(t))
-    out.push({ k: 'fuel', c: COLORS.c4, b: "Log today's fuel", s: 'Nothing logged today yet.', acts: `<a class="btn small primary" href="#food">Log fuel</a>`, x: 'Hide until tomorrow' });
-  const lastBody = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
-  if (st.remindWeigh && shown('weigh') && daysSince(lastBody) >= st.remindWeighDays)
-    out.push({ k: 'weigh', c: COLORS.c5, b: lastBody ? 'Weigh-in due' : 'Log a weigh-in', s: lastBody ? `Last one ${fmtDate(lastBody)}. Bodyweight and waist keep your protein and calorie targets right.` : 'Bodyweight and waist set your protein and calorie targets.', acts: `<button class="btn small primary" data-weigh>Weigh in</button>`, x: 'Hide until tomorrow' });
+    out.push({ k: 'fuel', b: "Log today's fuel", s: 'Nothing logged today yet.', act: '<a class="btn small" href="#food">Log fuel</a>', x: 'Hide until tomorrow' });
   return out;
 }
-function nudges() {
-  const n = nudgeList(); if (!n.length) return '';
-  return `<div class="nudges">${n.map(x => `<div class="nudge" data-k="${x.k}" data-c="${x.c}"><div class="t"><b>${x.b}</b><span>${x.s}</span><div class="acts">${x.acts}</div></div><button class="x" data-nx="${x.k}" aria-label="${x.x}">✕</button></div>`).join('')}</div>`;
+// One reminder at a time, under today's session. Hiding one keeps the next one quiet for a few hours, so they never queue up.
+const QUIET = 3 * 36e5;   // kept on this phone, so closing the app doesn't bring the next one up early
+let quietUntil = (() => { try { const t = +localStorage.getItem('fmf-quiet'); return t <= Date.now() + QUIET ? t || 0 : 0; } catch (e) { return 0; } })();
+function reminder() {
+  if (Date.now() < quietUntil) return '';
+  const x = nudgeList()[0]; if (!x) return installBanner();
+  return `<div class="nudge" data-k="${x.k}"><div class="t"><b>${x.b}</b><span>${x.s}</span></div>${x.act}<button class="x" data-nx="${x.k}" aria-label="${x.x}">✕</button></div>`;
 }
-function wireNudges() {
-  const box = $('.nudges'); if (!box) return;
+function wireReminder() {
+  const box = $('.nudge'); if (!box) return;
   box.addEventListener('click', e => {
     const x = e.target.closest('[data-nx]');
-    if (x) { const k = x.dataset.nx; if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time with the ＋ button.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
-    if (e.target.closest('[data-logtest]')) { go('#progress'); setTimeout(() => { if (route.name === 'progress') testForm(); }, 0); }
+    if (x) { const k = x.dataset.nx; quietUntil = Date.now() + QUIET; try { localStorage.setItem('fmf-quiet', quietUntil); } catch (e) { } if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time with the ＋ button.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
+    if (e.target.closest('[data-logtest]')) testForm();
     if (e.target.closest('[data-weigh]')) weighSheet();
+    if (e.target.closest('[data-bk]')) exportData();
   });
 }
 // Step-by-step help for getting the EPUB into Kindle (Send to Kindle) or Apple Books.
@@ -141,7 +144,7 @@ function weekendLinks(n) {
   return inline(n).replace(/Weekend Mobility Routine|Deep Flow \d/g, m => `<span class="ex-link" role="button" tabindex="0" ${flowAttr(m)}>${m}</span>`);
 }
 AFTER.train = () => {
-  const v = $('#view'); wireInstallBanner(); wireBackupBanner(); wireNudges();
+  const v = $('#view'); wireInstallBanner(); wireReminder();
   const wn = $('#wkNotes'); if (wn) wn.addEventListener('click', () => { const nx = pickup(); if (nx) weekNotesSheet(SESS[nx].week); });
   const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };

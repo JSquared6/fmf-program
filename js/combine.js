@@ -41,7 +41,7 @@ function viewCombine() {
   const f = S.cbDraft;
   const ev = (k, n, title, inputs, foot) => `<div class="ev"><div class="ev-h"><span class="eyebrow">${n}</span><b>${title}</b><span class="pts" id="pt-${k}">–</span></div><div class="grid2">${inputs}</div><div class="ev-f">${foot}</div></div>`;
   const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="${num ? 'numeric' : 'text'}" placeholder="${ph}" value="${esc(f[id])}"></label>`;
-  let h = `<div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
+  let h = `<button class="back" data-back="#progress">← Progress</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
   <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
     <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
     <div class="clock-bar"><span id="clkBar"></span></div><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
@@ -75,8 +75,9 @@ AFTER.combine = () => {
   v.addEventListener('input', e => { const k = e.target.dataset.cb; if (k) { S.cbDraft[k] = e.target.value; save(); cbUpdate(); } });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.back) return go(b.dataset.back);
     if (b.dataset.br) { S.settings.bracket = b.dataset.br; save(); render(); }
-    if (b.id === 'cbSave') { if (Date.now() - (cbSaveAt || 0) < 3000) return; cbSaveAt = Date.now(); const { tot } = cbScore(S.cbDraft, S.settings.bracket); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot }); save(); Sfx.triad(); Haptic.win(); toast(`Combine saved: ${tot}/36. It's in Results.`); }
+    if (b.id === 'cbSave') { if (Date.now() - (cbSaveAt || 0) < 3000) return; cbSaveAt = Date.now(); const { tot } = cbScore(S.cbDraft, S.settings.bracket); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot }); save(); Sfx.triad(); Haptic.win(); toast(`Combine saved: ${tot}/36. It's in Progress.`); }
     if (b.id === 'cbClear') confirmTap(b, 'Tap again', () => { S.cbDraft = null; save(); render(); });
     if (b.id === 'clkStart') { Sfx.click(); Haptic.tap(); clockToggle(); }
     if (b.id === 'clkReset') confirmTap(b, 'Tap again', clockReset);

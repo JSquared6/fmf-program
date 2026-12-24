@@ -9,7 +9,7 @@ let draft = null;   // the workout being edited
    A label ending in * has no how-to page (a run session or cardio). Lists are sorted on screen. */
 const EX_PICK = [
   { g: 'Run', list: ['Easy Run*', 'Long Easy Run*', 'Moderate Run*', 'Tempo Intervals*', 'Threshold Run*', 'Threshold Intervals*', 'Race-Pace Run*',
-    '400m Intervals*', '800m Intervals*', '1-Mile Repeats*', 'Ruck Intervals*', 'Cool-Down Jog*', 'Standing Start Sprint', 'Ground Start Sprint',
+    '400m Intervals*', '800m Intervals*', '1-Mile Repeats*', 'Ruck Intervals*', 'Cool-Down Jog*', 'Standing Start Sprint', 'Prone Start Sprint',
     'Acceleration Sprints', 'Strides', 'Suicide Sprint', '20-Yard Shuttle', '40-Foot Shuttle', '300m Shuttle', '5-Yard Touch Drill', 'A-Skip',
     'High Knees', 'Butt Kicks', 'Leg Blaster=The Leg Blaster'] },
   { g: 'Lift', sub: 'Arms', list: ['Barbell or EZ-Bar Curl', 'Behind-the-Head Cable Curl', 'Cable Curl', 'Hammer Curl', 'Incline Dumbbell Curl', 'Preacher Curl',

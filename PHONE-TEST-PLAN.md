@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.1)
+# FMF Program App: Phone Test Plan (v1.9.2)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -167,9 +167,16 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
+## Part 10: New in v1.9.2 (Less to Log)
+
+- [ ] **L1. Check-only sets.** Program map → Hypertrophy → Week 1 → Monday. The broad jumps and sprints have one ✓ per set and no boxes. Back Squat still has weight and reps.
+- [ ] **L2. Timed holds.** On a side plank, tap ⏱. When it ends, that set is checked.
+- [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
+- [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
+
 ## Results
 
-Passed: ____ / 91 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1)
+Passed: ____ / 95 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

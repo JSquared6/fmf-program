@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.9.2';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -464,7 +464,7 @@ function cleanBt(bt, fin) {
   // the hold names a set to fill in when the timer ends; it must point at a real session slot, never at __proto__
   const h = bt.hold, slot = v => typeof v === 'string' && v && v.length <= 200 && !['__proto__', 'constructor', 'prototype'].includes(v);
   const hold = h && typeof h === 'object' && slot(h.sid) && slot(h.key) && Number.isInteger(h.k) && h.k >= 0 && h.k < 100
-    ? { sid: h.sid, key: h.key, k: h.k, name: typeof h.name === 'string' ? h.name : '' } : null;
+    ? { sid: h.sid, key: h.key, k: h.k, name: typeof h.name === 'string' ? h.name : '', ...(h.chk === true ? { chk: true } : {}) } : null;
   return {
     label: typeof bt.label === 'string' ? bt.label : (cfg.label || 'Timer'), cfg, segs, i,
     segStart: fin(bt.segStart, 0, 8.64e15) ? bt.segStart : null, segAcc: fin(bt.segAcc, 0, 8.64e15) ? bt.segAcc : 0,

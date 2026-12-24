@@ -33,7 +33,7 @@ const after=await p.evaluate(()=>({sets:document.querySelectorAll('.set .chk.on'
 ok('Refresh keeps checked sets', after.sets===sets.length, `${after.sets}/${sets.length}`);
 ok('Refresh keeps notes', after.notes==='felt strong');
 ok('Refresh keeps the rest timer (same end time)', after.timer===timerBefore && after.bar);
-await p.click('#complete');await p.waitForTimeout(300);await p.keyboard.press('Escape');
+await p.click('#early');await p.click('#finishNow');await p.waitForTimeout(300);await p.keyboard.press('Escape');
 ok('Mark complete offline', await p.evaluate(()=>!!S.done['c1-0-0']));
 // ---- Combine draft + clock survive refresh
 await p.evaluate(()=>location.hash='#combine');await p.waitForTimeout(300);

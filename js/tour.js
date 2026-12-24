@@ -5,17 +5,17 @@
 // One tour per main screen. A step whose target isn't on screen right now is left out.
 const TOURS = {
   train: [
-    { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Start session</b>. The app remembers where you left off.' },
+    { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Start session</b>. Come back any time and it opens where you left off.' },
     { sel: '.wk-row', t: 'This week', d: 'Five sessions a week. Done days are green and the next one is outlined. Tap any day to open it.' },
     { sel: '#mapBtn', t: 'The whole program', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. <b>Program map</b> shows every week and session.' },
     { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a meal, a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
     { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tests, runs and PRs. <b>More</b>: Hotel WODs for travel, extra workouts, settings and backup.' },
   ],
   session: [
-    { sel: '.s-strip', t: 'Where you are', d: 'The block you are on, time since your first set, and a bar for the whole session.' },
+    { sel: '.s-strip', t: 'Where you are', d: 'The block you are on, time since you started, and a bar for the whole session.' },
     { sel: '.blk.cur .set', t: 'Log your sets', d: 'Grey numbers are a starting suggestion. Tap ✓ when a set is done and the rest timer starts. A block folds once every set is checked.' },
     { sel: '#sMenu', t: 'Options', d: '<b>⋯</b> holds Screen stays on, Auto rest timer, and Previous or Skip. <b>⏱</b> is a stopwatch for timed work.' },
-    { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Finish workout</b> for your summary and the next session.' },
+    { sel: '.complete-bar', t: 'One button to follow', d: 'Tap <b>Start workout</b>, then <b>Next block</b> as you go. After the last block it says <b>Finish workout</b>. Everything saves as you go.' },
   ],
   fuel: [
     { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein left against the targets for your current cycle. Calories burned in training are never subtracted.' },

@@ -50,18 +50,18 @@ function viewSettings(sub) {
     <div class="card stack"><b>Maintenance calories</b><input id="setMaint" type="number" min="0" inputmode="numeric" placeholder="e.g. 2800" value="${esc(st.maint || '')}"><p class="muted m0 fs13">Track 2 weeks without changing anything. If your weight held steady in week 2, that week's daily average is your maintenance.</p></div>
     <div class="card stack"><b>Back up your data</b><p class="muted m0 fs13">Everything lives on this phone only. Export a backup about once a month, and before you switch phones. ${st.lastBackup ? `Last backup: <b>${fmtDate(st.lastBackup)}</b>.` : '<b>No backup yet.</b>'}</p>
       <div class="grid2"><button class="btn" id="exp">Export backup</button><button class="btn" id="imp">Import backup</button></div><input type="file" id="impFile" accept="application/json,.json,application/gzip,.gz" hidden>
-      <div class="minor-links">${typeof CompressionStream === 'function' ? '<button class="linkbtn" id="expGz">Export a smaller backup (.json.gz)</button>' : ''}<button class="linkbtn" id="impMerge">Merge a backup with what's here</button></div>
+      <div class="minor-links">${typeof CompressionStream === 'function' ? '<button class="linkbtn" id="expGz">Save a smaller backup file</button>' : ''}<button class="linkbtn" id="impMerge">Merge a backup with what's here</button></div>
       <p class="muted m0 fs12">Import replaces what's on this phone, and you can undo it. Merge keeps both, and where an entry is in both, the newer one wins.</p>
       ${undoDate() ? `<button class="btn" id="undoImp">Undo the import from ${fmtDate(undoDate())}</button><p class="muted m0 fs13">Puts back the data this phone had before that backup was imported.</p>` : ''}</div>
     <div class="card stack"><b>Storage</b>
-      <dl class="about"><dt>Your data</dt><dd id="stData">${storageLine()}</dd><dt>Phone allows</dt><dd id="stUse">Checking…</dd><dt>Protected</dt><dd id="stPersist">Checking…</dd></dl>
+      <dl class="about"><dt>Your data</dt><dd id="stData">${storageLine()}</dd><dt>Phone allows</dt><dd id="stUse">Checking…</dd><dt>Safe from clean-up</dt><dd id="stPersist">Checking…</dd></dl>
       <p class="muted m0 fs13">Saved on this phone, one month at a time, so saving stays quick as your log grows.</p></div>
     <div class="card stack"><b>Start over</b><p class="muted m0 fs13">Clear every check mark and run the program again. Your logs, PRs, tests, and food history stay. To clear one cycle, use the Reset button on that cycle. To clear one session, open it and tap Reset this session.</p>
       <button class="btn" id="clrDone">Clear all check marks</button>
       ${st.sample ? '<button class="btn" id="clrSample">Remove the sample data</button>' : ''}
       <button class="btn c-bad" id="wipe">Erase everything on this phone</button></div>
     <div class="card stack"><b>About</b>
-      <dl class="about"><dt>App version</dt><dd>${APP_VERSION}</dd><dt>Data version</dt><dd>${SCHEMA_VERSION}</dd><dt>Installed</dt><dd>${isStandalone() ? 'Yes, running from the home screen' : 'No, running in the browser'}</dd><dt>Storage</dt><dd>${DB.db ? 'On this phone (IndexedDB)' : 'On this phone (backup storage)'}</dd></dl>
+      <dl class="about"><dt>App version</dt><dd>${APP_VERSION}</dd><dt>Installed</dt><dd>${isStandalone() ? 'Yes, running from the home screen' : 'No, running in the browser'}</dd></dl>
       <p class="muted m0 fs13">Stuck on an old version, or a screen won't load? Reset the app files. Your training data stays.</p>
       <button class="btn" id="resetCache">Reset app files</button>
       <p class="muted m0 fs12">${esc(TY.title)} by ${esc(TY.author)}. QR codes: qrcode-generator (MIT).</p></div>
@@ -136,7 +136,7 @@ function importData(e, mode) {
   (async () => {
     let j, d, next, text;
     try { text = await readBackup(f); } catch (err) {
-      return toast(err && err.message === 'big' ? 'That file is too big to be a backup' : err && err.message === 'gzip' ? "This phone can't open compressed backups. Export a plain one (.json) instead." : "Couldn't read that file");
+      return toast(err && err.message === 'big' ? 'That file is too big to be a backup' : err && err.message === 'gzip' ? "This phone can't open the smaller backup file. On the other phone, tap Export backup and use that file." : "Couldn't read that file");
     }
     try {
       j = JSON.parse(text); d = j && (j.data || j);

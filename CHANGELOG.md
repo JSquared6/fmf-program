@@ -3,6 +3,19 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.17.0 (2026-12-24): Easier for First-Time Users
+
+No change to the saved data layout (still schema 6). New settings: `est` (a 5-rep weight per lift) and `ui.sess` (the workout under way and its open block). Older versions ignore both.
+
+- **On-Ramp is remembered.** Train follows `settings.start` from the first tap, and counts On-Ramp sessions while On-Ramp is under way.
+- **On-Ramp's bodyweight test** (Weeks 1, 4 and 8) lists the four tests with their rules, a 2-minute timer and one box each (`js/program.js`). The Grind turns "30% of your test max" into reps, rounded up, and shows one check per round.
+- **One big session button:** Start workout, Next block, Finish workout (`nextAct()` in `js/session.js`). Finish early asks first. The page then shows Completed. A reload or a trip to another tab comes back to the open block.
+- **Effort in words:** RPE reads "Hard: 2 reps left" for sets, "Hard: a few words at a time" for runs and circuits, and "Hard" for sprints, holds and carries (`effort()` in `js/calc.js`). `data.js` and the glossary keep RPE.
+- **Suggested weights without a test:** a lift written as a share of the 1RM asks for a weight they can lift for 5 reps (max = weight x 1 + 5/30). A tested 1RM always wins. Loads written as a share of bodyweight ask for bodyweight and now fill the boxes too.
+- **Fixed:** "10% BW M / 7.5% BW F" was read as 5% of bodyweight for everyone.
+- **Settings** no longer mentions IndexedDB, .json.gz or the data version. Combine times use the number pad (320 becomes 3:20).
+- New suite: `tests/suites/23-v1170-first-time.test.js`.
+
 ## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
 
 No change to the saved data layout (still schema 6). New test type `dead` and new goal `goals.dead`; `goals.hex` is kept.

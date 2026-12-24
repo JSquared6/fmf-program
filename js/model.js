@@ -80,8 +80,10 @@ const isDone = id => !!S.done[id];
 function nextMain() { return MAIN.find(id => !isDone(id)) || null; }
 function pickup() {
   const or = trackOf('onramp');
-  const orDone = or.ids.filter(isDone).length, mainDone = MAIN.filter(isDone).length;
-  if (orDone && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
+  const orDone = or.ids.filter(isDone).length, mainDone = MAIN.some(isDone);
+  // On-Ramp was picked at the start, or is under way (v1.17.0: it no longer waits for the first finished day)
+  const on = orDone || S.settings.start === 'onramp' || (S.settings.start !== 'entry' && or.ids.some(id => own(S.logs, id)) && !MAIN.some(id => own(S.logs, id)));
+  if (on && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
   return nextMain();
 }
 function seqOf(id) { return SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN; }
@@ -156,6 +158,20 @@ function fmtVal(type, v) {
   return `${v}`;
 }
 function oneRM(lift) { const t = latest(lift); return t ? +t.value : null; }
+// v1.17.0: what loads are worked out from. A tested 1RM, or until there is one, an estimate from a weight they can lift for 5 reps.
+const estMax = lift => own(S.settings.est, lift) ? S.settings.est[lift] * (1 + 5 / 30) : null;
+const maxFor = lift => oneRM(lift) || estMax(lift);
+// On-Ramp's bodyweight test (Weeks 1, 4 and 8): the last result for a movement, up to and including session sid.
+const ONRAMP_TESTS = ['onramp-0-0', 'onramp-3-0', 'onramp-7-0'], ONRAMP_TEST_KEYS = ['In-Place Lunge', 'Hand-Release Push-Up', 'Sit-Up', 'Strict Pull-Up'];
+function onrampTest(name, sid, before) {
+  const k = ONRAMP_TEST_KEYS.indexOf(name), ids = trackOf('onramp').ids, at = ids.indexOf(sid); if (k < 0) return null;
+  for (const id of [...ONRAMP_TESTS].reverse()) {
+    const i = ids.indexOf(id); if (at >= 0 && (before ? i >= at : i > at)) continue;
+    const x = own(S.logs, id) && Array.isArray(S.logs[id][`C:${k}`]) && S.logs[id][`C:${k}`][0];
+    if (x && +x.r > 0) return { v: +x.r, date: S.logs[id]._date || '' };
+  }
+  return null;
+}
 function pullMax() {
   const c = lastCombine(); const a = c && c.fields && c.fields.pu !== '' ? +c.fields.pu : null;
   const t = latest('pullups'); const b = t ? +t.value : null;

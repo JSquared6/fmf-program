@@ -29,7 +29,7 @@ SEED.food=[{id:'f1',date:T,cal:650,p:45,c:70,label:'Breakfast'},{id:'f2',date:T,
  await p.evaluate(()=>{const s=document.querySelector('.ex');s&&s.scrollIntoView({block:'start'});window.scrollBy(0,-70)});
  const inputs=await p.$$('.logwrap:not([hidden]) .set input');if(inputs.length>3){await inputs[0].fill('8');await inputs[1].fill('2');}
  await shot('f-session-logging');
- await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(150);await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(150);await p.click('#complete');await shot('g-complete-sheet');
+ await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(150);await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(150);await p.click('#early');await p.click('#finishNow');await shot('g-complete-sheet');
  await p.keyboard.press('Escape');
  await p.evaluate(()=>location.hash='#train');await p.waitForTimeout(300);await p.evaluate(()=>window.scrollTo(0,480));await shot('h-home-checks');
  await p.evaluate(()=>location.hash='#food');await shot('i-fuel');

@@ -905,3 +905,18 @@ body.resting .complete-bar{display:none}
 .seg button,.booklinks .btn{min-height:48px}
 details.card>summary{min-height:48px;margin:-10px 0;display:flex;align-items:center;cursor:pointer}
 details.card[open]>summary{margin-bottom:0}
+
+/* v1.17.0: the big session button, the weight question, saved line */
+#mainAct{overflow:hidden;text-overflow:ellipsis;min-height:52px;font-size:17px}
+.early{display:flex;justify-content:center;margin-top:10px}
+.early .linkbtn{min-height:48px;padding:0 16px}
+.early .linkbtn[hidden]{display:none}
+.saved-msg{margin:0 0 8px;font-weight:700;color:var(--ok);text-align:center}
+.s-head .saved-msg{margin:0;font-size:13px}
+.ask{margin:8px 0 10px;padding:12px;border:1px solid var(--accent);border-radius:10px;background:var(--raised)}
+.ask label.f{margin:0 0 8px;font-size:14px;color:var(--fg)}
+.ask .seg{margin-bottom:8px}
+.ask .row{flex-wrap:nowrap}
+.ask input{min-width:0;flex:1 1 90px;min-height:48px;font-size:16px}
+.ask .btn{flex:0 0 auto;min-height:48px}
+.ask-set{font-size:13px;margin:4px 0 8px}

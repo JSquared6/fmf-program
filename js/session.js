@@ -116,6 +116,8 @@ function loadsFor(rule, ctx) {
 }
 function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
 function exItem(sid, key, ex, rounds, ctx, open, rest) {
+  // A session where face pulls were logged before v1.13.0 keeps showing them as face pulls, not as the fly that replaced them.
+  const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name);
   const n = Math.min(10, parseInt(rounds) || 3);
   const reps = numList(ex.reps);
@@ -188,29 +190,19 @@ function blockHTML(sid, b, ctx, i) {
   return h + '</div></section>';
 }
 /* ---------- flows: a flow's name opens it, like any exercise ---------- */
-// data-flow="<index in TY.flows>" opens a full flow or the Weekend Routine; data-qflow="Hip" opens a Quick Flow.
-const FLOW_RE = /^(Quick )?(Hip|Upper|Run) [Ff]low$|^Weekend Mobility Routine$/;
+// data-flow="<index in TY.flows>" opens a flow, a kind's list or the Weekend Routine; data-qflow="Hip 2" opens a Quick Flow.
+// "Hip Flow 2" opens that flow. "Hip Flow" on its own (a WOD, your own workout) opens the list to pick from.
+const FLOW_NAME = '(?:Quick )?(?:Hip|Upper|Run|Deep) [Ff]low(?: \\d)?|Weekend Mobility Routine', FLOW_RE = new RegExp(`^(?:${FLOW_NAME})$`);
 function flowAttr(name) {
-  const m = name.match(FLOW_RE); if (!m) return '';
-  if (m[1]) return `data-qflow="${m[2]}"`;
-  const i = TY.flows.findIndex(f => f.title.startsWith(m[2] ? 'The ' + m[2] + ' Flow' : 'The Weekend Routine'));
+  if (!FLOW_RE.test(name)) return '';
+  const m = /^(Quick )?(\w+) [Ff]low(?: (\d))?$/.exec(name);
+  if (m && m[1]) return `data-qflow="${m[2]}${m[3] ? ' ' + m[3] : ''}"`;
+  const i = m ? flowIndex(m[2], m[3]) : TY.flows.findIndex(f => f.title.startsWith('The Weekend Routine'));
   return i < 0 ? '' : `data-flow="${i}"`;
 }
 function flowLink(title) {
-  const m = title.match(/(?:Quick )?(?:Hip|Upper|Run) Flow|Weekend Mobility Routine/), a = m && flowAttr(m[0]);
+  const m = title.match(new RegExp(FLOW_NAME)), a = m && flowAttr(m[0]);
   return a ? `<button class="ex-link" ${a}>${esc(title)}</button>` : esc(title);
-}
-// The Quick Flows' three movements each, read once from the book: { Hip: ['90/90 Shin Box', …], … }, full names.
-let _quick = null;
-function quickMoves() {
-  if (_quick) return _quick;
-  _quick = {};
-  const q = TY.flows.find(x => x.title === 'Quick Flows');
-  if (q) for (const m of q.md.matchAll(/^\|\s*\*\*Quick (Hip|Upper|Run) Flow\*\*\s*\|\s*(.+?)\s*\|\s*$/gm)) {
-    const f = TY.flows.find(x => x.title.startsWith('The ' + m[1] + ' Flow')), full = f ? [...f.md.matchAll(/^###\s+\d+\.\s+(.+)$/gm)].map(x => x[1].trim()) : [];
-    _quick[m[1]] = m[2].split('·').map(x => x.trim().replace(/^this week's /i, '')).filter(Boolean).map(n => full.find(x => x === n || x.startsWith(n + ' ')) || n);
-  }
-  return _quick;
 }
 // Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
 // Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
@@ -224,7 +216,7 @@ function nameIndex() {
   pickCatalog().forEach(c => c.items.forEach(it => { if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i); }));
   ['Dip', 'Stride'].forEach(n => idx.delete(n));   // too common as plain words
   const alt = [...idx.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return (_names = { idx, re: new RegExp(`(^|[^\\w-])((?:Quick )?(?:Hip|Upper|Run) [Ff]low|Weekend Mobility Routine|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
+  return (_names = { idx, re: new RegExp(`(^|[^\\w-])(${FLOW_NAME}|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
 }
 function linkNames(html) {
   const { idx, re } = nameIndex(); let depth = 0;
@@ -427,30 +419,29 @@ $('#sheet').addEventListener('click', e => {
 });
 function showExercise(i) {
   const e = TY.exercises[i];
+  if (e.qflow) return showQuickFlow(e.qflow);
+  if (e.flow != null) return showFlow(e.flow);
   sheet(`<div class="sheet-h"><h2>${esc(e.title)}</h2><button class="btn small" data-close>Close</button></div>
     ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
     ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
 }
-// The T-Spine Rotation switches every week. Opened from a session, the flow says which one is this week's:
-// odd weeks (and Entry, Transition and Final Weeks) the Kneeling T-Spine Rotation, even weeks Thread the Needle.
-function thisWeekTSpine(src) {
-  const id = route.name === 's' && route.args ? route.args[0] : null, s = id && own(SESS, id) ? SESS[id] : null; if (!s) return src;
-  const m = /^Week (\d+)\b/.exec(s.week.label || ''), even = !!m && +m[1] % 2 === 0;
-  return src.replace(/^(###\s+\d+\.\s+T-Spine Rotation.*)$/m, `$1\n**This week: ${even ? 'B. Thread the Needle' : 'A. Kneeling T-Spine Rotation with Shoulder Opener'}**\n`);
-}
 function showFlow(i) {
-  const f = TY.flows[i];
-  // the Weekend Routine names the three flows: each opens its own movements
-  const body = /^The Weekend Routine/.test(f.title) ? linkNames(md(f.md)) : md(thisWeekTSpine(f.md));
-  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${body}`);
+  const f = TY.flows[i]; if (!f) return;
+  if (f.pick) return pickFlow(f.kind, false);
+  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${f.n ? md(f.md) : linkNames(md(f.md))}`);
 }
+// k is "Hip 2", or "Hip" for the list.
 function showQuickFlow(k) {
-  const f = TY.flows.find(x => x.title.startsWith('The ' + k + ' Flow')), names = own(quickMoves(), k) ? quickMoves()[k] : [];
-  if (!f || !names.length) return;
-  const parts = f.md.split(/^(?=### )/m).filter(p => names.some(n => p.replace(/^###\s+\d+\.\s+/, '').startsWith(n)));
-  sheet(`<div class="sheet-h"><h2>Quick ${esc(k)} Flow</h2><button class="btn small" data-close>Close</button></div>
-    <p class="m0">The ${names.length} movements that matter most for the day, one round. Same reps and holds as the full ${esc(k)} Flow.</p>
-    ${md(thisWeekTSpine(parts.map((p, n) => p.replace(/^###\s+\d+\./, `### ${n + 1}.`)).join('\n')))}`);
+  const [kind, n] = String(k).split(' '), f = flowOf(kind, n);
+  if (!f) return pickFlow(kind, true);
+  sheet(`<div class="sheet-h"><h2>Quick ${esc(flowName(f))}: ${esc(f.sub)}</h2><button class="btn small" data-close>Close</button></div>
+    ${f.steps ? '' : '<p class="m0">Three movements, one round.</p>'}${md(flowMd(f, true))}`);
+}
+function pickFlow(kind, quick) {
+  const list = FLOWS.filter(f => f.kind === kind); if (!list.length) return;
+  sheet(`<div class="sheet-h"><h2>${quick ? 'Quick ' : ''}${esc(kind)} Flow</h2><button class="btn small" data-close>Close</button></div>
+    <p class="m0">Pick any one${kind === 'Deep' ? ', about 10 minutes.' : ', one round.'}</p>
+    <div class="list mt10">${list.map(f => `<button class="li" ${quick ? `data-qflow="${f.kind} ${f.n}"` : `data-flow="${flowIndex(f.kind, f.n)}"`}><div class="t"><b>${esc(flowName(f))}</b><span>${esc(f.sub)}</span></div><span class="chev">›</span></button>`).join('')}</div>`);
 }
 
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.

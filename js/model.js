@@ -36,6 +36,7 @@ const TRACKS = [];
 const SESS = {};      // id -> session
 const MAIN = [];      // ordered ids: entry + cycles
 function buildModel() {
+  programFlows();   // js/flows.js: which flow each day gets
   const add = (key, name, short, objective, weeks) => {
     const t = { key, name, short, objective, color: COLORS[key], weeks: [], ids: [] };
     let n = 0;

@@ -3,6 +3,16 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.10.0 (2026-12-24): Gym Manuals to Print
+
+New files: `js/manuals.js`, `manuals/` (eight PDFs, 6.3 MB in all), `tests/suites/16-v1100-manuals.test.js`. No change to saved data (still schema 6).
+
+- **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
+- **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` when a PDF changes.
+- **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing.
+- The app link is public, so anyone with the link can download the manuals.
+- Tests: the stateful fuzz model follows the v1.9.1 PR rule (it still expected a PR on a first workout).
+
 ## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
 
 No change to saved data (still schema 6).

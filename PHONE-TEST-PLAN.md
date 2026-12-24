@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.1)
+# FMF Program App: Phone Test Plan (v1.10.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -20,7 +20,7 @@ Where things live:
 - **Program map** (from Train): the row of program tabs (**On-Ramp**, **Entry Week**, **Cycle 1**, and so on; swipe it sideways), then the grid of numbered session squares. A green check on a square means done.
 - **A session screen:** a strip at the top with the session name, **Block X of Y**, the time since your first set, a progress bar, **⏱** (stopwatch) and **⋯** (Screen stays on, Auto rest timer, Previous, Skip). Below it are the blocks, lettered A, B, C. The block you're on is open with its set boxes. Done blocks fold to one line with a green tick. Timed blocks show an orange **⏱ timer button** when open. **Finish workout** sits at the bottom.
 - **Progress:** range chips (Week to All), your starred tiles large at the top, the other tiles, an Insights card, then tests, runs and rucks, lift PRs, training paces and Strength Ladder goals. **Edit** is at the top right.
-- **More:** grouped like a phone's Settings app. From the top: **Your profile**, **My Workouts**, **Additional Workouts** (Hotel WODs, WOD Library, Gut Checks), **Learn the Movements** (exercise guide, mobility flows, substitutions), **Program Info** (how the program works, tests, nutrition, glossary), **Settings & Backup**. **Share with a friend** sits under Settings & Backup. Small links at the bottom: the book and **How to save it as an app**.
+- **More:** grouped like a phone's Settings app. From the top: **Your profile**, **My Workouts**, **Additional Workouts** (Hotel WODs, WOD Library, Gut Checks), **Learn the Movements** (exercise guide, mobility flows, substitutions), **Program Info** (how the program works, tests, nutrition, glossary), **Gym Manuals** (PDFs to print), **Settings & Backup**. **Share with a friend** sits under Settings & Backup. Small links at the bottom: the book and **How to save it as an app**.
 
 ## Part 0: Upgrading a Phone That Has v1.5.x (skip on a new phone)
 
@@ -167,9 +167,16 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
+## Part 10: New in v1.10.0 (Gym Manuals)
+
+- [ ] **Z1. The list.** **More → Gym Manuals** shows Manual 0 to Manual 7, each with pages, size and **Download**.
+- [ ] **Z2. Download.** From the home-screen app, tap **Download** on Manual 1. The PDF downloads or opens. On iPhone, **Share** then shows **Print**. You can get back to the app.
+- [ ] **Z3. Print.** Print pages 17 to 20, Letter, landscape, two-sided, **flip on short edge**. The backs are the right way up and the wide margin is on the left of odd pages.
+- [ ] **Z4. Airplane mode.** Manual 1 downloads again. A manual you never downloaded shows a short message instead of an error.
+
 ## Results
 
-Passed: ____ / 91 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1)
+Passed: ____ / 95 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z4 for v1.10.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

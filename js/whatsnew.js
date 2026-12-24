@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.10.0', major: false, items: [
+    { i: 'box', t: 'Print a gym manual', d: 'More → Gym Manuals has a PDF for On-Ramp and each cycle. Download one, print it and carry it to the gym.' },
+  ] },
   { v: '1.9.1', major: false, items: [
     { i: 'move', t: 'Clearer workout blocks', d: 'Folded blocks name their exercises, so two Chest & Lats blocks are easy to tell apart, and long rest notes no longer squeeze the title.' },
     { i: 'meter', t: 'PRs mean a new best', d: 'The first time you log a lift, its warm-up sets no longer count as PRs. A PR now beats an earlier workout.' },

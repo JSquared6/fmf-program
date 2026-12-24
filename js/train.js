@@ -139,7 +139,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-kindle]'))
 // "Weekend Mobility Routine" in the week notes opens the routine, with every flow movement listed.
 function weekendLinks(n) {
   const i = TY.flows.findIndex(f => /^The Weekend Routine/.test(f.title));
-  return i < 0 ? inline(n) : inline(n).replace('Weekend Mobility Routine', `<button class="ex-link" data-flow="${i}">Weekend Mobility Routine</button>`);
+  return i < 0 ? inline(n) : inline(n).replace('Weekend Mobility Routine', `<span class="ex-link" role="button" tabindex="0" data-flow="${i}">Weekend Mobility Routine</span>`);
 }
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireBackupBanner(); wireNudges();

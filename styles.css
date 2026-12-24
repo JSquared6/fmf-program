@@ -859,7 +859,15 @@ html.framed body{display:none}
 .sbar-seg i.ok{background:var(--ok)}.sbar-seg i.cur{background:var(--accent)}
 .blocks{display:grid;gap:8px}
 .fold-blk .blk-h{align-items:center;cursor:pointer;min-height:36px}
-.fold-blk .blk-pr{font-size:12px;white-space:nowrap}
+.blk-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.blk-h .blk-t h3{flex:1 1 40%;overflow-wrap:break-word}
+.blk-ex{flex:0 0 100%;font-size:12px;line-height:1.35}
+.fold-blk.open .blk-ex{display:none}
+.fold-blk .blk-pr{font-size:12px;flex:0 1 auto;max-width:54%;text-align:right}
+.blk-body{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+/* names inside a sentence or list line wrap with the words around them */
+span.ex-link{display:inline;padding:8px 0;margin:0;cursor:pointer}
+span.ex-link::after{content:none}
 .blk-tick{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--line);background:none;color:transparent;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .blk-tick[aria-pressed="true"]{background:var(--ok);border:1.5px solid var(--ok);color:var(--ok-fg)}
 .fold-blk:not(.open) .blk-body{display:none}

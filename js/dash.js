@@ -143,7 +143,7 @@ const arrow = (dv, unit, good) => { if (safeNum(dv) == null) return ''; const z 
 // Weigh-ins in a range, oldest first, in screen units.
 function weighIns(r, D, k) { const out = []; for (const d of eachDay(r.from, r.to)) { const x = D.body.get(d); const m = x && mean(x[k]); if (m != null) out.push({ d, v: k === 'bw' ? +showW(m) : +showLen(m), lb: m }); } return out; }
 
-// PR events: each time a lift's heaviest weight went up (one per lift per day). Never saved.
+// PR events: each time a lift's heaviest weight went up (one per lift per day), after the first day it was logged. Never saved.
 function prEvents() {
   const by = new Map();
   for (const s of allSets()) if (s.name && typeof s.name === 'string' && isDay(s.date) && s.w > 0 && s.w <= LIMITS.weight[1]) { if (!by.has(s.name)) by.set(s.name, []); by.get(s.name).push(s); }
@@ -151,7 +151,7 @@ function prEvents() {
   for (const [name, sets] of by) {
     sets.sort((a, b) => a.date.localeCompare(b.date)); let best = 0;
     const day = new Map();
-    for (const s of sets) { if (best > 0 && s.w > best) { const w = day.get(s.date); if (!w || s.w > w.w || (s.w === w.w && s.r > w.r)) day.set(s.date, { name, date: s.date, w: s.w, r: s.r }); } best = Math.max(best, s.w); }
+    for (const s of sets) { if (best > 0 && s.w > best && s.date > sets[0].date) { const w = day.get(s.date); if (!w || s.w > w.w || (s.w === w.w && s.r > w.r)) day.set(s.date, { name, date: s.date, w: s.w, r: s.r }); } best = Math.max(best, s.w); }
     out.push(...day.values());
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));

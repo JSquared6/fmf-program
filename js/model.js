@@ -1,6 +1,31 @@
 /* FMF Program · The program as tracks, weeks, and sessions, plus the user's test numbers. */
 'use strict';
 
+/* ======================= BOOK TEXT, FOR THE APP ======================= */
+// data.js is built from the book, so a few lines name old tabs, or lost their end when "in Chapter 17" was cut.
+// They're put right here, once, before anything reads them, so a rebuilt data.js stays right too.
+const BOOK_TEXT = [
+  [/\bEstimate (your|each) 1RM on the Results tab and record (?:it|them) on the Results tab/g, 'Estimate $1 1RM and record it on the Progress tab'],
+  [/\bResults tab\b/g, 'Progress tab'],
+  [/\bon the Combine tab\b/g, 'on the Combine screen'],
+  [/\bEach movement is\. /g, 'Tap a movement to see how to do it. '],
+  [/ Standards and test days are\.(?=\s|$)/g, ''],
+  // flow doses read like the workout lines: "Dose: 6 each side" is 6 reps each side
+  [/^\*\*Dose:\*\* .*$/gm, l => l.replace(/\b(\d+)(?= each side| front to back| side to side|,|$)/g, '$1 reps')],
+];
+function fixBookText(o) {
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (typeof v === 'string') { let s = v; for (const [re, to] of BOOK_TEXT) s = s.replace(re, to); if (s !== v) o[k] = s; }
+    else if (v && typeof v === 'object') fixBookText(v);
+  }
+}
+fixBookText(TY);
+// Dumbbell versions the book teaches with the barbell or kettlebell movement (Hotel Moves): same technique, same page.
+for (const [n, of] of [['Dumbbell Thruster', 'Thruster'], ['Dumbbell Push Press', 'Push Press'], ['Dumbbell Swing', 'Kettlebell Swing'], ['Dumbbell Snatch', 'Kettlebell Snatch']]) {
+  const i = TY.exercises.findIndex(e => e.title === of);
+  if (i >= 0 && !Object.prototype.hasOwnProperty.call(TY.exmap, n)) TY.exmap[n] = i;
+}
 /* ======================= PROGRAM MODEL ======================= */
 const COLORS = { onramp: '#5D4037', entry: '#8C7A4B', c1: '#C62828', c2: '#E07A2F', c3: '#C9A227', c4: '#2E7D32', c5: '#00838F', c6: '#1565C0', c7: '#6A1B9A', gut: '#2B2B2B', hotel: '#AD1457', wod: '#283593' };
 const SHORTDAY = { Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri', Saturday: 'Sat', Sunday: 'Sun' };

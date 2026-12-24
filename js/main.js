@@ -2,6 +2,8 @@
 'use strict';
 
 /* ======================= ROUTER ======================= */
+// Exercise and flow names inside a sentence are spans, so they wrap: Enter and Space open them, like a button.
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span.ex-link')) { e.preventDefault(); e.target.click(); } });
 let route = { name: 'train', args: [] };
 let trainTrack = null;   // selected cycle tab on Train
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }

@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.0)
+# FMF Program App: Phone Test Plan (v1.9.1)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -160,9 +160,16 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **X13. Remembered.** Pick **12 wk**, open a chart and pick **Monthly**, set a muscle filter in the Exercise Guide. Leave and come back (and close and reopen the app): all three are kept. Scroll down Progress, open a chart, go back: the scroll position is kept.
 - [ ] **X14. Delete in sheets.** On Progress, tap a test row: its sheet has **Delete** (tap twice). Tap a run: its sheet has **Delete**.
 
+## Part 9: New in v1.9.1 (Fixes From Phone Screenshots)
+
+- [ ] **Y1. Folded blocks.** Program map → Hypertrophy → Week 1 → Monday. Block C reads **Glutes & Hamstrings** on a normal line, with "Walk back to the start" beside it. Tuesday's two **Chest & Lats** blocks name their exercises.
+- [ ] **Y2. PRs.** In a lift you have never logged, check the ramp sets: no **PR** label. In a later workout, a heavier set shows it.
+- [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
+- [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
+
 ## Results
 
-Passed: ____ / 87 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0)
+Passed: ____ / 91 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

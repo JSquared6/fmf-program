@@ -75,7 +75,7 @@ function md(src, ctx) {
   const LI = t => {
     const k = t.indexOf(' · '); if (!ctx || !ctx.links || k < 1) return A(t);
     const name = t.slice(0, k).trim(), i = exIndex(name) ?? exIndex(name.replace(/\s*\([^)]*\)$/, ''));
-    return i == null ? A(t) : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>${A(t.slice(k))}`;
+    return i == null ? A(t) : `<span class="ex-link" role="button" tabindex="0" data-ex="${i}">${esc(name)}</span>${A(t.slice(k))}`;
   };
   while (i < L.length) {
     const l = L[i];

@@ -3,6 +3,20 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
+
+No change to saved data (still schema 6).
+
+- **Folded blocks:** a long rest note ("walk back to the start (about 60–90 s)") no longer squeezes the title to one letter per line. The rest reads on its own: "Walk back to the start", "Start a set every 2 min", "No rest".
+- **Blocks with the same name:** supersets are named for the muscles they hit, so a day can have two "Chest & Lats". Folded supersets and circuits now name their exercises under the title.
+- **PRs:** a set is a PR only when it beats an earlier workout. The first time a lift is logged, its ramp sets are no longer PRs, in the session or on Progress.
+- **Names in a list line** wrap with the text around them (a button can't, a span can), so the bullet and the reps stay in place.
+- **Book text** (`fixBookText()` in `js/model.js`, so a rebuilt `data.js` stays right): "Each movement is." and "Standards and test days are." had lost their ends; "Results tab" is now "Progress tab" and "Combine tab" is "Combine screen"; flow doses say "reps".
+- **Dumbbell Thruster, Push Press, Swing and Snatch** open the how-to page of the barbell or kettlebell version, as the book says.
+- **T-Spine Rotation:** a flow opened from a session says which version is this week's.
+- **Cool-Down (2 min)** says what to do. Set rows and pills no longer touch the divider lines. The library stopwatch no longer says "Stopwatch" twice.
+- New suite: `tests/suites/15-v191-screenshot-fixes.test.js`.
+
 ## v1.9.0 (2026-12-06): Progress Dashboard, New Train and Session, Insights
 
 New files: `js/charts.js`, `js/dash.js`, `js/insights.js`, `tests/suites/14-v190-progress.test.js`. Changed: `js/core.js`, `js/main.js`, `js/results.js`, `js/train.js`, `js/session.js`, `js/quicklog.js`, `js/library.js`, `js/routines.js`, `js/settings.js`, `js/tour.js`, `js/whatsnew.js`, `index.html`, `styles.css`, `sw.js`, `PHONE-TEST-PLAN.md`, and the tests whose controls moved.

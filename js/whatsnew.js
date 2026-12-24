@@ -8,6 +8,10 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.9.1', major: false, items: [
+    { i: 'move', t: 'Clearer workout blocks', d: 'Folded blocks name their exercises, so two Chest & Lats blocks are easy to tell apart, and long rest notes no longer squeeze the title.' },
+    { i: 'meter', t: 'PRs mean a new best', d: 'The first time you log a lift, its warm-up sets no longer count as PRs. A PR now beats an earlier workout.' },
+  ] },
   { v: '1.9.0', major: true, at: '#progress', items: [
     { i: 'meter', t: 'Progress dashboard', d: 'Tiles for sessions, time, calories, bodyweight, waist, fuel and PRs. Tap any tile for its chart, by day, week or month.' },
     { i: 'save', t: 'Your focus', d: 'Tap Edit on Progress to star up to 4 numbers for the top and put the rest in your order.' },

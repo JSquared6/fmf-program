@@ -104,22 +104,30 @@ function lineItem(sid, key, line, ctx) {
 }
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
 const blockKey = (b, i) => /^[A-Z]{1,2}$/.test(b.id || '') ? b.id : String.fromCharCode(65 + Math.min(25, i));
+// The book's rest, as it reads on its own: "Rest 60 s", "Walk back to the start", "Start a set every 2 min", "No rest".
+function restText(r) {
+  r = String(r || '').trim();
+  if (/^none\b/i.test(r)) return r.replace(/^none/i, 'No rest');
+  return /^(walk|start|rest)\b/i.test(r) ? r[0].toUpperCase() + r.slice(1) : `Rest ${r}`;
+}
 // The short line a folded block shows: "4 rounds · Rest 60 s", or the minutes in its title.
 function blockPresc(b) {
   const bits = [];
   if (b.rounds) bits.push(`${b.rounds} rounds`); else if (b.sets) bits.push(`${b.sets} sets`);
-  if (b.rest) bits.push(`Rest ${b.rest}`);
+  if (b.rest) bits.push(restText(b.rest).replace(/ \([^)]*\)$/, '').replace(/^No rest\..*/, 'No rest'));
   if (!bits.length) { const m = /(\d{1,3})\s*min\b/i.exec(b.title || '') || /(\d{1,3})\s*min\b/i.exec(b.distance_or_time || ''); if (m) bits.push(`${m[1]} min`); }
   return bits.join(' · ');
 }
 function blockHTML(sid, b, ctx, i) {
   const id = b.id || '', bk = blockKey(b, i);
   const tc = blockTimer(b), pr = blockPresc(b);
-  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}</div><div class="blk-body">${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
+  // supersets are named for the muscles they hit, so two can share a name: the folded row names the exercises too
+  const exs = b.type !== 'exercise' && b.exercises ? b.exercises.map(x => x.name).join(' + ') : '';
+  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><div class="blk-t"><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}${exs ? `<span class="blk-ex muted">${esc(exs)}</span>` : ''}</div></div><div class="blk-body">${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
-  if (b.rest) meta.push(`Rest ${esc(b.rest)}`);
+  if (b.rest) meta.push(esc(restText(b.rest)));
   if (b.rpe && b.type !== 'superset') meta.push(`RPE ${esc(b.rpe)}`);
   if (meta.length) h += `<div class="meta">${meta.map(x => `<span class="pill">${x}</span>`).join('')}</div>`;
   if (b.type === 'exercise') {
@@ -170,6 +178,7 @@ function quickMoves() {
 }
 // Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
 // Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
+// (a span with a button's role, not a button: a button can't wrap with the text around it, so a long name pushed its reps to a new line)
 // written in the book (Title Case, an optional plural "s"/"es"), longest first. No lookbehind: older iPhones lack it.
 let _names = null;
 function nameIndex() {
@@ -184,12 +193,12 @@ function nameIndex() {
 function linkNames(html) {
   const { idx, re } = nameIndex(); let depth = 0;
   return String(html).split(/(<[^>]*>)/).map(part => {
-    if (part[0] === '<') { if (/^<button\b/i.test(part)) depth++; else if (/^<\/button>/i.test(part)) depth = Math.max(0, depth - 1); return part; }
+    if (part[0] === '<') { if (/^<button\b|^<span class="ex-link"/i.test(part)) depth++; else if (/^<\/(?:button|span)>/i.test(part)) depth = Math.max(0, depth - 1); return part; }
     if (depth) return part;
     return part.replace(re, (m, pre, name, pl) => {
       const f = FLOW_RE.test(name);
       const a = f ? flowAttr(name) : idx.has(name) ? `data-ex="${idx.get(name)}"` : '';
-      return a && !(f && pl) ? `${pre}<button class="ex-link" ${a}>${name}${pl}</button>` : m;
+      return a && !(f && pl) ? `${pre}<span class="ex-link" role="button" tabindex="0" ${a}>${name}${pl}</span>` : m;
     });
   }).join('');
 }
@@ -251,7 +260,7 @@ function viewSession(id) {
     ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span></div>` : ''}</header>`;
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
-  h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
+  h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;
   h += `<div class="complete-bar">${done
     ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
     : `<button class="btn ok wide" id="complete">Finish workout</button>`}</div>`;
@@ -284,7 +293,7 @@ AFTER.s = id => {
   const hd = $('header.top'), st = $('.s-strip'); if (hd && st && hd.offsetHeight) st.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px');
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button, .ex-link');
     if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; sec.classList.toggle('open'); } return; }
     if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go('#train'); }
     else if (b.dataset.bd !== undefined) {
@@ -384,10 +393,17 @@ function showExercise(i) {
     ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
     ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
 }
+// The T-Spine Rotation switches every week. Opened from a session, the flow says which one is this week's:
+// odd weeks (and Entry, Transition and Final Weeks) the Kneeling T-Spine Rotation, even weeks Thread the Needle.
+function thisWeekTSpine(src) {
+  const id = route.name === 's' && route.args ? route.args[0] : null, s = id && own(SESS, id) ? SESS[id] : null; if (!s) return src;
+  const m = /^Week (\d+)\b/.exec(s.week.label || ''), even = !!m && +m[1] % 2 === 0;
+  return src.replace(/^(###\s+\d+\.\s+T-Spine Rotation.*)$/m, `$1\n**This week: ${even ? 'B. Thread the Needle' : 'A. Kneeling T-Spine Rotation with Shoulder Opener'}**\n`);
+}
 function showFlow(i) {
   const f = TY.flows[i];
   // the Weekend Routine names the three flows: each opens its own movements
-  const body = /^The Weekend Routine/.test(f.title) ? linkNames(md(f.md)) : md(f.md);
+  const body = /^The Weekend Routine/.test(f.title) ? linkNames(md(f.md)) : md(thisWeekTSpine(f.md));
   sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${body}`);
 }
 function showQuickFlow(k) {
@@ -396,7 +412,7 @@ function showQuickFlow(k) {
   const parts = f.md.split(/^(?=### )/m).filter(p => names.some(n => p.replace(/^###\s+\d+\.\s+/, '').startsWith(n)));
   sheet(`<div class="sheet-h"><h2>Quick ${esc(k)} Flow</h2><button class="btn small" data-close>Close</button></div>
     <p class="m0">The ${names.length} movements that matter most for the day, one round. Same reps and holds as the full ${esc(k)} Flow.</p>
-    ${md(parts.map((p, n) => p.replace(/^###\s+\d+\./, `### ${n + 1}.`)).join('\n'))}`);
+    ${md(thisWeekTSpine(parts.map((p, n) => p.replace(/^###\s+\d+\./, `### ${n + 1}.`)).join('\n')))}`);
 }
 
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.

@@ -40,7 +40,8 @@ function prTable() {
 function checkPR(name, w, r, sid, key, k) {
   if (!name || !(r > 0)) return null;   // a set with no reps is never a PR
   const others = allSets().filter(s => s.name === name && !(s.sid === sid && s.key === key && s.k === k));
-  if (!others.length) return null;
+  // a PR beats an earlier workout: the first time you log a lift, its ramp sets have nothing to beat
+  if (!others.some(s => s.sid !== sid)) return null;
   if (w > 0) {
     if (others.every(s => w > s.w)) return `New PR: ${name} ${fmtW(w)}`;
     const sameW = others.filter(s => s.w === w);

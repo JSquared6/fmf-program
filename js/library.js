@@ -69,7 +69,7 @@ function libTimers(it, k) {
   });
   if (!out.some(x => x.c.mode === 'up')) out.push({ c: { mode: 'up', label: 'Stopwatch' }, title: k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch' });
   out.forEach(x => { if (/^(how it works|the work|workout)$/i.test(x.title) || !x.title) x.title = k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch'; });
-  return out.map(x => `<div class="blk-timer">${timerBtn(x.c, x.title)}<span class="muted">${esc(cfgSummary(x.c))}</span></div>`).join('');
+  return out.map(x => `<div class="blk-timer">${timerBtn(x.c, x.title)}${cfgSummary(x.c) === x.title ? '' : `<span class="muted">${esc(cfgSummary(x.c))}</span>`}</div>`).join('');
 }
 // One line under a library group saying when it's for.
 const GROUP_NOTES = { 'The Scheduled Seven': 'Already in your plan. Each one comes up on its scheduled day.', 'Additional Gut Checks': 'Yours any time you want a hard benchmark: between programs, on a long weekend, or to go above and beyond.' };

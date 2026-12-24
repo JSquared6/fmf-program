@@ -35,7 +35,7 @@ function viewMore(sec) {
   if (S2) return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
     <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
   const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
-  return `<div class="list mlist">
+  return `<div class="page-h"><h1>More</h1></div><div class="list mlist">
     <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
   <div class="list mlist grouped">
     <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>

@@ -83,6 +83,8 @@ window.addEventListener('hashchange', () => {
   scrollMem.set(lastHash, window.scrollY || 0);
   lastHash = here;
   closeSheet(); render();
+  // keyboard and screen reader users start at the top of the new screen, not on the button that is gone
+  if (!$('#sheet').open) $('#view').focus({ preventScroll: true });
   window.scrollTo(0, back || KEEP_SCROLL.test(here) ? scrollMem.get(here) || 0 : 0);
 });
 function render() {

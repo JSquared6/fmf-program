@@ -254,7 +254,7 @@ function viewSession(id) {
       <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
     <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div>
     <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
-    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn primary wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}

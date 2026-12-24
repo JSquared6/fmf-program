@@ -880,3 +880,13 @@ body.resting .complete-bar{display:none}
 .more-tiles[open]>summary::after{transform:rotate(90deg)}
 .pickup h2+.btn{margin-top:14px}
 .cb-open{margin-top:12px}
+/* v1.11.0 design pass: every control on these screens has a 48px tap area, and no label is under 12px */
+.wk-row{gap:8px}
+.wk-day i,.sess i{font-size:12px;letter-spacing:.02em}
+.s-strip .back{min-width:44px;min-height:48px;padding:0;justify-content:flex-start;font-size:28px;color:var(--fg)}
+.blk-tick{position:relative;border-color:var(--muted)}
+.blk-tick::after{content:"";position:absolute;inset:-9px}
+.chips.range{padding:6px 0;margin:-6px 0}
+.seg button,.booklinks .btn{min-height:48px}
+details.card>summary{min-height:48px;margin:-10px 0;display:flex;align-items:center;cursor:pointer}
+details.card[open]>summary{margin-bottom:0}

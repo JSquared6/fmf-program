@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.3)
+# FMF Program App: Phone Test Plan (v1.13.1)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -164,7 +164,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **Y1. Folded blocks.** Program map → Hypertrophy → Week 1 → Monday. Block C reads **Glutes & Hamstrings** on a normal line, with "Walk back to the start" beside it. Tuesday's two **Chest & Lats** blocks name their exercises.
 - [ ] **Y2. PRs.** In a lift you have never logged, check the ramp sets: no **PR** label. In a later workout, a heavier set shows it.
-- [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
+- [ ] **Y3. Entry Week, Tuesday, Upper Flow 1.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
 ## Part 10: New in v1.9.2 (Less to Log)
@@ -174,13 +174,21 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
 - [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
 
-## Part 11: New in v1.9.3 (Safer Start-Up)
+## Part 11: New in v1.13.0 (Mobility Flows)
+
+- [ ] **M1. Today's flow.** Program map → Hypertrophy → Week 1. Monday opens with **Quick Hip Flow 1**, Friday with **Quick Hip Flow 2**. Tap the name: three movements with how to do each. No movements are listed in the workout itself.
+- [ ] **M2. The list.** More → Learn the Movements → **Mobility Flows**: five hip, five upper, three run, three deep stretch. Each opens.
+- [ ] **M3. Weekend.** Program map → Hypertrophy → Week 1 notes: **Weekend Mobility Routine (Deep Flow 1)**. Both names open.
+- [ ] **M4. Pick one.** Hotel WOD 1: tap **Hip Flow**. A list of five opens, and each opens its flow.
+- [ ] **M5. Rear delts.** Hypertrophy → Week 1 → Tuesday: **Chest-Supported Rear Delt Fly**, no Face Pull. Its name opens the how-to page.
+
+## Part 12: New in v1.13.1 (Safer Start-Up)
 
 - [ ] **S1. Close while opening.** With some sets logged, close the app fully, open it and swipe it away at once. Do that five times. Open it again: every log is still there.
 
 ## Results
 
-Passed: ____ / 96 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + S1 for v1.9.3)
+Passed: ____ / 101 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + S1 for v1.13.1)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

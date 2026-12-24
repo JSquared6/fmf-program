@@ -3,12 +3,24 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.9.3 (2026-12-24): Nothing Is Saved Before Your Log Is Read
+## v1.13.1 (2026-12-24): Nothing Is Saved Before Your Log Is Read
 
 No change to saved data (still schema 6).
 
 - **Fixed: a bad launch could empty the log.** Closing the app while it was still opening, or a launch where a file failed to load, saved the blank starting state over the real log. `flush()` in `js/core.js` now does nothing until `start()` has read the saved data (`dataRead`).
-- New suite: `tests/suites/18-v193-never-save-before-load.test.js`, and a missing-file check in `tests/suites/e2e-offline/harden.cjs`, which now exits non-zero when a check fails.
+- New suite: `tests/suites/19-v1131-never-save-before-load.test.js`, and a missing-file check in `tests/suites/e2e-offline/harden.cjs`, which now exits non-zero when a check fails.
+
+## v1.13.0 (2026-12-24): Varied Mobility Flows
+
+No change to saved data (still schema 6). New file: `js/flows.js`.
+
+- **16 flows** replace the three: five hip, five upper, three run, and three deep stretch flows for weekends. `js/flows.js` puts them in place as the app loads; `data.js` is untouched, and the book and manuals still show the old flows.
+- **Rotation** (`programFlows()`): each kind runs 1, 2, 3 and starts over, from Week 1 of Hypertrophy to the Final Week. The On-Ramp has its own count, and Entry Week is set by hand. A session's block reads "Hip Flow 2 (5 min)"; tapping it opens that flow. Movements are listed inside a workout only in Entry Week, as before.
+- **T-Spine Rotation** on its own is gone. The Kneeling T-Spine Rotation is in Upper 1 and Thread the Needle in Upper 3, which never fall in the same week.
+- **"Hip Flow" with no number** (Hotel WODs, your own workouts) opens a list to pick from.
+- **Weekend Mobility Routine:** one deep flow (about 10 minutes) plus any 5-minute flow.
+- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name, in their session and in Progress.
+- New suite: `tests/suites/18-v1130-flows.test.js`.
 
 ## v1.9.2 (2026-12-24): Less to Log
 

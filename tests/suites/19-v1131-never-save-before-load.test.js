@@ -1,4 +1,4 @@
-// 18. v1.9.3: nothing is saved until the saved data has been read. Before this, a launch where a file failed to load,
+// 19. v1.13.1: nothing is saved until the saved data has been read. Before this, a launch where a file failed to load,
 // or an app closed while it was still opening, wrote an empty log over the real one.
 // The missing-file case runs in a real browser: e2e-offline/harden.cjs.
 import { describe, test, expect, afterEach } from 'vitest';

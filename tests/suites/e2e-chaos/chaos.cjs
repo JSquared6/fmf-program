@@ -88,6 +88,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
   await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => { });
 
   const step = async () => {
+    if (!page.url().startsWith(base)) { await page.goto(base); await page.waitForTimeout(400); return 'reopened (a late back left the app)'; }
     const r = R();
     if (r < 0.55) {   // tap something that's on screen (inside the open sheet or tip first, like a person would)
       const n = await page.evaluate(seed => {
@@ -125,6 +126,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     if (r < 0.87) { const h = pick(HASHES); await page.evaluate(h => { location.hash = h; }, h); return 'go ' + h; }
     if (r < 0.92) {   // back; if that leaves the app (back past the first page), come straight back in like a person would
       await page.goBack({ timeout: 2000 }).catch(() => { });
+      await page.waitForTimeout(150);   // the page can change just after goBack returns
       if (!page.url().startsWith(base)) { await page.goto(base); await page.waitForTimeout(400); return 'back (left the app, reopened)'; }
       return 'back';
     }
@@ -137,8 +139,10 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     current = [];
     // start each chain from: what's there now, the sample data, or a brand-new phone
     const start = R();
-    if (start < 0.15) { await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('fmf-program'); }); await page.reload(); await page.waitForTimeout(500); current.push('fresh phone'); }
-    else if (start < 0.45) { await page.evaluate(() => { try { closeSheet(); loadSample(); } catch (e) { } }); current.push('sample'); }
+    // "Clear app files" reloads the app 700 ms after the tap, so a reload can land here: wait for it and try once more
+    const calm = async fn => { try { await page.evaluate(fn); } catch (e) { if (!/context was destroyed/.test(e.message)) throw e; await page.waitForLoadState(); await page.waitForTimeout(500); await page.evaluate(fn); } };
+    if (start < 0.15) { await calm(() => { localStorage.clear(); indexedDB.deleteDatabase('fmf-program'); }); await page.reload(); await page.waitForTimeout(500); current.push('fresh phone'); }
+    else if (start < 0.45) { await calm(() => { try { closeSheet(); loadSample(); } catch (e) { } }); current.push('sample'); }
     for (let s = 0; s < STEPS; s++) {
       let what;
       try { what = await step(); } catch (e) { what = 'step error: ' + e.message.split('\n')[0]; }

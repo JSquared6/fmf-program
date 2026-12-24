@@ -8,9 +8,18 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
-  { v: '1.13.1', major: false, items: [
+  { v: '1.14.1', major: false, items: [
     { i: 'save', t: 'Safer start-up', d: 'Closing the app while it is still opening, or a file that fails to load, can no longer clear your log.' },
   ] },
+  { v: '1.14.0', major: true, at: '#train', items: [
+    { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
+    { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },
+    { i: 'meter', t: 'A shorter Progress screen', d: 'Your focus numbers first. Tests, runs and rucks, and lift PRs each have their own screen.' },
+  ], tour: [
+    { sel: '.pickup', t: 'Start here', d: "Your next workout. On Combine day, the clock and scorer open from inside the session." },
+    { sel: '#mapBtn', t: 'Program map', d: 'Every cycle and session, and when your next test is.' },
+    { sel: '.tabbar [data-tab="more"]', t: 'Traveling?', d: 'Hotel WODs, extra workouts and Gut Checks are in <b>More</b>, under Additional Workouts.' },
+    ] },
   { v: '1.13.0', major: false, items: [
     { i: 'move', t: '16 mobility flows', d: 'Five hip, five upper and three run flows take turns, so the warm-up changes through the week. Tap its name to see the movements.' },
     { i: 'plus', t: 'Deep stretch weekends', d: 'The Weekend Mobility Routine is now one of three deep stretch flows plus any 5-minute flow you like.' },

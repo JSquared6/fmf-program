@@ -223,7 +223,7 @@ describe('three tiers, the plank, and the broad jump scaled to height', () => {
     app.get(`S.settings.welcomed = true; S.tests.push({ id: 't', ts: 1, type: 'broad', date: today(), value: 100 }, { id: 'u', ts: 2, type: 'squat', date: today(), value: 300 })`);
     expect(app.get(`tierText('broad', 'M', 100)`)).toBe('Proven 1.4× height · add your height');
     expect(app.get(`tierText('squat', 'M', 300)`)).toBe('Proven 1.75× bodyweight · log a weigh-in');
-    app.w.location.hash = '#progress'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#progress/tests'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).not.toMatch(/NaN|undefined/);
   });
 
@@ -298,7 +298,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
     app.w.document.querySelector('#cTime').value = '24:48';
     app.w.document.querySelector('#cForm').dispatchEvent(new app.w.Event('submit', { cancelable: true }));
     expect(app.S.cardio).toEqual([expect.objectContaining({ kind: 'run', mi: 3.1, sec: 1488, date: app.get('today()') })]);
-    app.w.location.hash = '#progress'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#progress/runs'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).toMatch(/Run · 3\.1 mi in 24:48/);
     expect(app.w.document.querySelector('#view').textContent).toMatch(/8:00\/mi/);
     // v1.9.0: Delete lives in the run's detail sheet

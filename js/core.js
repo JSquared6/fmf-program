@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.13.1';
+const APP_VERSION = '1.14.1';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -624,7 +624,7 @@ function mergeState(a, b, bTime, aTime) {
 
 let saveT;
 // False until start() (js/main.js) has read the saved data. Until then S is only the blank starting state, and saving it
-// would write an empty log over the real one: a file that failed to load, or the app closed while still opening (v1.13.1).
+// would write an empty log over the real one: a file that failed to load, or the app closed while still opening (v1.14.1).
 let dataRead = false;
 // Writes are batched for 150 ms, and flushed at once when the app is hidden or closed, so nothing typed is lost.
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 150); }

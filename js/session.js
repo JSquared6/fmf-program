@@ -159,10 +159,10 @@ function blockPresc(b) {
 }
 function blockHTML(sid, b, ctx, i) {
   const id = b.id || '', bk = blockKey(b, i);
-  const tc = blockTimer(b), pr = blockPresc(b);
+  const tc = blockTimer(b), pr = blockPresc(b), isCb = /^Phantoms Combine/.test(b.title || '') && b.type === 'test';   // the Combine has its own clock and scorer
   // supersets are named for the muscles they hit, so two can share a name: the folded row names the exercises too
   const exs = b.type !== 'exercise' && b.exercises ? b.exercises.map(x => x.name).join(' + ') : '';
-  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><div class="blk-t"><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}${exs ? `<span class="blk-ex muted">${esc(exs)}</span>` : ''}</div></div><div class="blk-body">${tc ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
+  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><div class="blk-t"><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(b.title) : linkNames(esc(b.title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}${exs ? `<span class="blk-ex muted">${esc(exs)}</span>` : ''}</div></div><div class="blk-body">${tc && !isCb ? `<div class="blk-timer">${timerBtn(tc, `${b.title}`)}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
@@ -282,8 +282,9 @@ function viewSession(id) {
       <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
     <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div>
     <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
-    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
+    ${/^Phantoms Combine/.test(d.session) ? '<a class="btn primary wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
     ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span></div>` : ''}</header>`;
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>`;
@@ -323,7 +324,7 @@ AFTER.s = id => {
   v.addEventListener('click', e => {
     const b = e.target.closest('button, .ex-link');
     if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; sec.classList.toggle('open'); } return; }
-    if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go('#train'); }
+    if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go(b.dataset.back || '#train'); }
     else if (b.dataset.bd !== undefined) {
       const o = S.logs[id] = S.logs[id] || {}; o._date = o._date || today(); o._bd = o._bd || {};
       if (o._bd[b.dataset.bd]) delete o._bd[b.dataset.bd]; else o._bd[b.dataset.bd] = true;
@@ -405,7 +406,7 @@ function celebrate(id) {
 /* ======================= EXERCISE / FLOW SHEETS ======================= */
 function sheet(html) {
   const d = $('#sheet'); $('#sheetBody').innerHTML = html; paint($('#sheetBody'));
-  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } sheetGuard(); }
   $('#sheetBody').scrollTop = 0;
 }
 function closeSheet() { const d = $('#sheet'); if (d.open) d.close(); }

@@ -66,7 +66,7 @@ export function schemaViolations(app, S) {
   if (!['system', 'dark', 'light'].includes(S.settings.theme)) v.push('settings.theme');
   if (S.settings.lastBackup !== '' && !isDay(S.settings.lastBackup)) v.push(`settings.lastBackup=${JSON.stringify(S.settings.lastBackup)}`);
   if (S.settings.maint !== '' && !numStrIn(S.settings.maint, 0, 20000)) v.push(`settings.maint=${JSON.stringify(S.settings.maint).slice(0, 40)}`);
-  for (const g of ['squat', 'hex', 'bench']) if (S.goals[g] !== '' && !numStrIn(S.goals[g], 0, 2000)) v.push(`goals.${g}=${JSON.stringify(S.goals[g]).slice(0, 40)}`);
+  for (const g of ['squat', 'dead', 'hex', 'bench']) if (S.goals[g] !== '' && !numStrIn(S.goals[g], 0, 2000)) v.push(`goals.${g}=${JSON.stringify(S.goals[g]).slice(0, 40)}`);
   for (const [k, d] of Object.entries(S.done)) if (!isDay(d) && d !== true) v.push(`done.${k}=${JSON.stringify(d).slice(0, 30)}`);
   if ('food' in S) v.push('food is still there (v1.8.0 moved it into fuel)');
   const meal = (m, where) => { if (!Array.isArray(m) || m.length !== 4 || m.every(x => x == null)) return v.push(`${where} not a meal`); m.forEach((x, i) => { if (x != null && !finiteIn(x, 0, i ? 2000 : 20000)) v.push(`${where}[${i}]=${x}`); }); };
@@ -155,7 +155,7 @@ export function schemaViolations(app, S) {
 /** Visible text of the current #view and any open sheet / bars: must never show broken values. */
 const BROKEN = /\bNaN\b|\bInfinity\b|\bundefined\b|\[object Object\]|\d\.?\d*e[+-]\d+/;
 // Numeric fields: anything here that looks broken on screen is a real bug, never "what the user typed".
-const NUMERIC_KEYS = new Set(['w', 'r', 't', 'value', 'cal', 'p', 'c', 'f', 'bw', 'waist', 'maint', 'squat', 'hex', 'bench', 'end', 'total', 'secs', 'cap', 'every', 'work', 'rest', 'rounds', 'sets', 'reps', 'between', 'segAcc', 'segStart', 'startedAt', 'acc', 'start', 'i', 'k', 'd', 'ts', 'at', '_saved', 'schemaVersion', 'date', '_date', 'lastBackup']);
+const NUMERIC_KEYS = new Set(['w', 'r', 't', 'value', 'cal', 'p', 'c', 'f', 'bw', 'waist', 'maint', 'squat', 'dead', 'hex', 'bench', 'end', 'total', 'secs', 'cap', 'every', 'work', 'rest', 'rounds', 'sets', 'reps', 'between', 'segAcc', 'segStart', 'startedAt', 'acc', 'start', 'i', 'k', 'd', 'ts', 'at', '_saved', 'schemaVersion', 'date', '_date', 'lastBackup']);
 /** Free text the user saved (names, notes, labels, custom workout wording) that itself looks like a broken value. */
 function typedLookalikes(S) {
   const out = new Set(), seen = new Set();

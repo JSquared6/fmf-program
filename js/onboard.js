@@ -86,7 +86,7 @@ function obScreen(step) {
         <details class="card" id="obStats"><summary><b>Numbers you already know</b> <span class="muted ob-small">· skip if you'll test in the Entry Week</span></summary>
           <div class="stack mt12">
             <div class="grid2"><label class="f">Bodyweight (${U()})<input id="sBw" type="number" min="0" step="any" inputmode="decimal"></label><label class="f">Waist (${LEN()})<input id="sWa" type="number" min="0" step="any" inputmode="decimal"></label></div>
-            <div class="grid3">${[['squat', 'Squat 1RM'], ['bench', 'Bench 1RM'], ['hex', 'Hex bar 1RM']].map(([k, l]) => `<label class="f">${l}<input data-t="${k}" type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}"></label>`).join('')}</div>
+            <div class="grid3">${[['squat', 'Squat 1RM'], ['bench', 'Bench 1RM'], ['dead', 'Deadlift 1RM']].map(([k, l]) => `<label class="f">${l}<input data-t="${k}" type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}"></label>`).join('')}</div>
             <div class="grid2"><label class="f">2-mile (m:ss)<input data-t="two" inputmode="numeric" placeholder="16:30"></label><label class="f">Pull-ups (max)<input data-t="pullups" type="number" min="0" inputmode="numeric"></label></div>
             <div class="grid2"><label class="f">Push-ups (2 min)<input data-t="pushups" type="number" min="0" inputmode="numeric"></label><label class="f">Sit-ups (2 min)<input data-t="situps" type="number" min="0" inputmode="numeric"></label></div>
             <p class="muted ob-small m0">These are saved as today's results, so the app can work out your weights right away. Testing in the Entry Week replaces them.</p></div></details>

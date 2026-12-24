@@ -203,9 +203,16 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **F5. Height.** Tap the height on Body and enter it as 5'10. The ratio updates.
 - [ ] **F6. Target.** After 3 weeks of meals and weigh-ins, a weigh-in offers a target. **Keep** changes nothing. **Use this target** changes Fuel.
 
+## Part 15: New in v1.16.0 (Hypertrophy Rework)
+
+- [ ] **H1. Long Arm Superset.** Program map → Hypertrophy → Week 2 → Thursday. The last block has four stations and a 30 on / 30 off timer for 28 rounds.
+- [ ] **H2. Deadlift numbers.** Log a **Deadlift 1RM** on Progress. Hypertrophy Week 1 Friday shows your weights for the four sets, and Pull-Up shows your reps from your Combine max.
+- [ ] **H3. Old workouts.** Open a Hypertrophy or Strength Friday you logged before this update. It still shows the hex bar and your sets.
+- [ ] **H4. Strength Ladder.** Progress → Strength Ladder Goals asks for Squat, Deadlift and Bench.
+
 ## Results
 
-Passed: ____ / 112 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0)
+Passed: ____ / 116 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

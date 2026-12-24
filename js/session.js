@@ -120,11 +120,13 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
   const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name);
   const n = Math.min(10, parseInt(rounds) || 3);
-  const reps = numList(ex.reps);
+  // reps written as a share of a test ("25% of your Combine pull-up max"): the number shows beside the rule and in the boxes
+  const rule = /\d% of/.test(ex.reps || '') ? annotate(ex.reps, ctx) : '', rn = /→ (\d+) reps/.exec(rule);
+  const reps = rn ? [rn[1]] : numList(ex.reps);
   // pre-fill weights from a computed load when the rule is a single % of 1RM
   const loads = loadsFor(ex.load, ctx);
   const kind = logKind(ex), rp = kind === 'done' && /^\d+(?:–\d+)?$/.test(ex.reps) ? ex.reps + ' reps' : ex.reps;   // no reps column to say so
-  const sub = [rp && `<b>${esc(rp)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
+  const sub = [rp && `<b>${rule || esc(rp)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
   const load = ex.load && ex.load !== 'bodyweight' ? `<div class="ex-sub">${annotate(ex.load, ctx)}</div>` : '';
   // v1.9.0: no Log button. The set rows are always there; the block around them folds.
   return `<div class="ex"><div class="ex-name">${exLink(ex.name)}</div>
@@ -214,7 +216,7 @@ function nameIndex() {
   const idx = new Map();
   Object.keys(TY.exmap).forEach(n => idx.set(esc(n), TY.exmap[n]));
   pickCatalog().forEach(c => c.items.forEach(it => { if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i); }));
-  ['Dip', 'Stride'].forEach(n => idx.delete(n));   // too common as plain words
+  ['Dip', 'Stride', 'Deadlift'].forEach(n => idx.delete(n));   // too common as plain words
   const alt = [...idx.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return (_names = { idx, re: new RegExp(`(^|[^\\w-])(${FLOW_NAME}|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
 }
@@ -287,6 +289,7 @@ function viewSession(id) {
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn primary wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
     ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span></div>` : ''}</header>`;
+  if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   if (ctx.missing.size) h += `<p class="hint">Some loads below are written as rules. ${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>`;
   h += `<div class="blocks">${body}</div>`;
   h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>`;

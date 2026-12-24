@@ -53,8 +53,8 @@ function insightList(D) {
   // 2. Strength vs bodyweight
   {
     const rows = strengthRows();
-    const it = { id: 'strength', title: 'Strength vs bodyweight', ready: rows.length > 0, need: bw() ? 'Log a back squat, bench press or hex bar 1RM test.' : 'Log a 1RM test and a weigh-in.' };
-    if (it.ready) { const at = rows.filter(x => x.x >= x.target); Object.assign(it, { head: at.length === rows.length ? `All ${rows.length === 3 ? 'three lifts' : 'your tested lifts'} at Proven or better.` : `${at.length} of ${rows.length} lifts at Proven.`, line: rows.map(x => `${x.label} ${x.x.toFixed(2)}×`).join(' · '), body: strengthBars(rows) }); }
+    const it = { id: 'strength', title: 'Strength vs bodyweight', ready: rows.length > 0, need: bw() ? 'Log a back squat, bench press or deadlift 1RM test.' : 'Log a 1RM test and a weigh-in.' };
+    if (it.ready) { const T = rows.filter(x => x.target), at = T.filter(x => x.x >= x.target); Object.assign(it, { head: !T.length ? `${rows[0].label} at ${rows[0].x.toFixed(2)}× bodyweight.` : at.length === T.length ? `All ${T.length === 3 ? 'three lifts' : 'your tested lifts'} at Proven or better.` : `${at.length} of ${T.length} lifts at Proven.`, line: rows.map(x => `${x.label} ${x.x.toFixed(2)}×`).join(' · '), body: strengthBars(rows) }); }
     out.push(it);
   }
   // 3. Estimated maintenance calories: 14+ days of calories and 3+ weigh-ins in the last 21 days

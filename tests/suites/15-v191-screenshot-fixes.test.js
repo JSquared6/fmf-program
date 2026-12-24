@@ -13,9 +13,9 @@ const click = (app, el) => el.dispatchEvent(new app.w.MouseEvent('click', { bubb
 describe('session blocks', () => {
   test('two blocks with the same name are told apart by their exercises', async () => {
     const app = keep(await boot());
-    await go(app, '#s/c1-0-1');
-    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Chest & Lats');
-    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['Bench Press + Pull-Up', 'Incline Bench Press (Barbell) + Lat Pulldown']);
+    await go(app, '#s/c1-0-3');
+    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Biceps & Triceps');
+    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['EZ-Bar Curl + Rope Pushdown', 'Incline Dumbbell Curl + EZ-Bar Skull Crusher']);
   });
 
   test('every rest in the program reads on its own', async () => {

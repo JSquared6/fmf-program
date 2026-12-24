@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -170,7 +170,7 @@ const BLANK = () => ({
   // fuel (v1.8.0): one record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
   // cardio (v1.8.0): runs and rucks logged from Quick log { id, u, date, kind: 'run' | 'ruck', mi, sec, pack (lb, rucks) }
   tombs: [],       // deleted records: { id, del: true, u, k: kind, d: date }, kept 180 days (v1.7.0)
-  goals: { squat: '', hex: '', bench: '' },
+  goals: { squat: '', dead: '', hex: '', bench: '' },
   profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '', height: '' },   // height in inches (v1.8.0)   // optional, all on this phone
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
     guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
@@ -347,7 +347,7 @@ function hydrate(d) {
   for (const k of ['preferred', 'first', 'middle', 'last']) b.profile[k] = typeof b.profile[k] === 'string' ? b.profile[k].slice(0, 40) : '';
   if (!isDay(b.profile.birthday)) b.profile.birthday = '';
   if (!['M', 'F'].includes(b.profile.gender)) b.profile.gender = '';
-  for (const g of ['squat', 'hex', 'bench']) b.goals[g] = numText(b.goals[g], 'weight', trimN);
+  for (const g of ['squat', 'dead', 'hex', 'bench']) b.goals[g] = numText(b.goals[g], 'weight', trimN);
   const nn = v => (v === '' || v == null || !isFinite(+v) || +v < 0) ? null : +v;
   if (b.settings.lastBackup !== '' && !isDay(b.settings.lastBackup)) b.settings.lastBackup = '';
   for (const k of Object.keys(b.done)) if (b.done[k] !== true && !isDay(b.done[k])) delete b.done[k];

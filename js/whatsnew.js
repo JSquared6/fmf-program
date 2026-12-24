@@ -8,6 +8,12 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.16.0', major: false, items: [
+    { i: 'bolt', t: 'New Hypertrophy cycle', d: 'Every main lift has a partner. Leg press, hack squat and more back work are in, and shoulders switch between dumbbells and the barbell each week.' },
+    { i: 'plus', t: 'Long Arm Superset', d: 'Thursdays in Weeks 2, 4 and 6 run 28, 20 and 40 minutes of arms, 30 s on and 30 s off, with its own timer.' },
+    { i: 'meter', t: 'Deadlift first', d: 'Hypertrophy and Strength now use the deadlift. Log a Deadlift 1RM on Progress to see your weights. The hex bar stays in the other cycles.' },
+    { i: 'save', t: 'Your log is safe', d: 'Workouts you already logged keep showing what you did.' },
+  ] },
   { v: '1.15.0', major: true, at: '#food', items: [
     { i: 'meal', t: 'Fuel shows what is left', d: 'Calories and protein left for the day come first. A recent meal logs in one tap.' },
     { i: 'meter', t: 'Body', d: 'Your weight trend, waist, height and waist-to-height ratio on one screen. Tap a weigh-in to fix it.' },

@@ -108,7 +108,7 @@ export async function boot({ idb = new IDBFactory(), ls = {}, early = null } = {
 export async function populated(opts) {
   const app = await boot(opts);
   app.get(`loadSample(); S.notes['entry-0-0'] = 'note'; S.extra.push({ id: uid(), date: today(), name: 'Extra lift', notes: 'n', sets: [{ w: '100', r: '5' }] });
-    S.goals = { squat: '300', hex: '400', bench: '225' }; S.settings.maint = '2800'; save();`);
+    S.goals = { squat: '300', dead: '390', hex: '400', bench: '225' }; S.settings.maint = '2800'; save();`);
   await app.flush();
   return app;
 }

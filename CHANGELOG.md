@@ -3,6 +3,21 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
+
+No change to the saved data layout (still schema 6). New test type `dead` and new goal `goals.dead`; `goals.hex` is kept.
+
+- **`js/program.js`** (new) holds every program change made since the book was printed, applied once as the app loads. `data.js` is untouched. Delete the file when the book has the changes and `data.js` is rebuilt.
+- **Hypertrophy, Mondays:** the heavy squat is supersetted with hamstring curls. Leg press, hack squat (1.5 reps, then no lockout) and barbell walking lunges replace the split squat, floor hinge, kettlebell lunge and leg extension. Core work sits inside the leg supersets.
+- **Tuesdays:** the incline press alternates barbell and dumbbell, with a triangle bar row. The shoulder press changes every week. The last superset stays lateral raises and rear delt flies.
+- **Thursdays:** triangle bar pulldown and incline cable lat sweep. Long Arm Superset in Weeks 2, 4 and 6 (28, 20 and 40 min, 30 s on and 30 s off, with a timer).
+- **Fridays:** the deadlift (hex bar in Week 4) with pull-ups at 25% of the Combine max, then deficit RDLs or front squats.
+- **Strength:** the Friday Strength Ladder and the Week 7 1RM use the deadlift.
+- **Tests:** the Entry Week and Transition Week 2 test the deadlift, Transition Week 1 the hex bar. Speed & Peak says what to do without a recent hex bar 1RM.
+- **Deadlift 1RM** is a test, a Strength Ladder goal, a first-run number and a line in Strength vs bodyweight. It has no Ready, Proven or Force Multiplier tiers yet, because the book has none.
+- **Six new how-to pages** and a "No Leg Press or Hack Squat" swap table.
+- **Logged workouts keep their old version:** a session with sets logged for a movement that has since changed shows the workout as it was (`loggedOld()` in `js/model.js`).
+- New suite: `tests/suites/22-v1160-hypertrophy.test.js`.
 ## v1.15.0 (2026-12-24): Simpler Fuel, a Body Screen, a Target That Follows You
 
 No change to saved data (still schema 6).

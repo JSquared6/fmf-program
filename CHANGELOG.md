@@ -12,7 +12,7 @@ No change to saved data (still schema 6). New file: `js/flows.js`.
 - **T-Spine Rotation** on its own is gone. The Kneeling T-Spine Rotation is in Upper 1 and Thread the Needle in Upper 3, which never fall in the same week.
 - **"Hip Flow" with no number** (Hotel WODs, your own workouts) opens a list to pick from.
 - **Weekend Mobility Routine:** one deep flow (about 10 minutes) plus any 5-minute flow.
-- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name and stay in Progress.
+- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name, in their session and in Progress.
 - New suite: `tests/suites/18-v1130-flows.test.js`.
 
 ## v1.9.2 (2026-12-24): Less to Log

@@ -26,7 +26,7 @@ describe('the flows', () => {
 
   test('every movement has its own how-to page with the same dose, and the old combined T-Spine page is gone', async () => {
     const app = keep(await boot());
-    const bad = JSON.parse(app.get(`JSON.stringify(FLOWS.flatMap(f => f.moves || []).filter(m => { const e = TY.exercises[exIndex(m[0])]; return !e || e.title !== m[0] || !e.md.includes(m[1]); }).map(m => m[0]))`));
+    const bad = JSON.parse(app.get(`JSON.stringify(FLOWS.flatMap(f => f.moves || []).filter(m => { const e = TY.exercises[exIndex(m[0])]; return !e || e.title !== m[0] || !e.md.includes(m[1]) || !e.md.includes(m[2]); }).map(m => m[0]))`));
     expect(bad).toEqual([]);
     expect(app.get('JSON.stringify(TY)')).not.toMatch(/Alternates Weekly|alternates with Thread|This week's T-Spine/);
   });
@@ -92,9 +92,22 @@ describe('the rear delt fly', () => {
     await go(app, '#s/c3-6-1');
     const a = $$(app, '[data-ex]').find(e => e.textContent === 'Chest-Supported Rear Delt Fly');
     expect(a.closest('.ex').querySelectorAll('input[data-f=w]').length).toBe(2);
+    expect(a.closest('.ex').querySelectorAll('input[data-f=r]').length).toBe(2);
     click(app, a); await sleep(5);
     expect($(app, '#sheetBody h2').textContent).toBe('Chest-Supported Rear Delt Fly');
     expect(app.get('TY.subs')).not.toMatch(/Face pull/);
+  });
+
+  test('a session where face pulls were logged keeps them as face pulls; the picker offers only the fly', async () => {
+    const app = keep(await boot());
+    app.get(`S.logs['c3-6-1'] = { _date: '2026-12-20', _names: { 'C:1': 'Face Pull' }, 'C:1': [{ w: 40, r: 15, ok: true }] }`);
+    await go(app, '#s/c3-6-1');
+    const names = $$(app, '.blk')[2].querySelectorAll('.ex-name');
+    expect(names[1].textContent).toBe('Face Pull');
+    expect($(app, '.logwrap[data-for="C:1"] [data-name]').dataset.name).toBe('Face Pull');
+    const labels = JSON.parse(app.get('JSON.stringify(pickCatalog().flatMap(c => c.items.map(i => i.label)))'));
+    expect(labels).toContain('Chest-Supported Rear Delt Fly');
+    expect(labels).not.toContain('Face Pull');
   });
 
   test('a workout saved with old names still opens its how-to pages', async () => {

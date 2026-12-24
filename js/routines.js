@@ -15,7 +15,7 @@ const EX_PICK = [
   { g: 'Lift', sub: 'Arms', list: ['Barbell or EZ-Bar Curl', 'Behind-the-Head Cable Curl', 'Cable Curl', 'Hammer Curl', 'Incline Dumbbell Curl', 'Preacher Curl',
     'Seated Dumbbell Curl', 'Bar Pushdown', 'Rope Pushdown', 'Cross-Cable Extension', 'Overhead Cable Extension', 'EZ-Bar Skull Crusher',
     'Kettlebell Skull Crusher', 'Bench Dip', 'JM Press', 'Close-Grip Bench Press'] },
-  { g: 'Lift', sub: 'Back', list: ['Bent-Over Dumbbell Row', 'Birddog Dumbbell Row', 'Double-Kettlebell Row', 'Dumbbell Pullover', 'Face Pull', 'Band Pull-Apart',
+  { g: 'Lift', sub: 'Back', list: ['Bent-Over Dumbbell Row', 'Birddog Dumbbell Row', 'Double-Kettlebell Row', 'Dumbbell Pullover', 'Band Pull-Apart',
     'Incline Dumbbell Row', 'Inverted Row', 'Lat Pulldown', 'Lat Sweep', 'Mixed-Grip Pull-Up', 'Seated Cable Row', 'Straight-Arm Pulldown',
     'Strict Pull-Up', 'Triangle Bar Row', 'Vested Pull-Up', 'Chin-Up', 'Weighted Chin-Up', 'Shrug'] },
   { g: 'Lift', sub: 'Chest', list: ['Bench Press', 'Chest Press Machine', 'Clapping Push-Up', 'Dip', 'Dumbbell Bench Press', 'Incline Bench Press', 'Push-Up',

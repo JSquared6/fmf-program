@@ -116,6 +116,8 @@ function loadsFor(rule, ctx) {
 }
 function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
 function exItem(sid, key, ex, rounds, ctx, open, rest) {
+  // A session where face pulls were logged before v1.13.0 keeps showing them as face pulls, not as the fly that replaced them.
+  const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name);
   const n = Math.min(10, parseInt(rounds) || 3);
   const reps = numList(ex.reps);

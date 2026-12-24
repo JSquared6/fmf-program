@@ -14,9 +14,10 @@ const code = scripts.map(s => [s, fs.readFileSync(path.join(APP, s), 'utf8')]);
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /**
+ * `early` runs after the scripts load but before the saved data is read.
  * Start the app. Pass `idb` and `ls` (a plain object of localStorage contents) to simulate a reload of the same phone.
  */
-export async function boot({ idb = new IDBFactory(), ls = {} } = {}) {
+export async function boot({ idb = new IDBFactory(), ls = {}, early = null } = {}) {
   const dom = new JSDOM(html, { url: 'https://jsquared6.github.io/fmf-program/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   // fmf-notip: the app's switch for automated tests (no "save it as an app" tip sheet popping up mid-test)
@@ -45,6 +46,7 @@ export async function boot({ idb = new IDBFactory(), ls = {} } = {}) {
   // Classic scripts in one realm share top-level const/let, exactly as <script> tags do in a browser.
   const ctx = dom.getInternalVMContext();
   for (const [name, src] of code) new vm.Script(src, { filename: name }).runInContext(ctx);
+  if (early) early(w);
   // main.js starts the app asynchronously (open DB, read state, render)
   for (let i = 0; i < 50 && !w.eval('typeof S !== "undefined" && DB.db !== undefined && document.querySelector("#view").children.length'); i++) await sleep(20);
   const app = {

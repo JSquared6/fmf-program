@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.9.2)
+# FMF Program App: Phone Test Plan (v1.9.3)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -174,9 +174,13 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
 - [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
 
+## Part 11: New in v1.9.3 (Safer Start-Up)
+
+- [ ] **S1. Close while opening.** With some sets logged, close the app fully, open it and swipe it away at once. Do that five times. Open it again: every log is still there.
+
 ## Results
 
-Passed: ____ / 95 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2)
+Passed: ____ / 96 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + S1 for v1.9.3)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

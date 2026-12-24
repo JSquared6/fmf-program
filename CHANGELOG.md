@@ -3,6 +3,13 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.9.3 (2026-12-24): Nothing Is Saved Before Your Log Is Read
+
+No change to saved data (still schema 6).
+
+- **Fixed: a bad launch could empty the log.** Closing the app while it was still opening, or a launch where a file failed to load, saved the blank starting state over the real log. `flush()` in `js/core.js` now does nothing until `start()` has read the saved data (`dataRead`).
+- New suite: `tests/suites/18-v193-never-save-before-load.test.js`, and a missing-file check in `tests/suites/e2e-offline/harden.cjs`, which now exits non-zero when a check fails.
+
 ## v1.9.2 (2026-12-24): Less to Log
 
 No change to saved data (still schema 6).

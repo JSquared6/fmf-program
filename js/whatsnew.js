@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.14.1', major: false, items: [
+    { i: 'save', t: 'Safer start-up', d: 'Closing the app while it is still opening, or a file that fails to load, can no longer clear your log.' },
+  ] },
   { v: '1.14.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
     { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },

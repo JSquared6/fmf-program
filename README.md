@@ -65,7 +65,7 @@ The app link is public, so anyone with the link can download the book.
 | `sw.js` | Service worker. Saves every file on the phone for offline use |
 | `manifest.json`, `icons/` | Home-screen name, colors, and icons |
 | `book/` | The book as a PDF and an EPUB |
-| `manuals/` | The eight gym manuals as print-ready PDFs. After changing one, raise `MANUALS` in `sw.js` and its pages and size in `js/manuals.js` |
+| `manuals/` | The eight gym manuals as print-ready PDFs. After changing one, raise `MANUALS` in `sw.js` and `MANUAL_CACHE` in `js/manuals.js`, and update its pages and size in `js/manuals.js` |
 | `vendor/qrcode.js` | The QR code maker (MIT). The app uses the phone's built-in fonts. |
 | `tests/` | The test suites (unit, fuzz, offline, chaos, Playwright). Not part of the app and not cached by the service worker. See `tests/README.md` |
 

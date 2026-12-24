@@ -1,6 +1,6 @@
 /* FMF Program · Gym manuals: one print-ready PDF per cycle, downloaded from More → Gym Manuals (v1.10.0).
    The PDFs sit in manuals/ and are not part of the install. Each one is saved on the phone the first time it is
-   downloaded, in its own cache (MANUALS in sw.js). Raise MANUALS there whenever a PDF changes. */
+   downloaded, in its own cache. Whenever a PDF changes, raise MANUAL_CACHE here and MANUALS in sw.js together. */
 'use strict';
 
 // pages and kb describe the files in manuals/. tests/suites/16-v1100-manuals.test.js fails if they drift.
@@ -15,6 +15,7 @@ const MANUALS = [
   { n: 7, k: 'c7', name: 'Run/Ruck', sub: '5 training weeks and the Final Week', file: 'FMF-Manual-7-Run-Ruck.pdf', pages: 38, kb: 782 },
 ];
 const manualSize = kb => kb < 1000 ? `${Math.round(kb / 10) * 10} KB` : `${(kb / 1024).toFixed(1)} MB`;
+const MANUAL_CACHE = 'fmf-manuals-v1';
 const MANUAL_OFFLINE = 'This manual saves to this phone the first time you download it with a signal.';
 
 function viewManuals() {
@@ -22,23 +23,49 @@ function viewManuals() {
     <div class="list mlist">${MANUALS.map(m => `<div class="li accent man" data-c="${esc(COLORS[m.k])}"><div class="t"><b>Manual ${m.n}: ${esc(m.name)}</b><span>${esc(m.sub)}</span><span>${m.pages} pages · ${manualSize(m.kb)}</span></div>
       <a class="btn small" href="manuals/${esc(m.file)}" download="${esc(m.file)}" data-manual aria-label="Download Manual ${m.n}: ${esc(m.name)} (PDF)">Download</a></div>`).join('')}</div>
     <div class="card stack mt10"><b>How to print</b>
-      <ol class="lines"><li>Open the downloaded PDF. On iPhone, tap <b>Share</b>, then <b>Print</b>. On Android, tap <b>⋮</b>, then <b>Print</b>. A computer works too.</li>
+      <ol class="lines"><li>Tap <b>Download</b> and open the PDF. On iPhone, tap <b>Share</b>, then <b>Print</b>. On Android, tap <b>⋮</b>, then <b>Print</b>. A computer works too.</li>
       <li>Pick <b>Letter</b> paper (8.5 × 11 in), <b>landscape</b>, at <b>100%</b> or actual size.</li>
       <li>For two-sided printing, pick <b>flip on short edge</b>.</li>
       <li>Bind or punch the <b>left short edge</b>. The margin is wider there.</li></ol>
       <p class="muted m0 fs13">Only need a few pages? Print a page range. The weekly logs are near the back.</p></div>`;
 }
-// Browsers send a download straight to the network, past the service worker, so the app saves its own copy:
-// with a signal the link downloads as usual, and a second request through sw.js keeps the file for next time.
-// Offline, the saved copy is handed over as a file. If there isn't one, the app says how to get it.
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-manual]'); if (!a) return;
-  if (navigator.onLine) { fetch(a.href).catch(() => { }); return; }
-  e.preventDefault();
-  caches.match(a.href).then(hit => hit ? hit.blob().then(b => saveBlob(b, a.getAttribute('download'))) : toast(MANUAL_OFFLINE)).catch(() => toast(MANUAL_OFFLINE));
-});
+// The app fetches the file itself instead of letting the link do it: a browser sends a link download straight to the
+// network, past the service worker, so nothing would be kept for offline and an error page could be saved as a PDF.
+// Returns { blob, kept }. Throws an Error whose message is for the user.
+async function getManual(url) {
+  let c = null; try { c = await caches.open(MANUAL_CACHE); } catch (e) { }   // no cache storage (some private windows): download only
+  const hit = c && await c.match(url).catch(() => null);
+  if (hit) return { blob: await hit.blob(), kept: true };
+  let res; try { res = await fetch(url); } catch (e) { throw new Error(navigator.onLine ? 'The download failed. Check your signal and try again.' : MANUAL_OFFLINE); }
+  if (res.status !== 200) throw new Error('This manual is not available right now. Try again later.');
+  const copy = res.clone();
+  let blob; try { blob = await res.blob(); } catch (e) { throw new Error('The download was cut off. Try again.'); }
+  let kept = false; if (c) try { await c.put(url, copy); kept = true; } catch (e) { }
+  return { blob, kept };
+}
+let iosApp = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && isStandalone();   // a variable, so tests can set it
+// A home-screen app on iPhone has no downloads list, so it opens the share sheet (Print, Save to Files). Everywhere else it is a download.
+async function giveManual(blob, name) {
+  if (iosApp()) try {
+    const file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  saveBlob(blob, name);
+}
 function saveBlob(blob, name) {
   const x = document.createElement('a'), url = URL.createObjectURL(blob);
   x.href = url; x.download = name; document.body.appendChild(x); x.click(); x.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+document.addEventListener('click', async e => {
+  const a = e.target.closest('a[data-manual]'); if (!a) return;
+  e.preventDefault();
+  if (a.getAttribute('aria-busy')) return;   // a second tap while it is still downloading
+  a.setAttribute('aria-busy', 'true'); a.textContent = 'Getting it…';
+  try {
+    const m = await getManual(a.href);
+    await giveManual(m.blob, a.getAttribute('download'));
+    if (!m.kept) toast('Downloaded, but this phone could not keep a copy for offline.');
+  } catch (err) { toast(err.message); }
+  a.removeAttribute('aria-busy'); a.textContent = 'Download';
+});

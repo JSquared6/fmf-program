@@ -2,7 +2,7 @@
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
 const VERSION = 'fmf-v1.10.0';
 const BOOK = 'fmf-book-v1';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
-const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: raise it when any of them changes
+const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
   'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/charts.js', 'js/dash.js', 'js/insights.js', 'js/train.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/manuals.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
@@ -47,8 +47,8 @@ self.addEventListener('fetch', e => {
     fromCache(req).then(hit => hit || fetch(req).then(res => {
       // an address inside the app that doesn't exist (an old link, a typo): open the app, not the host's 404 page
       if (res.status === 404 && req.mode === 'navigate' && !isBook && !isManual) return offlinePage(req, false);
-      // only whole files are saved (a 206 partial response can't be cached)
-      if (res.status === 200) { const copy = res.clone(); caches.open(isBook ? BOOK : isManual ? MANUALS : VERSION).then(c => c.put(req, copy)).catch(() => { }); }
+      // only whole files are saved (a 206 partial response can't be cached). js/manuals.js saves the manuals itself
+      if (res.status === 200 && !isManual) { const copy = res.clone(); caches.open(isBook ? BOOK : VERSION).then(c => c.put(req, copy)).catch(() => { }); }
       return res;
     }).catch(() => req.mode === 'navigate' ? offlinePage(req, isBook, isManual) : Response.error()))
   );

@@ -8,8 +8,9 @@ Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` toget
 New files: `js/manuals.js`, `manuals/` (eight PDFs, 6.3 MB in all), `tests/suites/16-v1100-manuals.test.js`. No change to saved data (still schema 6).
 
 - **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
-- **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` when a PDF changes.
-- **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing.
+- **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` and `MANUAL_CACHE` (`js/manuals.js`) together when a PDF changes.
+- **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing. So does a failed download or a missing file.
+- **iPhone home-screen app:** Download opens the share sheet, with Print and Save to Files.
 - The app link is public, so anyone with the link can download the manuals.
 - Tests: the stateful fuzz model follows the v1.9.1 PR rule (it still expected a PR on a first workout).
 

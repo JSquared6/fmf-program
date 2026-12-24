@@ -3,21 +3,32 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.12.0 (2026-12-24): Hypertrophy Rework, Deadlift First
+## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
 
 No change to the saved data layout (still schema 6). New test type `dead` and new goal `goals.dead`; `goals.hex` is kept.
 
-- **`js/program.js`** (new) holds every program change made since the book was printed, applied once as `data.js` loads. `data.js` is untouched. Delete the file when the book has the changes and `data.js` is rebuilt.
+- **`js/program.js`** (new) holds every program change made since the book was printed, applied once as the app loads. `data.js` is untouched. Delete the file when the book has the changes and `data.js` is rebuilt.
 - **Hypertrophy, Mondays:** the heavy squat is supersetted with hamstring curls. Leg press, hack squat (1.5 reps, then no lockout) and barbell walking lunges replace the split squat, floor hinge, kettlebell lunge and leg extension. Core work sits inside the leg supersets.
-- **Tuesdays:** the incline press alternates barbell and dumbbell, with a triangle bar row. The shoulder press changes every week. The Chest-Supported Rear Delt Fly replaces the weighted face pull.
+- **Tuesdays:** the incline press alternates barbell and dumbbell, with a triangle bar row. The shoulder press changes every week. The last superset stays lateral raises and rear delt flies.
 - **Thursdays:** triangle bar pulldown and incline cable lat sweep. Long Arm Superset in Weeks 2, 4 and 6 (28, 20 and 40 min, 30 s on and 30 s off, with a timer).
 - **Fridays:** the deadlift (hex bar in Week 4) with pull-ups at 25% of the Combine max, then deficit RDLs or front squats.
 - **Strength:** the Friday Strength Ladder and the Week 7 1RM use the deadlift.
 - **Tests:** the Entry Week and Transition Week 2 test the deadlift, Transition Week 1 the hex bar. Speed & Peak says what to do without a recent hex bar 1RM.
 - **Deadlift 1RM** is a test, a Strength Ladder goal, a first-run number and a line in Strength vs bodyweight. It has no Ready, Proven or Force Multiplier tiers yet, because the book has none.
-- **Seven new how-to pages** and a "No Leg Press or Hack Squat" swap table.
+- **Six new how-to pages** and a "No Leg Press or Hack Squat" swap table.
 - **Logged workouts keep their old version:** a session with sets logged for a movement that has since changed shows the workout as it was (`loggedOld()` in `js/model.js`).
-- New suite: `tests/suites/18-v1120-hypertrophy.test.js`.
+- New suite: `tests/suites/21-v1160-hypertrophy.test.js`.
+## v1.13.0 (2026-12-24): Varied Mobility Flows
+
+No change to saved data (still schema 6). New file: `js/flows.js`.
+
+- **16 flows** replace the three: five hip, five upper, three run, and three deep stretch flows for weekends. `js/flows.js` puts them in place as the app loads; `data.js` is untouched, and the book and manuals still show the old flows.
+- **Rotation** (`programFlows()`): each kind runs 1, 2, 3 and starts over, from Week 1 of Hypertrophy to the Final Week. The On-Ramp has its own count, and Entry Week is set by hand. A session's block reads "Hip Flow 2 (5 min)"; tapping it opens that flow. Movements are listed inside a workout only in Entry Week, as before.
+- **T-Spine Rotation** on its own is gone. The Kneeling T-Spine Rotation is in Upper 1 and Thread the Needle in Upper 3, which never fall in the same week.
+- **"Hip Flow" with no number** (Hotel WODs, your own workouts) opens a list to pick from.
+- **Weekend Mobility Routine:** one deep flow (about 10 minutes) plus any 5-minute flow.
+- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name, in their session and in Progress.
+- New suite: `tests/suites/18-v1130-flows.test.js`.
 
 ## v1.9.2 (2026-12-24): Less to Log
 

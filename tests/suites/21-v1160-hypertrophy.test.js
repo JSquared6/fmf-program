@@ -1,4 +1,4 @@
-// 18. v1.12.0: the reworked Hypertrophy cycle, the deadlift in Strength, the Deadlift 1RM, and old workouts kept as logged.
+// 21. v1.16.0: the reworked Hypertrophy cycle, the deadlift in Strength, the Deadlift 1RM, and old workouts kept as logged.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { boot } from './harness.js';
 
@@ -103,7 +103,7 @@ describe('workouts logged before the change', () => {
     a.w.eval(`S.logs['c1-2-4'] = { _date: today(), _names: { 'D:0': 'Deadlift' }, 'D:0': ${JSON.stringify(sets)} }`);
     const n = id => names(a.get(`SESS['${id}'].day`));
     expect(n('c1-0-4')).toContain('Hex Bar Deadlift'); expect(a.get("viewSession('c1-0-4')")).toMatch(/before the program changed/);
-    expect(n('c1-0-3')).toContain('Face Pull');
+    expect(a.get("viewSession('c1-0-3')")).toMatch(/Face Pull/);
     expect(n('c1-1-4')).toContain('Deadlift');   // only an unchanged block was logged
     expect(n('c1-2-4')).toContain('Deadlift'); expect(a.get("viewSession('c1-2-4')")).not.toMatch(/before the program changed/);
     a.w.eval("S.logs = {}"); expect(n('c1-0-4')).toContain('Deadlift');

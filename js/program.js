@@ -1,5 +1,6 @@
-/* FMF Program · Program changes made after the book was printed (v1.12.0).
-   data.js is built from the book. Until the book and manuals are updated, the changes live here and are made once, as the app loads:
+/* FMF Program · Program changes made after the book was printed (v1.16.0).
+   data.js is built from the book. Until the book and manuals are updated, the changes live here and are made once, as the app loads
+   (after js/flows.js, before buildModel()):
      - Cycle 1 (Hypertrophy), reworked: every main lift has a partner, more machines and back work, long arm supersets, the deadlift on Fridays
      - Cycle 3 (Strength): the Strength Ladder uses the deadlift
      - the tests that set those loads, the text that names them, and how-to pages for the new exercises
@@ -18,6 +19,7 @@
     const i = dayOf(w, name), was = w.days[i], d = { ...was, blocks: was.blocks.map(b => ({ ...b })) };
     fn(d);
     d.blocks.forEach((b, k) => { d.blocks[k] = { ...b, id: String.fromCharCode(65 + k) }; });
+    was.blocks.forEach(b => (b.exercises || []).forEach(x => { if (x.name === 'Face Pull') x.name = REAR_DELT; }));   // as js/flows.js does for the other days
     d.was = was; w.days[i] = d;
   }
 
@@ -49,7 +51,7 @@
     const out = d.blocks.slice(0, 2);   // flow, bench + pull-up stay
     if (wi < 4) out.push(superset('Chest & Upper Back', [6, 6, 8, 4][wi], '60 s', [ex(wi % 2 ? 'Incline Dumbbell Press' : 'Incline Bench Press (Barbell)', '10–12', 8, 'a weight you could lift about 15 times fresh'), ex('Triangle Bar Row', '10–12', 8)]));
     out.push(superset('Shoulders & Chest', n, '60 s', [ex(press, reps, 9, bar && bar + ', ' + YC), ex('Dumbbell Fly', 12, 9)]));
-    out.push(superset('Side Delts & Rear Delts', n, '45 s', [ex('Dumbbell Lateral Raise', 15, 9), ex('Chest-Supported Rear Delt Fly', 15, '7–8')], raises.note));
+    out.push(superset('Side Delts & Rear Delts', n, '45 s', [ex('Dumbbell Lateral Raise', 15, 9), ex(REAR_DELT, 15, '7–8')], raises.note));
     if (run) out.push(run);
     d.blocks = out;
   }
@@ -147,9 +149,8 @@
   page('Deficit RDL', 10, ['Back', 'Legs'], ['Barbell'], '- **How to Do It:** Stand on a plate or low box, 3 inches high to start and 6 at most. Hold the bar at your hips, push your hips back with soft knees, and lower it close to your legs. Stop when your back is about to round, then drive your hips forward.\n- **Key Cue:** "Hips back, not down."\n- **No Box:** the same lift from the floor.');
   page('Incline Cable Lat Sweep', 14, ['Back'], ['Cable'], how('Set a bench to 45 degrees, facing a low cable with a rope. Lie chest down. With nearly straight arms, sweep the rope down and back past your hips, squeeze your lats, then return slowly.', 'straight-arm pulldown, or a band anchored low.'));
   page('Triangle Bar Pulldown', 14, ['Back'], ['Cable'], how('Seated, thighs under the pad, hands on a close triangle handle. Pull it to your upper chest, driving your elbows down toward your ribs. Let your lats stretch at the top.', 'chin-up.'));
-  page('Chest-Supported Rear Delt Fly', 14, ['Shoulders'], ['Dumbbell'], '- **How to Do It:** Chest down on a bench set to 30–45 degrees, a light dumbbell in each hand, thumbs up. With soft elbows, raise your arms out to the sides until they are level with your shoulders. Lower slowly.');
   const link = (name, title) => { const i = at(title); if (i >= 0 && !Object.prototype.hasOwnProperty.call(TY.exmap, name)) TY.exmap[name] = i; };
-  for (const n of ['Leg Press', 'Hack Squat', 'Barbell Walking Lunge', 'Deficit RDL', 'Incline Cable Lat Sweep', 'Triangle Bar Pulldown', 'Chest-Supported Rear Delt Fly']) link(n, n);
+  for (const n of ['Leg Press', 'Hack Squat', 'Barbell Walking Lunge', 'Deficit RDL', 'Incline Cable Lat Sweep', 'Triangle Bar Pulldown']) link(n, n);
   link('Hack Squat (1.5 Reps)', 'Hack Squat'); link('Hack Squat (No Lockout)', 'Hack Squat');
   link('Deadlift', 'Conventional Deadlift');
   link('Push Press', 'Push Press'); link('Overhead Press', 'Overhead Press'); link('Dumbbell Fly', 'Dumbbell Fly');

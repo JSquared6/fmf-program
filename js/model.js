@@ -36,6 +36,7 @@ const TRACKS = [];
 const SESS = {};      // id -> session
 const MAIN = [];      // ordered ids: entry + cycles
 function buildModel() {
+  programFlows();   // js/flows.js: which flow each day gets
   const add = (key, name, short, objective, weeks) => {
     const t = { key, name, short, objective, color: COLORS[key], weeks: [], ids: [] };
     let n = 0;
@@ -71,7 +72,7 @@ function loggedOld(id, d) {
   const now = dayKeys(d), old = dayKeys(d.was);
   return Object.keys(o).some(k => {
     if (k.startsWith('_') || !Array.isArray(o[k]) || !own(o._names, k) || !o[k].some(x => x && (x.ok || x.w || x.r || x.t))) return false;
-    const n = proneStart(o._names[k]); return n !== now.get(k) && n === old.get(k);
+    const n = proneStart(o._names[k]); return n !== now.get(k) && (n === old.get(k) || (n === 'Face Pull' && old.get(k) === REAR_DELT));
   });
 }
 const trackOf = k => TRACKS.find(t => t.key === k);
@@ -92,7 +93,7 @@ const TIER_NAMES = ['Ready', 'Proven', 'Force Multiplier'];
 const TESTS = {
   squat: { label: 'Back Squat 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.25, 1.75, 2.0], F: [0.85, 1.15, 1.35] } },
   bench: { label: 'Bench Press 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.0, 1.35, 1.6], F: [0.6, 0.75, 0.9] } },
-  dead: { label: 'Deadlift 1RM', unit: 'lb', kind: 'lift' },   // conventional (v1.12.0). The book has no tiers for it yet
+  dead: { label: 'Deadlift 1RM', unit: 'lb', kind: 'lift' },   // conventional (v1.16.0). The book has no tiers for it yet
   hex: { label: 'Hex Bar Deadlift 1RM', unit: 'lb', kind: 'lift', bwx: true, tiers: { M: [1.5, 2.25, 2.5], F: [1.05, 1.6, 1.8] } },
   ohp: { label: 'Overhead Press 1RM', unit: 'lb', kind: 'lift' },
   two: { label: '2-Mile Run', unit: 'time', lower: true, tiers: { M: [1185, 805, 725], F: [1523, 930, 840] } },

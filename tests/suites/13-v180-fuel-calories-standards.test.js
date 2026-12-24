@@ -106,7 +106,7 @@ describe('food → Fuel (schema 4 → 5)', () => {
 });
 
 describe('calories burned (estimated)', () => {
-  // c1-0-0: A Quick Hip Flow (5 min) and B Sprint Warm-Up (6 min) count by their planned minutes; D Back Squat (rest 2 min, as it was logged before v1.12.0) by its sets.
+  // c1-0-0: A Quick Hip Flow (5 min) and B Sprint Warm-Up (6 min) count by their planned minutes; D Back Squat (rest 2 min, as it was logged before v1.16.0) by its sets.
   const logSquat = (app, at0) => app.get(`S.done['c1-0-0'] = today(); S.logs['c1-0-0'] = { _date: today(), _names: { D: 'Back Squat' }, D: [{ w: '225', r: '5', ok: true, at: ${at0} }, { w: '225', r: '5', ok: true, at: ${at0 + 600000} }] }`);
 
   test('hidden without a weigh-in: the hint shows instead, never NaN', async () => {

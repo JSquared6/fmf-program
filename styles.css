@@ -398,8 +398,10 @@ body.typing #restBar{bottom:calc(8px + var(--safe-b))}
 /* ---------- logging fields that fit the movement ---------- */
 .sets .set,.sets .set-h{grid-template-columns:30px repeat(var(--cols,2),minmax(0,1fr)) 48px}
 .sets .set.has-hold,.sets .set-h.has-hold{grid-template-columns:30px repeat(var(--cols,2),minmax(0,1fr)) 44px 48px}
-.sets.k-done .set,.sets.k-done .set-h{grid-template-columns:30px minmax(0,1fr) 48px}
-.set-done{align-self:center;font-size:13px;color:var(--muted);padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sets.k-done{display:flex;flex-wrap:wrap;gap:8px 14px}
+.sets.k-done .set{display:flex;gap:6px}
+.sets.k-done .set .sn{min-width:12px}
+.sets.k-done .chk,.sets.k-done .hold-btn{width:48px}
 .kind-note{font-size:12px;color:var(--muted)}
 .hold-btn{border-radius:8px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--fg);font-size:18px}
 @media (max-width:360px){.sets .set,.sets .set-h{grid-template-columns:24px repeat(var(--cols,2),minmax(0,1fr)) 44px}.sets .set.has-hold,.sets .set-h.has-hold{grid-template-columns:24px repeat(var(--cols,2),minmax(0,1fr)) 40px 44px}}

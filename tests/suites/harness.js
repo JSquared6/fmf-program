@@ -91,7 +91,7 @@ export async function boot({ idb = new IDBFactory(), ls = {}, early = null } = {
     async visitAll(extra = []) {
       const out = {};
       const ids = w.eval('({ r: S.routines.map(r => r.id), s: Object.keys(SESS).slice(0, 6), d: [...new Set(S.fuel.map(f => f.date))].slice(0, 3) })');
-      const routes = ['#train', '#food', '#food/history', '#combine', '#tests', '#progress', '#more', '#settings', '#my', '#glossary', '#flows', '#ex', '#info/tests', '#info/nutrition', '#info/subs',
+      const routes = ['#train', '#food', '#food/history', '#food/body', '#combine', '#tests', '#progress', '#more', '#settings', '#my', '#glossary', '#flows', '#ex', '#info/tests', '#info/nutrition', '#info/subs',
         ...ids.r.flatMap(r => [`#my/run/${encodeURIComponent(r)}`, `#my/edit/${encodeURIComponent(r)}`]), ...ids.s.map(s => `#s/${s}`), ...ids.d.map(d => `#food/${d}`), ...extra];
       for (const r of routes) {
         w.location.hash = r; await sleep(5);

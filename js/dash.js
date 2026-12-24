@@ -149,6 +149,7 @@ function prEvents() {
   for (const s of allSets()) if (s.name && typeof s.name === 'string' && isDay(s.date) && s.w > 0 && s.w <= LIMITS.weight[1]) { if (!by.has(s.name)) by.set(s.name, []); by.get(s.name).push(s); }
   const out = [];
   for (const [name, sets] of by) {
+    if (!isTracked(name)) continue;
     sets.sort((a, b) => a.date.localeCompare(b.date)); let best = 0;
     const day = new Map();
     for (const s of sets) { if (best > 0 && s.w > best && s.date > sets[0].date) { const w = day.get(s.date); if (!w || s.w > w.w || (s.w === w.w && s.r > w.r)) day.set(s.date, { name, date: s.date, w: s.w, r: s.r }); } best = Math.max(best, s.w); }

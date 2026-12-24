@@ -10,6 +10,7 @@ No change to saved data (still schema 6).
 - **Boxes only where the result is tracked** (`logKind()` in `js/session.js`). Loaded lifts log weight and reps. Pull-ups, chin-ups, push-ups, sit-ups and Combine deadlift and push press sets log reps. The plank, for-time work and runs of 400m or more log time. The farmer carry logs weight.
 - **Everything else is one ✓ per set**, side by side: jumps, sprints, shuttles, throws, sandbag work, bodyweight legs and core, side planks and other holds, warm-up drills. Timed holds keep their ⏱, which checks the set when it ends.
 - **Nothing logged is lost.** Reps and times typed before stay saved when a set is checked again, and show as "Logged" under the checks in that session.
+- **Lift PRs** lists only movements the app logs, plus anything added with Log a lift. Old jump and drill reps stay in their sessions.
 - **Last time** also shows times, and only for what the movement still logs.
 - **Prone Start** replaces "Ground Start" everywhere. The change is made as `data.js` loads (`js/model.js`), so a rebuilt `data.js` stays right. Saved workouts with the old name still open the how-to page.
 - New suite: `tests/suites/17-v192-simpler-logging.test.js`.

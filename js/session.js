@@ -130,14 +130,15 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
     <div class="logwrap" data-for="${esc(key)}">${setRows(sid, key, ex.name, n, reps, loads, rest, kind)}</div></div>`;
 }
 // On-Ramp and hand-written blocks: "Name · reps · load" lines become loggable when the name is a known exercise.
-function lineItem(sid, key, line, ctx) {
-  const parts = line.split(' · ');
-  const name = parts[0].replace(/^\d+\.\s*/, '');
-  if (parts.length > 1 && exIndex(name) != null) {
-    return exItem(sid, key, { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' }, (parts[1].match(/^(\d+) ×/) || [])[1] || 3, ctx, false);
-  }
-  return null;
+function lineEx(line) {
+  const parts = line.split(' · '), name = parts[0].replace(/^\d+\.\s*/, '');
+  return parts.length > 1 && exIndex(name) != null ? { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' } : null;
 }
+function lineItem(sid, key, line, ctx) {
+  const ex = lineEx(line);
+  return ex ? exItem(sid, key, ex, (ex.reps.match(/^(\d+) ×/) || [])[1] || 3, ctx, false) : null;
+}
+const blockExName = b => b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
 const blockKey = (b, i) => /^[A-Z]{1,2}$/.test(b.id || '') ? b.id : String.fromCharCode(65 + Math.min(25, i));
 // The book's rest, as it reads on its own: "Rest 60 s", "Walk back to the start", "Start a set every 2 min", "No rest".
@@ -168,8 +169,7 @@ function blockHTML(sid, b, ctx, i) {
   if (meta.length) h += `<div class="meta">${meta.map(x => `<span class="pill">${x}</span>`).join('')}</div>`;
   if (b.type === 'exercise') {
     ctx.lift = liftOf(b.title);
-    const name = b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
-    const ex = { name, reps: b.reps, rpe: '', load: b.load };
+    const ex = { name: blockExName(b), reps: b.reps, rpe: '', load: b.load };
     h += exItem(sid, id, ex, b.sets, ctx, true, b.rest);
     if (b.note) h += `<div class="ex-sub">${linkNames(annotate(b.note, ctx))}</div>`;
   } else if (b.exercises) {

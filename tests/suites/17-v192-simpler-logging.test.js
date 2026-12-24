@@ -44,6 +44,14 @@ describe('results already logged', () => {
     const html = app.get(`setRows('c1-0-1', 'A', 'Farmer Carry', 1, ['60 s'], null, '', 'w')`);
     expect(html).toMatch(/Last time[^<]*: 55 lb</); expect(html).not.toMatch(/Last time[^<]*1:00/);
   });
+  test('old jump and drill reps leave the Lift PRs list, logged lifts stay', async () => {
+    const app = keep(await boot());
+    app.get(`S.logs['c1-0-0'] = { _names: { X: 'Broad Jump', Y: 'Dead Bug', Z: 'Back Squat', P: 'Strict Pull-Up' }, _date: today(), X: [{ w: '', r: '2', ok: true }], Y: [{ w: '', r: '8', ok: true }], Z: [{ w: 225, r: '5', ok: true }], P: [{ w: '', r: '9', ok: true }] };
+      S.extra.push({ id: 'e1', name: 'Box Jump', date: today(), sets: [{ w: 30, r: '3' }] })`);
+    expect(app.get('prTable().map(p => p.name)')).toEqual(['Back Squat', 'Box Jump', 'Strict Pull-Up']);
+    expect(app.get(`S.logs['c1-0-0'].X[0].r`)).toBe('2');
+    app.get(`showProgress('Broad Jump')`); expect(app.w.document.querySelector('#sheetBody').textContent).toContain('Broad Jump');   // its own chart still opens
+  });
   test('stay saved through uncheck and check, and still show', async () => {
     const app = keep(await boot());
     const sid = sidWith(app, SPRINT); await go(app, '#s/' + sid);

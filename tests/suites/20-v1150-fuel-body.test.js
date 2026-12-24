@@ -1,4 +1,4 @@
-// 18. v1.12.0: Fuel shows what's left, recent meals log in one tap, Body holds weight, waist and height,
+// 20. v1.15.0: Fuel shows what's left, recent meals log in one tap, Body holds weight, waist and height,
 // and the calorie target is worked out from food and weight and saved only when accepted.
 import { describe, test, expect, afterEach } from 'vitest';
 import { boot, sleep } from './harness.js';

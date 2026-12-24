@@ -51,6 +51,7 @@ The app link is public, so anyone with the link can download the book.
 | `js/core.js` | Settings, helpers, and storage (IndexedDB `meta` plus one key per month, with a smaller localStorage spare copy) |
 | `js/whatsnew.js` | What's new after an update, its one-time tours, and the What's new list in More |
 | `js/model.js` | Program structure and the user's test numbers |
+| `js/flows.js` | The 16 mobility flows and which one each day gets; the rear delt fly that replaced the weighted face pull |
 | `js/calc.js` | Turns the book's load rules into numbers; renders the book's text |
 | `js/soundEffects.js` | Synthesized sound effects (click, rest chime, celebration chord) and vibration cues. No audio files |
 | `js/timer.js`, `js/clock.js` | Rest timer and keep-screen-on; the workout stopwatch and interval timer |

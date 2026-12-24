@@ -3,9 +3,9 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.12.0 (2026-12-24): Simpler Fuel, a Body Screen, a Target That Follows You
+## v1.15.0 (2026-12-24): Simpler Fuel, a Body Screen, a Target That Follows You
 
-No change to saved data (still schema 6). Built on v1.11.0.
+No change to saved data (still schema 6).
 
 - **Fuel** leads with calories and protein left. Meals are one list. Each row shows calories and protein, and the rest shows when the meal is opened.
 - **Recent meals:** the meal sheet offers the last 3 different ones for that meal, read from the log. One tap logs it. This replaces Same as yesterday. With all three grams filled in, calories add up by themselves.
@@ -13,16 +13,41 @@ No change to saved data (still schema 6). Built on v1.11.0.
 - **Weight trend:** each weigh-in pulls the line by 1 - e^(-days since the last / 14).
 - **Calorie target:** after a weigh-in, at most once a week, the app offers a target when its estimate is 100 or more off the saved maintenance. It is only saved when accepted, and it is never offered under 1,500 (men) or 1,200 (women) a day.
 - **Maintenance estimate** (also on Insights): today and days under half of a usual day no longer count, and the 3 weigh-ins must span 2 weeks.
-- New suite: `tests/suites/18-v1120-fuel-body.test.js`.
+- New suite: `tests/suites/20-v1150-fuel-body.test.js`.
 
-## v1.11.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
+## v1.14.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
 
-No change to saved data (still schema 6). Version 1.10.0 is the gym manual downloads branch.
+No change to saved data (still schema 6).
 
 - **Train** shows today's session, this week, and at most one reminder (assessment, backup, weigh-in or fuel, then the install tip). Hiding one keeps the next quiet for 3 hours. The Next test line moved to Program map. The Combine day card is gone: a Combine session has **Open the Combine clock and scorer** at the top. Hotel WODs, the WOD Library and Gut Checks are in More → Additional Workouts, as before.
 - **Back** (`js/main.js`): the ← button and the phone's back both go to the screen you were just on, and ← names it. Going to a screen already behind you steps back to it, so Back never bounces between two screens. Next, Previous and Skip between sessions, and day changes on Fuel, don't pile up behind Back. Back with a sheet open closes the sheet. Any screen keeps its scroll position when you come back to it. The Combine screen has a ← button.
-- **Progress** shows the focus tiles, with the rest under **All numbers**. Tests, Phantoms Combine, Runs and Rucks, and Lift PRs are one row each and open their own screens, with the Log button at the top.
-- New tests: `tests/suites/17-v1110-simple.test.js` and `tests/playwright/nav.js` (real browser history).
+- **Progress** shows the focus tiles, with the rest under **All numbers**. Tests, Phantoms Combine, Runs and Rucks, and Lift PRs are one row each and open their own screens, with a Log button at the top (the Combine opens on its clock and scorer).
+- **Design pass:** the session's back arrow, the block ticks, the Progress range chips, the Male and Female switch and the folded cards all have a 48px tap area. Day labels went from 10px to 12px. More has a title like the other tabs. Opening a screen moves keyboard and screen reader focus to it.
+- New tests: `tests/suites/19-v1140-simple.test.js` and `tests/playwright/nav.js` (real browser history).
+
+## v1.13.0 (2026-12-24): Varied Mobility Flows
+
+No change to saved data (still schema 6). New file: `js/flows.js`.
+
+- **16 flows** replace the three: five hip, five upper, three run, and three deep stretch flows for weekends. `js/flows.js` puts them in place as the app loads; `data.js` is untouched, and the book and manuals still show the old flows.
+- **Rotation** (`programFlows()`): each kind runs 1, 2, 3 and starts over, from Week 1 of Hypertrophy to the Final Week. The On-Ramp has its own count, and Entry Week is set by hand. A session's block reads "Hip Flow 2 (5 min)"; tapping it opens that flow. Movements are listed inside a workout only in Entry Week, as before.
+- **T-Spine Rotation** on its own is gone. The Kneeling T-Spine Rotation is in Upper 1 and Thread the Needle in Upper 3, which never fall in the same week.
+- **"Hip Flow" with no number** (Hotel WODs, your own workouts) opens a list to pick from.
+- **Weekend Mobility Routine:** one deep flow (about 10 minutes) plus any 5-minute flow.
+- **Chest-Supported Rear Delt Fly** replaces the weighted face pull in every workout. The banded face pull stays in Upper Flow 1. Old face pull logs keep their name, in their session and in Progress.
+- New suite: `tests/suites/18-v1130-flows.test.js`.
+
+## v1.9.2 (2026-12-24): Less to Log
+
+No change to saved data (still schema 6).
+
+- **Boxes only where the result is tracked** (`logKind()` in `js/session.js`). Loaded lifts log weight and reps. Pull-ups, chin-ups, push-ups, sit-ups and Combine deadlift and push press sets log reps. The plank, for-time work and runs of 400m or more log time. The farmer carry logs weight.
+- **Everything else is one ✓ per set**, side by side: jumps, sprints, shuttles, throws, sandbag work, bodyweight legs and core, side planks and other holds, warm-up drills. Timed holds keep their ⏱, which checks the set when it ends.
+- **Nothing logged is lost.** Reps and times typed before stay saved when a set is checked again, and show as "Logged" under the checks in that session.
+- **Lift PRs** lists only movements the app logs, plus anything added with Log a lift. Old jump and drill reps stay in their sessions.
+- **Last time** also shows times, and only for what the movement still logs.
+- **Prone Start** replaces "Ground Start" everywhere. The change is made as `data.js` loads (`js/model.js`), so a rebuilt `data.js` stays right. Saved workouts with the old name still open the how-to page.
+- New suite: `tests/suites/17-v192-simpler-logging.test.js`.
 
 ## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
 

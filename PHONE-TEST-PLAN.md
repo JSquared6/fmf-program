@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.11.0)
+# FMF Program App: Phone Test Plan (v1.14.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -146,7 +146,7 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **X1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.9.0** with four items (Progress dashboard, Your focus, Insights, New Train and Session) and **Show me around (30 seconds)**. Tap it. The tour points at the range chips, a tile, **Edit**, the Insights card and the Train tab.
-- [ ] **X2. Train.** Train shows **Today** with the session name, "About N min" when the session has a planned length, and **Start session** (or **Continue session** if you already logged a set). (Changed in v1.11.0, see Part 10.)
+- [ ] **X2. Train.** Train shows **Today** with the session name, "About N min" when the session has a planned length, and **Start session** (or **Continue session** if you already logged a set). (Changed in v1.14.0, see Part 10.)
 - [ ] **X3. Program map.** Tap **Program map**. The cycle tabs and the full grid of sessions are there, with **Week notes** and **Reset**. The phone's back gesture returns to Train.
 - [ ] **X4. Session strip.** Open today's session. The strip shows **Block 1 of N** and "not started". Check a set: it says "0:0X elapsed" and keeps counting. Scroll: the strip stays at the top.
 - [ ] **X5. Folding blocks.** Check every set of the open block: it folds to one line with a green tick and the next block opens. Tap a folded block's name: it opens. Tap the round tick on a block with no sets (a flow): it ticks and folds.
@@ -164,10 +164,25 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **Y1. Folded blocks.** Program map → Hypertrophy → Week 1 → Monday. Block C reads **Glutes & Hamstrings** on a normal line, with "Walk back to the start" beside it. Tuesday's two **Chest & Lats** blocks name their exercises.
 - [ ] **Y2. PRs.** In a lift you have never logged, check the ramp sets: no **PR** label. In a later workout, a heavier set shows it.
-- [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
+- [ ] **Y3. Entry Week, Tuesday, Upper Flow 1.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
-## Part 10: New in v1.11.0 (Simpler Train, Back, Progress)
+## Part 10: New in v1.9.2 (Less to Log)
+
+- [ ] **L1. Check-only sets.** Program map → Hypertrophy → Week 1 → Monday. The broad jumps and sprints have one ✓ per set and no boxes. Back Squat still has weight and reps.
+- [ ] **L2. Timed holds.** On a side plank, tap ⏱. When it ends, that set is checked.
+- [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
+- [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
+
+## Part 11: New in v1.13.0 (Mobility Flows)
+
+- [ ] **M1. Today's flow.** Program map → Hypertrophy → Week 1. Monday opens with **Quick Hip Flow 1**, Friday with **Quick Hip Flow 2**. Tap the name: three movements with how to do each. No movements are listed in the workout itself.
+- [ ] **M2. The list.** More → Learn the Movements → **Mobility Flows**: five hip, five upper, three run, three deep stretch. Each opens.
+- [ ] **M3. Weekend.** Program map → Hypertrophy → Week 1 notes: **Weekend Mobility Routine (Deep Flow 1)**. Both names open.
+- [ ] **M4. Pick one.** Hotel WOD 1: tap **Hip Flow**. A list of five opens, and each opens its flow.
+- [ ] **M5. Rear delts.** Hypertrophy → Week 1 → Tuesday: **Chest-Supported Rear Delt Fly**, no Face Pull. Its name opens the how-to page.
+
+## Part 12: New in v1.14.0 (Simpler Train, Back, Progress)
 
 - [ ] **Z1. Train.** Only today's session, this week and at most one reminder show. Hide the reminder with ✕: no other one takes its place.
 - [ ] **Z2. Back from the map.** Program map → tap a session → ← : you are on Program map. The phone's back does the same.
@@ -175,7 +190,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Z4. Combine day.** Open a Combine session (Entry Week, Monday). **Open the Combine clock and scorer** at the top opens the Combine, and ← returns to the session.
 - [ ] **Z5. Progress.** Two focus tiles, **All numbers**, then one row each for Tests, Combine, Runs and Rucks, and Lift PRs. Each opens its own screen with a Log button.
 
-## Part 11: New in v1.12.0 (Fuel and Body)
+## Part 13: New in v1.15.0 (Fuel and Body)
 
 - [ ] **F1. Fuel.** Calories and protein left show first. Log a lunch with only the three grams: calories fill in by themselves.
 - [ ] **F2. Repeat a meal.** On a new day tap **+** next to a meal you logged before and tap a recent one. It saves in one tap.
@@ -186,7 +201,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 ## Results
 
-Passed: ____ / 102 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z5 for v1.11.0 + F1–F6 for v1.12.0)
+Passed: ____ / 111 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + F1–F6 for v1.15.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

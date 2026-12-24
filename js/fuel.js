@@ -1,4 +1,4 @@
-/* FMF Program · Fuel tab (v1.8.0, simpler in v1.12.0): what's left today, meals, and the way in to Body.
+/* FMF Program · Fuel tab (v1.8.0, simpler in v1.15.0): what's left today, meals, and the way in to Body.
    Every number is optional. Entry happens in sheets, never in forms left open on the page. Body is in body.js. */
 'use strict';
 

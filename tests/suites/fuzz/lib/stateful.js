@@ -74,12 +74,13 @@ class LogSet extends Cmd {
     if (!same(stored.r, er)) throw new Error(`reps: typed ${JSON.stringify(vals.r)} → saved ${JSON.stringify(stored.r)}, expected ${JSON.stringify(er)}`);
     if (!same(stored.t, et)) throw new Error(`time: typed ${JSON.stringify(vals.t)} → saved ${JSON.stringify(stored.t)}, expected ${JSON.stringify(et)}`);
     if (stored.ok !== ok) throw new Error(`check mark: button ${ok}, saved ${stored.ok}`);
-    // PR announcement: a checked set heavier than every other set of the same exercise must say "New PR"
+    // PR announcement: a checked set heavier than every other set of the same exercise must say "New PR",
+    // once an earlier workout has that exercise too (v1.9.1)
     const before = prev || {};
     const changed = ok && (!before.ok || before.w !== stored.w || before.r !== stored.r);
     const others = [...m.slots.entries()].filter(([s, x]) => s !== slot && x.name === name && +x.r > 0);
     const wNow = +stored.w || 0, rNow = +stored.r;
-    const expectNewPR = changed && !!name && rNow > 0 && wNow > 0 && others.length > 0 && others.every(([, x]) => wNow > Math.max(0, +x.w || 0));
+    const expectNewPR = changed && !!name && rNow > 0 && wNow > 0 && others.some(([s]) => !s.startsWith(sid + '|')) && others.every(([, x]) => wNow > Math.max(0, +x.w || 0));
     const said = d.querySelector('#toast').textContent;
     if (expectNewPR !== said.startsWith('New PR:')) throw new Error(`PR toast: expected ${expectNewPR ? '"New PR"' : 'none'}, got ${JSON.stringify(said)} for ${name} ${stored.w}×${stored.r}`);
     m.slots.set(slot, { name, w: stored.w, r: stored.r, t: stored.t, ok: stored.ok });

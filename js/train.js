@@ -2,7 +2,7 @@
 'use strict';
 
 /* ======================= TRAIN (HOME) ======================= */
-// v1.11.0: today's session, this week in one row, and at most one reminder. Nothing else. The cycles, the full
+// v1.14.0: today's session, this week in one row, and at most one reminder. Nothing else. The cycles, the full
 // 52-week grid and the next test live on Program map (#map); Hotel WODs and extra work live in More.
 const TEST_RE = /Phantoms Combine|\bTest\b|Retest/;
 function nextTest(from) {
@@ -103,7 +103,8 @@ function nudgeList() {
   return out;
 }
 // One reminder at a time, under today's session. Hiding one keeps the next one quiet for a few hours, so they never queue up.
-let quietUntil = 0;
+const QUIET = 3 * 36e5;   // kept on this phone, so closing the app doesn't bring the next one up early
+let quietUntil = (() => { try { const t = +localStorage.getItem('fmf-quiet'); return t <= Date.now() + QUIET ? t || 0 : 0; } catch (e) { return 0; } })();
 function reminder() {
   if (Date.now() < quietUntil) return '';
   const x = nudgeList()[0]; if (!x) return installBanner();
@@ -113,7 +114,7 @@ function wireReminder() {
   const box = $('.nudge'); if (!box) return;
   box.addEventListener('click', e => {
     const x = e.target.closest('[data-nx]');
-    if (x) { const k = x.dataset.nx; quietUntil = Date.now() + 3 * 36e5; if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time with the ＋ button.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
+    if (x) { const k = x.dataset.nx; quietUntil = Date.now() + QUIET; try { localStorage.setItem('fmf-quiet', quietUntil); } catch (e) { } if (k === 'assess') { S.settings.assessDismissed = true; toast('Got it. Log tests any time with the ＋ button.'); } else S.settings.nudged[k] = today(); save(); render(); return; }
     if (e.target.closest('[data-logtest]')) testForm();
     if (e.target.closest('[data-weigh]')) weighSheet();
     if (e.target.closest('[data-bk]')) exportData();
@@ -138,10 +139,9 @@ function kindleHelp() {
     <p class="muted m0 fs13">The PDF opens right in the app. Open it once with a signal and it's saved on this phone for offline reading.</p>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-kindle]')) kindleHelp(); });
-// "Weekend Mobility Routine" in the week notes opens the routine, with every flow movement listed.
+// "Weekend Mobility Routine" in the week notes opens the routine, and its Deep Flow opens on its own.
 function weekendLinks(n) {
-  const i = TY.flows.findIndex(f => /^The Weekend Routine/.test(f.title));
-  return i < 0 ? inline(n) : inline(n).replace('Weekend Mobility Routine', `<span class="ex-link" role="button" tabindex="0" data-flow="${i}">Weekend Mobility Routine</span>`);
+  return inline(n).replace(/Weekend Mobility Routine|Deep Flow \d/g, m => `<span class="ex-link" role="button" tabindex="0" ${flowAttr(m)}>${m}</span>`);
 }
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireReminder();

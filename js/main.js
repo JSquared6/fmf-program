@@ -6,7 +6,7 @@
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span.ex-link')) { e.preventDefault(); e.target.click(); } });
 let route = { name: 'train', args: [] };
 let trainTrack = null;   // selected cycle tab on Train
-/* ---------- navigation (v1.11.0): Back always goes to the screen you were just on ----------
+/* ---------- navigation (v1.14.0): Back always goes to the screen you were just on ----------
    navStack is this visit's trail of screens and navPos is where we are in it. It mirrors the browser's history (each entry's
    state holds its place, n), so the ← button on a screen and the phone's own back button or swipe do the same thing.
    - Going to a screen already behind us steps back to it, so Back never bounces between two screens.
@@ -28,6 +28,10 @@ function navStart() {
   if (here !== '#train') { try { history.replaceState({ n: 0 }, '', '#train'); history.pushState({ n: 1 }, '', here); navStack.push(here); navPos = 1; } catch (e) { navStack = [here]; } navSave(); }
   else navStamp();
 }
+// On the first screen there is nothing behind us, so the phone's back would leave the app with a sheet still open.
+// One spare history entry for that screen takes the back press instead, and popstate closes the sheet.
+function sheetGuard() { if (navPos === 0 && !(history.state && history.state.guard)) { try { history.pushState({ n: 0, guard: 1 }, ''); } catch (e) { } } }
+addEventListener('popstate', () => { if (navPos === 0 && $('#sheet').open && !(history.state && history.state.guard) && normHash(location.hash) === navStack[0]) closeSheet(); });
 function navSteps(k) { navBusy = Date.now(); history.go(k); }
 function go(hash) {
   hash = normHash(hash); const here = normHash(location.hash);
@@ -53,7 +57,8 @@ function screenName(hash) {
   if (n === 's' && own(SESS, a)) return SESS[a].day.session;
   if (n === 'lib' && own(LIBS, a)) return LIBS[a].name;
   if (n === 'more' && own(MORE_SECTIONS, a)) return MORE_SECTIONS[a].title;
-  if (n === 'progress' && a) return ({ tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
+  if (n === 'progress' && a === 'chart' && own(METRIC, b)) return METRIC[b].label;
+  if (n === 'progress' && a) return ({ edit: 'Edit Progress', tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
   if (n === 'food' && a === 'history') return 'Past Days';
   if (n === 'food' && a === 'body') return 'Body';
   if (n === 'settings' && a === 'profile') return 'Your Profile';
@@ -84,6 +89,8 @@ window.addEventListener('hashchange', () => {
   scrollMem.set(lastHash, window.scrollY || 0);
   lastHash = here;
   closeSheet(); render();
+  // keyboard and screen reader users start at the top of the new screen, not on the button that is gone
+  if (!$('#sheet').open) $('#view').focus({ preventScroll: true });
   window.scrollTo(0, back || KEEP_SCROLL.test(here) ? scrollMem.get(here) || 0 : 0);
 });
 function render() {

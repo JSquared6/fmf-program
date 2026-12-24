@@ -37,36 +37,39 @@ describe("a flow's name opens it, like any exercise (no inline lists)", () => {
     }
   }, 30000);
 
-  test('tapping "Hip Flow" in a hotel WOD opens the Hip Flow with all five movements', async () => {
+  test('tapping "Hip Flow" in a hotel WOD opens the five hip flows, and Hip Flow 1 has its five movements', async () => {
     const app = keep(await boot());
     await go(app, '#lib/hotel/0/0');
     const f = $(app, '.card [data-flow]'); expect(f.textContent).toBe('Hip Flow');
     click(app, f); await sleep(10);
     expect($(app, '#sheet').open).toBe(true);
-    expect($(app, '#sheetBody h2').textContent).toMatch(/^The Hip Flow/);
+    expect($(app, '#sheetBody h2').textContent).toBe('Hip Flow');
+    const rows = $$(app, '#sheetBody [data-flow]'); expect(rows.length).toBe(5);
+    click(app, rows[0]); await sleep(10);
+    expect($(app, '#sheetBody h2').textContent).toBe('Hip Flow 1: Floor');
     expect($$(app, '#sheetBody h4').map(h => h.textContent)).toEqual(['1. Adductor Rock to Hip Walkout', '2. 90/90 Shin Box', '3. Low Lunge with Rotation', '4. Glute Bridge', '5. Squat to Stand']);
   });
 
   test('a Quick Flow opens just its three movements, with how to do each', async () => {
     const app = keep(await boot());
-    const quick = app.get(`Object.keys(SESS).find(id => SESS[id].day.blocks.some(b => /^Quick Upper Flow/.test(b.title)))`);
-    await go(app, '#s/' + quick);
-    click(app, $(app, '.blk h3 [data-qflow]')); await sleep(10);
-    expect($(app, '#sheetBody h2').textContent).toBe('Quick Upper Flow');
-    expect($$(app, '#sheetBody h4').map(h => h.textContent)).toEqual(['1. T-Spine Rotation (Alternates Weekly)', '2. Banded Face Pull', '3. Push-Up to Down Dog']);
+    await go(app, '#s/c1-0-1');
+    const b = $(app, '.blk h3 [data-qflow]'); expect(b.textContent).toBe('Quick Upper Flow 1 (5 min)');
+    click(app, b); await sleep(10);
+    expect($(app, '#sheetBody h2').textContent).toBe('Quick Upper Flow 1: All Fours');
+    expect($$(app, '#sheetBody h4').map(h => h.textContent)).toEqual(['1. Kneeling T-Spine Rotation with Shoulder Opener', '2. Banded Face Pull', '3. Push-Up to Down Dog']);
     expect($(app, '#sheetBody').textContent).toMatch(/Dose:/);
   });
 
-  test('the Weekend Mobility Routine links each flow, in sessions and in its own page', async () => {
+  test('the Weekend Mobility Routine links its deep flow, and its own page links every kind', async () => {
     const app = keep(await boot());
     const id = app.get(`Object.keys(SESS).find(id => SESS[id].day.blocks.some(b => /^Weekend Mobility Routine/.test(b.title)))`);
     await go(app, '#s/' + id);
     const blk = $$(app, '.blk').find(b => /Weekend Mobility/.test(b.querySelector('h3').textContent));
-    expect([...blk.querySelectorAll('ul.lines [data-flow]')].map(e => e.textContent)).toEqual(['Hip Flow', 'Upper Flow', 'Run Flow']);
+    expect([...blk.querySelectorAll('ul.lines [data-flow]')].map(e => e.textContent)).toEqual(['Deep Flow 3']);
     click(app, blk.querySelector('h3 [data-flow]')); await sleep(10);
-    const inSheet = $$(app, '#sheetBody [data-flow]'); expect(inSheet.length).toBe(3);
-    click(app, inSheet[1]); await sleep(10);
-    expect($(app, '#sheetBody h2').textContent).toMatch(/^The Upper Flow/);
+    const inSheet = $$(app, '#sheetBody [data-flow]'); expect(inSheet.map(e => e.textContent)).toEqual(['Deep Flow', 'Hip Flow', 'Upper Flow', 'Run Flow']);
+    click(app, inSheet[2]); await sleep(10);
+    expect($(app, '#sheetBody h2').textContent).toBe('Upper Flow');
   });
 
   test('"Weekend Mobility Routine" in the week notes opens the routine', async () => {

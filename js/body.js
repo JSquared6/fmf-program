@@ -1,4 +1,4 @@
-/* FMF Program · Body (v1.12.0): bodyweight, waist, height and the waist-to-height ratio on one screen (#food/body),
+/* FMF Program · Body (v1.15.0): bodyweight, waist, height and the waist-to-height ratio on one screen (#food/body),
    the weigh-in sheet, and the calorie target worked out from what you ate and how your weight moved.
    Trends and estimates are worked out on screen, never saved. */
 'use strict';

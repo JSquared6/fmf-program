@@ -9,13 +9,13 @@ let draft = null;   // the workout being edited
    A label ending in * has no how-to page (a run session or cardio). Lists are sorted on screen. */
 const EX_PICK = [
   { g: 'Run', list: ['Easy Run*', 'Long Easy Run*', 'Moderate Run*', 'Tempo Intervals*', 'Threshold Run*', 'Threshold Intervals*', 'Race-Pace Run*',
-    '400m Intervals*', '800m Intervals*', '1-Mile Repeats*', 'Ruck Intervals*', 'Cool-Down Jog*', 'Standing Start Sprint', 'Ground Start Sprint',
+    '400m Intervals*', '800m Intervals*', '1-Mile Repeats*', 'Ruck Intervals*', 'Cool-Down Jog*', 'Standing Start Sprint', 'Prone Start Sprint',
     'Acceleration Sprints', 'Strides', 'Suicide Sprint', '20-Yard Shuttle', '40-Foot Shuttle', '300m Shuttle', '5-Yard Touch Drill', 'A-Skip',
     'High Knees', 'Butt Kicks', 'Leg Blaster=The Leg Blaster'] },
   { g: 'Lift', sub: 'Arms', list: ['Barbell or EZ-Bar Curl', 'Behind-the-Head Cable Curl', 'Cable Curl', 'Hammer Curl', 'Incline Dumbbell Curl', 'Preacher Curl',
     'Seated Dumbbell Curl', 'Bar Pushdown', 'Rope Pushdown', 'Cross-Cable Extension', 'Overhead Cable Extension', 'EZ-Bar Skull Crusher',
     'Kettlebell Skull Crusher', 'Bench Dip', 'JM Press', 'Close-Grip Bench Press'] },
-  { g: 'Lift', sub: 'Back', list: ['Bent-Over Dumbbell Row', 'Birddog Dumbbell Row', 'Double-Kettlebell Row', 'Dumbbell Pullover', 'Face Pull', 'Band Pull-Apart',
+  { g: 'Lift', sub: 'Back', list: ['Bent-Over Dumbbell Row', 'Birddog Dumbbell Row', 'Double-Kettlebell Row', 'Dumbbell Pullover', 'Band Pull-Apart',
     'Incline Dumbbell Row', 'Inverted Row', 'Lat Pulldown', 'Lat Sweep', 'Mixed-Grip Pull-Up', 'Seated Cable Row', 'Straight-Arm Pulldown',
     'Strict Pull-Up', 'Triangle Bar Row', 'Vested Pull-Up', 'Chin-Up', 'Weighted Chin-Up', 'Shrug'] },
   { g: 'Lift', sub: 'Chest', list: ['Bench Press', 'Chest Press Machine', 'Clapping Push-Up', 'Dip', 'Dumbbell Bench Press', 'Incline Bench Press', 'Push-Up',
@@ -32,7 +32,7 @@ const EX_PICK = [
     'Hex Bar Deadlift', 'Floor Hinge Lift', 'Kettlebell and Dumbbell RDL', 'Good Morning', 'Hamstring Curl', 'Leg Extension', 'Reverse Lunge',
     'Walking Lunge', 'In-Place Lunge', 'Step-Up', 'Vested Step-Up', 'Kettlebell Swing'] },
   { g: 'Lift', sub: 'Shoulders', list: ['Arnold Press', 'Machine Shoulder Press', 'Overhead Press', 'Push Press', 'Kettlebell Press and Push Press=Press and Push Press',
-    'Seated Dumbbell Shoulder Press', 'Dumbbell Lateral Raise', 'Side-Lying Rear Raise', 'Upright Row', 'Push-Up to Pike', 'Turkish Get-Up', 'Halo',
+    'Seated Dumbbell Shoulder Press', 'Dumbbell Lateral Raise', REAR_DELT, 'Side-Lying Rear Raise', 'Upright Row', 'Push-Up to Pike', 'Turkish Get-Up', 'Halo',
     'Around the World', 'Figure 8', 'Kettlebell Slash to Halo'] },
   { g: 'Lift', sub: 'Total Body', list: ['Power Clean', 'Hang Power Clean', 'Thruster', 'Snatch to Overhead Squat', 'The Clean & Squat', 'The Clean-Lunge-Press',
     'Clean & Squat (Dumbbell or Kettlebell)', 'Clean-Lunge-Press (Dumbbell or Kettlebell)', 'Clean, Press & Walkout', 'The TY Barbell Complex',
@@ -42,12 +42,8 @@ const EX_PICK = [
   { g: 'Conditioning', list: ['Burpee', 'Man Makers', 'Squat Thrust', 'Box Jump', 'Seated Box Jump', 'Broad Jump', 'Jumping Lunge', 'Squat Jump', 'Ball Slam',
     'Ball Throw', 'Wall Ball', 'Medicine Ball Get-Up', 'Sandbag Toss and Chase=Toss and Chase', 'Sandbag Clean and Run=Clean and Run',
     'The 10-Minute Snatch Test'] },
-  { g: 'Mobility', list: ['Hip Flow=The Hip Flow (Lower-Body Days)', 'Upper Flow=The Upper Flow (Upper-Body Days)', 'Run Flow=The Run Flow (Run Days)',
-    'Quick Hip Flow', 'Quick Upper Flow', 'Quick Run Flow', 'Weekend Mobility Routine=The Weekend Routine (15–20 Minutes)', '90/90 Shin Box',
-    'Adductor Rock to Hip Walkout', 'Birddog to Gecko', 'Cat-Camel', "Child's Pose with Side Reach", 'Cobra', 'Deep Squat Hold', 'Downward Dog',
-    'Figure-4 Stretch', 'Frog Stretch', 'Glute Bridge', 'Hip Airplane', 'Instep Stretch', 'Leg Swings', 'Low Lunge Hip Flexor Stretch',
-    'Low Lunge with Rotation', 'PVC Shoulder Series', 'Pigeon Stretch', 'Push-Up to Down Dog', 'Shoulder Pass-Through', 'Squat to Stand', 'Supine Twist',
-    'T-Spine Rotation=T-Spine Rotation (Alternates Weekly)'] },
+  { g: 'Mobility', list: [...new Set([...FLOWS.map(f => `${flowName(f)}: ${f.sub}`), ...FLOWS.flatMap(f => (f.moves || []).map(m => m[0])),
+    'Weekend Mobility Routine=The Weekend Routine (15 Minutes)', 'Cobra', 'Deep Squat Hold', 'Downward Dog', 'PVC Shoulder Series', 'Supine Twist'])] },
 ];
 let _pick = null;
 // [{ g, sub, items: [{ label, i (exercise index or null), free }] }], sorted, built once.

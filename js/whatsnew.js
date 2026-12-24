@@ -8,7 +8,7 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
-  { v: '1.12.0', major: true, at: '#food', items: [
+  { v: '1.15.0', major: true, at: '#food', items: [
     { i: 'meal', t: 'Fuel shows what is left', d: 'Calories and protein left for the day come first. A recent meal logs in one tap.' },
     { i: 'meter', t: 'Body', d: 'Your weight trend, waist, height and waist-to-height ratio on one screen. Tap a weigh-in to fix it.' },
     { i: 'bolt', t: 'A target that follows you', d: 'After 3 weeks of meals and weigh-ins, the app works out what you burn and suggests a calorie target. You decide.' },
@@ -17,7 +17,7 @@ const WHATS_NEW = [
     { sel: '.slots .slot', t: 'One tap for repeats', d: 'Tap a meal and pick one you logged before, or type new numbers.' },
     { sel: '.weigh', t: 'Body', d: 'Tap your numbers for your weight trend, waist and height. <b>Weigh in</b> logs a new one.' },
   ] },
-  { v: '1.11.0', major: true, at: '#train', items: [
+  { v: '1.14.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
     { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },
     { i: 'meter', t: 'A shorter Progress screen', d: 'Your focus numbers first. Tests, runs and rucks, and lift PRs each have their own screen.' },
@@ -25,6 +25,15 @@ const WHATS_NEW = [
     { sel: '.pickup', t: 'Start here', d: "Your next workout. On Combine day, the clock and scorer open from inside the session." },
     { sel: '#mapBtn', t: 'Program map', d: 'Every cycle and session, and when your next test is.' },
     { sel: '.tabbar [data-tab="more"]', t: 'Traveling?', d: 'Hotel WODs, extra workouts and Gut Checks are in <b>More</b>, under Additional Workouts.' },
+    ] },
+  { v: '1.13.0', major: false, items: [
+    { i: 'move', t: '16 mobility flows', d: 'Five hip, five upper and three run flows take turns, so the warm-up changes through the week. Tap its name to see the movements.' },
+    { i: 'plus', t: 'Deep stretch weekends', d: 'The Weekend Mobility Routine is now one of three deep stretch flows plus any 5-minute flow you like.' },
+    { i: 'bolt', t: 'No more weighted face pulls', d: 'The Chest-Supported Rear Delt Fly takes their place. The banded face pull stays as a warm-up.' },
+  ] },
+  { v: '1.9.2', major: false, items: [
+    { i: 'meter', t: 'Less to log', d: 'Boxes show only for results worth tracking: lifts, pull-ups, push-ups, sit-ups, planks and runs. Everything else is one tap per set.' },
+    { i: 'save', t: 'Nothing lost', d: 'Reps and times you logged before are still saved, and still show in the session where you logged them.' },
   ] },
   { v: '1.9.1', major: false, items: [
     { i: 'move', t: 'Clearer workout blocks', d: 'Folded blocks name their exercises, so two Chest & Lats blocks are easy to tell apart, and long rest notes no longer squeeze the title.' },

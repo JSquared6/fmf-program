@@ -1,4 +1,4 @@
-// 17. v1.11.0: Train holds today's session, this week and at most one reminder. Progress opens its long lists on their
+// 19. v1.14.0: Train holds today's session, this week and at most one reminder. Progress opens its long lists on their
 // own screens. Back is covered in a real browser by playwright/nav.js (jsdom's history is only a stand-in).
 import { describe, test, expect, afterEach } from 'vitest';
 import { boot, populated, sleep } from './harness.js';
@@ -34,6 +34,7 @@ describe('Train', () => {
     expect($(app, '.nudge').dataset.k).toBe('backup');
     $(app, '.nudge .x').click();
     expect($$(app, '.nudge')).toHaveLength(0);
+    expect(+app.lsDump()['fmf-quiet']).toBeGreaterThan(Date.now());   // the quiet spell outlives closing the app
     app.get('quietUntil = 0; render()');
     expect($(app, '.nudge').dataset.k).toBe('weigh');   // the backup one stays hidden until tomorrow
     await app.flush();
@@ -42,7 +43,9 @@ describe('Train', () => {
   });
   test('Program map names the next test', async () => {
     const app = keep(await populated()); await show(app, '#map');
-    expect($(app, '.next-test a').getAttribute('href')).toMatch(/^#s\//);
+    const want = app.get(`MAIN.slice(MAIN.indexOf(pickup())).find(id => !isDone(id) && /Phantoms Combine|Test|Retest/.test(SESS[id].day.session))`);
+    expect(want).toBeTruthy();
+    expect($(app, '.next-test a').getAttribute('href')).toBe('#s/' + want);
   });
 });
 
@@ -52,7 +55,8 @@ describe('Progress', () => {
     expect($$(app, '.prog-menu a').map(a => a.getAttribute('href'))).toEqual(['#progress/tests', '#combine', '#progress/runs', '#progress/prs']);
     expect($(app, '.stat-grid')).toBeNull();
     for (const [h, btn, form] of [['tests', '#tAddBtn', '#tForm'], ['runs', '#cAddBtn', '#cForm'], ['prs', '#logLift', '#xForm']]) {
-      await show(app, '#progress/' + h); $(app, btn).click();
+      await show(app, '#progress'); $(app, `.prog-menu a[href="#progress/${h}"]`).dispatchEvent(new app.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(30);
+      expect(app.w.location.hash).toBe('#progress/' + h); $(app, btn).click();
       expect($(app, form)).not.toBeNull(); app.get('closeSheet()');
     }
     await show(app, '#progress/tests');

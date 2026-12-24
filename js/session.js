@@ -3,7 +3,7 @@
 
 /* ======================= SESSION ======================= */
 // The book's exercise index, by name. Own keys only: a custom exercise called "toString" isn't a book exercise.
-const exIndex = name => own(TY.exmap, name) ? TY.exmap[name] : pickIndex(name);
+const exIndex = name => own(TY.exmap, name) ? TY.exmap[name] : pickIndex(name) ?? (/Ground Start/.test(name) ? exIndex(proneStart(name)) : null);   // a workout saved before v1.9.2
 // Any exercise by its book title. Where a title repeats, the fuller write-up wins.
 let _exTitles = null;
 function exTitleIndex(name) {
@@ -11,11 +11,31 @@ function exTitleIndex(name) {
   const i = _exTitles.get(name); return i == null ? null : i;
 }
 function exLink(name) { const i = exIndex(name); return i == null ? `<span class="n">${esc(name)}</span>` : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`; }
-// What each movement logs. Holds log time, bodyweight moves log reps, loaded lifts log weight and reps,
-// loaded carries log weight, sprints and shuttles log time, and rounds or complexes are just checked off.
+// What each movement logs (v1.9.2): only what Progress tracks. Everything else is one ✓ per set (kind 'done').
+//   loaded lifts: weight and reps (Lift PRs)            pull-ups, push-ups, sit-ups, Combine sets: reps
+//   plank, for-time work, runs of 400m and up: time     farmer carry: weight (the Combine carry)
+// moveKind() reads what a set is made of; logKind() keeps the boxes only when the result is worth tracking.
 const KIND_FIELDS = { wr: ['w', 'r'], r: ['r'], t: ['t'], wt: ['w', 't'], w: ['w'], done: [] };
-const KIND_NOTE = { t: 'Log the time you held or finished', wt: 'Log the weight and the time', w: 'Log the weight you carried', done: 'Check off each round', r: '', wr: '' };
+const KIND_NOTE = { t: 'Log the time you held or finished', wt: 'Log the weight and the time', w: 'Log the weight you carried', done: '', r: '', wr: '' };
+const REPS_TRACKED = /\b(?:pull|chin|push|sit)-ups?\b/i;   // the 2-minute tests and the pull-up max
+const NO_LOAD_TO_TRACK = /\b(?:jump|throw|slam|halo|band(?:ed)?|pull-apart|ab rollout|sprint|shuttle|burpee|leg blaster|complex|plate arc)\b/i;
 function logKind(ex) {
+  const kind = moveKind(ex), name = String(ex.name || ''), reps = String(ex.reps || '').toLowerCase(), load = String(ex.load || '').toLowerCase();
+  if (kind === 'done' || /\b(?:sprint|shuttle|strides?)\b/i.test(name)) return 'done';
+  if (/for time/i.test(name)) return 't';
+  if (/^plank$/i.test(name)) return kind === 'wt' ? 'wt' : 't';
+  if (/\bsandbag\b/i.test(name)) return 'done';
+  if (/\brun\b|\bintervals?\b|\brepeats\b|\bjog\b/i.test(name)) {
+    const d = /^(?:\d+ × )?(\d+)\s*(m|yd)\b/.exec(reps);   // a short leg inside a circuit is only checked off
+    return kind === 'r' || (d && +d[1] * (d[2] === 'yd' ? 0.9144 : 1) < 400) ? 'done' : 't';
+  }
+  if (/^farmer carry/i.test(name)) return 'w';
+  if (kind === 'r') return (REPS_TRACKED.test(name) && !/clapping/i.test(name)) || /combine (?:push press|deadlift) reps/.test(reps) ? 'r' : 'done';
+  if (kind === 'wr' && !load && REPS_TRACKED.test(name) && !/weighted|vest/i.test(name)) return 'r';   // your own workout, load left blank
+  if (kind === 'wr') return NO_LOAD_TO_TRACK.test(name) || /\b20 in\b/.test(load) ? 'done' : 'wr';
+  return 'done';
+}
+function moveKind(ex) {
   const name = String(ex.name || ''), reps = String(ex.reps || '').toLowerCase(), load = String(ex.kindLoad || ex.load || '').toLowerCase();
   const bw = !load || /^bodyweight|^no added|^none/.test(load);
   const weighted = !bw && /\d|bell|sandbag|dumbbell|kettlebell|barbell|plate|vest|bag|pack|bar\b|choice|rpe|heavier|lighter/.test(load);
@@ -31,8 +51,9 @@ function logKind(ex) {
 function setRows(sid, key, name, n, reps, loads, rest, kind) {
   kind = kind || 'wr'; const F = KIND_FIELDS[kind];
   const L = (S.logs[sid] && S.logs[sid][key]) || [];
-  const prev = lastTime(name, sid);
-  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
+  if (kind === 'done') return checkRow(sid, key, name, n, reps, rest, L);
+  const prev = lastTime(name, sid, F);
+  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => kind === 'w' ? esc(fmtW(x.w)) : `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
   for (let k = 0; k < n; k++) {
     const x = L[k] || {}, pv = prev && (prev.sets[k] || prev.sets[prev.sets.length - 1]);
     const tr = String(reps[k] ?? reps[0] ?? '').replace(/ reps?$/, '');
@@ -44,11 +65,23 @@ function setRows(sid, key, name, n, reps, loads, rest, kind) {
       r: `<input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">`,
       t: `<input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">`,
     };
-    const hold = (kind === 't' || kind === 'wt') && timeTarget(tr) ? `<button class="hold-btn" data-hold="${k}" aria-label="Start a ${tt} timer for set ${k + 1}">⏱</button>` : '';
-    h += `<div class="set ${hold ? 'has-hold' : ''}" data-k="${k}"><span class="sn">${k + 1}</span>${F.map(f => cells[f]).join('') || `<span class="set-done">${esc(tr || 'Round')}</span>`}${hold}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
+    const hold = kind !== 'wr' && kind !== 'r' && timeTarget(tr) ? `<button class="hold-btn" data-hold="${k}" data-secs="${timeTarget(tr)}" aria-label="Start a ${timeTarget(tr)} timer for set ${k + 1}">⏱</button>` : '';
+    h += `<div class="set ${hold ? 'has-hold' : ''}" data-k="${k}"><span class="sn">${k + 1}</span>${F.map(f => cells[f]).join('')}${hold}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
   }
-  const lab = { w: U(), r: 'reps', t: 'time' }, cols = F.length || 1, hasHold = (kind === 't' || kind === 'wt') && timeTarget(String(reps[0] || '').replace(/ reps?$/, ''));
-  return `<div class="sets k-${kind}" data-cols="${cols}" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}">${KIND_NOTE[kind] ? `<div class="kind-note">${KIND_NOTE[kind]}</div>` : ''}<div class="set-h ${hasHold ? 'has-hold' : ''}"><span></span>${F.map(f => `<span>${lab[f]}</span>`).join('') || '<span>round</span>'}${hasHold ? '<span></span>' : ''}<span></span></div>${h}</div>`;
+  const lab = { w: U(), r: 'reps', t: 'time' }, cols = F.length, hasHold = kind !== 'wr' && kind !== 'r' && timeTarget(String(reps[0] || '').replace(/ reps?$/, ''));
+  return `<div class="sets k-${kind}" data-cols="${cols}" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}">${KIND_NOTE[kind] ? `<div class="kind-note">${KIND_NOTE[kind]}</div>` : ''}<div class="set-h ${hasHold ? 'has-hold' : ''}"><span></span>${F.map(f => `<span>${lab[f]}</span>`).join('')}${hasHold ? '<span></span>' : ''}<span></span></div>${h}</div>`;
+}
+const setText = x => [x.w && x.r ? `${showW(x.w)} × ${x.r}` : x.w ? fmtW(x.w) : x.r ? `${x.r} reps` : '', x.t ? mmss(x.t) : ''].filter(Boolean).join(' · ');
+// A movement that is only checked off: its sets side by side, one ✓ each, with a ⏱ when it is a timed hold.
+// Results typed here before v1.9.2 are kept, and shown under the checks.
+function checkRow(sid, key, name, n, reps, rest, L) {
+  let h = '';
+  for (let k = 0; k < n; k++) {
+    const x = L[k] || {}, tt = timeTarget(reps[k] ?? reps[0]);
+    h += `<div class="set" data-k="${k}">${n > 1 ? `<span class="sn">${k + 1}</span>` : ''}${tt ? `<button class="hold-btn" data-hold="${k}" data-secs="${tt}" aria-label="Start a ${tt} timer for set ${k + 1}">⏱</button>` : ''}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
+  }
+  const old = L.map(x => x ? setText(x) : '').filter(Boolean);
+  return `<div class="sets k-done" data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="done">${h}</div>${old.length ? `<div class="last mt8">Logged: ${esc(old.join(', '))}</div>` : ''}`;
 }
 // The most recent other session or extra lift where this exercise was logged.
 // "30 s each side" → 0:30, "2 min" → 2:00, "1:30" → 1:30. Anything else has no time target.
@@ -59,16 +92,18 @@ function timeTarget(reps) {
   if ((m = s.match(/^(\d+)(?:[–-]\d+)?\s*min/))) return mmss(+m[1] * 60);
   return '';
 }
-function lastTime(name, notSid) {
+function lastTime(name, notSid, F = ['w', 'r']) {
   let best = null;
+  // only the fields the movement still logs: an old carry's time doesn't show beside its weight
+  const tracked = sets => sets.filter(x => x && F.some(f => x[f])).map(x => Object.fromEntries(F.map(f => [f, x[f]])));
   Object.entries(S.logs).forEach(([sid, o]) => {
     if (sid === notSid || !o._names) return;
     Object.entries(o._names).forEach(([key, n]) => {
-      if (n !== name) return; const sets = (o[key] || []).filter(x => x && (x.w || x.r));
+      if (n !== name) return; const sets = tracked(o[key] || []);
       if (sets.length && (!best || (o._date || '') > best.date)) best = { date: o._date || '', sets };
     });
   });
-  S.extra.forEach(e => { if (e.name === name && Array.isArray(e.sets) && (!best || e.date > best.date)) best = { date: e.date, sets: e.sets.filter(Boolean) }; });
+  S.extra.forEach(e => { if (e.name !== name || !Array.isArray(e.sets)) return; const sets = tracked(e.sets); if (sets.length && (!best || e.date > best.date)) best = { date: e.date, sets }; });
   return best;
 }
 function loadsFor(rule, ctx) {
@@ -81,27 +116,31 @@ function loadsFor(rule, ctx) {
 }
 function numList(s) { return String(s || '').split('/').map(x => x.trim()); }
 function exItem(sid, key, ex, rounds, ctx, open, rest) {
+  // A session where face pulls were logged before v1.13.0 keeps showing them as face pulls, not as the fly that replaced them.
+  const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name);
   const n = Math.min(10, parseInt(rounds) || 3);
   const reps = numList(ex.reps);
   // pre-fill weights from a computed load when the rule is a single % of 1RM
   const loads = loadsFor(ex.load, ctx);
-  const sub = [ex.reps && `<b>${esc(ex.reps)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
+  const kind = logKind(ex), rp = kind === 'done' && /^\d+(?:–\d+)?$/.test(ex.reps) ? ex.reps + ' reps' : ex.reps;   // no reps column to say so
+  const sub = [rp && `<b>${esc(rp)}</b>`, ex.rpe && `RPE ${esc(ex.rpe)}`].filter(Boolean).join(' · ');
   const load = ex.load && ex.load !== 'bodyweight' ? `<div class="ex-sub">${annotate(ex.load, ctx)}</div>` : '';
   // v1.9.0: no Log button. The set rows are always there; the block around them folds.
   return `<div class="ex"><div class="ex-name">${exLink(ex.name)}</div>
     <div class="ex-sub">${sub}</div>${load}
-    <div class="logwrap" data-for="${esc(key)}">${setRows(sid, key, ex.name, n, reps, loads, rest, logKind(ex))}</div></div>`;
+    <div class="logwrap" data-for="${esc(key)}">${setRows(sid, key, ex.name, n, reps, loads, rest, kind)}</div></div>`;
 }
 // On-Ramp and hand-written blocks: "Name · reps · load" lines become loggable when the name is a known exercise.
-function lineItem(sid, key, line, ctx) {
-  const parts = line.split(' · ');
-  const name = parts[0].replace(/^\d+\.\s*/, '');
-  if (parts.length > 1 && exIndex(name) != null) {
-    return exItem(sid, key, { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' }, (parts[1].match(/^(\d+) ×/) || [])[1] || 3, ctx, false);
-  }
-  return null;
+function lineEx(line) {
+  const parts = line.split(' · '), name = parts[0].replace(/^\d+\.\s*/, '');
+  return parts.length > 1 && exIndex(name) != null ? { name, reps: parts[1], load: parts.slice(2).join(' · '), rpe: '' } : null;
 }
+function lineItem(sid, key, line, ctx) {
+  const ex = lineEx(line);
+  return ex ? exItem(sid, key, ex, (ex.reps.match(/^(\d+) ×/) || [])[1] || 3, ctx, false) : null;
+}
+const blockExName = b => b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
 const blockKey = (b, i) => /^[A-Z]{1,2}$/.test(b.id || '') ? b.id : String.fromCharCode(65 + Math.min(25, i));
 // The book's rest, as it reads on its own: "Rest 60 s", "Walk back to the start", "Start a set every 2 min", "No rest".
@@ -132,8 +171,7 @@ function blockHTML(sid, b, ctx, i) {
   if (meta.length) h += `<div class="meta">${meta.map(x => `<span class="pill">${x}</span>`).join('')}</div>`;
   if (b.type === 'exercise') {
     ctx.lift = liftOf(b.title);
-    const name = b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
-    const ex = { name, reps: b.reps, rpe: '', load: b.load };
+    const ex = { name: blockExName(b), reps: b.reps, rpe: '', load: b.load };
     h += exItem(sid, id, ex, b.sets, ctx, true, b.rest);
     if (b.note) h += `<div class="ex-sub">${linkNames(annotate(b.note, ctx))}</div>`;
   } else if (b.exercises) {
@@ -152,29 +190,19 @@ function blockHTML(sid, b, ctx, i) {
   return h + '</div></section>';
 }
 /* ---------- flows: a flow's name opens it, like any exercise ---------- */
-// data-flow="<index in TY.flows>" opens a full flow or the Weekend Routine; data-qflow="Hip" opens a Quick Flow.
-const FLOW_RE = /^(Quick )?(Hip|Upper|Run) [Ff]low$|^Weekend Mobility Routine$/;
+// data-flow="<index in TY.flows>" opens a flow, a kind's list or the Weekend Routine; data-qflow="Hip 2" opens a Quick Flow.
+// "Hip Flow 2" opens that flow. "Hip Flow" on its own (a WOD, your own workout) opens the list to pick from.
+const FLOW_NAME = '(?:Quick )?(?:Hip|Upper|Run|Deep) [Ff]low(?: \\d)?|Weekend Mobility Routine', FLOW_RE = new RegExp(`^(?:${FLOW_NAME})$`);
 function flowAttr(name) {
-  const m = name.match(FLOW_RE); if (!m) return '';
-  if (m[1]) return `data-qflow="${m[2]}"`;
-  const i = TY.flows.findIndex(f => f.title.startsWith(m[2] ? 'The ' + m[2] + ' Flow' : 'The Weekend Routine'));
+  if (!FLOW_RE.test(name)) return '';
+  const m = /^(Quick )?(\w+) [Ff]low(?: (\d))?$/.exec(name);
+  if (m && m[1]) return `data-qflow="${m[2]}${m[3] ? ' ' + m[3] : ''}"`;
+  const i = m ? flowIndex(m[2], m[3]) : TY.flows.findIndex(f => f.title.startsWith('The Weekend Routine'));
   return i < 0 ? '' : `data-flow="${i}"`;
 }
 function flowLink(title) {
-  const m = title.match(/(?:Quick )?(?:Hip|Upper|Run) Flow|Weekend Mobility Routine/), a = m && flowAttr(m[0]);
+  const m = title.match(new RegExp(FLOW_NAME)), a = m && flowAttr(m[0]);
   return a ? `<button class="ex-link" ${a}>${esc(title)}</button>` : esc(title);
-}
-// The Quick Flows' three movements each, read once from the book: { Hip: ['90/90 Shin Box', …], … }, full names.
-let _quick = null;
-function quickMoves() {
-  if (_quick) return _quick;
-  _quick = {};
-  const q = TY.flows.find(x => x.title === 'Quick Flows');
-  if (q) for (const m of q.md.matchAll(/^\|\s*\*\*Quick (Hip|Upper|Run) Flow\*\*\s*\|\s*(.+?)\s*\|\s*$/gm)) {
-    const f = TY.flows.find(x => x.title.startsWith('The ' + m[1] + ' Flow')), full = f ? [...f.md.matchAll(/^###\s+\d+\.\s+(.+)$/gm)].map(x => x[1].trim()) : [];
-    _quick[m[1]] = m[2].split('·').map(x => x.trim().replace(/^this week's /i, '')).filter(Boolean).map(n => full.find(x => x === n || x.startsWith(n + ' ')) || n);
-  }
-  return _quick;
 }
 // Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
 // Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
@@ -188,7 +216,7 @@ function nameIndex() {
   pickCatalog().forEach(c => c.items.forEach(it => { if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i); }));
   ['Dip', 'Stride'].forEach(n => idx.delete(n));   // too common as plain words
   const alt = [...idx.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return (_names = { idx, re: new RegExp(`(^|[^\\w-])((?:Quick )?(?:Hip|Upper|Run) [Ff]low|Weekend Mobility Routine|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
+  return (_names = { idx, re: new RegExp(`(^|[^\\w-])(${FLOW_NAME}|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g') });
 }
 function linkNames(html) {
   const { idx, re } = nameIndex(); let depth = 0;
@@ -254,7 +282,7 @@ function viewSession(id) {
       <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
     <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div>
     <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
-    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)} · ${esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(d.objective))}</p>` : ''}
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn primary wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
@@ -338,12 +366,14 @@ function storeSet(row) {
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
   S.logs[sid]._names[key] = box.dataset.name;
-  if (w || r || t) askPersist();   // the first real set: a good moment to ask the browser to keep the data
+  if (w || r || t || row.querySelector('.chk').classList.contains('on')) askPersist();   // the first real set: a good moment to ask the browser to keep the data
   const arr = S.logs[sid][key] = S.logs[sid][key] || [];
   for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {};   // no gaps when set 3 is logged before set 2
   const ok = row.querySelector('.chk').classList.contains('on');
   const before = arr[k] || {};
-  arr[k] = { w: fromW(w), r, t, ok, at: ok ? (before.at || Date.now()) : '' };
+  // a box this movement no longer shows keeps what was typed in it before (v1.9.2)
+  const kept = (f, v) => get(f) ? v : before[f] ?? '';
+  arr[k] = { w: kept('w', fromW(w)), r: kept('r', r), t: kept('t', t), ok, at: ok ? (before.at || Date.now()) : '' };
   save();
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
   if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); const m = sessPRs.get(sid) || new Map(); m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
@@ -376,7 +406,7 @@ function celebrate(id) {
 /* ======================= EXERCISE / FLOW SHEETS ======================= */
 function sheet(html) {
   const d = $('#sheet'); $('#sheetBody').innerHTML = html; paint($('#sheetBody'));
-  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } sheetGuard(); }
   $('#sheetBody').scrollTop = 0;
 }
 function closeSheet() { const d = $('#sheet'); if (d.open) d.close(); }
@@ -390,30 +420,29 @@ $('#sheet').addEventListener('click', e => {
 });
 function showExercise(i) {
   const e = TY.exercises[i];
+  if (e.qflow) return showQuickFlow(e.qflow);
+  if (e.flow != null) return showFlow(e.flow);
   sheet(`<div class="sheet-h"><h2>${esc(e.title)}</h2><button class="btn small" data-close>Close</button></div>
     ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
     ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
 }
-// The T-Spine Rotation switches every week. Opened from a session, the flow says which one is this week's:
-// odd weeks (and Entry, Transition and Final Weeks) the Kneeling T-Spine Rotation, even weeks Thread the Needle.
-function thisWeekTSpine(src) {
-  const id = route.name === 's' && route.args ? route.args[0] : null, s = id && own(SESS, id) ? SESS[id] : null; if (!s) return src;
-  const m = /^Week (\d+)\b/.exec(s.week.label || ''), even = !!m && +m[1] % 2 === 0;
-  return src.replace(/^(###\s+\d+\.\s+T-Spine Rotation.*)$/m, `$1\n**This week: ${even ? 'B. Thread the Needle' : 'A. Kneeling T-Spine Rotation with Shoulder Opener'}**\n`);
-}
 function showFlow(i) {
-  const f = TY.flows[i];
-  // the Weekend Routine names the three flows: each opens its own movements
-  const body = /^The Weekend Routine/.test(f.title) ? linkNames(md(f.md)) : md(thisWeekTSpine(f.md));
-  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${body}`);
+  const f = TY.flows[i]; if (!f) return;
+  if (f.pick) return pickFlow(f.kind, false);
+  sheet(`<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${f.n ? md(f.md) : linkNames(md(f.md))}`);
 }
+// k is "Hip 2", or "Hip" for the list.
 function showQuickFlow(k) {
-  const f = TY.flows.find(x => x.title.startsWith('The ' + k + ' Flow')), names = own(quickMoves(), k) ? quickMoves()[k] : [];
-  if (!f || !names.length) return;
-  const parts = f.md.split(/^(?=### )/m).filter(p => names.some(n => p.replace(/^###\s+\d+\.\s+/, '').startsWith(n)));
-  sheet(`<div class="sheet-h"><h2>Quick ${esc(k)} Flow</h2><button class="btn small" data-close>Close</button></div>
-    <p class="m0">The ${names.length} movements that matter most for the day, one round. Same reps and holds as the full ${esc(k)} Flow.</p>
-    ${md(thisWeekTSpine(parts.map((p, n) => p.replace(/^###\s+\d+\./, `### ${n + 1}.`)).join('\n')))}`);
+  const [kind, n] = String(k).split(' '), f = flowOf(kind, n);
+  if (!f) return pickFlow(kind, true);
+  sheet(`<div class="sheet-h"><h2>Quick ${esc(flowName(f))}: ${esc(f.sub)}</h2><button class="btn small" data-close>Close</button></div>
+    ${f.steps ? '' : '<p class="m0">Three movements, one round.</p>'}${md(flowMd(f, true))}`);
+}
+function pickFlow(kind, quick) {
+  const list = FLOWS.filter(f => f.kind === kind); if (!list.length) return;
+  sheet(`<div class="sheet-h"><h2>${quick ? 'Quick ' : ''}${esc(kind)} Flow</h2><button class="btn small" data-close>Close</button></div>
+    <p class="m0">Pick any one${kind === 'Deep' ? ', about 10 minutes.' : ', one round.'}</p>
+    <div class="list mt10">${list.map(f => `<button class="li" ${quick ? `data-qflow="${f.kind} ${f.n}"` : `data-flow="${flowIndex(f.kind, f.n)}"`}><div class="t"><b>${esc(flowName(f))}</b><span>${esc(f.sub)}</span></div><span class="chev">›</span></button>`).join('')}</div>`);
 }
 
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.
@@ -429,9 +458,9 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 function holdTimer(b) {
   const box = b.closest('.sets'), k = +b.dataset.hold, row = b.closest('.set');
   const ph = (row.querySelector('[data-f=t]') || {}).dataset?.ph || '';
-  const secs = parseTime(ph, true); if (!secs) return;
+  const secs = parseTime(ph || b.dataset.secs, true); if (!secs) return;
   const each = /each side|each leg|each hand/i.test(box.closest('.ex')?.querySelector('.ex-sub')?.textContent || '');
   const cfg = each ? { mode: 'int', work: secs, rest: 5, rounds: 2, label: `${mmss(secs)} each side` } : { mode: 'down', secs, label: `${mmss(secs)} hold` };
-  Clock.start(cfg, `${box.dataset.name} · set ${k + 1}`, { sid: box.dataset.sid, key: box.dataset.key, k, name: box.dataset.name });
+  Clock.start(cfg, `${box.dataset.name} · set ${k + 1}`, { sid: box.dataset.sid, key: box.dataset.key, k, name: box.dataset.name, ...(row.querySelector('[data-f=t]') ? {} : { chk: true }) });   // chk: only check the set, log no time
   Clock.play();
 }

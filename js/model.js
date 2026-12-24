@@ -13,14 +13,17 @@ const BOOK_TEXT = [
   // flow doses read like the workout lines: "Dose: 6 each side" is 6 reps each side
   [/^\*\*Dose:\*\* .*$/gm, l => l.replace(/\b(\d+)(?= each side| front to back| side to side|,|$)/g, '$1 reps')],
 ];
+// "Prone start", not "ground start" (Jon, v1.9.2): the same sprint, from face down at the line.
+const proneStart = s => s.replace(/\bGround(?=[ -]Start)/g, 'Prone').replace(/\bground(?=[ -]start)/g, 'prone');
 function fixBookText(o) {
   for (const k of Object.keys(o)) {
     const v = o[k];
-    if (typeof v === 'string') { let s = v; for (const [re, to] of BOOK_TEXT) s = s.replace(re, to); if (s !== v) o[k] = s; }
+    if (typeof v === 'string') { let s = v; for (const [re, to] of BOOK_TEXT) s = s.replace(re, to); s = proneStart(s); if (s !== v) o[k] = s; }
     else if (v && typeof v === 'object') fixBookText(v);
   }
 }
 fixBookText(TY);
+for (const k of Object.keys(TY.exmap)) if (proneStart(k) !== k) { TY.exmap[proneStart(k)] = TY.exmap[k]; delete TY.exmap[k]; }
 // Dumbbell versions the book teaches with the barbell or kettlebell movement (Hotel Moves): same technique, same page.
 for (const [n, of] of [['Dumbbell Thruster', 'Thruster'], ['Dumbbell Push Press', 'Push Press'], ['Dumbbell Swing', 'Kettlebell Swing'], ['Dumbbell Snatch', 'Kettlebell Snatch']]) {
   const i = TY.exercises.findIndex(e => e.title === of);
@@ -33,6 +36,7 @@ const TRACKS = [];
 const SESS = {};      // id -> session
 const MAIN = [];      // ordered ids: entry + cycles
 function buildModel() {
+  programFlows();   // js/flows.js: which flow each day gets
   const add = (key, name, short, objective, weeks) => {
     const t = { key, name, short, objective, color: COLORS[key], weeks: [], ids: [] };
     let n = 0;

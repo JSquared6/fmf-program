@@ -20,7 +20,27 @@ function allSets() {
 }
 const hasHistory = name => allSets().some(s => s.name === name);
 
-function prTable() {
+// Movements the app only checks off (v1.9.2): reps logged for them before stay saved, but aren't Lift PRs.
+// A movement the program ever gives boxes to counts, and so does any lift the user logged by hand (Log a lift).
+let _progKinds = null;
+function progKinds() {
+  if (_progKinds) return _progKinds;
+  _progKinds = new Map();
+  const see = ex => { if (_progKinds.get(ex.name) !== true) _progKinds.set(ex.name, logKind(ex) !== 'done'); };
+  for (const id of Object.keys(SESS)) for (const b of SESS[id].day.blocks) {
+    if (b.type === 'exercise') see({ name: blockExName(b), reps: b.reps, load: b.load });
+    (b.exercises || []).forEach(see);
+    (b.lines || []).forEach(l => { const ex = lineEx(l); if (ex) see(ex); });
+  }
+  return _progKinds;
+}
+function isTracked(name) {
+  if (S.extra.some(e => e.name === name)) return true;
+  const k = progKinds().get(name);
+  return k != null ? k : logKind({ name, reps: '8', load: '', kindLoad: customKindLoad(name) }) !== 'done';
+}
+// The Lift PRs list. all: every movement with history, for its own chart.
+function prTable(all) {
   // keyed by Map, not a plain object: a lift the user names "toString" or "constructor" is just another lift
   const m = new Map();
   allSets().forEach(s => {
@@ -33,7 +53,7 @@ function prTable() {
     const day = (p.days.get(s.sid) || 0) + s.w * s.r; p.days.set(s.sid, day);
     if (day > p.vol) { p.vol = day; p.vd = s.date; }
   });
-  return [...m.values()].map(p => { delete p.days; return p; }).sort((a, b) => a.name.localeCompare(b.name));
+  return [...m.values()].filter(p => all || isTracked(p.name)).map(p => { delete p.days; return p; }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // Called when a set is checked. Returns a short message for a new best, or null.
@@ -85,7 +105,7 @@ function lineChart(pts, unit) {
 }
 
 function showProgress(name) {
-  const s = series(name), p = prTable().find(x => x.name === name);
+  const s = series(name), p = prTable(true).find(x => x.name === name);
   const weighted = s.some(d => d.w > 0);
   const lbl = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
   const main = weighted ? s.filter(d => d.e).map(d => ({ y: Math.round(+showW(d.e)), label: lbl(d.date) })) : s.map(d => ({ y: d.r, label: lbl(d.date) }));

@@ -13,7 +13,14 @@ No change to saved data (still schema 6).
 - **Weight trend:** each weigh-in pulls the line by 1 - e^(-days since the last / 14).
 - **Calorie target:** after a weigh-in, at most once a week, the app offers a target when its estimate is 100 or more off the saved maintenance. It is only saved when accepted, and it is never offered under 1,500 (men) or 1,200 (women) a day.
 - **Maintenance estimate** (also on Insights): today and days under half of a usual day no longer count, and the 3 weigh-ins must span 2 weeks.
-- New suite: `tests/suites/20-v1150-fuel-body.test.js`.
+- New suite: `tests/suites/21-v1150-fuel-body.test.js`.
+
+## v1.14.1 (2026-12-24): Nothing Is Saved Before Your Log Is Read
+
+No change to saved data (still schema 6).
+
+- **Fixed: a bad launch could empty the log.** Closing the app while it was still opening, or a launch where a file failed to load, saved the blank starting state over the real log. `flush()` in `js/core.js` now does nothing until `start()` has read the saved data (`dataRead`).
+- New suite: `tests/suites/20-never-save-before-load.test.js`, and a missing-file check in `tests/suites/e2e-offline/harden.cjs`, which now exits non-zero when a check fails.
 
 ## v1.14.0 (2026-12-24): A Simpler Train Screen, Predictable Back, a Shorter Progress
 

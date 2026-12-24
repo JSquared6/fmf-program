@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.14.0)
+# FMF Program App: Phone Test Plan (v1.14.1)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -190,7 +190,11 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Z4. Combine day.** Open a Combine session (Entry Week, Monday). **Open the Combine clock and scorer** at the top opens the Combine, and ← returns to the session.
 - [ ] **Z5. Progress.** Two focus tiles, **All numbers**, then one row each for Tests, Combine, Runs and Rucks, and Lift PRs. Each opens its own screen with a Log button.
 
-## Part 13: New in v1.15.0 (Fuel and Body)
+## Part 13: New in v1.14.1 (Safer Start-Up)
+
+- [ ] **S1. Close while opening.** With some sets logged, close the app fully, open it and swipe it away at once. Do that five times. Open it again: every log is still there.
+
+## Part 14: New in v1.15.0 (Fuel and Body)
 
 - [ ] **F1. Fuel.** Calories and protein left show first. Log a lunch with only the three grams: calories fill in by themselves.
 - [ ] **F2. Repeat a meal.** On a new day tap **+** next to a meal you logged before and tap a recent one. It saves in one tap.
@@ -201,7 +205,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 ## Results
 
-Passed: ____ / 111 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + F1–F6 for v1.15.0)
+Passed: ____ / 112 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

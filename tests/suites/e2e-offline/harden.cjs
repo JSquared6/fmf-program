@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => {
     localStorage.setItem('fmf-notip', '1');
     window.__persist = 0; if (navigator.storage) { const real = navigator.storage.persist.bind(navigator.storage); navigator.storage.persist = () => { window.__persist++; return real(); }; }
   });
-  const ok = (name, v) => console.log((v ? 'PASS ' : 'FAIL ') + name);
+  let failed = 0; const ok = (name, v) => { if (!v) failed++; console.log((v ? 'PASS ' : 'FAIL ') + name); };
   const vis = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }, s);
   // ---- 0. a link to an address that doesn't exist, on a phone that has never opened the app (no service worker yet)
   { const c0 = await b.newContext({ viewport: { width: 390, height: 844 } }); const p0 = await c0.newPage(); const e0 = [];
@@ -99,6 +99,14 @@ const srv = http.createServer((q, r) => {
   await p.waitForFunction(() => typeof S === 'object');
   const now = await p.evaluate(async () => (await caches.keys()).join(','));
   ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.fuel.length > 0));
+  // ---- 4. a launch where data.js never arrives must not save anything over the real log
+  { const x = await b.newContext({ serviceWorkers: 'block' }), q = await x.newPage(); await q.addInitScript(() => localStorage.setItem('fmf-notip', '1'));
+    const n = () => q.evaluate(() => [S.fuel.length, S.body.length, Object.keys(S.logs).length].join()); await q.goto(base); await q.waitForTimeout(500);
+    await q.evaluate(() => { loadSample(); return flush(); }); await q.reload(); await q.waitForTimeout(500); const want = await n();
+    await q.route('**/data.js', r => r.abort()); await q.reload(); await q.waitForTimeout(500);
+    await q.unroute('**/data.js'); await q.reload(); await q.waitForTimeout(500);
+    ok('a launch without data.js leaves the log as it was', !/^0/.test(want) && await n() === want); await x.close(); }
   ok('no page errors', errs.length === 0); if (errs.length) console.log(errs);
+  if (failed) process.exitCode = 1;
   await b.close(); srv.close();
 });

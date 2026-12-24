@@ -186,9 +186,10 @@ function splash() {
   // v1.7.0 layout first. Nothing there yet (the first launch after the update): the old single copy, moved into the new layout.
   // A month that can't be read while the old copy still exists: both are merged, newest record wins.
   const found = await loadAll(), legacy = (!found || found.missing.length) ? await DB.get('state') : null;
-  if (found && !legacy) { S = hydrate(found.data); rememberStored(found); }
+  if (found && !legacy) { S = hydrate(found.data); dataRead = true; rememberStored(found); }
   else {
     S = found ? hydrate(mergeState(hydrate(found.data), hydrate(legacy), +legacy._saved || 0, +found.meta._saved || 0)) : hydrate(legacy);
+    dataRead = true;
     if (legacy) moveToChunks().catch(() => { });
   }
   stampBase(S);

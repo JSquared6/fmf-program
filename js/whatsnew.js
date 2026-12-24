@@ -17,6 +17,9 @@ const WHATS_NEW = [
     { sel: '.slots .slot', t: 'One tap for repeats', d: 'Tap a meal and pick one you logged before, or type new numbers.' },
     { sel: '.weigh', t: 'Body', d: 'Tap your numbers for your weight trend, waist and height. <b>Weigh in</b> logs a new one.' },
   ] },
+  { v: '1.14.1', major: false, items: [
+    { i: 'save', t: 'Safer start-up', d: 'Closing the app while it is still opening, or a file that fails to load, can no longer clear your log.' },
+  ] },
   { v: '1.14.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
     { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },

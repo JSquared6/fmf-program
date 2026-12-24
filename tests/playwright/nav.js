@@ -44,6 +44,13 @@ let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'ok   ' :
   await p.goto('about:blank'); await p.goto('http://localhost:8765/#progress/tests'); await p.waitForTimeout(500);
   await tap('#view .back'); await is('a direct link has Train behind it', '#train');
 
+  // nothing behind Train: back still closes a sheet instead of leaving the app
+  await p.goto('about:blank'); await p.goto('http://localhost:8765/'); await p.waitForTimeout(500);
+  const open = () => p.evaluate(() => document.querySelector('#sheet').open);
+  await tap('#quickBtn'); ok('sheet open on Train', await open()); await back(); ok('back closes it', !(await open())); await is('and stays on Train', '#train');
+  await tap('#quickBtn'); await tap('[data-ql="combine"]'); await is('opened from the sheet', '#combine'); await back(); await is('back to Train', '#train');
+  await tab('progress'); await p.evaluate(() => go('#progress/chart/bw')); await w(); await p.evaluate(() => go('#combine')); await w(); ok('a chart is named', /Bodyweight/.test(await label()), await label());
+
   await tab('more'); await tap('a[href="#more/learn"]'); await tap('a[href="#ex"]');
   await p.evaluate(() => { const x = document.querySelector('#view .back'); x.click(); x.click(); }); await w(); await w(); await is('a double tap on ← goes back once', '#more/learn');
 

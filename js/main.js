@@ -28,6 +28,10 @@ function navStart() {
   if (here !== '#train') { try { history.replaceState({ n: 0 }, '', '#train'); history.pushState({ n: 1 }, '', here); navStack.push(here); navPos = 1; } catch (e) { navStack = [here]; } navSave(); }
   else navStamp();
 }
+// On the first screen there is nothing behind us, so the phone's back would leave the app with a sheet still open.
+// One spare history entry for that screen takes the back press instead, and popstate closes the sheet.
+function sheetGuard() { if (navPos === 0 && !(history.state && history.state.guard)) { try { history.pushState({ n: 0, guard: 1 }, ''); } catch (e) { } } }
+addEventListener('popstate', () => { if (navPos === 0 && $('#sheet').open && !(history.state && history.state.guard) && normHash(location.hash) === navStack[0]) closeSheet(); });
 function navSteps(k) { navBusy = Date.now(); history.go(k); }
 function go(hash) {
   hash = normHash(hash); const here = normHash(location.hash);
@@ -53,7 +57,8 @@ function screenName(hash) {
   if (n === 's' && own(SESS, a)) return SESS[a].day.session;
   if (n === 'lib' && own(LIBS, a)) return LIBS[a].name;
   if (n === 'more' && own(MORE_SECTIONS, a)) return MORE_SECTIONS[a].title;
-  if (n === 'progress' && a) return ({ tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
+  if (n === 'progress' && a === 'chart' && own(METRIC, b)) return METRIC[b].label;
+  if (n === 'progress' && a) return ({ edit: 'Edit Progress', tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
   if (n === 'food' && a === 'history') return 'Fuel History';
   if (n === 'settings' && a === 'profile') return 'Your Profile';
   if (n === 'info') return ({ new: "What's New", nutrition: 'Nutrition', subs: 'Equipment Substitutions' })[a] || 'Tests';

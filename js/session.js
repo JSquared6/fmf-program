@@ -414,7 +414,7 @@ function celebrate(id) {
 /* ======================= EXERCISE / FLOW SHEETS ======================= */
 function sheet(html) {
   const d = $('#sheet'); $('#sheetBody').innerHTML = html; paint($('#sheetBody'));
-  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } sheetGuard(); }
   $('#sheetBody').scrollTop = 0;
 }
 function closeSheet() { const d = $('#sheet'); if (d.open) d.close(); }

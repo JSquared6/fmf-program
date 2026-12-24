@@ -886,6 +886,7 @@ body.resting .complete-bar{display:none}
 .wk-row{gap:8px}
 .wk-day i,.sess i{font-size:12px;letter-spacing:.02em}
 .s-strip .back{min-width:44px;min-height:48px;padding:0;justify-content:flex-start;font-size:28px;color:var(--fg)}
+.s-strip .back+.s-name{margin-left:-18px}
 .blk-tick{position:relative;border-color:var(--muted)}
 .blk-tick::after{content:"";position:absolute;inset:-9px}
 .chips.range{padding:6px 0;margin:-6px 0}

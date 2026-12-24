@@ -16,6 +16,10 @@ const WHATS_NEW = [
     { sel: '.pickup', t: 'Start here', d: "Your next workout. On Combine day, the clock and scorer open from inside the session." },
     { sel: '#mapBtn', t: 'Program map', d: 'Every cycle and session, and when your next test is.' },
     { sel: '.tabbar [data-tab="more"]', t: 'Traveling?', d: 'Hotel WODs, extra workouts and Gut Checks are in <b>More</b>, under Additional Workouts.' },
+    ] },
+  { v: '1.9.2', major: false, items: [
+    { i: 'meter', t: 'Less to log', d: 'Boxes show only for results worth tracking: lifts, pull-ups, push-ups, sit-ups, planks and runs. Everything else is one tap per set.' },
+    { i: 'save', t: 'Nothing lost', d: 'Reps and times you logged before are still saved, and still show in the session where you logged them.' },
   ] },
   { v: '1.9.1', major: false, items: [
     { i: 'move', t: 'Clearer workout blocks', d: 'Folded blocks name their exercises, so two Chest & Lats blocks are easy to tell apart, and long rest notes no longer squeeze the title.' },

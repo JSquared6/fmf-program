@@ -464,7 +464,7 @@ function cleanBt(bt, fin) {
   // the hold names a set to fill in when the timer ends; it must point at a real session slot, never at __proto__
   const h = bt.hold, slot = v => typeof v === 'string' && v && v.length <= 200 && !['__proto__', 'constructor', 'prototype'].includes(v);
   const hold = h && typeof h === 'object' && slot(h.sid) && slot(h.key) && Number.isInteger(h.k) && h.k >= 0 && h.k < 100
-    ? { sid: h.sid, key: h.key, k: h.k, name: typeof h.name === 'string' ? h.name : '' } : null;
+    ? { sid: h.sid, key: h.key, k: h.k, name: typeof h.name === 'string' ? h.name : '', ...(h.chk === true ? { chk: true } : {}) } : null;
   return {
     label: typeof bt.label === 'string' ? bt.label : (cfg.label || 'Timer'), cfg, segs, i,
     segStart: fin(bt.segStart, 0, 8.64e15) ? bt.segStart : null, segAcc: fin(bt.segAcc, 0, 8.64e15) ? bt.segAcc : 0,

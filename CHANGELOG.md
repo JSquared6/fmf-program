@@ -13,6 +13,18 @@ No change to saved data (still schema 6). Version 1.10.0 is the gym manual downl
 - **Design pass:** the session's back arrow, the block ticks, the Progress range chips, the Male and Female switch and the folded cards all have a 48px tap area. Day labels went from 10px to 12px. More has a title like the other tabs. Opening a screen moves keyboard and screen reader focus to it.
 - New tests: `tests/suites/17-v1110-simple.test.js` and `tests/playwright/nav.js` (real browser history).
 
+## v1.9.2 (2026-12-24): Less to Log
+
+No change to saved data (still schema 6).
+
+- **Boxes only where the result is tracked** (`logKind()` in `js/session.js`). Loaded lifts log weight and reps. Pull-ups, chin-ups, push-ups, sit-ups and Combine deadlift and push press sets log reps. The plank, for-time work and runs of 400m or more log time. The farmer carry logs weight.
+- **Everything else is one ✓ per set**, side by side: jumps, sprints, shuttles, throws, sandbag work, bodyweight legs and core, side planks and other holds, warm-up drills. Timed holds keep their ⏱, which checks the set when it ends.
+- **Nothing logged is lost.** Reps and times typed before stay saved when a set is checked again, and show as "Logged" under the checks in that session.
+- **Lift PRs** lists only movements the app logs, plus anything added with Log a lift. Old jump and drill reps stay in their sessions.
+- **Last time** also shows times, and only for what the movement still logs.
+- **Prone Start** replaces "Ground Start" everywhere. The change is made as `data.js` loads (`js/model.js`), so a rebuilt `data.js` stays right. Saved workouts with the old name still open the how-to page.
+- New suite: `tests/suites/17-v192-simpler-logging.test.js`.
+
 ## v1.9.1 (2026-12-24): Fixes From Jon's Phone Screenshots
 
 No change to saved data (still schema 6).

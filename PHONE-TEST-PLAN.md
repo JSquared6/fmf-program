@@ -167,7 +167,14 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Y3. Entry Week, Tuesday, Upper Flow.** The Kneeling T-Spine Rotation line keeps its bullet and reps in place. Tap the name: its page opens.
 - [ ] **Y4. Hotel WOD 1.** **Dumbbell Thruster** is underlined and opens the Thruster page.
 
-## Part 10: New in v1.11.0 (Simpler Train, Back, Progress)
+## Part 10: New in v1.9.2 (Less to Log)
+
+- [ ] **L1. Check-only sets.** Program map → Hypertrophy → Week 1 → Monday. The broad jumps and sprints have one ✓ per set and no boxes. Back Squat still has weight and reps.
+- [ ] **L2. Timed holds.** On a side plank, tap ⏱. When it ends, that set is checked.
+- [ ] **L3. Old results.** Open a session where you logged jumps or sprints before. **Logged** shows them under the checks.
+- [ ] **L4. Prone start.** The sprint is called **Prone Start**, and its name opens the how-to page.
+
+## Part 11: New in v1.11.0 (Simpler Train, Back, Progress)
 
 - [ ] **Z1. Train.** Only today's session, this week and at most one reminder show. Hide the reminder with ✕: no other one takes its place.
 - [ ] **Z2. Back from the map.** Program map → tap a session → ← : you are on Program map. The phone's back does the same.
@@ -177,7 +184,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 ## Results
 
-Passed: ____ / 96 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z5 for v1.11.0)
+Passed: ____ / 100 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + Z1–Z5 for v1.11.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

@@ -17,10 +17,16 @@ describe('what gets boxes', () => {
   test('jumps, sprints, holds and drills are checked off; tracked work keeps its boxes', async () => {
     const app = keep(await boot());
     for (const [n, r, l] of [[JUMP, '2'], [SPRINT, '1 × 25 yd'], ['300m Shuttle', '6 trips'], ['Box Jump', '5 reps', '20 in, step down'], ['Side Plank', '30 s each side'], ['Dead Bug', '8 each side'],
-      ['Suitcase Carry', '25m each hand', 'bell size for the target RPE'], ['Sandbag Clean', '5', 'your Combine bracket sandbag (60 lb M / 40 lb F)'], ['Run', '200m', 'steady']]) expect([n, kind(app, n, r, l)]).toEqual([n, 'done']);
+      ['Suitcase Carry', '25m each hand', 'bell size for the target RPE'], ['Sandbag Clean', '5', 'your Combine bracket sandbag (60 lb M / 40 lb F)'], ['Run', '200m', 'steady'], ['800m Intervals', '420 yd', ''], ['Sandbag Clean and Run', '8', 'your choice']]) expect([n, kind(app, n, r, l)]).toEqual([n, 'done']);
     for (const [n, r, l, k] of [['Back Squat', '5', '70% of 1RM', 'wr'], ['Hammer Curl', '12', 'your choice for the target RPE', 'wr'], ['Strict Pull-Up', '5', 'bodyweight', 'r'], ['Push-Up', '20', 'bodyweight', 'r'], ['Sit-Up', '20', 'bodyweight', 'r'],
       ['Plank', '60 s', 'bodyweight', 't'], ['400m Intervals', '400m', '', 't'], ['400m Intervals', '6 × 400m', '', 't'], ['Easy Run', '30 min', '', 't'], ['Sandbag Get-Ups for Time', '40 total', 'your Combine bracket sandbag (60 lb M / 40 lb F)', 't'],
       ['Farmer Carry', '60 s', '55 lb', 'w'], ['Hex Bar Deadlift', '40% of your Combine deadlift reps (round up)', 'your Combine bracket load (225 lb M / 155 lb F)', 'r']]) expect([n, kind(app, n, r, l)]).toEqual([n, k]);
+  });
+  test('pull-ups and sit-ups in your own workout ask for reps only, unless you type a load', async () => {
+    const app = keep(await boot());
+    const own = (name, load = '') => app.get(`logKind({ name: '${name}', reps: '8', load: '${load}', kindLoad: '${load}' || customKindLoad('${name}') })`);
+    expect(['Strict Pull-Up', 'Sit-Up', 'Push-Up on Handles'].map(n => own(n))).toEqual(['r', 'r', 'r']);
+    expect([own('Strict Pull-Up', '25 lb'), own('Weighted Chin-Up')]).toEqual(['wr', 'wr']);
   });
   test('a jump shows no boxes and one tap checks a set', async () => {
     const app = keep(await boot());
@@ -32,6 +38,12 @@ describe('what gets boxes', () => {
 });
 
 describe('results already logged', () => {
+  test('last time shows only what the movement still logs', async () => {
+    const app = keep(await boot());
+    app.get(`S.logs['c1-0-0'] = { _names: { X: 'Farmer Carry' }, _date: today(), X: [{ w: 55, r: '', t: 60, ok: true }] }`);
+    const html = app.get(`setRows('c1-0-1', 'A', 'Farmer Carry', 1, ['60 s'], null, '', 'w')`);
+    expect(html).toMatch(/Last time[^<]*: 55 lb</); expect(html).not.toMatch(/Last time[^<]*1:00/);
+  });
   test('stay saved through uncheck and check, and still show', async () => {
     const app = keep(await boot());
     const sid = sidWith(app, SPRINT); await go(app, '#s/' + sid);

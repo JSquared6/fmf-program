@@ -18,14 +18,20 @@ function exLink(name) { const i = exIndex(name); return i == null ? `<span class
 const KIND_FIELDS = { wr: ['w', 'r'], r: ['r'], t: ['t'], wt: ['w', 't'], w: ['w'], done: [] };
 const KIND_NOTE = { t: 'Log the time you held or finished', wt: 'Log the weight and the time', w: 'Log the weight you carried', done: '', r: '', wr: '' };
 const REPS_TRACKED = /\b(?:pull|chin|push|sit)-ups?\b/i;   // the 2-minute tests and the pull-up max
-const NO_LOAD_TO_TRACK = /\b(?:jump|throw|slam|halo|band(?:ed)?|pull-apart|ab rollout|sprint|shuttle|burpee|leg blaster|complex|sandbag|plate arc)\b/i;
+const NO_LOAD_TO_TRACK = /\b(?:jump|throw|slam|halo|band(?:ed)?|pull-apart|ab rollout|sprint|shuttle|burpee|leg blaster|complex|plate arc)\b/i;
 function logKind(ex) {
   const kind = moveKind(ex), name = String(ex.name || ''), reps = String(ex.reps || '').toLowerCase(), load = String(ex.load || '').toLowerCase();
   if (kind === 'done' || /\b(?:sprint|shuttle|strides?)\b/i.test(name)) return 'done';
-  if (/^plank$/i.test(name) || /for time/i.test(name)) return kind === 'wt' ? 'wt' : 't';
-  if (/\brun\b|\bintervals?\b|\brepeats\b|\bjog\b/i.test(name)) return /^\D*(?:\d+ × )?(?:[1-3]?\d{1,2})\s*(?:m|yd)\b/.test(reps) || kind === 'r' ? 'done' : 't';
+  if (/for time/i.test(name)) return 't';
+  if (/^plank$/i.test(name)) return kind === 'wt' ? 'wt' : 't';
+  if (/\bsandbag\b/i.test(name)) return 'done';
+  if (/\brun\b|\bintervals?\b|\brepeats\b|\bjog\b/i.test(name)) {
+    const d = /^(?:\d+ × )?(\d+)\s*(m|yd)\b/.exec(reps);   // a short leg inside a circuit is only checked off
+    return kind === 'r' || (d && +d[1] * (d[2] === 'yd' ? 0.9144 : 1) < 400) ? 'done' : 't';
+  }
   if (/^farmer carry/i.test(name)) return 'w';
   if (kind === 'r') return (REPS_TRACKED.test(name) && !/clapping/i.test(name)) || /combine (?:push press|deadlift) reps/.test(reps) ? 'r' : 'done';
+  if (kind === 'wr' && !load && REPS_TRACKED.test(name) && !/weighted|vest/i.test(name)) return 'r';   // your own workout, load left blank
   if (kind === 'wr') return NO_LOAD_TO_TRACK.test(name) || /\b20 in\b/.test(load) ? 'done' : 'wr';
   return 'done';
 }
@@ -47,7 +53,7 @@ function setRows(sid, key, name, n, reps, loads, rest, kind) {
   const L = (S.logs[sid] && S.logs[sid][key]) || [];
   if (kind === 'done') return checkRow(sid, key, name, n, reps, rest, L);
   const prev = lastTime(name, sid, F);
-  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
+  let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => kind === 'w' ? esc(fmtW(x.w)) : `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : '';
   for (let k = 0; k < n; k++) {
     const x = L[k] || {}, pv = prev && (prev.sets[k] || prev.sets[prev.sets.length - 1]);
     const tr = String(reps[k] ?? reps[0] ?? '').replace(/ reps?$/, '');
@@ -88,14 +94,16 @@ function timeTarget(reps) {
 }
 function lastTime(name, notSid, F = ['w', 'r']) {
   let best = null;
+  // only the fields the movement still logs: an old carry's time doesn't show beside its weight
+  const tracked = sets => sets.filter(x => x && F.some(f => x[f])).map(x => Object.fromEntries(F.map(f => [f, x[f]])));
   Object.entries(S.logs).forEach(([sid, o]) => {
     if (sid === notSid || !o._names) return;
     Object.entries(o._names).forEach(([key, n]) => {
-      if (n !== name) return; const sets = (o[key] || []).filter(x => x && F.some(f => x[f]));
+      if (n !== name) return; const sets = tracked(o[key] || []);
       if (sets.length && (!best || (o._date || '') > best.date)) best = { date: o._date || '', sets };
     });
   });
-  S.extra.forEach(e => { if (e.name !== name || !Array.isArray(e.sets)) return; const sets = e.sets.filter(x => x && F.some(f => x[f])); if (sets.length && (!best || e.date > best.date)) best = { date: e.date, sets }; });
+  S.extra.forEach(e => { if (e.name !== name || !Array.isArray(e.sets)) return; const sets = tracked(e.sets); if (sets.length && (!best || e.date > best.date)) best = { date: e.date, sets }; });
   return best;
 }
 function loadsFor(rule, ctx) {
@@ -365,7 +373,7 @@ function storeSet(row) {
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
   S.logs[sid]._names[key] = box.dataset.name;
-  if (w || r || t) askPersist();   // the first real set: a good moment to ask the browser to keep the data
+  if (w || r || t || row.querySelector('.chk').classList.contains('on')) askPersist();   // the first real set: a good moment to ask the browser to keep the data
   const arr = S.logs[sid][key] = S.logs[sid][key] || [];
   for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {};   // no gaps when set 3 is logged before set 2
   const ok = row.querySelector('.chk').classList.contains('on');

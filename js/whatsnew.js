@@ -8,7 +8,7 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
-  { v: '1.11.0', major: true, at: '#train', items: [
+  { v: '1.14.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'A simpler Train screen', d: "Today's session and this week. Reminders show one at a time. Hotel WODs and extra work are in More, and the next test is on Program map." },
     { i: 'move', t: 'Back goes where you expect', d: "The ← button and your phone's back both go to the screen you were just on. With a sheet open, back closes the sheet." },
     { i: 'meter', t: 'A shorter Progress screen', d: 'Your focus numbers first. Tests, runs and rucks, and lift PRs each have their own screen.' },
@@ -17,6 +17,11 @@ const WHATS_NEW = [
     { sel: '#mapBtn', t: 'Program map', d: 'Every cycle and session, and when your next test is.' },
     { sel: '.tabbar [data-tab="more"]', t: 'Traveling?', d: 'Hotel WODs, extra workouts and Gut Checks are in <b>More</b>, under Additional Workouts.' },
     ] },
+  { v: '1.13.0', major: false, items: [
+    { i: 'move', t: '16 mobility flows', d: 'Five hip, five upper and three run flows take turns, so the warm-up changes through the week. Tap its name to see the movements.' },
+    { i: 'plus', t: 'Deep stretch weekends', d: 'The Weekend Mobility Routine is now one of three deep stretch flows plus any 5-minute flow you like.' },
+    { i: 'bolt', t: 'No more weighted face pulls', d: 'The Chest-Supported Rear Delt Fly takes their place. The banded face pull stays as a warm-up.' },
+  ] },
   { v: '1.9.2', major: false, items: [
     { i: 'meter', t: 'Less to log', d: 'Boxes show only for results worth tracking: lifts, pull-ups, push-ups, sit-ups, planks and runs. Everything else is one tap per set.' },
     { i: 'save', t: 'Nothing lost', d: 'Reps and times you logged before are still saved, and still show in the session where you logged them.' },

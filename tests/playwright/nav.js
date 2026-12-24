@@ -1,4 +1,4 @@
-// v1.11.0 navigation in a real browser: Back (the ← button and the phone's own) always goes to the screen you were just on.
+// v1.14.0 navigation in a real browser: Back (the ← button and the phone's own) always goes to the screen you were just on.
 // Serve the app at http://localhost:8765/ first (python3 -m http.server 8765 from the repo root).
 const { chromium } = require('playwright');
 let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : '  ' + JSON.stringify(x))); };

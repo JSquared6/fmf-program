@@ -871,7 +871,7 @@ body.resting .complete-bar{display:none}
 .sum-stat{display:grid;gap:4px}
 .sum-stat span{font-size:12px;color:var(--muted)}
 
-/* v1.11.0: one slim reminder, Program map's next test, and Progress folded to the essentials */
+/* v1.14.0: one slim reminder, Program map's next test, and Progress folded to the essentials */
 .nudge,#instBanner{display:flex;align-items:center;gap:8px;margin:18px 0 0;padding:8px 4px 8px 12px;background:none;border:1px solid var(--line);border-radius:10px}
 .nudge .t{flex:1;min-width:0;display:grid;font-size:13px;color:var(--muted)}
 .nudge .t b{color:var(--fg);font-size:14px}
@@ -882,7 +882,7 @@ body.resting .complete-bar{display:none}
 .more-tiles[open]>summary::after{transform:rotate(90deg)}
 .pickup h2+.btn{margin-top:14px}
 .cb-open{margin-top:12px}
-/* v1.11.0 design pass: every control on these screens has a 48px tap area, and no label is under 12px */
+/* v1.14.0 design pass: every control on these screens has a 48px tap area, and no label is under 12px */
 .wk-row{gap:8px}
 .wk-day i,.sess i{font-size:12px;letter-spacing:.02em}
 .s-strip .back{min-width:44px;min-height:48px;padding:0;justify-content:flex-start;font-size:28px;color:var(--fg)}

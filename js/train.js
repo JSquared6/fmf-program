@@ -2,7 +2,7 @@
 'use strict';
 
 /* ======================= TRAIN (HOME) ======================= */
-// v1.11.0: today's session, this week in one row, and at most one reminder. Nothing else. The cycles, the full
+// v1.14.0: today's session, this week in one row, and at most one reminder. Nothing else. The cycles, the full
 // 52-week grid and the next test live on Program map (#map); Hotel WODs and extra work live in More.
 const TEST_RE = /Phantoms Combine|\bTest\b|Retest/;
 function nextTest(from) {
@@ -139,10 +139,9 @@ function kindleHelp() {
     <p class="muted m0 fs13">The PDF opens right in the app. Open it once with a signal and it's saved on this phone for offline reading.</p>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-kindle]')) kindleHelp(); });
-// "Weekend Mobility Routine" in the week notes opens the routine, with every flow movement listed.
+// "Weekend Mobility Routine" in the week notes opens the routine, and its Deep Flow opens on its own.
 function weekendLinks(n) {
-  const i = TY.flows.findIndex(f => /^The Weekend Routine/.test(f.title));
-  return i < 0 ? inline(n) : inline(n).replace('Weekend Mobility Routine', `<span class="ex-link" role="button" tabindex="0" data-flow="${i}">Weekend Mobility Routine</span>`);
+  return inline(n).replace(/Weekend Mobility Routine|Deep Flow \d/g, m => `<span class="ex-link" role="button" tabindex="0" ${flowAttr(m)}>${m}</span>`);
 }
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireReminder();

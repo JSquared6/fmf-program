@@ -1,4 +1,4 @@
-// 17. v1.11.0: Train holds today's session, this week and at most one reminder. Progress opens its long lists on their
+// 19. v1.14.0: Train holds today's session, this week and at most one reminder. Progress opens its long lists on their
 // own screens. Back is covered in a real browser by playwright/nav.js (jsdom's history is only a stand-in).
 import { describe, test, expect, afterEach } from 'vitest';
 import { boot, populated, sleep } from './harness.js';

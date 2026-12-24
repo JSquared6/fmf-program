@@ -6,7 +6,7 @@
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span.ex-link')) { e.preventDefault(); e.target.click(); } });
 let route = { name: 'train', args: [] };
 let trainTrack = null;   // selected cycle tab on Train
-/* ---------- navigation (v1.11.0): Back always goes to the screen you were just on ----------
+/* ---------- navigation (v1.14.0): Back always goes to the screen you were just on ----------
    navStack is this visit's trail of screens and navPos is where we are in it. It mirrors the browser's history (each entry's
    state holds its place, n), so the ← button on a screen and the phone's own back button or swipe do the same thing.
    - Going to a screen already behind us steps back to it, so Back never bounces between two screens.

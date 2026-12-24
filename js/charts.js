@@ -43,9 +43,9 @@ function lineChart2(pts, opts = {}) {
   if (opts.ref != null) g += `<line x1="${CHL}" x2="${CHW - CHR}" y1="${Y(opts.ref).toFixed(1)}" y2="${Y(opts.ref).toFixed(1)}" class="ref"/><text x="${CHW - CHR}" y="${(Y(opts.ref) - 3).toFixed(1)}" text-anchor="end" class="band-t">${esc(opts.refLabel || '')}</text>`;
   pts.forEach((p, i) => (p.raw || []).forEach(r => { r = safeNum(r); if (r != null) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(r).toFixed(1)}" r="2.2" class="faint"/>`; }));
   if (have.length > 1) g += `<path d="${have.map((p, k) => `${k ? 'L' : 'M'}${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('')}" class="ln"/>`;
-  have.forEach((p, k) => { if (have.length === 1 || k === have.length - 1) g += `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" class="pt"><title>${esc(pts[p.i].label)}: ${esc(fmtNum(p.v, dp))}${esc(opts.unit || '')}</title></circle>`; });
+  if (!opts.plain || have.length === 1) have.forEach((p, k) => { if (have.length === 1 || k === have.length - 1) g += `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" class="pt"><title>${esc(pts[p.i].label)}: ${esc(fmtNum(p.v, dp))}${esc(opts.unit || '')}</title></circle>`; });
   const last = have[have.length - 1];
-  g += `<text x="${Math.min(CHW - CHR, X(last.i)).toFixed(1)}" y="${(Y(last.v) - 9).toFixed(1)}" text-anchor="end" class="lab">${esc(fmtNum(last.v, dp))}</text>`;
+  if (!opts.plain) g += `<text x="${Math.min(CHW - CHR, X(last.i)).toFixed(1)}" y="${(Y(last.v) - 9).toFixed(1)}" text-anchor="end" class="lab">${esc(fmtNum(last.v, dp))}</text>`;
   return chartFig(g, pts, X, `${have.length} points, latest ${fmtNum(last.v, dp)}${opts.unit || ''}`);
 }
 // First, middle and last labels under the chart.

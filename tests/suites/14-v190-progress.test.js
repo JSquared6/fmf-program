@@ -193,9 +193,9 @@ describe('Insights stay hidden until there is enough data', () => {
     expect(t).not.toMatch(BAD);
   });
 
-  test('maintenance needs 14 days of calories and 3 weigh-ins; protein needs a weigh-in; 2-mile needs 2 tests', async () => {
+  test('maintenance needs 14 finished days of calories and 3 weigh-ins; protein needs a weigh-in; 2-mile needs 2 tests', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; for (let i = 0; i < 13; i++) { const d = new Date(); d.setDate(d.getDate() - i); S.fuel.push({ id: 'f' + i, date: d.toISOString().slice(0, 10), b: [2600, 150, 250, 80] }); } save();`);
+    app.get(`S.settings.welcomed = true; for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() - i); S.fuel.push({ id: 'f' + i, date: d.toISOString().slice(0, 10), b: [2600, 150, 250, 80] }); } save();`);
     const get = id => app.get(`insightList(dashData()).find(x => x.id === '${id}').ready`);
     expect(get('maint')).toBe(false);
     expect(get('protein')).toBe(false);

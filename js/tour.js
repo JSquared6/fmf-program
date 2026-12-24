@@ -18,10 +18,10 @@ const TOURS = {
     { sel: '.complete-bar', t: 'Finish up', d: 'Everything saves as you go. Tap <b>Finish workout</b> for your summary and the next session.' },
   ],
   fuel: [
-    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein against the targets for your current cycle. Carbs and fat are rough counts. Calories burned in training show beside them and are never subtracted.' },
-    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap a meal and enter whatever you track, even just calories. <b>Same as yesterday</b> copies a meal you repeat.' },
+    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein left against the targets for your current cycle. Calories burned in training are never subtracted.' },
+    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap <b>+</b> and pick a recent meal in one tap, or type whatever you track, even just calories.' },
     { sel: '.dayswitch', t: 'Fix another day', d: 'The arrows move a day at a time. Tap the date to jump to any day.' },
-    { sel: '#weighBtn', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough to see the trend. Add your waist to see your waist-to-height ratio.' },
+    { sel: '.weigh', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough. Tap your numbers to open <b>Body</b>: weight trend, waist and height.' },
   ],
   // The Combine tour walks the whole test in order. Loads, block times and scores are read from CB, so they always match the scorer.
   combine: [

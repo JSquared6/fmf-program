@@ -168,7 +168,7 @@ export const commandArbs = [
   fc.constantFrom('play', 'play', 'lap', 'skip', 'reset', 'close').map(op => new ClockCmd(op)),
   fc.oneof(fc.integer({ min: -3 * 3600e3, max: 6 * 3600e3 }), fc.constantFrom(1000, 15e3, 60e3, -60e3, 8 * 3600e3)).map(ms => new TimeJump(ms)),
   fc.constant(new ClearChecks()), fc.constant(new EraseAll()), fc.constant(new Reload()),
-  fc.constantFrom('#train', '#tests', '#progress', '#food', '#food/history', '#more', '#combine', '#my').map(h => new Navigate(h)),
+  fc.constantFrom('#train', '#tests', '#progress', '#food', '#food/history', '#food/body', '#more', '#combine', '#my').map(h => new Navigate(h)),
 ];
 
 /** Invariants checked after EVERY step. */

@@ -54,7 +54,8 @@ function screenName(hash) {
   if (n === 'lib' && own(LIBS, a)) return LIBS[a].name;
   if (n === 'more' && own(MORE_SECTIONS, a)) return MORE_SECTIONS[a].title;
   if (n === 'progress' && a) return ({ tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
-  if (n === 'food' && a === 'history') return 'Fuel History';
+  if (n === 'food' && a === 'history') return 'Past Days';
+  if (n === 'food' && a === 'body') return 'Body';
   if (n === 'settings' && a === 'profile') return 'Your Profile';
   if (n === 'info') return ({ new: "What's New", nutrition: 'Nutrition', subs: 'Equipment Substitutions' })[a] || 'Tests';
   return own(SCREEN_NAMES, n) ? SCREEN_NAMES[n] : 'Back';
@@ -95,7 +96,7 @@ function render() {
   const G = () => LIBS[a[0]].data().groups, grp = () => /^\d+$/.test(a[1]) && G()[+a[1]];
   const valid = { s: () => own(SESS, a[0]), lib: () => own(LIBS, a[0]) && (a[1] == null || (grp() && (a[2] == null || (/^\d+$/.test(a[2]) && !!grp().items[+a[2]])))),
     more: () => !a[0] || own(MORE_SECTIONS, a[0]), settings: () => !a[0] || a[0] === 'profile', guide: () => !a[0] || /^[0-4]$/.test(a[0]), welcome: () => !a[0] || /^[0-7]$/.test(a[0]), my: () => !a[0] || (a[0] === 'edit' && (a[1] === 'new' || !!routineById(a[1]))) || (a[0] === 'run' && !!routineById(a[1])), info: () => ['tests', 'nutrition', 'subs', 'new', undefined].includes(a[0]),
-    progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), food: () => !a[0] || a[0] === 'history' || /^\d{4}-\d{2}-\d{2}$/.test(a[0]), train: () => !a[0] || !!trackOf(a[0]) }[route.name];
+    progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), food: () => !a[0] || a[0] === 'history' || a[0] === 'body' || /^\d{4}-\d{2}-\d{2}$/.test(a[0]), train: () => !a[0] || !!trackOf(a[0]) }[route.name];
   // unknown screens (old bookmarks, typos, hostile links) go home instead of half-rendering
   const known = ['welcome', 'guide', 'train', 'map', 's', 'food', 'combine', 'tests', 'progress', 'more', 'lib', 'my', 'settings', 'glossary', 'flows', 'ex', 'info'];
   if (!known.includes(route.name) || (valid && !valid())) { history.replaceState({ n: navPos }, '', '#train'); navStack[navPos] = lastHash = '#train'; navSave(); route = { name: 'train', args: [] }; }

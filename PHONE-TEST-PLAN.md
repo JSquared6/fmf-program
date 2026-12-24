@@ -130,9 +130,9 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 - [ ] **W1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.8.0** with four items (Quick log, Meals on Fuel, Calories burned (est.), New standards) and **Show me around (30 seconds)**. Tap it. The tour points at the ＋ button, a meal, the weigh-in card and the Progress tab.
 - [ ] **W2. Food kept.** Open **Fuel** and use ‹ to go back to a day you logged food in v1.7.0. Each old entry shows as its own row with its old label, and the totals at the top match what v1.7.0 showed for that day.
 - [ ] **W3. Log a meal.** On today, tap **Breakfast**, enter 600 calories and 40 protein, tap **Save breakfast**. The row shows the numbers and the calories bar moves.
-- [ ] **W4. Same as yesterday.** On today, tap **Lunch**. If yesterday has a lunch, **Same as yesterday** fills it in. If not, the button is greyed out.
+- [ ] **W4. Recent meals.** On today, tap **Lunch**. Lunches you logged before are listed at the top. Tap one and it saves.
 - [ ] **W5. Day total only.** **Settings → Fuel → Day total only** on. Fuel shows one **Day total** row and the totals don't change. Turn it off again.
-- [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx**, with its band (for example "Under 0.50 · top score").
+- [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx** on Body (tap your numbers), with its band (for example "under 0.50").
 - [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Six rows: Log a meal, Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
 - [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
 - [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Session done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
@@ -175,9 +175,18 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **Z4. Combine day.** Open a Combine session (Entry Week, Monday). **Open the Combine clock and scorer** at the top opens the Combine, and ← returns to the session.
 - [ ] **Z5. Progress.** Two focus tiles, **All numbers**, then one row each for Tests, Combine, Runs and Rucks, and Lift PRs. Each opens its own screen with a Log button.
 
+## Part 11: New in v1.12.0 (Fuel and Body)
+
+- [ ] **F1. Fuel.** Calories and protein left show first. Log a lunch with only the three grams: calories fill in by themselves.
+- [ ] **F2. Repeat a meal.** On a new day tap **+** next to a meal you logged before and tap a recent one. It saves in one tap.
+- [ ] **F3. Body.** Tap your weight on Fuel. The trend, waist, ratio and height show. ← returns to Fuel.
+- [ ] **F4. Fix a weigh-in.** On Body, tap a weigh-in, change it and save. Then delete one (it asks for a second tap).
+- [ ] **F5. Height.** Tap the height on Body and enter it as 5'10. The ratio updates.
+- [ ] **F6. Target.** After 3 weeks of meals and weigh-ins, a weigh-in offers a target. **Keep** changes nothing. **Use this target** changes Fuel.
+
 ## Results
 
-Passed: ____ / 96 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z5 for v1.11.0)
+Passed: ____ / 102 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + Z1–Z5 for v1.11.0 + F1–F6 for v1.12.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

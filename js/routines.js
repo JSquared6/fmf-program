@@ -260,5 +260,6 @@ function wireRun(rid) {
     else if (b.id === 'autorest') { S.settings.autoRest = !S.settings.autoRest; save(); render(); }
     else if (b.id === 'runDone') { run.done = true; save(); Rest.stop(true); Sfx.triad(); Haptic.win(); toast('Workout logged'); go('#my'); }
   });
-  v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); if (e.target.id === 'runNotes') { run.notes = e.target.value; save(); } });
+  v.addEventListener('change', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); });
+  v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set'), true); if (e.target.id === 'runNotes') { run.notes = e.target.value; save(); } });
 }

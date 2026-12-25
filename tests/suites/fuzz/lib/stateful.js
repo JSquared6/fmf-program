@@ -68,8 +68,10 @@ class LogSet extends Cmd {
     if (this.tap) r.w.eval('checkSet')(btn); else r.w.eval('storeSet')(row);
     const stored = r.app.S.logs[sid][key][k], ok = btn.classList.contains('on');
     // weight the user didn't touch must stay exactly as saved (no drift from unit conversion)
-    const ew = !touched.w && prev ? (prev.w === '' ? '' : +prev.w) : expW(vals.w, m.units);
-    const er = expR(vals.r), et = expT(vals.t);
+    // a number that is refused (past the limit, not a number) goes back to what was saved before it (v1.20.0)
+    const orOld = (typed, exp, old) => typed !== '' && exp === '' ? (old === '' || old == null ? '' : +old) : exp;
+    const ew = !touched.w && prev ? (prev.w === '' ? '' : +prev.w) : orOld(vals.w, expW(vals.w, m.units), prev && prev.w);
+    const er = orOld(vals.r, expR(vals.r), prev && prev.r), et = expT(vals.t);
     if (!same(stored.w, ew)) throw new Error(`weight: typed ${JSON.stringify(vals.w)} (${m.units}${touched.w ? '' : ', untouched'}, was ${prev && JSON.stringify(prev.w)}) → saved ${JSON.stringify(stored.w)}, expected ${JSON.stringify(ew)}`);
     if (!same(stored.r, er)) throw new Error(`reps: typed ${JSON.stringify(vals.r)} → saved ${JSON.stringify(stored.r)}, expected ${JSON.stringify(er)}`);
     if (!same(stored.t, et)) throw new Error(`time: typed ${JSON.stringify(vals.t)} → saved ${JSON.stringify(stored.t)}, expected ${JSON.stringify(et)}`);

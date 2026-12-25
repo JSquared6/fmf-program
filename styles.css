@@ -907,7 +907,7 @@ details.card>summary{min-height:48px;margin:-10px 0;display:flex;align-items:cen
 details.card[open]>summary{margin-bottom:0}
 
 /* v1.17.0: the big session button, the weight question, saved line */
-#mainAct{overflow:hidden;text-overflow:ellipsis;min-height:52px;font-size:17px}
+#mainAct{white-space:normal;line-height:1.2;text-wrap:balance;min-height:52px;font-size:17px}
 .early{display:flex;justify-content:center;margin-top:10px}
 .early .linkbtn{min-height:48px;padding:0 16px}
 .early .linkbtn[hidden]{display:none}
@@ -996,3 +996,21 @@ details.card[open]>summary{margin-bottom:0}
 .ob .ob-top{padding:0;min-height:40px}
 .ob-units .seg button{padding-left:10px;padding-right:10px;white-space:nowrap}
 @media (max-width:360px){.ob-units .seg button{min-width:48px;font-size:14px;letter-spacing:0;padding-left:8px;padding-right:8px}}
+
+/* ---------- v1.20.0: test results in the workout, and the next set ---------- */
+.tres{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tres-l{font-size:15px;font-weight:700;margin-bottom:6px}
+.tres-row{display:flex;gap:8px;align-items:stretch}
+.tres label{position:relative;flex:1 1 0;min-width:0}
+.tres input{width:100%;min-height:56px;padding:4px 44px 4px 12px;font-size:28px;font-weight:700;line-height:1.1}
+.tres label span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.tres .chk{flex:0 0 56px;height:56px;font-size:22px;font-weight:700;border-radius:8px;border:1px dashed var(--line);background:var(--bg);color:color-mix(in srgb,var(--muted) 40%,transparent)}
+.tres .chk.on{background:var(--ok);border:1px solid var(--ok);color:var(--ok-fg)}
+.tres .last{margin:6px 0 0;padding:0;min-height:20px;background:none} /* the line keeps its height, so nothing moves under a thumb when it fills in */
+.s-strip .s-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-now{margin-top:2px;font-size:15px;font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-now[hidden]{display:none}
+/* the next set: a frame, its number and its check in the accent, and "Now: …" in the strip says it in words */
+.set.now{border-radius:10px;outline:2px solid var(--accent);outline-offset:3px}
+.set.now .sn{color:var(--fg);font-weight:800}
+.set.now .chk:not(.on),.tres.now .chk:not(.on){border:2px solid var(--accent);color:var(--fg)}

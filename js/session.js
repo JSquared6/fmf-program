@@ -179,7 +179,7 @@ function askForm(k, val, hide) {
 }
 function askSave(box, id) {
   const k = box.dataset.ask, i = box.querySelector('input'), v = +fromW(i.value);
-  if (k === 'bw' ? !inRange(v, 'bw') : !(v >= 5 && v <= 1000)) { toast(k === 'bw' ? 'Check your bodyweight' : 'Type a weight first'); return i.focus(); }
+  if (k === 'bw' ? !inRange(v, 'bw') : !(v >= 5 && v <= 1000)) { toast(k === 'bw' ? 'Check your bodyweight' : v > 0 ? `Type a weight from ${showW(5)} to ${showW(1000)} ${U()}` : 'Type a weight first'); return i.focus(); }
   if (k === 'bw') { if (!S.profile.gender) S.profile.gender = S.settings.bracket; S.body.push({ id: uid(), date: today(), bw: v, waist: null }); askPersist(); } else S.settings.est[k] = v;
   save(); i.blur(); document.body.classList.remove('typing'); redrawBlocks(id); toast(k === 'bw' ? 'Weigh-in saved. Weights filled in.' : 'Weights filled in');
 }
@@ -208,6 +208,107 @@ function numSheet(what, id) {
   });
   $('#numVal').focus();
 }
+/* ---------- test results, typed where the test is done (v1.20.0) ----------
+   A test block ("2-Minute Push-Ups", "2-Mile Run", "Back Squat 1RM", a hard set of 3) gets a box. What is typed goes to the same place as
+   Log a test (S.tests), with sid = this session, so the box shows it again and typing over it corrects it instead of adding a second result.
+   Times and feet take two boxes: number pads have no colon. */
+const TEST_BLOCKS = [[/^2-Minute Push-Ups/, 'pushups'], [/^2-Minute Sit-Ups/, 'situps'], [/^Plank \(Max/, 'plank'], [/^Strict Pull-Ups \(Max/, 'pullups'], [/^2-Mile Run/, 'two'], [/^400m Run/, 'run400'],
+  [/^Broad Jump/, 'broad'], [/^10-Minute Snatch Test/, 'snatch'], [/^4-Mile Ruck Test/, 'ruck'], [/^Back Squat 1RM/, 'squat'], [/^Bench Press 1RM/, 'bench'], [/^Deadlift 1RM/, 'dead'], [/^Hex Bar Deadlift 1RM/, 'hex']];
+const LIFT_NAMES = [['squat', /Back Squat/], ['bench', /Bench Press/], ['hex', /Hex Bar Deadlift/], ['dead', /(?:^|[^r] )Deadlift/]];
+// The tests in a block: [{ type, x3 }]. x3: a hard set of 3, so the 1RM is worked out from it.
+function blockTests(b) {
+  const t = String(b.title || ''); if (b.exercises) return [];
+  if (/^Strength Check:|Sets? of 3\b/.test(t)) return LIFT_NAMES.filter(([, re]) => re.test(t)).map(([type]) => ({ type, x3: true }));
+  const hit = (b.type === 'test' || / · Test$/.test(t)) && TEST_BLOCKS.find(([re]) => re.test(t));
+  return hit ? [{ type: hit[1], x3: false }] : [];
+}
+const isCombineBlk = b => b.type === 'test' && /^Phantoms Combine/.test(b.title || '');
+const isCombineDay = id => own(SESS, id) && SESS[id].day.blocks.some(isCombineBlk);
+// "Record on the Progress tab" is what the box does now. The rest of the line stays.
+const testLine = l => l.replace(/^Record your time(?: on the Progress tab)?\. (?:It sets|Set) your (.*?)(?: from it)?\.?$/, 'Your time sets your $1.')
+  .replace(/^Record (?:your time )?on the Progress tab(?: and compare)?/, m => /compare$/.test(m) ? 'Compare' : '').replace(/^Estimate (?:your|each) 1RM and record it on the Progress tab$/, '');
+const testOf = (sid, type) => S.tests.find(t => t.sid === sid && t.type === type);
+const testParts = (type, x3) => { const u = TESTS[type].unit; return u === 'time' ? ['min', 'sec'] : u === 'in' ? (isKg() ? ['cm'] : ['ft', 'in']) : u === 'lb' ? [U()] : ['reps']; };
+// A saved result as the text of its boxes.
+function testShown(t) {
+  const u = TESTS[t.type].unit, v = +t.value;
+  if (u === 'time') return [String(Math.floor(v / 60)), String(v % 60).padStart(2, '0')];
+  if (u === 'in') return isKg() ? [String(Math.round(v * 2.54))] : [String(Math.floor(v / 12)), trimN(v % 12)];
+  return [u === 'lb' ? showW(+t.from3 > 0 ? t.from3 : v) : String(v)];
+}
+function testNote(sid, type, x3) {
+  const now = testOf(sid, type), was = S.tests.filter(t => t.type === type && t !== now).sort(byDate)[0], last = was ? `Last test: ${fmtVal(type, was.value)} (${fmtDate(was.date)})` : '';
+  return [now ? (x3 ? `Saved. Your one-rep max is about ${fmtVal(type, now.value)}.` : 'Saved to Progress.') : x3 && !last ? 'The app works out your one-rep max from it.' : '', last].filter(Boolean).join(' ');
+}
+function testBox(sid, { type, x3 }) {
+  const t = TESTS[type], now = testOf(sid, type), val = now ? testShown(now) : [], P = testParts(type), name = t.label.replace(/ 1RM$/, ''), lab = x3 ? `${name}: weight for your hard set of 3` : t.kind === 'lift' ? 'Your best single' : 'Your result';
+  return `<div class="tres" data-type="${type}" data-x3="${x3 ? 1 : ''}" data-name="${esc(name)}" role="group" aria-label="${esc(name)} result"><div class="tres-l">${esc(lab)}</div>
+    <div class="tres-row">${P.map((p, i) => `<label><input data-tp="${i}" inputmode="${p === 'reps' || p === 'min' || p === 'sec' || p === 'ft' ? 'numeric' : 'decimal'}" autocomplete="off" placeholder="${p === 'sec' ? '00' : '0'}" value="${esc(val[i] ?? '')}" aria-label="${esc(`${name}, ${p}`)}"><span>${p}</span></label>`).join('')}<button class="chk ${now ? 'on' : ''}" data-tok="${type}" aria-label="Save ${esc(name)}" aria-pressed="${!!now}">✓</button></div>
+    <div class="last">${esc(testNote(sid, type, x3))}</div></div>`;
+}
+// The boxes as one value in the test's own unit: null when empty, NaN when it can't be a result.
+function testRead(box) {
+  const u = TESTS[box.dataset.type].unit, raw = [...box.querySelectorAll('[data-tp]')].map(i => i.value.trim().replace(',', '.'));
+  if (raw.every(x => !x)) return null;
+  const n = raw.map(x => x === '' ? 0 : /^\d+(\.\d+)?$/.test(x) ? +x : NaN);
+  let v = n[0];
+  if (u === 'time') { if (raw[0].includes(':')) v = parseTime(raw[0]) ?? NaN; else v = n[0] && n[1] > 59 ? NaN : n[0] * 60 + n[1]; }
+  else if (u === 'in') v = isKg() ? n[0] / 2.54 : n[1] >= 12 && n[0] ? NaN : n[0] * 12 + n[1];
+  else if (u === 'lb') v = +fromW(n[0]);
+  return testValue(u, v) ?? NaN;
+}
+// Saves what is in the boxes. Returns true when a result is saved. Emptying the box takes the result out again.
+function testSave(id, box) {
+  const type = box.dataset.type, t = TESTS[type], x3 = !!box.dataset.x3, now = testOf(id, type), v = testRead(box), inp = [...box.querySelectorAll('[data-tp]')];
+  const show = () => { const n = testOf(id, type), s = n ? testShown(n) : []; if (n) inp.forEach((i, k) => { i.value = s[k]; }); const c = box.querySelector('.chk'); c.classList.toggle('on', !!n); c.setAttribute('aria-pressed', !!n); box.querySelector('.last').textContent = testNote(id, type, x3); };
+  if (v === null) { if (now) { if (now.linked) { delete now.sid; delete now.linked; } else S.tests = S.tests.filter(x => x !== now); save(); show(); toast('Result removed'); } return false; }
+  const val = x3 ? testValue('lb', r5(v / 0.93)) ?? NaN : v;   // a hard set of 3 is about 93% of the 1RM, as in Log a test
+  if (isNaN(val)) { toast(t.unit === 'time' ? 'Check the time: minutes, then seconds from 0 to 59' : t.unit === 'in' && !isKg() ? 'Check the distance: feet, then inches' : 'Check the number'); show(); return false; }
+  if (now && testShown(now).join() === testShown({ type, value: val, ...(x3 ? { from3: v } : {}) }).join()) { show(); return true; }
+  const rec = { value: val, note: x3 ? `Estimated from a set of 3 at ${fmtW(v)}` : '', ...(x3 ? { from3: v } : {}) };
+  const day = isDone(id) && isDay(S.done[id]) ? S.done[id] : today();
+  const same = now || S.tests.find(x => x.type === type && x.date === day && !x.sid && +x.value === val);   // the same result, already logged that day another way
+  if (same) Object.assign(same, now ? rec : { linked: true, ...(x3 ? { from3: v } : {}) }, { sid: id });   // linked: it was logged elsewhere, so emptying the box only lets go of it
+   else S.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
+  if (!sessStarted(id)) sessMark(id, box.closest('.blk').dataset.bk);
+  save(); askPersist(); show(); return true;
+}
+// A result belongs to one time through the program: after a reset it stays in the history, and the box is empty again.
+const letGo = ok => { for (const x of [...S.tests, ...S.combine]) if (x.sid && ok(x.sid)) { delete x.sid; delete x.linked; } };
+document.addEventListener('visibilitychange', () => { if (document.hidden && route.name === 's') $$('#view .tres').forEach(b => { if (b.contains(document.activeElement) && testRead(b) >= 0) { testSave(route.args[0], b); flush(); } }); });   // an empty box may be half-way through an edit: left alone
+
+/* ---------- the next set (v1.20.0) ----------
+   In a superset or a circuit the next set is the other exercise. Worked out from the checks, so a reload points to the same set. */
+function nextSet(sec) {
+  let rows = [...sec.querySelectorAll('.set, .tres')]; const on = r => r.querySelector('.chk').classList.contains('on');
+  if (sec.dataset.rr) rows = rows.map((r, i) => [r, i]).sort((a, b) => (+a[0].dataset.k || 0) - (+b[0].dataset.k || 0) || a[1] - b[1]).map(x => x[0]);
+  const last = rows.map(on).lastIndexOf(true);
+  return rows.slice(last + 1).find(r => !on(r)) || rows.find(r => !on(r)) || null;
+}
+// The rest timer names the set that comes after it.
+function restNext(sec) { const n = nextSet(sec); if (n && S.timer && Rest.by && Rest.by.end === S.timer.end) { S.timer.label = setName(n); save(); Rest.draw(); } }
+function setName(row) {
+  const box = row.closest('.sets, .tres'); return box.dataset.name + (box.querySelectorAll('.set').length > 1 ? `, set ${+row.dataset.k + 1}` : '');
+}
+function drawNow(id, st) {
+  const el = $('#sNow'); if (!el) return null;
+  const secs = $$('#view .blocks > .blk'), sec = sessStarted(id) && !isDone(id) ? secs[atBlk(id, st)] || curBlk() : null, row = sec ? nextSet(sec) : null;
+  $$('#view .now').forEach(x => { if (x !== row) x.classList.remove('now'); });
+  if (row) row.classList.add('now');
+  const txt = row ? `Now: ${setName(row)}` : ''; if (el.textContent !== txt) el.textContent = txt; el.hidden = !txt;
+  return row;
+}
+// Brings the next set between the strip and the bars at the bottom, with its exercise name when it is another exercise.
+function toNext(from) {
+  setTimeout(() => {
+    const row = $('#view .now'), st = $('.s-strip'); if (!row || !st || document.body.classList.contains('typing')) return;
+    const ex = row.closest('.ex'), top = st.getBoundingClientRect().bottom + 8, k = cssScale();
+    const low = Math.min(...['.complete-bar', '#restBar', '.tabbar'].map(s => $(s)).filter(x => x && !x.hidden && x.offsetHeight && x.getBoundingClientRect().top > top).map(x => x.getBoundingClientRect().top), window.innerHeight) - 12;
+    const r = row.getBoundingClientRect(), e = ex && ex !== from.closest('.ex') ? ex.getBoundingClientRect() : r, a = r.bottom - e.top <= low - top ? e : r;
+    const d = a.top < top ? a.top - top : r.bottom > low ? Math.min(r.bottom - low, a.top - top) : 0;
+    if (Math.abs(d) > 1) window.scrollBy({ top: d / k, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, 80);
+}
 const blockExName = b => b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
 const blockKey = (b, i) => /^[A-Z]{1,2}$/.test(b.id || '') ? b.id : String.fromCharCode(65 + Math.min(25, i));
@@ -228,10 +329,10 @@ function blockPresc(b) {
 function blockHTML(sid, b, ctx, i) {
   const id = b.id || '', bk = blockKey(b, i), title = plainMax(noRpe(b.title));
   ctx.asked = new Set();
-  const tc = blockTimer(b), pr = blockPresc(b), isCb = /^Phantoms Combine/.test(b.title || '') && b.type === 'test';   // the Combine has its own clock and scorer
+  const tc = blockTimer(b), pr = blockPresc(b), isCb = isCombineBlk(b), bt = blockTests(b), rr = b.type === 'superset' || b.type === 'circuit' || /^Circuit\b/.test(b.title || '');   // the Combine has its own clock and scorer
   // supersets are named for the muscles they hit, so two can share a name: the folded row names the exercises too
   const exs = b.type !== 'exercise' && b.exercises ? b.exercises.map(x => x.name).join(' + ') : '';
-  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><div class="blk-t"><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(title) : linkNames(esc(title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}${exs ? `<span class="blk-ex muted">${esc(exs)}</span>` : ''}</div></div><div class="blk-body">${tc && !isCb && !(b.exercises || []).some(x => x.test) ? `<div class="blk-timer">${timerBtn(tc, noRpe(b.title))}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
+  let h = `<section class="blk fold-blk" data-bi="${i}" data-bk="${bk}"${rr ? ' data-rr="1"' : ''}><div class="blk-h" data-open="${i}"><button class="blk-tick" data-bd="${bk}" aria-label="Block ${esc(id || bk)} done" aria-pressed="false">✓</button><span class="blk-id">${esc(id)}</span><div class="blk-t"><h3>${b.type === 'exercise' || /Flow|Routine/.test(b.title) ? flowLink(title) : linkNames(esc(title))}</h3>${pr ? `<span class="blk-pr muted">${esc(pr)}</span>` : ''}${exs ? `<span class="blk-ex muted">${esc(exs)}</span>` : ''}</div></div><div class="blk-body">${tc && !isCb && !(b.exercises || []).some(x => x.test) ? `<div class="blk-timer">${timerBtn(tc, noRpe(b.title))}<span class="muted">${esc(cfgSummary(tc))}</span></div>` : ''}`;
   const meta = [];
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
@@ -252,12 +353,13 @@ function blockHTML(sid, b, ctx, i) {
   }
   if (b.lines && b.lines.length) {
     let li = '', items = ''; const rounds = lineRounds(b);
-    b.lines.forEach((l, k) => { const it = lineItem(sid, `${id}:L${k}`, l, ctx, rounds); if (it) items += it; else li += `<li>${linkNames(annotate(l, ctx))}</li>`; });
+    b.lines.forEach((l, k) => { if (bt.length && !(l = testLine(l))) return; const it = lineItem(sid, `${id}:L${k}`, l, ctx, rounds); if (it) items += it; else li += `<li>${linkNames(annotate(l, ctx))}</li>`; });
     if (li) h += `<ul class="lines">${li}</ul>`;
     // "25% of bodyweight for curls" in a sentence: ask here, since no exercise below does
     if (li && !bw() && !ctx.asked.has('bw') && b.lines.some(l => !lineEx(l) && /\d% (?:of )?(?:your )?(?:BW|bodyweight)\b/.test(l))) { ctx.asked.add('bw'); ctx.askedAny.add('bw'); h += askForm('bw', ''); }
     h += items;
   }
+  h += bt.map(x => testBox(sid, x)).join('');
   return h + '</div></section>';
 }
 /* ---------- flows: a flow's name opens it, like any exercise ---------- */
@@ -357,6 +459,7 @@ function atBlk(id, st) {
 }
 function nextAct(id, st) {
   if (!sessStarted(id)) return { act: 'start', label: 'Start workout' };
+  const at = SESS[id].day.blocks[atBlk(id, st)]; if (at && isCombineBlk(at)) return { act: 'combine', label: 'Open the Combine clock' };   // saving the score there finishes the workout
   // on from there, then back to any block left open; the last block's tap finishes the workout
   const cur = atBlk(id, st); let nx = st.indexOf(false, cur + 1); if (nx < 0) { nx = st.indexOf(false); if (nx === cur) nx = -1; }
   return nx < 0 ? { act: 'finish', label: 'Finish workout' } : { act: 'next', nx, label: `Next block: ${blockKey(SESS[id].day.blocks[nx], nx)} · ${blockName(SESS[id].day.blocks[nx])}` };
@@ -365,6 +468,7 @@ function drawBar(id, st) {
   const b = $('#mainAct'); if (!b) return; const a = nextAct(id, st);
   b.textContent = a.label; b.dataset.act = a.act; b.className = `btn wide ${a.act === 'finish' ? 'ok' : 'primary'}`;
   const e = $('#early'); if (e) { e.hidden = a.act === 'finish'; e.textContent = a.act === 'start' ? 'Already did it? Mark it done' : 'Finish early'; }
+  drawNow(id, st);
 }
 const curBlk = () => $('#view .blocks > .blk.cur');
 // Puts a block's title right under the strip.
@@ -380,8 +484,9 @@ function mainAct(id) {
   if (Date.now() - mainAt < 700) return;   // a double tap is one tap: the button already names the next step
   mainAt = Date.now();
   const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
+  if (a.act === 'combine') return go('#combine');
   if (a.act === 'finish') { if (nothingLogged(id)) return finishEarly(id); if (sec) tickBlk(id, sec); return finishSession(id); }
-  if (a.act === 'next' && sec) tickBlk(id, sec);
+  if (a.act === 'next' && sec) { tickBlk(id, sec); if (sec.querySelector('.tres')) redrawBlocks(id, sec); }   // a result fills in numbers further down
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
   secs.forEach(x => delete x.dataset.touched);
@@ -398,21 +503,22 @@ function openOnly(sec) {
 function clearProgress(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
   if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
-  if (sessUi(id)) delete S.settings.ui.sess;
+  letGo(x => x === id); if (sessUi(id)) delete S.settings.ui.sess;
 }
-const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); S.done = {}; S.settings.from = ''; };
+const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.from = ''; };
 // Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
   const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);
-  if (Object.keys(o).some(k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && x.ok))) return false;
+  if (Object.keys(o).some(k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && x.ok)) || S.tests.some(t => t.sid === id)) return false;
   return $$('#view .blocks .chk').length > 0 || (t0 > 0 && Date.now() - t0 < 60e3);
 }
 function finishEarly(id) {
   const n = blockStates(id).filter(x => !x).length;
   const none = nothingLogged(id); if (!n && !none) return finishSession(id);
+  const v = $('#view'), did = !v.querySelector('.blocks .chk'), what = v.querySelector('.blocks .set') ? "checked off a set" : "saved a result";   // did: nothing in it to check off
   const left = n === 1 ? '1 block isn\'t done yet' : `${n} blocks aren't done yet`;
-  sheet(`<div class="sheet-h"><h2>Finish now?</h2></div><p class="m0">${none ? `You haven't checked off a set${n ? `, and ${left}` : ''}. Finish only if you did this workout.` : `${left}. What you logged is kept either way.`}</p>
-    <div class="stack mt10"><button class="btn primary wide" data-close>Keep going</button><button class="btn wide" id="finishNow">Finish workout</button></div>`);
+  sheet(`<div class="sheet-h"><h2>Finish now?</h2></div><p class="m0">${did ? 'Did you do this workout?' : none ? `You haven't ${what}${n ? `, and ${left}` : ''}. Finish only if you did this workout.` : `${left}. What you logged is kept either way.`}</p>
+    <div class="stack mt10"><button class="btn primary wide" data-close>Keep going</button><button class="btn wide" id="finishNow">${did ? 'Yes, finish workout' : 'Finish workout'}</button></div>`);
   $('#finishNow').addEventListener('click', () => { closeSheet(); finishSession(id); });
 }
 function finishSession(id) {
@@ -446,11 +552,11 @@ function viewSession(id) {
   const sw = esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }));
   let h = `<div class="s-strip" data-c="${t.color}"><div class="row"><button class="back m0" data-back aria-label="Back to Train">‹</button><b class="s-name">${esc(d.day)} · ${esc(d.session)}</b><span class="spacer"></span>
       <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
-    <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div>
+    <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div><div class="s-now" id="sNow" role="status" hidden></div>
     <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
     <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(plainMax(plainRpe(d.objective))))}</p>` : ''}
-    ${/^Phantoms Combine/.test(d.session) ? '<a class="btn primary wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
+    ${/^Phantoms Combine/.test(d.session) ? '<a class="btn wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
     ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
   if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
@@ -483,6 +589,14 @@ function missingText(m) {
 }
 AFTER.s = id => {
   const v = $('#view');
+  // After a check mark: a finished block folds and the next one comes to the top, otherwise the next set is pointed out.
+  const setDone = (sec, b, left = true) => {
+    const was = curBlk(), i = +sec.dataset.bi, st = blockStates(id); if (left && st[i]) delete sec.dataset.touched;   // its last set: it folds, also when the big button opened it
+    refreshBlocks(id);
+    if (!isDone(id)) { sessMark(id, st[i] ? '' : sec.dataset.bk); drawBar(id, st); }
+    if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());
+    else if (!isDone(id) && !st[i] && b.classList.contains('on')) { toNext(b); restNext(sec); }
+  };
   if (S.settings.keepAwake) Awake.on('page');
   refreshBlocks(id); drawElapsed(id);
   // the strip sits right under the top bar, whatever its height (notch, text size)
@@ -490,6 +604,7 @@ AFTER.s = id => {
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
     const b = e.target.closest('button, .ex-link');
+    if (e.target.closest('.cb-open') && !isDone(id)) { const c = v.querySelectorAll('.blocks > .blk')[SESS[id].day.blocks.findIndex(isCombineBlk)]; if (c) sessMark(id, c.dataset.bk); return; }
     if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; const o = sec.classList.toggle('open'); if (sessStarted(id) && !isDone(id)) { sessMark(id, o ? sec.dataset.bk : ''); drawBar(id, blockStates(id)); } } return; }
     if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go(b.dataset.back || '#train'); }
     else if (b.dataset.bd !== undefined) {
@@ -502,14 +617,18 @@ AFTER.s = id => {
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
     else if (b.dataset.qflow !== undefined) showQuickFlow(b.dataset.qflow);
     else if (b.dataset.hold !== undefined) holdTimer(b);
+    else if (b.dataset.tok) {
+      const sec = b.closest('.blk'), box = b.closest('.tres'); Sfx.click(); Haptic.tap();
+      if (testRead(box) === null) { toast('Type your result first'); return box.querySelector('input').focus(); }
+      if (!testSave(id, box)) return;
+      setDone(sec, b);
+      redrawBlocks(id, sec);
+    }
     else if (b.dataset.f === 'ok') {
       const sec = b.closest('.blk'), box = b.closest('.sets'), r = box.dataset.test && box.querySelector('[data-f=r]');
       if (r && !r.value && !b.classList.contains('on')) { toast('Type how many you did first'); return r.focus(); }
-      const was = curBlk(), left = !blockStates(id)[+sec.dataset.bi]; checkSet(b);
-      if (left && blockStates(id)[+sec.dataset.bi]) delete sec.dataset.touched;   // its last set: it folds, also when the big button opened it
-      refreshBlocks(id); if (box.dataset.test) redrawBlocks(id, sec);
-      if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());   // the block folded: the next one comes to the top
-      if (!isDone(id)) { const st = blockStates(id); sessMark(id, st[+sec.dataset.bi] ? '' : sec.dataset.bk); drawBar(id, st); }
+      const left = !blockStates(id)[+sec.dataset.bi]; checkSet(b); setDone(sec, b, left);
+      if (box.dataset.test) redrawBlocks(id, sec);
     }
     else if (b.dataset.num) numSheet(b.dataset.num, id);
     else if (b.dataset.askok) askSave(b.closest('.ask'), id);
@@ -526,9 +645,10 @@ AFTER.s = id => {
     if (sec) { if (sec !== curBlk()) openOnly(sec); if (sec.previousElementSibling) setTimeout(() => { if (sec.isConnected && !document.body.classList.contains('typing')) toBlk(sec); }, 0); }
   }
   v.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ask')) { e.preventDefault(); askSave(e.target.closest('.ask'), id); } });
-  v.addEventListener('change', e => { const b = e.target.closest('.sets[data-test]'); if (b) redrawBlocks(id, b.closest('.blk')); });
+  v.addEventListener('change', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); const b = e.target.closest('.sets[data-test]'); if (b) redrawBlocks(id, b.closest('.blk')); });
   v.addEventListener('focusin', keepInView);
-  v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set')); if (e.target.id === 'sNotes') { S.notes[id] = e.target.value; save(); } });
+  v.addEventListener('focusout', e => { const b = e.target.closest('.tres'); if (!b || b.contains(e.relatedTarget)) return; testSave(id, b); if (!isDone(id)) drawBar(id, blockStates(id)); });
+  v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set'), true); if (e.target.id === 'sNotes') { S.notes[id] = e.target.value; save(); } });
 };
 // One tap: check the set. Empty boxes take the suggested numbers, then the rest timer starts.
 function checkSet(b) {
@@ -542,13 +662,16 @@ function checkSet(b) {
   // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
   else if (!on && Rest.by && Rest.by.set === me && S.timer && S.timer.end === Rest.by.end) Rest.stop(true);
 }
-function storeSet(row) {
+// typing: still in the box. A number past the limit waits there until they leave it, then the old one comes back (v1.20.0).
+function storeSet(row, typing) {
   const box = row.closest('.sets'), sid = box.dataset.sid, key = box.dataset.key, k = +row.dataset.k;
   const get = f => row.querySelector(`[data-f=${f}]`);
   const val = f => (get(f) ? get(f).value.trim() : '');
   let w = val('w'), r = val('r'), tv = val('t'), t = tv ? parseTime(tv, true) : '';
-  if (w && (isNaN(+w) || !inRange(+fromW(w), 'weight'))) { if (get('w')) get('w').value = ''; w = ''; toast(`Weight must be 0–${showW(2000)} ${U()}`); }
-  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) { if (get('r')) get('r').value = ''; r = ''; toast('Reps must be 0–1000'); }
+  const logged = (own(S.logs, sid) && Array.isArray(S.logs[sid][key]) && S.logs[sid][key][k]) || {};
+  const back = (f, old, msg) => { const i = get(f), v = i.dataset.was ?? old ?? ''; if (!typing) { i.value = v; toast(`${msg}.${v ? ` Back to ${v}.` : ''}`); } return v; };
+  if (w && (!isFinite(+w) || !inRange(+fromW(w), 'weight'))) w = back('w', showW(logged.w ?? ''), `Weight must be 0–${showW(2000)} ${U()}`);
+  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) r = back('r', logged.r, 'Reps must be 0–1000');
   if (r) r = String(Math.round(+r) || 0);   // reps are whole numbers: "8.0", "0x8" or "1e1" never land in the log as typed
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = '';   // half-typed times wait until they read like 0:45
   S.logs[sid] = S.logs[sid] || {}; S.logs[sid]._names = S.logs[sid]._names || {}; S.logs[sid]._date = S.logs[sid]._date || today();
@@ -579,10 +702,12 @@ function celebrate(id) {
   const v = sessVolume(id), prev = seq[seq.indexOf(id) - 5], pv = prev ? sessVolume(prev).vol : 0;
   const pct = v.vol && pv ? Math.round((v.vol - pv) / pv * 100) : null;
   const prs = [...(sessPRs.get(id) || new Map()).entries()];
+  const res = S.tests.filter(x => x.sid === id).map(x => [TESTS[x.type].label, fmtVal(x.type, x.value)]).concat(S.combine.filter(x => x.sid === id).slice(-1).map(x => ['Phantoms Combine', `${x.tot} / 36`]));
   const stat = (big, unit, lbl) => `<div class="sum-stat"><b class="big-v">${big}${unit ? `<small> ${unit}</small>` : ''}</b><span>${lbl}</span></div>`;
   sheet(`<div class="sheet-h"><h2>Workout done</h2><button class="btn small" data-close>Close</button></div><p class="saved-msg" role="status">Done. Saved on this phone.</p>
     <section class="card sum-card"><div class="eyebrow">${esc(t.name)}${t.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · Session ${s.n}</div><h3 class="m0">${esc(s.day.session)}</h3>
-      <div class="sum-row">${stat(quick ? 'Under 1' : sec ? Math.round(sec / 60) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal && !quick ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${stat(v.sets, '', 'Sets')}</div></section>
+      <div class="sum-row">${stat(quick ? 'Under 1' : sec ? Math.round(sec / 60) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal && !quick ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${res.length && !v.sets ? stat(res.length, '', res.length === 1 ? 'Result' : 'Results') : stat(v.sets, '', 'Sets')}</div></section>
+    ${res.length ? `<section class="card mt10"><span class="eyebrow">Saved to Progress</span><div class="list">${res.map(([n, x]) => `<div class="hrow"><div class="t"><b>${esc(n)}</b></div><span>${esc(x)}</span></div>`).join('')}</div></section>` : ''}
     ${prs.length ? `<section class="card mt10"><span class="eyebrow">New PRs</span><div class="list">${prs.map(([n, x]) => `<div class="hrow"><span class="pr-tag">PR</span><div class="t"><b>${esc(n)}</b></div><span>${x.w ? esc(showW(x.w)) + ' × ' : ''}${esc(x.r)}${x.w ? '' : ' reps'}</span></div>`).join('')}</div></section>` : ''}
     ${v.vol ? `<div class="card row mt10"><span>Volume</span><span class="spacer"></span><b>${esc(showW(v.vol))} ${U()}</b>${pct != null ? `<span class="${pct >= 0 ? 'c-ok' : 'muted'} ml8">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs last week</span>` : ''}</div>` : ''}
     <label class="f mt10">How did it go? (optional)<textarea class="notes" id="sumNotes">${esc(S.notes[id] || '')}</textarea></label>
@@ -633,11 +758,19 @@ function pickFlow(kind, quick) {
     <div class="list mt10">${list.map(f => `<button class="li" ${quick ? `data-qflow="${f.kind} ${f.n}"` : `data-flow="${flowIndex(f.kind, f.n)}"`}><div class="t"><b>${esc(flowName(f))}</b><span>${esc(f.sub)}</span></div><span class="chev">›</span></button>`).join('')}</div>`);
 }
 
+// Tapping a number selects all of it, so the next digits replace it (v1.20.0). The tap itself puts the cursor back in, so it selects once more
+// after the click. A second tap in the same box places the cursor as usual.
+document.addEventListener('focusin', e => {
+  const i = e.target; if (!i.matches('input[inputmode="decimal"], input[inputmode="numeric"]')) return;
+  i.dataset.was = i.value; if (!i.value) return;
+  try { i.select(); } catch (x) { } i.addEventListener('click', () => { try { i.select(); } catch (x) { } }, { once: true });
+});
+document.addEventListener('focusout', e => { if (e.target.dataset) delete e.target.dataset.was; });
 // When the number pad opens, scroll the active set row to the middle of what's left of the screen.
 function keepInView(e) {
   if (!e.target.matches('input, textarea')) return;
   document.body.classList.add('typing');
-  const el = e.target.closest('.set') || e.target;
+  const el = e.target.closest('.set, .tres') || e.target;
   setTimeout(() => { if (typeof el.scrollIntoView !== 'function' || !el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { el.scrollIntoView(); } catch (y) { } } }, 300);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('typing'); }, 50));

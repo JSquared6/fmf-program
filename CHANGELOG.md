@@ -3,6 +3,18 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.20.0 (2026-12-25): Tests Logged Where You Do Them
+
+No change to the saved data layout (still schema 6). A test result or Combine typed in a workout carries `sid` (its session) and, for a hard set of 3, `from3` (the weight lifted). Older versions ignore both.
+
+- **Result boxes on every test** (`blockTests()`, `testBox()`, `testSave()` in `js/session.js`): push-ups, sit-ups, plank, pull-ups, runs, ruck, snatches, broad jump, 1RM tests and hard sets of 3, in Entry Week, On-Ramp and every test week. They save to the same place as Log a test. Typing over a result corrects it, emptying the box removes it, and leaving the box saves it too. Times take minutes and seconds, jumps feet and inches. "Record on the Progress tab" is gone from those blocks.
+- **Combine day:** the big button opens the clock and score boxes, and **Save and finish** marks the workout done. Blank events are pointed out first.
+- **Finishing:** a workout with nothing to check off asks only "Did you do this workout?". The summary lists the results saved.
+- **Retyping a number:** tapping a number box selects what is in it, so typing replaces it. A weight or reps past the limit goes back to the last number when you leave the box. Before, 115 retyped as 120 could end up saved as 0.
+- **The next set** (`nextSet()`, `drawNow()`): framed, brought into view and named in the strip ("Now: Hamstring Curl, set 1"). In a superset or circuit it is the other exercise. The rest timer names it too.
+- Resetting a session or a cycle keeps its results in the history and empties its boxes.
+- New suite: `tests/suites/26-v1200-log-tests.test.js`.
+
 ## v1.19.0 (2026-12-25): Clear Start, Big Numbers, Pictures
 
 No change to the saved data layout (still schema 6). New setting `from` (the first session of someone who starts partway); older versions ignore it.

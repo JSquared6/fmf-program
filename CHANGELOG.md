@@ -3,15 +3,17 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
-## v1.18.0 (2026-12-24): Gym Manuals to Print
+## v1.18.0 (2026-12-25): Gym Manuals to Print, Updated Book
 
-New files: `js/manuals.js`, `manuals/` (eight PDFs, 6.3 MB in all), `tests/suites/23-manuals.test.js`. No change to saved data (still schema 6).
+New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suites/23-manuals.test.js`. No change to saved data (still schema 6).
 
 - **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
 - **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` and `MANUAL_CACHE` (`js/manuals.js`) together when a PDF changes.
 - **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing. So does a failed download or a missing file.
 - **iPhone home-screen app:** Download opens the share sheet, with Print and Save to Files.
+- **The book** (PDF and EPUB) now matches the app: the reworked Hypertrophy cycle, the deadlift, the 16 mobility flows and the prone start. `BOOK` is `fmf-book-v2`, so phones drop the old copy and save the new one the next time the book is opened with a signal.
 - The app link is public, so anyone with the link can download the manuals.
+
 ## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
 
 No change to the saved data layout (still schema 6). New test type `dead` and new goal `goals.dead`; `goals.hex` is kept.

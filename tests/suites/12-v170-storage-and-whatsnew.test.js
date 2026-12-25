@@ -298,7 +298,7 @@ describe("What's new after an update", () => {
     expect(n.vs.map(w => w.v)).toEqual(['1.18.0', '1.16.0', '1.15.0', '1.14.1', '1.14.0', '1.13.0', '1.9.2', '1.9.1', '1.9.0', '1.8.0', '1.7.0', '1.6.5', '1.6.4']);
     expect(n.items).toHaveLength(6);
     expect(n.items[0].t).toBe('Print a gym manual');
-    expect(n.items[5].t).toBe('Fuel shows what is left');
+    expect(n.items[5].t).toBe('Your log is safe');
     expect(app.get(`verCmp('1.10.0', '1.9.9') > 0 && verCmp('1.7.0', '1.7.0') === 0`)).toBe(true);
   });
 

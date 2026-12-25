@@ -5,14 +5,14 @@
 
 // pages and kb describe the files in manuals/. tests/suites/23-manuals.test.js fails if they drift.
 const MANUALS = [
-  { n: 0, k: 'onramp', name: 'On-Ramp', sub: 'The 8-week base before the program', file: 'FMF-Manual-0-On-Ramp.pdf', pages: 42, kb: 558 },
-  { n: 1, k: 'c1', name: 'Hypertrophy', sub: 'Entry Week, 7 training weeks and Transition Week 1', file: 'FMF-Manual-1-Hypertrophy.pdf', pages: 42, kb: 915 },
-  { n: 2, k: 'c2', name: 'Power', sub: '4 training weeks and Transition Week 2', file: 'FMF-Manual-2-Power.pdf', pages: 34, kb: 731 },
-  { n: 3, k: 'c3', name: 'Strength', sub: '7 training weeks and Transition Week 3', file: 'FMF-Manual-3-Strength.pdf', pages: 42, kb: 889 },
-  { n: 4, k: 'c4', name: 'Endurance', sub: '11 training weeks and Transition Week 4', file: 'FMF-Manual-4-Endurance.pdf', pages: 50, kb: 1065 },
-  { n: 5, k: 'c5', name: 'Speed & Peak', sub: '4 training weeks and Transition Week 5', file: 'FMF-Manual-5-Speed-and-Peak.pdf', pages: 36, kb: 618 },
-  { n: 6, k: 'c6', name: 'Work Capacity', sub: '6 training weeks and Transition Week 6', file: 'FMF-Manual-6-Work-Capacity.pdf', pages: 40, kb: 855 },
-  { n: 7, k: 'c7', name: 'Run/Ruck', sub: '5 training weeks and the Final Week', file: 'FMF-Manual-7-Run-Ruck.pdf', pages: 38, kb: 782 },
+  { n: 0, k: 'onramp', name: 'On-Ramp', sub: 'The 8-week base before the program', file: 'FMF-Manual-0-On-Ramp.pdf', pages: 44, kb: 568 },
+  { n: 1, k: 'c1', name: 'Hypertrophy', sub: 'Entry Week, 7 training weeks and Transition Week 1', file: 'FMF-Manual-1-Hypertrophy.pdf', pages: 44, kb: 1080 },
+  { n: 2, k: 'c2', name: 'Power', sub: '4 training weeks and Transition Week 2', file: 'FMF-Manual-2-Power.pdf', pages: 36, kb: 852 },
+  { n: 3, k: 'c3', name: 'Strength', sub: '7 training weeks and Transition Week 3', file: 'FMF-Manual-3-Strength.pdf', pages: 42, kb: 1011 },
+  { n: 4, k: 'c4', name: 'Endurance', sub: '11 training weeks and Transition Week 4', file: 'FMF-Manual-4-Endurance.pdf', pages: 50, kb: 1145 },
+  { n: 5, k: 'c5', name: 'Speed & Peak', sub: '4 training weeks and Transition Week 5', file: 'FMF-Manual-5-Speed-and-Peak.pdf', pages: 36, kb: 699 },
+  { n: 6, k: 'c6', name: 'Work Capacity', sub: '6 training weeks and Transition Week 6', file: 'FMF-Manual-6-Work-Capacity.pdf', pages: 40, kb: 934 },
+  { n: 7, k: 'c7', name: 'Run/Ruck', sub: '5 training weeks and the Final Week', file: 'FMF-Manual-7-Run-Ruck.pdf', pages: 38, kb: 862 },
 ];
 const manualSize = kb => kb < 1000 ? `${Math.round(kb / 10) * 10} KB` : `${(kb / 1024).toFixed(1)} MB`;
 const MANUAL_CACHE = 'fmf-manuals-v1';

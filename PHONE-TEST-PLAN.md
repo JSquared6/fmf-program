@@ -216,10 +216,11 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **P2. Download.** From the home-screen app, tap **Download** on Manual 1. On Android the PDF downloads. On iPhone the share sheet opens, with **Print** and **Save to Files**. You can get back to the app.
 - [ ] **P3. Print.** Print pages 17 to 20, Letter, landscape, two-sided, **flip on short edge**. The backs are the right way up and the wide margin is on the left of odd pages.
 - [ ] **P4. Airplane mode.** Manual 1 downloads again. A manual you never downloaded shows a short message instead of an error.
+- [ ] **P5. The book.** Open the book (PDF) with a signal. Hypertrophy Week 1 Friday shows the deadlift. It opens again in airplane mode.
 
 ## Results
 
-Passed: ____ / 120 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0 + P1–P4 for v1.18.0)
+Passed: ____ / 121 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0 + P1–P5 for v1.18.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

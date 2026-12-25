@@ -10,6 +10,7 @@
 const WHATS_NEW = [
   { v: '1.18.0', major: false, items: [
     { i: 'box', t: 'Print a gym manual', d: 'More → Gym Manuals has a PDF for On-Ramp and each cycle. Download one, print it and carry it to the gym.' },
+    { i: 'save', t: 'The book is updated', d: 'It now matches the workouts in the app. Open it once with a signal to save the new copy on this phone.' },
   ] },
   { v: '1.16.0', major: false, items: [
     { i: 'bolt', t: 'New Hypertrophy cycle', d: 'Every main lift has a partner. Leg press, hack squat and more back work are in, and shoulders switch between dumbbells and the barbell each week.' },

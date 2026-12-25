@@ -558,7 +558,7 @@ function viewSession(id) {
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(plainMax(plainRpe(d.objective))))}</p>` : ''}
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
-    ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
+    ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
   if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   h += `<div id="sHint">${sessHint(ctx)}</div>`;
   h += `<div class="blocks">${body}</div>`;

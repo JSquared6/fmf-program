@@ -274,4 +274,4 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **F2. In the sun.** Take light mode outside. Weight, reps and the grey text read at arm's length.
 - [ ] **F3. One bright thing.** In a workout, the bright color marks the next set, the big button and the running timer, nothing else.
 - [ ] **F4. A record.** Log a weight above your best. "PR" shows in amber.
-- [ ] **F5. The icon.** Remove the app from the home screen and add it again: the new icon and opening screen are black with a cyan X. Save a backup first.
+- [ ] **F5. The icon.** Remove the app from the home screen and add it again: the new icon is black with a cyan X. The opening screen is black with a cyan X in dark mode, bone with a blue X in light mode. Save a backup first.

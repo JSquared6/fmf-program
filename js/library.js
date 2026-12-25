@@ -86,7 +86,7 @@ function viewLib(k, gi, ii) {
     const ctx = { missing: new Set(), wi: 0, lift: null };
     return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
       <header class="s-head"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
-      ${dates.length ? `<span class="pill bg-ok">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
+      ${dates.length ? `<span class="pill">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
       <div class="lib-timers">${libTimers(it, k)}</div>
       <div class="card">${linkNames(md(it.md, { ...ctx, links: true }))}</div>
       <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok grow" id="libDone">✓ Done today</button></div></div>`;

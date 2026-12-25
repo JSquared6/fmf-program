@@ -16,7 +16,7 @@ Tokens live at the top of `styles.css` (dark default, plus light). Carbon and gu
 
 | Token | Use it for | Never for |
 |---|---|---|
-| `--accent` (cyan / cobalt) | The main button, the next set or session, running timers, progress bars, chart lines | Links, headings, icons, borders of ordinary cards, chosen filters |
+| `--accent` (cyan / cobalt) | The main button, the next set or session, running timers, today's progress bars, chart lines | The whole-program bar on Train (grey), links, headings, icons, borders of ordinary cards, chosen filters |
 | `--warn` (amber / ochre) | A new record, a warning | Decoration |
 | `--ok` (olive) | A standard met | "Done": a finished set or session is grey with a tick |
 | `--bad` (crimson) | Behind target, an error | Delete buttons at rest |

@@ -2,6 +2,7 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { boot } from './harness.js';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -23,13 +24,19 @@ describe('tactical look', () => {
     }
   });
   test('no loose colours: hex codes live only in the tokens', () => {
-    expect(body.match(/#[0-9A-Fa-f]{6}\b/g)).toBe(null);
+    expect(body.match(/(#|%23)[0-9A-Fa-f]{6}\b/g)).toBe(null);
     for (const f of readdirSync(join(ROOT, 'js'))) expect(read(`js/${f}`).match(/['"]#[0-9A-Fa-f]{6}['"]/g), f).toBe(null);
     const defined = new Set([...css.matchAll(/(--[a-z-]+):/g)].map(m => m[1])), byScript = ['--pct', '--left', '--cols', '--fly'];
     const used = new Set([...css.matchAll(/var\((--[a-z-]+)/g)].map(m => m[1]));
     expect([...used].filter(v => !defined.has(v) && !byScript.includes(v))).toEqual([]);
   });
   test('flat: no gradients or blur', () => { expect(body).not.toMatch(/linear-gradient|backdrop-filter/); });
+  test('a done badge is grey, not olive', () => { for (const f of ['session', 'library']) expect(read(`js/${f}.js`)).not.toContain('bg-ok'); });
+  test('the status bar follows the theme picked in Settings', async () => {
+    const app = await boot({}), bar = t => app.w.eval(`S.settings.theme = '${t}'; applyTheme(); $$('meta[name="theme-color"]').map(x => x.content).join()`);
+    const [d, l] = [themes[0].bg, themes[1].bg];
+    expect(['light', 'dark', 'system'].map(bar)).toEqual([`${l},${l}`, `${d},${d}`, `${d},${l}`]);
+  });
   test('the status bar and opening screen match the background', () => {
     const m = JSON.parse(read('manifest.json'));
     expect([m.background_color, m.theme_color]).toEqual([themes[0].bg, themes[0].bg]);

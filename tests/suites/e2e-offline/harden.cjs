@@ -83,6 +83,13 @@ const srv = http.createServer((q, r) => {
   const wl2 = await p.evaluate(() => ({ wanted: Awake.wanted, held: !!(Awake.lock && !Awake.lock.released) }));
   ok(`wake lock: wanted in a session (${wl1.supported ? (wl1.held ? 'held' : 'refused by this browser, quietly') : 'not supported here'}), released after`, wl1.wanted && !wl2.wanted && !wl2.held);
 
+  // ---- 2d. a gym manual downloads whole, is kept in its own cache, and downloads again with no signal
+  const manual = async () => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }), p.click('[data-manual] >> nth=1')]); const f = await d.path(); return fs.readFileSync(f).equals(fs.readFileSync(path.join(APP, 'manuals', d.suggestedFilename()))); };
+  const where = () => p.evaluate(async () => { const o = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes("/manuals/")) o.push(k); return o.join(); });
+  await p.goto(base + '#more/manuals'); await p.waitForTimeout(300);
+  ok('manual: the first download is the whole file, kept only in the manuals cache', await manual() && await where() === 'fmf-manuals-v1');
+  await ctx.setOffline(true); ok('manual: it downloads again offline', await manual()); await ctx.setOffline(false);
+
   // ---- 3. update banner: publish a new service worker while a workout is open
   await p.goto(base + '#s/c1-0-0'); await p.evaluate(() => { window.__noReload = 1; });
   swv = '1.6.0-next'; await p.evaluate(() => swReg.update()); await p.waitForFunction(() => swReg && swReg.waiting, null, { timeout: 15000 });
@@ -99,6 +106,8 @@ const srv = http.createServer((q, r) => {
   await p.waitForFunction(() => typeof S === 'object');
   const now = await p.evaluate(async () => (await caches.keys()).join(','));
   ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.fuel.length > 0));
+  await p.goto(base + '#more/manuals'); await p.waitForTimeout(300); await ctx.setOffline(true);
+  ok('manual: still saved after the app updates', await where() === 'fmf-manuals-v1' && await manual()); await ctx.setOffline(false);
   // ---- 4. a launch where data.js never arrives must not save anything over the real log
   { const x = await b.newContext({ serviceWorkers: 'block' }), q = await x.newPage(); await q.addInitScript(() => localStorage.setItem('fmf-notip', '1'));
     const n = () => q.evaluate(() => [S.fuel.length, S.body.length, Object.keys(S.logs).length].join()); await q.goto(base); await q.waitForTimeout(500);

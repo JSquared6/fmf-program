@@ -16,6 +16,17 @@ No change to the saved data layout (still schema 6). New setting `from` (the fir
 - "Load sample data" moved from the first screen to Settings, shown only while the log is empty.
 - New suite: `tests/suites/25-v1190-clear-start.test.js`.
 
+## v1.18.0 (2026-12-25): Gym Manuals to Print, Updated Book
+
+New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suites/24-manuals.test.js`. No change to saved data (still schema 6).
+
+- **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
+- **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` and `MANUAL_CACHE` (`js/manuals.js`) together when a PDF changes.
+- **Offline:** a saved manual downloads again with no signal, and one that was never downloaded says so instead of failing. So does a failed download or a missing file.
+- **iPhone home-screen app:** Download opens the share sheet, with Print and Save to Files.
+- **The book** (PDF and EPUB) now matches the app: the reworked Hypertrophy cycle, the deadlift, the 16 mobility flows and the prone start. `BOOK` is `fmf-book-v2`, so phones drop the old copy and save the new one the next time the book is opened with a signal.
+- The app link is public, so anyone with the link can download the manuals.
+
 ## v1.17.0 (2026-12-24): Easier for First-Time Users
 
 No change to the saved data layout (still schema 6). New settings: `est` (a 5-rep weight per lift) and `ui.sess` (the workout under way and its open block). Older versions ignore both.

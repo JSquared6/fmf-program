@@ -19,8 +19,10 @@ const MORE_SECTIONS = {
     { href: '#info/nutrition', title: 'Nutrition Guide', sub: 'Calories, protein, rate of change' },
     { href: '#glossary', title: 'Glossary', sub: `${TY.glossary.length} terms` },
     { href: '#info/new', title: "What's new", sub: `What changed in each update. This is version ${APP_VERSION}.` }] },
+  manuals: { title: 'Gym Manuals', sub: 'Download and print one for each cycle', ico: 'print', view: () => viewManuals() },
 };
 const ICO = {
+  print: '<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   dumbbell: '<path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -32,6 +34,7 @@ const ICO = {
 const ico = k => `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
 function viewMore(sec) {
   const S2 = own(MORE_SECTIONS, sec) ? MORE_SECTIONS[sec] : null;
+  if (S2 && S2.view) return S2.view();
   if (S2) return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
     <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
   const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');

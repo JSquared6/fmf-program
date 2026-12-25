@@ -85,7 +85,7 @@ function pickup() {
   const orDone = or.ids.filter(isDone).length, mainDone = MAIN.some(isDone);
   // On-Ramp was picked at the start, or is under way (v1.17.0: it no longer waits for the first finished day)
   const on = orDone || S.settings.start === 'onramp' || (S.settings.start !== 'entry' && or.ids.some(id => own(S.logs, id)) && !MAIN.some(id => own(S.logs, id)));
-  if (on && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
+  if (on && !S.settings.from && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
   return nextMain();
 }
 function seqOf(id) { return SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN; }

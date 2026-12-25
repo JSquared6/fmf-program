@@ -380,7 +380,7 @@ function mainAct(id) {
   if (Date.now() - mainAt < 700) return;   // a double tap is one tap: the button already names the next step
   mainAt = Date.now();
   const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
-  if (a.act === 'finish') { if (sec) tickBlk(id, sec); return nothingLogged(id) ? finishEarly(id) : finishSession(id); }
+  if (a.act === 'finish') { if (nothingLogged(id)) return finishEarly(id); if (sec) tickBlk(id, sec); return finishSession(id); }
   if (a.act === 'next' && sec) tickBlk(id, sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
@@ -400,11 +400,11 @@ function clearProgress(id) {
   if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
   if (sessUi(id)) delete S.settings.ui.sess;
 }
-const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); S.done = {}; };
-// Nothing checked or typed, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
+const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); S.done = {}; S.settings.from = ''; };
+// Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
   const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);
-  if (Object.keys(o).some(k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && (x.ok || x.w || x.r || x.t)))) return false;
+  if (Object.keys(o).some(k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && x.ok))) return false;
   return $$('#view .blocks .chk').length > 0 || (t0 > 0 && Date.now() - t0 < 60e3);
 }
 function finishEarly(id) {

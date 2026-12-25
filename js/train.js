@@ -17,8 +17,8 @@ function viewTrain(trackKey) {
   const main = mainIds(), allDone = main.every(isDone);
   let h = `<div class="page-h"><h1>Train</h1><a class="btn small" id="mapBtn" href="#map">Program map</a></div>`;
   if (allDone) {
-    h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>52 weeks. Done.</h2>
-      <p>Every session is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the year one more time.</p>
+    h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>${main === MAIN ? '52 weeks. Done.' : 'You made it to the end.'}</h2>
+      <p>${main === MAIN ? 'Every session' : 'Every session from the week you started'} is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the ${main === MAIN ? 'year one more time' : 'whole year from the Entry Week'}.</p>
       <button class="btn primary wide" id="restartAll">Start the program again</button></section>`;
   } else if (nx) {
     const s = SESS[nx], tr = trackOf(s.track), started = sessStarted(nx), ids = tr.key === 'onramp' ? tr.ids : main, nDone = ids.filter(isDone).length;
@@ -145,7 +145,7 @@ function weekendLinks(n) {
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireReminder();
   const wn = $('#wkNotes'); if (wn) wn.addEventListener('click', () => { const nx = pickup(); if (nx) weekNotesSheet(SESS[nx].week); });
-  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { clearAllDone(); S.settings.from = ''; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
+  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { clearAllDone(); save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
 AFTER.map = () => {
   const v = $('#view');

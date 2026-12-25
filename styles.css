@@ -994,3 +994,5 @@ details.card[open]>summary{margin-bottom:0}
   .ob-more .linkbtn{font-size:14px;padding-left:0;padding-right:0}
 }
 .ob .ob-top{padding:0;min-height:40px}
+.ob-units .seg button{padding-left:10px;padding-right:10px;white-space:nowrap}
+@media (max-width:360px){.ob-units .seg button{min-width:48px;font-size:14px;letter-spacing:0;padding-left:8px;padding-right:8px}}

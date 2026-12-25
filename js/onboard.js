@@ -24,16 +24,16 @@ function obScreen(step) {
   const cyc = TRACKS.filter(t => /^c\d/.test(t.key));
   switch (step) {
     case 'hello': return `
-      <div class="ob-hero"><div class="eyebrow">The Force Multiplication Fitness Program</div>
+      <div class="ob-hero">
         <h1>One year. <span>Every day is interview day.</span></h1></div>
       <h2>Can you do all three today?</h2>
       <div class="card ob-check"><ul class="ob-list"><li>Run <b>2 miles</b> without stopping</li><li>Do a few <b>strict pull-ups</b></li><li>Squat, deadlift and press a <b>loaded bar</b></li></ul></div>
+      <div class="row ob-units"><div class="seg" id="obU" role="group" aria-label="Weights in"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div><span class="spacer"></span><div class="seg" id="obG" role="group" aria-label="Loads for men or women"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div></div>
       <div class="stack" id="obPick">
         <button class="btn primary wide ob-ans" data-start="entry"><b>Yes, start the program</b><span>Week 1 tests what you can do and sets your weights.</span></button>
         <button class="btn wide ob-ans" data-start="onramp"><b>Not yet, build me up first</b><span>8 weeks that get you ready for all three.</span></button>
       </div>
-      <div class="ob-more"><button class="linkbtn" id="obWhere">I'm partway through</button><button class="linkbtn" id="obSkip">Just look around</button></div>
-      <div class="row ob-units"><span class="muted ob-small">Weights in</span><div class="seg" id="obU"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div></div>`;
+      <div class="ob-more"><button class="linkbtn" id="obWhere">I'm partway through</button><button class="linkbtn" id="obSkip">Just look around</button></div>`;
     case 'where': return `
       <h2>Which week are you in?</h2>
       <p class="muted">Tap your cycle, then your week. Train opens on that week.</p>
@@ -112,6 +112,7 @@ AFTER.welcome = () => {
   on('#obSkip', () => obFinish('free'));
   on('#obWhere', () => go('#welcome/1'));
   on('#obBack', () => go('#welcome'));
+  on('#obG', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = S.profile.gender = b.dataset.v; save(); $$('#obG button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   on('#obU', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 };
 

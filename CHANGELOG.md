@@ -3,6 +3,11 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.23.1 (2026-12-25): Icon and Opening Screen
+
+- **Icon files renamed** (`-v2`). Installed Chrome apps treat an icon address as unchanging, so new artwork under the old name never reached the home screen or the Android opening screen. Rename the files whenever the artwork changes.
+- The first screen no longer says "One year."
+
 ## v1.23.0 (2026-12-25): Tactical Look
 
 Colours and shapes only. No change to the saved data layout (still schema 6), and no control moved. (v1.22.0 is kept for the hypertrophy update.)

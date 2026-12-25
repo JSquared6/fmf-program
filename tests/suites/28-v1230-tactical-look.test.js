@@ -1,5 +1,6 @@
 // 28. v1.23.0: the tactical palette. Readable in both themes, colours only as tokens, flat surfaces.
 import { describe, test, expect } from 'vitest';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { boot } from './harness.js';
@@ -41,5 +42,15 @@ describe('tactical look', () => {
     const m = JSON.parse(read('manifest.json'));
     expect([m.background_color, m.theme_color]).toEqual([themes[0].bg, themes[0].bg]);
     expect([...read('index.html').matchAll(/theme-color" content="(#\w+)"/g)].map(x => x[1])).toEqual([themes[0].bg, themes[1].bg]);
+  });
+  // Chrome never looks again at an icon address it already installed: new artwork needs a new file name.
+  test('changed icon artwork gets a new file name, and every icon is saved for offline', () => {
+    const art = { 'apple-touch-icon-v2.png': '1760a691bc82', 'icon-192-v2.png': 'e3ab382caeb0', 'icon-512-v2.png': 'abf326c2d0f8', 'maskable-512-v2.png': 'a1c8804a3498' };
+    expect(readdirSync(join(ROOT, 'icons')).sort()).toEqual(Object.keys(art));
+    for (const [f, sum] of Object.entries(art)) {
+      expect(createHash('sha256').update(readFileSync(join(ROOT, 'icons', f))).digest('hex').slice(0, 12), `${f}: rename it when the picture changes`).toBe(sum);
+      expect(read('sw.js')).toContain(`icons/${f}`);
+    }
+    for (const i of JSON.parse(read('manifest.json')).icons) expect(Object.keys(art)).toContain(i.src.replace('icons/', ''));
   });
 });

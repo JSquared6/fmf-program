@@ -25,7 +25,7 @@ function obScreen(step) {
   switch (step) {
     case 'hello': return `
       <div class="ob-hero">
-        <h1>One year. <span>Every day is interview day.</span></h1></div>
+        <h1>Every day is interview day.</h1></div>
       <h2>Can you do all three today?</h2>
       <div class="card ob-check"><ul class="ob-list"><li>Run <b>2 miles</b> without stopping</li><li>Do a few <b>strict pull-ups</b></li><li>Squat, deadlift and press a <b>loaded bar</b></li></ul></div>
       <div class="row ob-units"><div class="seg" id="obU" role="group" aria-label="Weights in"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div><span class="spacer"></span><div class="seg" id="obG" role="group" aria-label="Loads for men or women"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div></div>

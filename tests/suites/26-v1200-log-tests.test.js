@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { boot, sleep } from './harness.js';
 
+const blobText = (w, blob) => new Promise((res, rej) => { const r = new w.FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(blob); });
 let app;
 const $ = s => app.w.document.querySelector(s), $$ = s => [...app.w.document.querySelectorAll(s)];
 const go = async h => { app.w.location.hash = h; await sleep(15); };
@@ -65,9 +66,20 @@ describe('results in the workout', () => {
     app.get("clearProgress('entry-0-1'); render()"); expect(T()).toEqual([['pushups', 40]]); expect(vals('pushups')).toEqual(['']);
     put('pushups', '44'); ok('pushups'); expect(app.S.tests).toHaveLength(2);
   });
-  it('survives a backup and restore', async () => {
-    await go('#s/entry-0-1'); put('bench', '185'); ok('bench');
-    const h = JSON.parse(app.get('JSON.stringify(hydrate(JSON.parse(JSON.stringify(S))).tests)')); expect(h[0]).toMatchObject({ type: 'bench', value: 200, sid: 'entry-0-1' }); expect(+h[0].from3).toBe(185);
+  it('survives a real backup and restore', async () => {
+    await go('#s/entry-0-1'); put('bench', '185'); ok('bench'); await app.get('exportData()'); const text = await blobText(app.w, app.urls.created.get(app.urls.clicks[0].href));
+    const dst = await boot(); await dst.importText(text); const t = dst.S.tests[0]; expect([t.type, t.value, t.sid, +t.from3]).toEqual(['bench', 200, 'entry-0-1', 185]);
+    dst.w.location.hash = '#s/entry-0-1'; await sleep(15); expect(dst.w.document.querySelector('.tres[data-type=bench] input').value).toBe('185'); dst.dom.window.close();
+  });
+  it('emptying the box lets go of a result that was logged elsewhere, and a hard set of 3 shows the weight lifted', async () => {
+    app.get("S.tests.push({ id: 'form1', ts: 1, type: 'pushups', date: today(), value: 40, note: 'mine' }, { id: 'form2', ts: 1, type: 'bench', date: today(), value: 200, note: 'mine' })"); await go('#s/entry-0-1');
+    put('pushups', '40'); ok('pushups'); put('pushups', ''); leave('pushups'); expect(app.S.tests.map(t => [t.id, t.note, t.sid])).toEqual([['form1', 'mine', undefined], ['form2', 'mine', undefined]]);
+    put('bench', '185'); ok('bench'); expect(app.S.tests).toHaveLength(2); expect(vals('bench')).toEqual(['185']);
+  });
+  it('a result still in the box when the phone locks is written to storage at once', async () => {
+    await go('#s/entry-0-1'); put('pushups', '0'); box('pushups').querySelector('input').focus();
+    Object.defineProperty(app.w.document, 'hidden', { value: true, configurable: true }); app.w.document.dispatchEvent(new app.w.Event('visibilitychange')); await sleep(40);
+    expect(T()).toEqual([['pushups', 0]]); const again = await boot({ idb: app.idb }); expect(again.S.tests).toHaveLength(1); again.dom.window.close();
   });
 });
 

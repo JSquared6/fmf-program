@@ -261,20 +261,21 @@ function testRead(box) {
 function testSave(id, box) {
   const type = box.dataset.type, t = TESTS[type], x3 = !!box.dataset.x3, now = testOf(id, type), v = testRead(box), inp = [...box.querySelectorAll('[data-tp]')];
   const show = () => { const n = testOf(id, type), s = n ? testShown(n) : []; if (n) inp.forEach((i, k) => { i.value = s[k]; }); const c = box.querySelector('.chk'); c.classList.toggle('on', !!n); c.setAttribute('aria-pressed', !!n); box.querySelector('.last').textContent = testNote(id, type, x3); };
-  if (v === null) { if (now) { S.tests = S.tests.filter(x => x !== now); save(); show(); toast('Result removed'); } return false; }
+  if (v === null) { if (now) { if (now.linked) { delete now.sid; delete now.linked; } else S.tests = S.tests.filter(x => x !== now); save(); show(); toast('Result removed'); } return false; }
   const val = x3 ? testValue('lb', r5(v / 0.93)) ?? NaN : v;   // a hard set of 3 is about 93% of the 1RM, as in Log a test
   if (isNaN(val)) { toast(t.unit === 'time' ? 'Check the time: minutes, then seconds from 0 to 59' : t.unit === 'in' && !isKg() ? 'Check the distance: feet, then inches' : 'Check the number'); show(); return false; }
   if (now && testShown(now).join() === testShown({ type, value: val, ...(x3 ? { from3: v } : {}) }).join()) { show(); return true; }
   const rec = { value: val, note: x3 ? `Estimated from a set of 3 at ${fmtW(v)}` : '', ...(x3 ? { from3: v } : {}) };
   const day = isDone(id) && isDay(S.done[id]) ? S.done[id] : today();
   const same = now || S.tests.find(x => x.type === type && x.date === day && !x.sid && +x.value === val);   // the same result, already logged that day another way
-  if (same) Object.assign(same, now ? rec : {}, { sid: id }); else S.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
+  if (same) Object.assign(same, now ? rec : { linked: true, ...(x3 ? { from3: v } : {}) }, { sid: id });   // linked: it was logged elsewhere, so emptying the box only lets go of it
+   else S.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
   if (!sessStarted(id)) sessMark(id, box.closest('.blk').dataset.bk);
   save(); askPersist(); show(); return true;
 }
 // A result belongs to one time through the program: after a reset it stays in the history, and the box is empty again.
-const letGo = ok => { for (const x of [...S.tests, ...S.combine]) if (x.sid && ok(x.sid)) delete x.sid; };
-document.addEventListener('visibilitychange', () => { if (document.hidden && route.name === 's') $$('#view .tres').forEach(b => { if (b.contains(document.activeElement) && testRead(b) > 0) testSave(route.args[0], b); }); });
+const letGo = ok => { for (const x of [...S.tests, ...S.combine]) if (x.sid && ok(x.sid)) { delete x.sid; delete x.linked; } };
+document.addEventListener('visibilitychange', () => { if (document.hidden && route.name === 's') $$('#view .tres').forEach(b => { if (b.contains(document.activeElement) && testRead(b) >= 0) { testSave(route.args[0], b); flush(); } }); });   // an empty box may be half-way through an edit: left alone
 
 /* ---------- the next set (v1.20.0) ----------
    In a superset or a circuit the next set is the other exercise. Worked out from the checks, so a reload points to the same set. */

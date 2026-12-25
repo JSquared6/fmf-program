@@ -11,6 +11,10 @@ const WHATS_NEW = [
   { v: '1.25.0', major: false, items: [
     { i: 'bolt', t: 'Rounder and lighter', d: 'Corners are rounded, and the bars and pop-ups let the screen behind show through. Nothing moved.' },
   ] },
+  { v: '1.24.0', major: false, items: [
+    { i: 'meter', t: 'How do you feel today?', d: 'An optional question before each workout. Worn out keeps your weights and cuts about a third of the work. Skip it and nothing changes.' },
+    { i: 'bolt', t: 'Records stand out', d: 'Beat a lift or a test and a banner shows the new number and the old one. Finishing a workout shows your week.' },
+  ] },
   { v: '1.23.1', major: false, items: [
     { i: 'bolt', t: 'A new icon', d: 'The icon and opening screen now match the app. On Android, look for Review app update in the ⋮ menu.' },
   ] },

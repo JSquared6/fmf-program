@@ -178,6 +178,7 @@ const BLANK = () => ({
     fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
     dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
     ui: { range: '4w', grp: {}, mus: '', eq: '' },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
+    feel: {},         // v1.24.0: "How do you feel today?" per session { id: { v: 'good' | 'worn' | 'sick', d: day } }
     est: {} },        // v1.17.0: a weight the user can lift for 5 reps, per lift (lb). Suggests loads until there is a tested 1RM
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
@@ -362,7 +363,7 @@ function hydrate(d) {
   }).filter(r => r.mi && r.sec);
   b.profile.height = numText(b.profile.height, 'height', trimN);
   st.fuelTotal = bool(st.fuelTotal, false);
-  st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
+  st.feel = cleanFeel(st.feel); st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
   { const o = st.est; st.est = {}; if (isObj(o)) for (const k of EST_LIFTS) if (fin(o[k], 5, 1000)) st.est[k] = o[k]; }
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
@@ -424,6 +425,7 @@ function cleanUi(v) {
     out.sess = { id: o.sess.id };
     if (typeof o.sess.at === 'number' && o.sess.at > 0 && o.sess.at < 8.64e15) out.sess.at = o.sess.at;
     if (typeof o.sess.bk === 'string' && /^[A-Z]{1,2}$/.test(o.sess.bk)) out.sess.bk = o.sess.bk;
+    if (Array.isArray(o.sess.rec)) out.sess.rec = o.sess.rec.filter(x => typeof x === 'string' && x.length <= 80).slice(0, 60);   // lifts and tests whose record banner was shown (v1.24.0)
   }
   return out;
 }
@@ -625,7 +627,7 @@ function mergeState(a, b, bTime, aTime) {
     const first = bTime > aTime ? [a, aTime] : [b, bTime], then = bTime > aTime ? [b, bTime] : [a, aTime];   // the newer side goes last and wins
     for (const [st, t] of [first, then]) for (const id of Object.keys(st[k])) if (!badKey(id) && !gone(k, id, t)) out[k][id] = st[k][id];
   }
-  if (isObj(a.settings) && isObj(b.settings)) out.settings = { ...a.settings, est: { ...b.settings.est, ...a.settings.est } };   // this phone's settings, plus 5-rep weights it doesn't have
+  if (isObj(a.settings) && isObj(b.settings)) out.settings = { ...a.settings, est: { ...b.settings.est, ...a.settings.est }, feel: { ...b.settings.feel, ...a.settings.feel } };   // this phone's settings, plus 5-rep weights and "how do you feel" answers it doesn't have
   out.libDone = {};
   for (const st of [a, b]) for (const id of Object.keys(st.libDone)) if (!badKey(id) && Array.isArray(st.libDone[id])) out.libDone[id] = [...new Set([...(own(out.libDone, id) ? out.libDone[id] : []), ...st.libDone[id]])];
   const live = new Set(); for (const k of REC_ARRAYS) for (const x of out[k]) live.add(k + ' ' + x.id);

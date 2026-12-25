@@ -28,6 +28,15 @@ Tokens live at the top of `styles.css` (dark default, plus light). Carbon and gu
 - See-through is only for what floats over a scrolling screen: header, workout strip, tab bar, rest timer, stopwatch bar (62% solid) and the pop-up sheet (90% solid), all with a 22 px blur. Cards, rows and tour tips stay solid; tips already sit on a dimmed screen. Text on a see-through bar is `--fg`, never `--muted`. It turns solid when the browser can't blur or the phone asks for less transparency or more contrast. Suite 28 checks the text against the brightest and darkest things that can sit behind it.
 - A chosen filter or tab is ink on paper (`--fg` behind `--bg`), not the accent.
 
+### Moments
+
+Small answers to something the person just did. Too many get annoying, so the list is short:
+
+- A set checked or a block finished: one flash on that tick (`flash()`), never on a redraw.
+- A record: the amber banner (`Record`), 4 seconds, once per lift or test per workout. Later sets only get the "PR" mark on the row.
+- A finished workout: this week's marks on the summary, and the day just done fills in.
+- Nothing waits for a tap, and all of it is still with reduced motion on.
+
 ## 3. Type
 
 - The phone's built-in fonts only (`system-ui`). No font files, and nothing from the internet.

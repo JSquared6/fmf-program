@@ -5,7 +5,7 @@ const BOOK = 'fmf-book-v2';   // the PDF and EPUB live in their own cache, so ap
 const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
-  'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/flows.js', 'js/figures.js', 'js/program.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/charts.js', 'js/dash.js', 'js/insights.js', 'js/train.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/body.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/manuals.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
+  'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/flows.js', 'js/figures.js', 'js/program.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/charts.js', 'js/dash.js', 'js/insights.js', 'js/train.js', 'js/ready.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/body.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/manuals.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
   'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/maskable-512-v2.png', 'icons/apple-touch-icon-v2.png', '404.html',
 ];
 

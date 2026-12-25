@@ -56,22 +56,23 @@ function prTable(all) {
   return [...m.values()].filter(p => all || isTracked(p.name)).map(p => { delete p.days; return p; }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// Called when a set is checked. Returns a short message for a new best, or null.
-function checkPR(name, w, r, sid, key, k) {
+// Called when a set is checked. A new best as { msg, big, sub } (the short message, and the banner's two lines), or null.
+const checkPR = (...a) => { const p = findPR(...a); return p ? p.msg : null; };
+function findPR(name, w, r, sid, key, k) {
   if (!name || !(r > 0)) return null;   // a set with no reps is never a PR
   const others = allSets().filter(s => s.name === name && !(s.sid === sid && s.key === key && s.k === k));
   // a PR beats an earlier workout: the first time you log a lift, its ramp sets have nothing to beat
   if (!others.some(s => s.sid !== sid)) return null;
   if (w > 0) {
-    if (others.every(s => w > s.w)) return `New PR: ${name} ${fmtW(w)}`;
+    if (others.every(s => w > s.w)) return { msg: `New PR: ${name} ${fmtW(w)}`, big: `${fmtW(w)} × ${r}`, sub: `Heaviest yet. Last best: ${fmtW(Math.max(0, ...others.map(s => s.w)))}` };
     const sameW = others.filter(s => s.w === w);
-    if (sameW.length && sameW.every(s => r > s.r)) return `Rep PR: ${name} ${fmtW(w)} × ${r}`;
+    if (sameW.length && sameW.every(s => r > s.r)) return { msg: `Rep PR: ${name} ${fmtW(w)} × ${r}`, big: `${fmtW(w)} × ${r}`, sub: `Most reps at this weight. Last best: ${Math.max(...sameW.map(s => s.r))}` };
     const e = e1rm(w, r), best = Math.max(0, ...others.map(s => e1rm(s.w, s.r)));
-    if (e && best && e > best) return `New estimated 1RM: ${name} ${fmtLoad(e)}`;
+    if (e && best && e > best) return { msg: `New estimated 1RM: ${name} ${fmtLoad(e)}`, big: `${fmtW(w)} × ${r}`, sub: `Your one-rep max is now about ${fmtLoad(e)}` };
     return null;
   }
   const bwSets = others.filter(s => !s.w);
-  if (bwSets.length && bwSets.every(s => r > s.r)) return `Rep PR: ${name} ${r} reps`;
+  if (bwSets.length && bwSets.every(s => r > s.r)) return { msg: `Rep PR: ${name} ${r} reps`, big: `${r} reps`, sub: `Last best: ${Math.max(...bwSets.map(s => s.r))}` };
   return null;
 }
 

@@ -281,8 +281,16 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **G1. The icon on Android.** Open the app, then tap **⋮ → Review app update** and accept. After you close and reopen the app, the icon and opening screen are black with a cyan X.
 - [ ] **G2. First screen.** On a new install, the headline reads "Every day is interview day."
 
+## New in v1.24.0
+
+- [ ] **H1. The question.** Open the next workout. "How do you feel today?" sits above the blocks. Tap Start workout without answering: nothing changes.
+- [ ] **H2. Worn out.** On another workout, tap Worn out. The weights stay the same, there are fewer sets, and the changed blocks say what they were. Start it, then tap Do the full workout: everything is back.
+- [ ] **H3. Sick.** Tap Sick. The fever rule shows, and a hard run says to skip it.
+- [ ] **H4. A record.** Log a weight above your best. A banner shows the new number and the old one, then leaves by itself. The next heavier set only gets the "PR" mark.
+- [ ] **H5. Finish.** Finish a workout. The summary shows this week's marks, with today's filled in.
+
 ## New in v1.25.0
 
-- [ ] **H1. Scrolling.** Scroll Train, Progress and an open workout quickly. It moves as smoothly as before, with the blurred bars on screen.
-- [ ] **H2. Reading the bars.** With the rest timer running, scroll a workout. The timer, the strip at the top and the tab names stay easy to read, in dark and light mode.
-- [ ] **H3. Pop-ups.** Tap **+ Log**. Every row reads clearly over the blurred screen.
+- [ ] **I1. Scrolling.** Scroll Train, Progress and an open workout quickly. It moves as smoothly as before, with the blurred bars on screen.
+- [ ] **I2. Reading the bars.** With the rest timer running, scroll a workout. The timer, the strip at the top and the tab names stay easy to read, in dark and light mode.
+- [ ] **I3. Pop-ups.** Tap **+ Log**. Every row reads clearly over the blurred screen.

@@ -10,7 +10,7 @@ it('More opens the FMF Calorie Counter in a new window and stays where it is', a
   expect(a.target).toBe('_blank'); expect(a.rel).toBe('noopener');
   expect(a.textContent).toMatch(/Get the FMF Calorie Counter/);
   const ev = new app.w.MouseEvent('click', { bubbles: true, cancelable: true });
-  a.addEventListener('click', e => { expect(e.defaultPrevented).toBe(false); }); app.w.document.addEventListener('click', e => { expect(e.defaultPrevented).toBe(false); e.preventDefault(); });
+  a.addEventListener('click', e => { expect(e.defaultPrevented).toBe(false); }); app.w.addEventListener('click', e => { expect(e.defaultPrevented).toBe(false); e.preventDefault(); });
   a.dispatchEvent(ev);
   expect(app.w.location.hash).toBe('#more'); expect(app.errors).toEqual([]);
   app.dom.window.close();

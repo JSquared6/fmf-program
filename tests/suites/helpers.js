@@ -23,7 +23,7 @@ export function dangerous(w, pages) {
       for (const a of el.attributes) {
         if (/^on/i.test(a.name)) found.push(`${route}: ${el.tagName.toLowerCase()}[${a.name}]`);
         if (/^(href|src|action|formaction|xlink:href)$/i.test(a.name) && /^\s*(javascript|data|vbscript):/i.test(a.value)) found.push(`${route}: ${a.name}=${a.value.slice(0, 40)}`);
-        if (/^(href|src)$/i.test(a.name) && /^\s*https?:\/\//i.test(a.value) && !(el.id === 'mCalories' && a.value === OWN_LINK)) found.push(`${route}: external ${a.name}=${a.value.slice(0, 40)}`);
+        if (/^(href|src)$/i.test(a.name) && /^\s*https?:\/\//i.test(a.value) && !(el.tagName === 'A' && a.name === 'href' && el.id === 'mCalories' && a.value === OWN_LINK)) found.push(`${route}: external ${a.name}=${a.value.slice(0, 40)}`);
       }
     }
   }

@@ -151,6 +151,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
       await page.waitForTimeout(30);
       const c = await page.evaluate(PAGE_CHECKS).catch(e => ({ evalErr: e.message.split('\n')[0] }));
       if (c.evalErr) { if (!/context was destroyed|navigation/i.test(c.evalErr)) fail('harness', c.evalErr); continue; }
+      if (c.notRunning && !page.url().startsWith(base)) continue;   // a late Back past the first screen left the app: the next step reopens it
       if (c.notRunning) { fail('not-running', 'app not running at ' + c.notRunning); continue; }
       if (c.broken) fail('broken-text', c.broken);
       if (c.xss || c.injected) fail('xss', 'script injection ran or was inserted');

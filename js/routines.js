@@ -226,7 +226,7 @@ function viewMyRun(rid) {
   }).join('');
   const past = runsOf(rid).filter(x => x.done).slice(0, 5);
   return `<button class="back" data-back="#my">← My Workouts</button>
-    <header class="s-head" data-c="var(--accent)"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
+    <header class="s-head"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
     ${r.notes ? `<p class="obj">${inline(r.notes)}</p>` : ''}
     <div class="row wrap6"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
     <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl nodeco" href="#my/edit/${esc(rid)}">Edit workout</a></div></header>

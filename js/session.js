@@ -550,15 +550,15 @@ function viewSession(id) {
   let body = d.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('');
   const done = isDone(id);
   const sw = esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }));
-  let h = `<div class="s-strip" data-c="${t.color}"><div class="row"><button class="back m0" data-back aria-label="Back to Train">‹</button><b class="s-name">${esc(d.day)} · ${esc(d.session)}</b><span class="spacer"></span>
+  let h = `<div class="s-strip"><div class="row"><button class="back m0" data-back aria-label="Back to Train">‹</button><b class="s-name">${esc(d.day)} · ${esc(d.session)}</b><span class="spacer"></span>
       <button class="icon-btn" data-timer='${sw}' aria-label="Stopwatch">⏱</button><button class="icon-btn" id="sMenu" aria-label="Session options">⋯</button></div>
     <div class="s-sub"><span id="sBlk">Block 1 of ${d.blocks.length}</span> · <span id="sElapsed"></span></div><div class="s-now" id="sNow" role="status" hidden></div>
     <div class="sbar-seg" aria-hidden="true">${d.blocks.map(() => '<i></i>').join('')}</div></div>
-    <header class="s-head" data-c="${t.color}"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
+    <header class="s-head"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(plainMax(plainRpe(d.objective))))}</p>` : ''}
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
-    ${done ? `<div class="row wrap6"><span class="pill bg-ok">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
+    ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
   if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   h += `<div id="sHint">${sessHint(ctx)}</div>`;
   h += `<div class="blocks">${body}</div>`;

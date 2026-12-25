@@ -3,6 +3,16 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.23.0 (2026-12-25): Tactical Look
+
+Colours and shapes only. No change to the saved data layout (still schema 6), and no control moved. (v1.22.0 is kept for the hypertrophy update.)
+
+- **Palette:** carbon and gunmetal in dark mode, bone and white in light mode, one accent (cyan `#00E5FF`, cobalt `#0052CC`). Colour marks only what is active (main button, next set, timers, progress), a record (amber) or a result against a standard (olive, crimson). Rules in `DESIGN.md` §2.
+- **The 12 cycle colours are gone** (`COLORS`, `data-c`). Finished sessions and sets are grey with a tick.
+- **Flat:** 4 px corners, 1 px borders, no shadows, gradients or blur. The Train card, Combine clock and timers follow light mode instead of staying dark.
+- New home-screen icons, opening screen and status bar colour. A phone that already has the app may keep the old icon until it is added again.
+- New suite: `tests/suites/28-v1230-tactical-look.test.js` (contrast in both themes, no loose colours).
+
 ## v1.21.0 (2026-12-25): Calorie Counter Button
 
 No change to the saved data layout (still schema 6).

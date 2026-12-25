@@ -23,7 +23,7 @@ function viewTrain(trackKey) {
   } else if (nx) {
     const s = SESS[nx], tr = trackOf(s.track), started = sessStarted(nx), ids = tr.key === 'onramp' ? tr.ids : main, nDone = ids.filter(isDone).length;
     const pl = plannedBurn(nx), min = pl && pl.sec >= 1200 && pl.sec <= 7200 ? `About ${fmtMin(pl.sec)}` : '';
-    h += `<section class="pickup" data-c="${tr.color}"><div class="eyebrow">Today · ${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''}</div>
+    h += `<section class="pickup"><div class="eyebrow">Today · ${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''}</div>
       <h2>${esc(s.day.session)}</h2>
       ${min ? `<p>${esc(min)}</p>` : ''}
       <a class="btn primary wide" id="startBtn" href="#s/${nx}">${started ? 'Continue session' : 'Start session'}</a>
@@ -58,10 +58,10 @@ function viewMap(trackKey) {
   }
   h += `<div class="cycles" role="tablist" aria-label="Cycles">${TRACKS.map(x => {
     const d = x.ids.filter(isDone).length;
-    return `<button class="cyc" role="tab" data-c="${x.color}" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
+    return `<button class="cyc" role="tab" data-track="${x.key}" aria-pressed="${x.key === trainTrack}"><small>${esc(x.short)}</small><b>${esc(x.name)}</b><small>${d}/${x.ids.length} done</small></button>`;
   }).join('')}</div>`;
   const td = t.ids.filter(isDone).length;
-  h += `<div class="cyc-head"><div class="row"><h2 class="tcol" data-c="${t.color === '#2B2B2B' ? 'var(--fg)' : t.color}">${esc(t.name)}</h2><span class="spacer"></span>${td ? `<button class="btn small ghost" id="resetTrack">Reset ${esc(t.key.startsWith('c') ? 'cycle' : t.name)}</button>` : ''}</div>
+  h += `<div class="cyc-head"><div class="row"><h2>${esc(t.name)}</h2><span class="spacer"></span>${td ? `<button class="btn small ghost" id="resetTrack">Reset ${esc(t.key.startsWith('c') ? 'cycle' : t.name)}</button>` : ''}</div>
     <p>${esc(t.objective || '')}</p></div>`;
   h += `<div class="weeks">${t.weeks.map((w, wi) => {
     const hasInfo = w.notes.length || w.weekend.length || w.running;

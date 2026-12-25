@@ -20,7 +20,7 @@ const MANUAL_OFFLINE = 'This manual saves to this phone the first time you downl
 
 function viewManuals() {
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Gym Manuals</h2><p>One manual per cycle, ready to print and carry. Each has every week of the cycle, blank logs and a test sheet.</p></div>
-    <div class="list mlist">${MANUALS.map(m => `<div class="li accent man" data-c="${esc(COLORS[m.k])}"><div class="t"><b>Manual ${m.n}: ${esc(m.name)}</b><span>${esc(m.sub)}</span><span>${m.pages} pages · ${manualSize(m.kb)}</span></div>
+    <div class="list mlist">${MANUALS.map(m => `<div class="li man"><div class="t"><b>Manual ${m.n}: ${esc(m.name)}</b><span>${esc(m.sub)}</span><span>${m.pages} pages · ${manualSize(m.kb)}</span></div>
       <a class="btn small" href="manuals/${esc(m.file)}" download="${esc(m.file)}" data-manual aria-label="Download Manual ${m.n}: ${esc(m.name)} (PDF)">Download</a></div>`).join('')}</div>
     <div class="card stack mt10"><b>How to print</b>
       <ol class="lines"><li>Tap <b>Download</b> and open the PDF. On iPhone, tap <b>Share</b>, then <b>Print</b>. On Android, tap <b>⋮</b>, then <b>Print</b>. A computer works too.</li>

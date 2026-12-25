@@ -33,7 +33,7 @@ describe('gym manuals', () => {
     expect(app.get('viewMore()')).toContain('href="#more/manuals"');
     expect($$(app, '[data-manual]')).toHaveLength(8);
     expect(app.get('MANUALS.slice(1).map(m => m.name)')).toEqual(app.get('TY.cycles.map(c => c.name)'));
-    expect(app.get('MANUALS.every(m => own(COLORS, m.k))')).toBe(true);
+    expect(app.get('MANUALS.every(m => !!trackOf(m.k))')).toBe(true);
   });
 
   test('each button downloads a real PDF, with the size and page count shown', async () => {

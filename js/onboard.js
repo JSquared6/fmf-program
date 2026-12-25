@@ -37,18 +37,18 @@ function obScreen(step) {
     case 'where': return `
       <h2>Which week are you in?</h2>
       <p class="muted">Tap your cycle, then your week. Train opens on that week.</p>
-      <div class="list" id="obWeeks">${cyc.map(t => t.weeks.length === 1 ? `<button class="li ob-pick" data-from="${t.weeks[0].ids[0]}" data-c="${t.color}"><div class="t"><b>${esc(t.name)}</b><span>${esc(t.short)}</span></div><span class="chev">›</span></button>`
-        : `<details class="card fold-card ob-pick" data-c="${t.color}"><summary>${esc(t.name)}</summary><div class="ob-wks">${t.weeks.map(w => `<button class="btn" data-from="${w.ids[0]}">${esc(w.label.replace(/ of \d+$/, ''))}</button>`).join('')}</div></details>`).join('')}</div>
+      <div class="list" id="obWeeks">${cyc.map(t => t.weeks.length === 1 ? `<button class="li ob-pick" data-from="${t.weeks[0].ids[0]}"><div class="t"><b>${esc(t.name)}</b><span>${esc(t.short)}</span></div><span class="chev">›</span></button>`
+        : `<details class="card fold-card ob-pick"><summary>${esc(t.name)}</summary><div class="ob-wks">${t.weeks.map(w => `<button class="btn" data-from="${w.ids[0]}">${esc(w.label.replace(/ of \d+$/, ''))}</button>`).join('')}</div></details>`).join('')}</div>
       <p class="muted ob-small">Still in the Entry Week or On-Ramp? Go back and pick that one.</p>`;
     case 'start': return `
       <h2>On-Ramp or Entry Week?</h2>
       <p>The Entry Week assumes you can already do all three:</p>
       <div class="card ob-check"><ul class="ob-list ticks"><li>Run <b>2 miles</b> without stopping</li><li>Do a few <b>strict pull-ups</b> (the On-Ramp's standard is 4)</li><li>Move a <b>loaded bar</b>: squat, deadlift, press</li></ul></div>
       <div class="ob-two">
-        <div class="card ob-path" data-c="${COLORS.onramp}"><div class="eyebrow">Can't do all three yet</div><h3>On-Ramp · 8 weeks</h3>
+        <div class="card ob-path"><div class="eyebrow">Can't do all three yet</div><h3>On-Ramp · 8 weeks</h3>
           <p>Builds the base the program expects: bodyweight strength, the main lifts at moderate loads, a 2-mile you can train from, and a pack you can carry for an hour.</p>
           <p class="muted ob-small">Optional, and outside the 52 weeks. Repeat it as often as you need. When you meet its standards, start the Entry Week.</p></div>
-        <div class="card ob-path" data-c="${COLORS.entry}"><div class="eyebrow">Can do all three</div><h3>Entry Week</h3>
+        <div class="card ob-path"><div class="eyebrow">Can do all three</div><h3>Entry Week</h3>
           <p>Day one of the 52-week program. You test everything, and your numbers set every load that follows.</p></div>
       </div>`;
     case 'entry': {
@@ -63,7 +63,7 @@ function obScreen(step) {
       <h2>Seven cycles, each ending in a Transition Week</h2>
       <p>After the Entry Week come seven training cycles. Each one builds on the last.</p>
       <div class="ob-line">${cyc.map(t => { const n = t.weeks.filter(w => w.type !== 'transition_week').length, tw = t.weeks.some(w => w.type === 'transition_week');
-        return `<div class="ob-cyc" data-c="${t.color}"><b>${esc(t.name)}</b><span>${n} week${n === 1 ? '' : 's'}${tw ? ' <i>+ Transition Week</i>' : ''}</span></div>`; }).join('')}</div>
+        return `<div class="ob-cyc"><b>${esc(t.name)}</b><span>${n} week${n === 1 ? '' : 's'}${tw ? ' <i>+ Transition Week</i>' : ''}</span></div>`; }).join('')}</div>
       <div class="card stack ob-tight bl-accent"><b>What a Transition Week is for</b>
         <p class="m0">It closes the cycle you finished: you <b>test</b> what it built, take that cycle's <b>Gut Check</b>, then <b>recover</b> before the next cycle starts on Monday.</p>
         <div class="ob-days"><div><b>Mon</b> Phantoms Combine</div><div><b>Tue</b> Push-ups, sit-ups, 2-mile</div><div><b>Wed</b> Gut Check</div><div><b>Thu–Fri</b> Recover (Friday Strength Check after the first two cycles)</div></div></div>`;
@@ -76,12 +76,12 @@ function obScreen(step) {
       <h2>Beyond the 52 weeks</h2>
       <p>Three libraries sit outside the program. None of them replace a program session.</p>
       <div class="stack">
-        <div class="card ob-path" data-c="${COLORS.hotel}"><div class="eyebrow">Traveling</div><h3>Hotel WODs</h3>
+        <div class="card ob-path"><div class="eyebrow">Traveling</div><h3>Hotel WODs</h3>
           <p>20 workouts built for a hotel gym: dumbbells, a bench, a treadmill.</p>
           <ul class="ob-list"><li><b>Away a few days:</b> stay in the program and use the hotel gym options.</li><li><b>Away a week or more:</b> pause the program and run Hotel WODs.</li></ul></div>
-        <div class="card ob-path" data-c="${COLORS.wod}"><div class="eyebrow">Want more</div><h3>WOD Library</h3>
+        <div class="card ob-path"><div class="eyebrow">Want more</div><h3>WOD Library</h3>
           <p>51 standalone workouts for a rest week, a Saturday when you want more than an easy run, or the time between programs.</p></div>
-        <div class="card ob-path" data-c="${COLORS.gut === '#2B2B2B' ? 'var(--khaki)' : COLORS.gut}"><div class="eyebrow">A hard benchmark</div><h3>Gut Checks</h3>
+        <div class="card ob-path"><div class="eyebrow">A hard benchmark</div><h3>Gut Checks</h3>
           <p>17 in all. <b>7 are already in the program.</b> The other <b>10 are yours</b> whenever you want to go above and beyond.</p></div>
       </div>
       <p class="muted ob-small">Find them all under <b>More</b>. There's a "Traveling?" shortcut on the Train screen too.</p>`;

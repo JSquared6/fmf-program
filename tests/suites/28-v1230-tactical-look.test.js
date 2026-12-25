@@ -31,7 +31,31 @@ describe('tactical look', () => {
     const used = new Set([...css.matchAll(/var\((--[a-z-]+)/g)].map(m => m[1]));
     expect([...used].filter(v => !defined.has(v) && !byScript.includes(v))).toEqual([]);
   });
-  test('flat: no gradients or blur', () => { expect(body).not.toMatch(/linear-gradient|backdrop-filter/); });
+  test('no gradients, and corners come from the four sizes', () => {
+    expect(body).not.toMatch(/linear-gradient/);
+    const loose = [...body.matchAll(/([^{}]+)\{([^{}]*border-radius:[^;}]*\d+px[^{}]*)\}/g)].filter(m => !/(^|;|\s)height:([1-9]|10)px/.test(m[2]));
+    expect(loose.map(m => m[1].trim())).toEqual([]);
+  });
+  // Worst case behind a bar or pop-up: one solid fill in the brightest or darkest thing the app draws large.
+  test('text on see-through bars and pop-ups reaches 4.5:1 over any filled button', () => {
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const over = (a, b, p) => hex(rgb(a).map((v, i) => v * p + rgb(b)[i] * (1 - p)));
+    const pct = re => { const m = body.match(re); expect(m, String(re)).not.toBe(null); return m[1] / 100; };
+    const bars = { bg: pct(/header\.top,\.s-strip\{background:color-mix\(in srgb,var\(--bg\) (\d+)%/), surface: pct(/\.tabbar,#btBar\{background:color-mix\(in srgb,var\(--surface\) (\d+)%/), raised: pct(/\.rest-row\{background:color-mix\(in srgb,var\(--raised\) (\d+)%/) };
+    const sheet = pct(/dialog#sheet\{background:color-mix\(in srgb,var\(--surface\) (\d+)%/), scrim = +body.match(/@supports[\s\S]*?::backdrop\{background:rgba\(0,0,0,(\.\d+)\)/)[1], tab = pct(/\.tab-plus\{color:color-mix\(in srgb,var\(--fg\) (\d+)%/);
+    for (const t of themes) for (const behind of ['accent', 'warn', 'bad', 'ok']) {
+      for (const [on, p] of Object.entries(bars)) expect(ratio(t.fg, over(t[on], t[behind], p)), `bar ${on} over ${behind}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t.accent, over(t.surface, t[behind], bars.surface)), `24 px bold stopwatch digits over ${behind}`).toBeGreaterThanOrEqual(3);   // large text: 3:1
+      const tb = over(t.surface, t[behind], bars.surface); expect(ratio(over(t.fg, tb, tab), tb), `tab over ${behind}`).toBeGreaterThanOrEqual(4.5);
+      const sh = over(t.surface, over('#000000', t[behind], scrim), sheet);
+      for (const c of ['fg', 'muted', 'accent', 'ok', 'warn', 'bad']) expect(ratio(t[c], sh), `${c} on pop-up over ${behind}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test('see-through turns solid without blur support, and when the phone asks for less transparency', () => {
+    expect(body.replace(/@supports[\s\S]*?\n\}/, '')).not.toMatch(/backdrop-filter:blur/);
+    expect(body).toMatch(/prefers-reduced-transparency:reduce\),\(prefers-contrast:more\)\{[\s\S]*?backdrop-filter:none/);
+    expect(body).not.toMatch(/backdrop-filter:var/);
+  });
   test('a done badge is grey, not olive', () => { for (const f of ['session', 'library']) expect(read(`js/${f}.js`)).not.toContain('bg-ok'); });
   test('the status bar follows the theme picked in Settings', async () => {
     const app = await boot({}), bar = t => app.w.eval(`S.settings.theme = '${t}'; applyTheme(); $$('meta[name="theme-color"]').map(x => x.content).join()`);

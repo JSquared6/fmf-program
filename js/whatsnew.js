@@ -8,6 +8,10 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.18.0', major: false, items: [
+    { i: 'box', t: 'Print a gym manual', d: 'More → Gym Manuals has a PDF for On-Ramp and each cycle. Download one, print it and carry it to the gym.' },
+    { i: 'save', t: 'The book is updated', d: 'It now matches the workouts in the app. Open it once with a signal to save the new copy on this phone.' },
+  ] },
   { v: '1.17.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'One button to follow', d: 'Start workout, then Next block, then Finish workout. Finishing early asks first, and coming back opens the block you were in.' },
     { i: 'meter', t: 'Weights without a test', d: 'No one-rep max yet? Type a weight you can lift for 5 reps and the app suggests each set. A tested max takes over.' },

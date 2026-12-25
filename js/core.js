@@ -624,6 +624,7 @@ function mergeState(a, b, bTime, aTime) {
     const first = bTime > aTime ? [a, aTime] : [b, bTime], then = bTime > aTime ? [b, bTime] : [a, aTime];   // the newer side goes last and wins
     for (const [st, t] of [first, then]) for (const id of Object.keys(st[k])) if (!badKey(id) && !gone(k, id, t)) out[k][id] = st[k][id];
   }
+  if (isObj(a.settings) && isObj(b.settings)) out.settings = { ...a.settings, est: { ...b.settings.est, ...a.settings.est } };   // this phone's settings, plus 5-rep weights it doesn't have
   out.libDone = {};
   for (const st of [a, b]) for (const id of Object.keys(st.libDone)) if (!badKey(id) && Array.isArray(st.libDone[id])) out.libDone[id] = [...new Set([...(own(out.libDone, id) ? out.libDone[id] : []), ...st.libDone[id]])];
   const live = new Set(); for (const k of REC_ARRAYS) for (const x of out[k]) live.add(k + ' ' + x.id);

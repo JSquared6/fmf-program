@@ -146,7 +146,7 @@ function weekendLinks(n) {
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireReminder();
   const wn = $('#wkNotes'); if (wn) wn.addEventListener('click', () => { const nx = pickup(); if (nx) weekNotesSheet(SESS[nx].week); });
-  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { S.done = {}; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
+  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { clearAllDone(); save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
 AFTER.map = () => {
   const v = $('#view');

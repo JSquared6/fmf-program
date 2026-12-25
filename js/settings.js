@@ -92,7 +92,7 @@ function wireSettings() {
   $('#impFile').addEventListener('change', e => importData(e, impMode));
   const eg = $('#expGz'); if (eg) eg.addEventListener('click', () => exportData(true));
   const ui = $('#undoImp'); if (ui) ui.addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to undo the import', undoImport));
-  $('#clrDone').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear all check marks', () => { S.done = {}; save(); toast('All check marks cleared'); }));
+  $('#clrDone').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to clear all check marks', () => { clearAllDone(); save(); toast('All check marks cleared'); }));
   $('#wipe').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again: this deletes everything', () => { S = BLANK(); save(); clearUndo(); applyTheme(); toast('Everything erased'); go('#train'); }));
 }
 // On phones that can share files (iPhone, most Android), the backup opens the share sheet: Save to Files, Drive, email, or a message.

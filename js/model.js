@@ -168,7 +168,7 @@ function onrampTest(name, sid, before) {
   for (const id of [...ONRAMP_TESTS].reverse()) {
     const i = ids.indexOf(id); if (at >= 0 && (before ? i >= at : i > at)) continue;
     const x = own(S.logs, id) && Array.isArray(S.logs[id][`C:${k}`]) && S.logs[id][`C:${k}`][0];
-    if (x && +x.r > 0) return { v: +x.r, date: S.logs[id]._date || '' };
+    if (x && x.r !== '' && x.r != null && +x.r >= 0) return { v: +x.r, date: S.logs[id]._date || '' };
   }
   return null;
 }

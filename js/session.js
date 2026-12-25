@@ -152,14 +152,15 @@ const lineRounds = b => { for (const l of b.lines || []) { const m = /^(\d+) rou
    Asked once per block, and only where the number is used. A tested 1RM always wins. */
 const askKey = (ex, ctx) => /% of 1RM/.test(ex.load || '') && ctx.lift && !oneRM(ctx.lift) ? ctx.lift : /% BW\b/.test(ex.load || '') && !bw() ? 'bw' : null;
 function askHTML(ex, ctx) {
+  if (!ctx.asked) return '';   // your own workouts and the WODs take the weight you type
   const k = askKey(ex, ctx); if (!k || ctx.asked.has(k)) return ''; ctx.asked.add(k); ctx.askedAny.add(k === 'bw' ? 'bw' : '1rm');
   const est = k !== 'bw' && own(S.settings.est, k) ? S.settings.est[k] : null;
-  if (est) return `<div class="ask-set muted">Worked out from ${esc(fmtW(est))} for 5 reps. <button class="linkbtn" data-reask="${k}">Change</button></div>`;
+  if (est) return `<div class="ask-set muted">Worked out from ${esc(fmtW(est))} for 5 reps. <button class="linkbtn" data-reask="${k}">Change</button></div>${askForm(k, showW(est), true)}`;
   return askForm(k, '');
 }
-function askForm(k, val) {
+function askForm(k, val, hide) {
   const g = k === 'bw' && !S.profile.gender;
-  return `<div class="ask" data-ask="${k}"><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : 'What weight can you lift for 5 good reps? A guess is fine. The app then suggests each set.'}</label>
+  return `<div class="ask" data-ask="${k}"${hide ? ' hidden' : ''}><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : 'What weight can you lift for 5 good reps? A guess is fine. The app then suggests each set.'}</label>
     ${g ? `<div class="seg" role="group" aria-label="Loads for">${[['M', 'Male'], ['F', 'Female']].map(([v, t]) => `<button type="button" data-askg="${v}" aria-pressed="${S.settings.bracket === v}">${t}</button>`).join('')}</div>` : ''}
     <div class="row"><input id="ask-${k}" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" placeholder="${U()}" value="${esc(val)}"><button class="btn" data-askok="${k}">Suggest weights</button></div></div>`;
 }
@@ -309,9 +310,15 @@ const sessUi = id => { const u = S.settings.ui.sess; return u && u.id === id ? u
 const sessStarted = id => !!sessUi(id) || own(S.logs, id);
 function sessMark(id, bk) { const u = sessUi(id) || (S.settings.ui.sess = own(S.logs, id) ? { id } : { id, at: Date.now() }); if (bk) u.bk = bk; else delete u.bk; save(); }
 const blockName = b => plainMax(noRpe(b.title)).replace(/\s*\([^)]*\)$/, '').replace(/ · \d+ min$/, '').replace(/^Circuit: /, '');
+// The block being worked on: the one they opened themselves, else the first one not done.
+function atBlk(id, st) {
+  const u = sessUi(id), i = u && u.bk ? $$('#view .blocks > .blk').findIndex(x => x.dataset.bk === u.bk) : -1;
+  return i >= 0 && !st[i] ? i : st.indexOf(false);
+}
 function nextAct(id, st) {
   if (!sessStarted(id)) return { act: 'start', label: 'Start workout' };
-  const cur = st.indexOf(false), nx = cur < 0 ? -1 : st.indexOf(false, cur + 1);
+  // on from there, then back to any block left open; the last block's tap finishes the workout
+  const cur = atBlk(id, st); let nx = cur < 0 ? -1 : st.indexOf(false, cur + 1); if (nx < 0) { nx = st.indexOf(false); if (nx === cur) nx = -1; }
   return nx < 0 ? { act: 'finish', label: 'Finish workout' } : { act: 'next', nx, label: `Next block: ${blockKey(SESS[id].day.blocks[nx], nx)} · ${blockName(SESS[id].day.blocks[nx])}` };
 }
 function drawBar(id, st) {
@@ -328,14 +335,32 @@ function toBlk(sec) {
 function tickBlk(id, sec) {
   const o = S.logs[id] = own(S.logs, id) ? S.logs[id] : {}; o._date = o._date || today(); o._bd = o._bd || {}; o._bd[sec.dataset.bk] = true; delete sec.dataset.touched; save();
 }
+let mainAt = 0;
 function mainAct(id) {
-  const st = blockStates(id), a = nextAct(id, st), sec = curBlk(); Haptic.tap();
+  if (Date.now() - mainAt < 700) return;   // a double tap is one tap: the button already names the next step
+  mainAt = Date.now();
+  const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
   if (a.act === 'finish') { if (sec) tickBlk(id, sec); return finishSession(id); }
   if (a.act === 'next' && sec) tickBlk(id, sec);
-  sessMark(id); Sfx.click();
-  $$('#view .blocks > .blk').forEach(x => delete x.dataset.touched);
-  refreshBlocks(id); drawElapsed(id); toBlk(curBlk());
+  const to = a.act === 'next' ? secs[a.nx] : null;
+  sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
+  secs.forEach(x => delete x.dataset.touched);
+  if (to) openOnly(to);
+  refreshBlocks(id); drawElapsed(id); toBlk(to || curBlk());
 }
+// Opens one block and folds the first unfinished one, when that is another.
+function openOnly(sec) {
+  const c = $$('#view .blocks > .blk').find(x => x !== sec && x.classList.contains('cur'));
+  if (c) { c.dataset.touched = '1'; c.classList.remove('open'); }
+  sec.dataset.touched = '1'; sec.classList.add('open');
+}
+// Undoing a finished session clears its block ticks and its clock. Checked sets and typed numbers stay in the log.
+function clearProgress(id) {
+  const o = own(S.logs, id) ? S.logs[id] : null;
+  if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
+  if (sessUi(id)) delete S.settings.ui.sess;
+}
+const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); S.done = {}; };
 function finishEarly(id) {
   const n = blockStates(id).filter(x => !x).length;
   if (!n) return finishSession(id);
@@ -352,10 +377,11 @@ function finishSession(id) {
 // Works the numbers out again after a test, a weigh-in or a weight was typed. The block being typed in is left alone.
 function redrawBlocks(id, keep) {
   const s = SESS[id], ctx = sessCtx(s), t = document.createElement('template');
-  t.innerHTML = s.day.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('');
+  // the same escaped markup viewSession() prints, read in a template (nothing in one runs)
+  t.innerHTML = s.day.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('') + `<div class="new-hint">${sessHint(ctx)}</div>`;
   const now = $$('#view .blocks > .blk'), next = [...t.content.children];
   now.forEach((sec, i) => { const a = sec.querySelector('.blk-body'), b = next[i] && next[i].querySelector('.blk-body'); if (!b || sec === keep || (a.contains(document.activeElement) && document.activeElement.matches('input'))) return; a.replaceWith(b); paint(b); });
-  const h = $('#sHint'); if (h) h.innerHTML = sessHint(ctx);
+  const h = $('#sHint'), nh = t.content.querySelector('.new-hint'); if (h && nh) h.replaceChildren(...nh.childNodes);
   refreshBlocks(id);
 }
 const sessCtx = s => ({ missing: new Set(), askedAny: new Set(), asked: new Set(), wi: s.wi, lift: null });
@@ -417,13 +443,13 @@ AFTER.s = id => {
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
     const b = e.target.closest('button, .ex-link');
-    if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; const o = sec.classList.toggle('open'); if (sessStarted(id) && !isDone(id)) sessMark(id, o ? sec.dataset.bk : ''); } return; }
+    if (!b) { const h = e.target.closest('[data-open]'); if (h) { const sec = h.closest('.blk'); sec.dataset.touched = '1'; const o = sec.classList.toggle('open'); if (sessStarted(id) && !isDone(id)) { sessMark(id, o ? sec.dataset.bk : ''); drawBar(id, blockStates(id)); } } return; }
     if (b.dataset.back !== undefined) { trainTrack = SESS[id].track; go(b.dataset.back || '#train'); }
     else if (b.dataset.bd !== undefined) {
       const o = S.logs[id] = S.logs[id] || {}; o._date = o._date || today(); o._bd = o._bd || {};
       if (o._bd[b.dataset.bd]) delete o._bd[b.dataset.bd]; else o._bd[b.dataset.bd] = true;
       if (!Object.keys(o._bd).length) delete o._bd;
-      save(); const sec = b.closest('.blk'); delete sec.dataset.touched; refreshBlocks(id); Haptic.tap();
+      save(); const sec = b.closest('.blk'); delete sec.dataset.touched; const u = sessUi(id); if (u && u.bk === sec.dataset.bk) sessMark(id); refreshBlocks(id); Haptic.tap();
     }
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
@@ -434,20 +460,20 @@ AFTER.s = id => {
       if (r && !r.value && !b.classList.contains('on')) { toast('Type how many you did first'); return r.focus(); }
       const was = curBlk(); checkSet(b); refreshBlocks(id); if (box.dataset.test) redrawBlocks(id, sec);
       if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());   // the block folded: the next one comes to the top
-      if (!isDone(id)) sessMark(id, sec.classList.contains('open') ? sec.dataset.bk : '');
+      if (!isDone(id)) { const st = blockStates(id); sessMark(id, st[+sec.dataset.bi] ? '' : sec.dataset.bk); drawBar(id, st); }
     }
     else if (b.dataset.askok) askSave(b.closest('.ask'), id);
     else if (b.dataset.askg) { S.settings.bracket = S.profile.gender = b.dataset.askg; save(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-    else if (b.dataset.reask) { const k = b.dataset.reask, w = b.closest('.ask-set'); w.outerHTML = askForm(k, showW(S.settings.est[k])); const i = $(`#ask-${k}`); if (i) i.focus(); }
+    else if (b.dataset.reask) { const w = b.closest('.ask-set'), f = w.nextElementSibling; w.hidden = true; f.hidden = false; f.querySelector('input').focus(); }
     else if (b.id === 'mainAct') mainAct(id);
     else if (b.id === 'early') finishEarly(id);
     else if (b.id === 'sMenu') sessionMenu(id);
-    else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; save(); render(); toast('Session reset'); });
+    else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; clearProgress(id); save(); render(); toast('Session reset'); });
   });
   // back in a workout under way: the block they were in is open, under the strip
   if (sessStarted(id) && !isDone(id)) {
-    const u = sessUi(id), sec = (u && u.bk && v.querySelector(`.blk[data-bk="${u.bk}"]`)) || curBlk();
-    if (sec) { if (sec !== curBlk()) { sec.dataset.touched = '1'; sec.classList.add('open'); } if (sec.previousElementSibling) setTimeout(() => { if (sec.isConnected && !document.body.classList.contains('typing')) toBlk(sec); }, 0); }
+    const u = sessUi(id), sec = (u && u.bk && v.querySelector(`.blk[data-bk="${u.bk}"]:not(.done)`)) || curBlk();
+    if (sec) { if (sec !== curBlk()) openOnly(sec); if (sec.previousElementSibling) setTimeout(() => { if (sec.isConnected && !document.body.classList.contains('typing')) toBlk(sec); }, 0); }
   }
   v.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ask')) { e.preventDefault(); askSave(e.target.closest('.ask'), id); } });
   v.addEventListener('change', e => { const b = e.target.closest('.sets[data-test]'); if (b) redrawBlocks(id, b.closest('.blk')); });

@@ -618,7 +618,7 @@ AFTER.s = id => {
       const o = S.logs[id] = S.logs[id] || {}; o._date = o._date || today(); o._bd = o._bd || {};
       if (o._bd[b.dataset.bd]) delete o._bd[b.dataset.bd]; else o._bd[b.dataset.bd] = true;
       if (!Object.keys(o._bd).length) delete o._bd;
-      save(); const sec = b.closest('.blk'); delete sec.dataset.touched; const u = sessUi(id); if (u && u.bk === sec.dataset.bk) sessMark(id); refreshBlocks(id); Haptic.tap();
+      save(); const sec = b.closest('.blk'); delete sec.dataset.touched; const u = sessUi(id); if (u && u.bk === sec.dataset.bk) sessMark(id); refreshBlocks(id); if (own(o, '_bd') && o._bd[b.dataset.bd]) blkHit(sec); Haptic.tap();
     }
     else if (b.dataset.feel !== undefined) tapFeel(id, b.dataset.feel);
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
@@ -694,7 +694,7 @@ function storeSet(row, typing) {
   arr[k] = { w: kept('w', fromW(w)), r: kept('r', r), t: kept('t', t), ok, at: ok ? (before.at || Date.now()) : '' };
   save(); carrySets(box);
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
-  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = findPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { row.classList.add('pr'); const m = sessPRs.get(sid) || new Map(); if (!m.has(box.dataset.name)) Record.show(box.dataset.name, pr.big, pr.sub); /* the first record of a lift gets the banner; later sets only the PR mark */ m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
+  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = findPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { row.classList.add('pr'); const m = sessPRs.get(sid) || new Map(); if (firstRecord(sid, box.dataset.name)) Record.show(box.dataset.name, pr.big, pr.sub); /* the first record of a lift gets the banner; later sets only the PR mark */ m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
 }
 // Volume and sets checked in one session's logs.
 function sessVolume(sid) {

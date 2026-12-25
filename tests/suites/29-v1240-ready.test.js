@@ -49,11 +49,20 @@ describe('how do you feel today', () => {
     await open('c1-1-2'); click($('#feel [data-feel="sick"]'));
     expect($('#feel').textContent).toMatch(/Rest until you've had a full day with no fever/);
     expect($$('#view .blk').filter(b => /skip this one/.test(b.textContent)).map(b => b.querySelector('h3').textContent)).toEqual(['400m Intervals']);
+    click($('#mainAct')); expect($('#feel').textContent).toMatch(/Skip hard runs\. If you have a fever, stop and rest/);   // still said once the workout is under way
   });
   test('not asked on test days, Transition Weeks, Lighter Weeks or Entry Week', () => {
     const asked = app.get(`Object.keys(SESS).filter(id => lighterDay(id))`);
     for (const id of ['entry-0-0', 'c1-3-0', 'c1-7-0', 'c4-5-2', 'c5-2-0', 'c7-4-1', 'onramp-0-0', 'onramp-1-2']) expect(asked, id).not.toContain(id);
     for (const id of ['c1-1-0', 'c6-1-1', 'c7-1-1', 'onramp-1-0']) expect(asked, id).toContain(id);
+  });
+  test('a "for time" circuit gets shorter too', () => {
+    const [id, i] = app.get(`(() => { for (const id in SESS) { const i = SESS[id].day.blocks.findIndex(b => /Circuit: For Time/.test(b.title)); if (i >= 0) return [id, i]; } })()`);
+    expect(app.get(`lighterDay('${id}').blocks[${i}].lines[0]`)).toBe('4 rounds for time. Record your time.');
+  });
+  test('a merged backup brings the answers this phone does not have', () => {
+    const o = app.get(`(() => { const a = hydrate({ schemaVersion: 6, settings: { feel: { '${DAY}': { v: 'worn', d: '2026-12-25' } } } }), b = hydrate({ schemaVersion: 6, settings: { feel: { '${DAY}': { v: 'sick', d: '2026-12-24' }, 'c1-1-1': { v: 'sick', d: '2026-12-24' } } } }); const f = mergeState(a, b).settings.feel; return f['${DAY}'].v + f['c1-1-1'].v; })()`);
+    expect(o).toBe('wornsick');
   });
   test('every lighter day keeps its blocks in place and is never longer; the program itself is untouched', () => {
     expect(app.get(`(() => { const before = JSON.stringify(TY.cycles), out = [];
@@ -79,6 +88,13 @@ describe('moments', () => {
     set(rows[1], '245', '3'); expect(rec()).toBe('New record245 lb × 3Back SquatHeaviest yet. Last best: 235 lb');
     click($('#record')); expect(rec()).toBe('');
     set(rows[2], '255', '3'); expect(rec()).toBe(''); expect(rows[2].classList.contains('pr')).toBe(true);
+  });
+  test('a reload does not show the same banner twice; marking a block done by hand flashes', async () => {
+    app.get(`S.logs['c1-0-0'] = { _date: '2026-01-05', _names: { Z: 'Back Squat' }, Z: [{ w: 235, r: '3', ok: true }] }; save()`);
+    await open(DAY); set($('#view [data-name="Back Squat"] .set'), '245', '3'); expect(rec()).toMatch(/245/); await app.flush();
+    app = await boot({ idb: app.idb, ls: app.lsDump() }); w = app.w; await open(DAY);
+    const row = $$('#view [data-name="Back Squat"] .set')[1]; set(row, '255', '3'); expect(row.classList.contains('pr')).toBe(true); expect(rec()).toBe('');
+    click($('#view [data-bd]')); expect($('#view .blk-tick').classList.contains('hit')).toBe(true);
   });
   test('a better test result is a record; a slower run is not', () => {
     app.get(`S.tests.push({ id: uid(), ts: 1, type: 'two', date: '2026-01-05', value: 900 }, { id: uid(), ts: 2, type: 'two', date: today(), value: 930, sid: 'c1-7-0' }); testRecord('c1-7-0', 'two')`);

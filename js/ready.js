@@ -14,7 +14,7 @@ const isRamp = x => /\d\s*\/\s*\d/.test(String(x.reps || '')) || /^\d+(?:\.\d+)?
 // One block, about a third shorter, or the same block when there is nothing to take out. `cut` is its label: "Was 6 rounds".
 function lighterBlock(b) {
   const t = String(b.title || '');
-  if (['warm_up', 'mobility_flow', 'cool_down', 'test'].includes(b.type) || /warm-?up|cool-?down|flow|mobility|walk\b|strides|\(ramp\)|for time/i.test(t)) return b;
+  if (['warm_up', 'mobility_flow', 'cool_down', 'test'].includes(b.type) || /warm-?up|cool-?down|flow|mobility|walk\b|strides|\(ramp\)/i.test(t)) return b;
   if (isRamp(b) || (b.exercises || []).some(isRamp)) return b;
   const o = { ...b }; let cut = '';
   const num = (s, re, was) => s.replace(re, (m, pre, n, post) => { const k = third(+n); if (k === +n) return m; cut = cut || (was(n) ? `Was ${was(n)}` : 'Fewer sets'); return pre + k + post; });
@@ -67,11 +67,13 @@ const FEEL_SAY = {
   worn: 'Lighter today: same weights, about a third less work.',
   sick: "Fever, or sick in your chest or stomach? Rest until you've had a full day with no fever. Only a head cold? Train easy. The workout is about a third shorter, and you skip hard runs.",
 };
+// What stays on screen once the workout is under way.
+const FEEL_ON = { worn: FEEL_SAY.worn, sick: 'Sick today: a shorter workout, done easy. Skip hard runs. If you have a fever, stop and rest.' };
 // Before the first tap: one optional question. Start workout works without an answer. After that: one line, and Undo.
 function feelHTML(id) {
   if (!lighterDay(id)) return '';
   const v = feelOf(id);
-  if (isDone(id) || sessStarted(id)) return own(FEEL_SAY, v) ? `<p class="feel-on" id="feel"><span>${isDone(id) ? 'Lighter day: about a third less work.' : FEEL_SAY.worn}</span>${isDone(id) ? '' : '<button class="linkbtn" data-feel="">Do the full workout</button>'}</p>` : '';
+  if (isDone(id) || sessStarted(id)) return own(FEEL_SAY, v) ? `<p class="feel-on" id="feel"><span>${isDone(id) ? 'Lighter day: about a third less work.' : FEEL_ON[v]}</span>${isDone(id) ? '' : '<button class="linkbtn" data-feel="">Do the full workout</button>'}</p>` : '';
   return `<section class="feel" id="feel"><h2 id="feelQ">How do you feel today?</h2><div class="seg seg3" role="group" aria-labelledby="feelQ">${Object.keys(FEELS).map(k => `<button type="button" data-feel="${k}" aria-pressed="${k === v}">${FEELS[k]}</button>`).join('')}</div><p role="status">${own(FEEL_SAY, v) ? FEEL_SAY[v] : ''}</p></section>`;
 }
 // Once the workout starts, the question folds into its one line without moving what is under the thumb.
@@ -98,19 +100,27 @@ const Record = {
   t: null,
   show(name, big, sub) {
     const el = $('#record'); if (!el) return;
-    el.innerHTML = `<span class="pr-tag">New record</span><b>${esc(big)}</b><span>${esc(name)}</span><small>${esc(sub)}</small>`;
+    el.replaceChildren(...[['span', 'New record', 'pr-tag'], ['b', big], ['span', name], ['small', sub]].map(([tag, text, cls]) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; return x; }));
     $('#toast').classList.remove('on'); el.classList.add('on'); Sfx.triad(); Haptic.win();
     clearTimeout(Record.t); Record.t = setTimeout(Record.hide, 4000);
   },
   hide() { clearTimeout(Record.t); const el = $('#record'); if (el) el.classList.remove('on'); },
 };
 $('#record').addEventListener('click', Record.hide);
-// A test typed in a workout: a record when it beats every earlier result. Once per test per workout.
-const testRecs = new Set();
+// One banner per lift or test per workout. Kept with the workout under way (settings.ui.sess), so a reload doesn't show it twice.
+const recSeen = new Set();
+function firstRecord(sid, key) {
+  if (!sessUi(sid) && !isDone(sid)) sessMark(sid);
+  const u = sessUi(sid), k = `${sid}|${key}`;
+  if (!u) { if (recSeen.has(k)) return false; recSeen.add(k); return true; }
+  if ((u.rec || []).includes(key)) return false;
+  u.rec = [...(u.rec || []), key]; save(); return true;
+}
+// A test typed in a workout: a record when it beats every earlier result.
 function testRecord(sid, type) {
   const now = testOf(sid, type), t = TESTS[type], old = S.tests.filter(x => x.type === type && x !== now).map(x => +x.value); if (!now || !old.length) return;
-  const best = t.lower ? Math.min(...old) : Math.max(...old), k = `${sid}|${type}`;
-  if ((t.lower ? now.value < best : now.value > best) && !testRecs.has(k)) { testRecs.add(k); Record.show(t.label.replace(/ 1RM$/, ' one-rep max'), fmtVal(type, now.value), `Last best: ${fmtVal(type, best)}`); }
+  const best = t.lower ? Math.min(...old) : Math.max(...old);
+  if ((t.lower ? now.value < best : now.value > best) && firstRecord(sid, `test:${type}`)) Record.show(t.label.replace(/ 1RM$/, ' one-rep max'), fmtVal(type, now.value), `Last best: ${fmtVal(type, best)}`);
 }
 // This week on the finish summary: one mark per day, and the day just done fills in.
 function weekRow(id) {

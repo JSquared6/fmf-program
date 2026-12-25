@@ -263,3 +263,7 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **D5. Retype.** Log 115 lb, tap the 115 and type 120. The box reads 120, not 115120.
 - [ ] **D6. Too big.** Type 99999 over it and tap another box. It goes back to 120.
 - [ ] **D7. Next set.** In a superset, check off set 1 of the first exercise. Set 1 of the second one gets the frame, is on screen, and the top line names it.
+
+## New in v1.21.0
+
+- [ ] **E1. Calorie Counter.** From the home-screen app, tap **More → Get the FMF Calorie Counter**. The other app opens in its own window and shows how to install it. Close it: this app is still on More.

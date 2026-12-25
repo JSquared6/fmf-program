@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.21.0', major: false, items: [
+    { i: 'meal', t: 'Get the FMF Calorie Counter', d: 'Our free food app now has its own button under More.' },
+  ] },
   { v: '1.20.0', major: false, items: [
     { i: 'save', t: 'Type test results in the workout', d: 'Each test has its own box. The result goes to Progress, and the workout shows it when you come back.' },
     { i: 'bolt', t: 'The next set is marked', d: 'After each check mark, a frame and a line at the top show what comes next, also in supersets.' },

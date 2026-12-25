@@ -74,6 +74,20 @@ describe('the big button', () => {
     app.get('mainAt = 0'); $('#mainAct').click(); $('#early').click(); $('#finishNow').click(); app.get('closeSheet()');
     $('#undo').click(); $('#undo').click(); expect($('#mainAct').textContent).toBe('Start workout'); expect($$('.blk.done').length).toBe(0);
   });
+  it('a block finished by its last set never skips the next one', async () => {
+    fresh('onramp'); await go('#s/onramp-0-0'); const tap = () => { app.get('mainAt = 0'); $('#mainAct').click(); };
+    for (let i = 0; i < 3; i++) tap();   // Start, then on to C, the tests
+    $$('[data-bk=C] .set').forEach(r => { type(r.querySelector('[data-f=r]'), 8); r.querySelector('[data-f=ok]').click(); });
+    const C = $('[data-bk=C]'), D = () => $('[data-bk=D]'), says = () => $('#mainAct').textContent;
+    expect(C.classList.contains('done')).toBe(true); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['D']); expect(says()).toMatch(/^Next block: D/);
+    tap(); expect(D().classList.contains('done')).toBe(false); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['D']); expect(says()).toMatch(/^Next block: E/);
+    tap(); expect(D().classList.contains('done')).toBe(true); expect(says()).toBe('Finish workout');
+  });
+  it('nor does a block ticked by hand', async () => {
+    fresh('entry'); await go('#s/c1-0-0'); $('#mainAct').click(); $('[data-bk=A] .blk-tick').click();
+    expect($('#mainAct').textContent).toMatch(/^Next block: B/); app.get('mainAt = 0'); $('#mainAct').click();
+    expect(app.get("S.logs['c1-0-0']._bd")).toEqual({ A: true }); expect($('#mainAct').textContent).toMatch(/^Next block: C/);
+  });
   it('merging a backup keeps 5-rep weights from both', () => {
     expect(app.get("(() => { const a = BLANK(), b = BLANK(); a.settings.est = { squat: 100 }; b.settings.est = { squat: 90, bench: 80 }; return mergeState(a, b, 2, 1).settings.est; })()")).toEqual({ squat: 100, bench: 80 });
   });

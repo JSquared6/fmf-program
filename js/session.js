@@ -310,15 +310,15 @@ const sessUi = id => { const u = S.settings.ui.sess; return u && u.id === id ? u
 const sessStarted = id => !!sessUi(id) || own(S.logs, id);
 function sessMark(id, bk) { const u = sessUi(id) || (S.settings.ui.sess = own(S.logs, id) ? { id } : { id, at: Date.now() }); if (bk) u.bk = bk; else delete u.bk; save(); }
 const blockName = b => plainMax(noRpe(b.title)).replace(/\s*\([^)]*\)$/, '').replace(/ · \d+ min$/, '').replace(/^Circuit: /, '');
-// The block being worked on: the one they opened themselves, else the first one not done.
+// The block being worked on: the one they started or opened. -1 when they just finished one and haven't gone on yet.
 function atBlk(id, st) {
   const u = sessUi(id), i = u && u.bk ? $$('#view .blocks > .blk').findIndex(x => x.dataset.bk === u.bk) : -1;
-  return i >= 0 && !st[i] ? i : st.indexOf(false);
+  return i >= 0 && !st[i] ? i : -1;
 }
 function nextAct(id, st) {
   if (!sessStarted(id)) return { act: 'start', label: 'Start workout' };
   // on from there, then back to any block left open; the last block's tap finishes the workout
-  const cur = atBlk(id, st); let nx = cur < 0 ? -1 : st.indexOf(false, cur + 1); if (nx < 0) { nx = st.indexOf(false); if (nx === cur) nx = -1; }
+  const cur = atBlk(id, st); let nx = st.indexOf(false, cur + 1); if (nx < 0) { nx = st.indexOf(false); if (nx === cur) nx = -1; }
   return nx < 0 ? { act: 'finish', label: 'Finish workout' } : { act: 'next', nx, label: `Next block: ${blockKey(SESS[id].day.blocks[nx], nx)} · ${blockName(SESS[id].day.blocks[nx])}` };
 }
 function drawBar(id, st) {
@@ -342,7 +342,7 @@ function mainAct(id) {
   const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
   if (a.act === 'finish') { if (sec) tickBlk(id, sec); return finishSession(id); }
   if (a.act === 'next' && sec) tickBlk(id, sec);
-  const to = a.act === 'next' ? secs[a.nx] : null;
+  const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
   secs.forEach(x => delete x.dataset.touched);
   if (to) openOnly(to);
@@ -458,7 +458,9 @@ AFTER.s = id => {
     else if (b.dataset.f === 'ok') {
       const sec = b.closest('.blk'), box = b.closest('.sets'), r = box.dataset.test && box.querySelector('[data-f=r]');
       if (r && !r.value && !b.classList.contains('on')) { toast('Type how many you did first'); return r.focus(); }
-      const was = curBlk(); checkSet(b); refreshBlocks(id); if (box.dataset.test) redrawBlocks(id, sec);
+      const was = curBlk(), left = !blockStates(id)[+sec.dataset.bi]; checkSet(b);
+      if (left && blockStates(id)[+sec.dataset.bi]) delete sec.dataset.touched;   // its last set: it folds, also when the big button opened it
+      refreshBlocks(id); if (box.dataset.test) redrawBlocks(id, sec);
       if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());   // the block folded: the next one comes to the top
       if (!isDone(id)) { const st = blockStates(id); sessMark(id, st[+sec.dataset.bi] ? '' : sec.dataset.bk); drawBar(id, st); }
     }

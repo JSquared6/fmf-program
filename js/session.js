@@ -49,21 +49,32 @@ function moveKind(ex) {
   if (/combine (?:push press|deadlift) reps/.test(reps)) return 'r';   // the bracket load is fixed; reps are the score
   return 'wr';
 }
+// What you typed for one set is the grey suggestion for the sets after it (v1.19.0). A set with its own planned number,
+// different from the one you changed, keeps it: a ramp stays a ramp. Call it once per set, in order.
+function carrier() { let v = '', from = ''; return (base, typed) => { const s = v !== '' && (base === '' || base === from) ? v : base; if (typed !== '') { v = String(typed); from = base; } return s; }; }
+function carrySets(box) {
+  for (const f of box.dataset.kind === 'wr' ? ['w', 'r'] : ['w']) {
+    const next = carrier();
+    box.querySelectorAll(`[data-f=${f}]`).forEach(i => { const s = next(i.dataset.base, i.value.trim()); i.dataset.ph = s; i.placeholder = s || (f === 'w' ? U() : 'reps'); });
+  }
+}
 function setRows(sid, key, name, n, reps, loads, rest, kind, test) {
   kind = kind || 'wr'; const F = KIND_FIELDS[kind];
   const L = (S.logs[sid] && S.logs[sid][key]) || [];
   if (kind === 'done') return checkRow(sid, key, name, n, reps, rest, L);
   const prev = test ? null : lastTime(name, sid, F), tp = test && onrampTest(name, sid, true);
   let h = prev ? `<div class="last">Last time (${fmtDate(prev.date)}): ${prev.sets.filter(Boolean).map(x => kind === 'w' ? esc(fmtW(x.w)) : `${x.w ? showW(x.w) + '×' : ''}${esc(x.r || (x.t ? '' : '?'))}${x.t ? (x.r ? ' · ' : '') + mmss(x.t) : ''}`).join(', ')}</div>` : tp ? `<div class="last">Last test${tp.date ? ` (${fmtDate(tp.date)})` : ''}: ${esc(tp.v)} reps</div>` : '';
+  const cw = carrier(), cr = carrier();
   for (let k = 0; k < n; k++) {
     const x = L[k] || {}, pv = prev && (prev.sets[k] || prev.sets[prev.sets.length - 1]);
     const tr = String(reps[k] ?? reps[0] ?? '').replace(/ reps?$/, '');
-    const tl = loads ? trimN(roundLoad(loads[k] ?? loads[0])) : (pv && pv.w ? showW(pv.w) : '');
-    const rr = /^\d+$/.test(tr) ? tr : (pv && pv.r ? pv.r : '');
+    const bl = loads ? trimN(roundLoad(loads[k] ?? loads[0])) : (pv && pv.w ? showW(pv.w) : '');
+    const br = String(/^\d+$/.test(tr) ? tr : (pv && pv.r ? pv.r : ''));
+    const tl = cw(bl, showW(x.w ?? '')), rr = kind === 'wr' ? cr(br, x.r ?? '') : br;
     const tt = timeTarget(tr) || (pv && pv.t ? mmss(pv.t) : '');
     const cells = {
-      w: `<input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">`,
-      r: `<input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">`,
+      w: `<input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" data-base="${esc(bl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">`,
+      r: `<input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" data-base="${esc(br)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">`,
       t: `<input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">`,
     };
     const hold = kind !== 'wr' && kind !== 'r' && timeTarget(tr) ? `<button class="hold-btn" data-hold="${k}" data-secs="${timeTarget(tr)}" aria-label="Start a ${timeTarget(tr)} timer for set ${k + 1}">⏱</button>` : '';
@@ -150,7 +161,8 @@ const lineRounds = b => { for (const l of b.lines || []) { const m = /^(\d+) rou
 /* ---------- no test yet: ask for one number, then suggest the weights (v1.17.0) ----------
    A lift written as a share of the 1RM asks what they can lift for 5 reps. One written as a share of bodyweight asks for that.
    Asked once per block, and only where the number is used. A tested 1RM always wins. */
-const askKey = (ex, ctx) => /% of 1RM/.test(ex.load || '') && ctx.lift && !oneRM(ctx.lift) ? ctx.lift : /% BW\b/.test(ex.load || '') && !bw() ? 'bw' : null;
+const askLift = (ex, ctx) => { const m = /% of (?:your )?(back squat |bench press |bench |hex bar |overhead press )?1RM/i.exec(ex.load || ''); return !m ? null : m[1] ? liftOf(m[1].trim() === 'bench' ? 'bench press' : m[1].trim()) : ctx.lift; };
+const askKey = (ex, ctx) => askLift(ex, ctx) && !oneRM(askLift(ex, ctx)) ? askLift(ex, ctx) : /% BW\b/.test(ex.load || '') && !bw() ? 'bw' : null;
 function askHTML(ex, ctx) {
   if (!ctx.asked) return '';   // your own workouts and the WODs take the weight you type
   const k = askKey(ex, ctx); if (!k || ctx.asked.has(k)) return ''; ctx.asked.add(k); ctx.askedAny.add(k === 'bw' ? 'bw' : '1rm');
@@ -158,9 +170,10 @@ function askHTML(ex, ctx) {
   if (est) return `<div class="ask-set muted">Worked out from ${esc(fmtW(est))} for 5 reps. <button class="linkbtn" data-reask="${k}">Change</button></div>${askForm(k, showW(est), true)}`;
   return askForm(k, '');
 }
+const LIFT_DO = { squat: 'back squat', bench: 'bench press', ohp: 'press overhead' };   // the block may be another movement
 function askForm(k, val, hide) {
   const g = k === 'bw' && !S.profile.gender;
-  return `<div class="ask" data-ask="${k}"${hide ? ' hidden' : ''}><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : 'What weight can you lift for 5 good reps? A guess is fine. The app then suggests each set.'}</label>
+  return `<div class="ask" data-ask="${k}"${hide ? ' hidden' : ''}><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : `What weight can you ${LIFT_DO[k] || 'lift'} for 5 good reps? A guess is fine. The app then suggests each set.`}</label>
     ${g ? `<div class="seg" role="group" aria-label="Loads for">${[['M', 'Male'], ['F', 'Female']].map(([v, t]) => `<button type="button" data-askg="${v}" aria-pressed="${S.settings.bracket === v}">${t}</button>`).join('')}</div>` : ''}
     <div class="row"><input id="ask-${k}" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" placeholder="${U()}" value="${esc(val)}"><button class="btn" data-askok="${k}">Suggest weights</button></div></div>`;
 }
@@ -169,6 +182,31 @@ function askSave(box, id) {
   if (k === 'bw' ? !inRange(v, 'bw') : !(v >= 5 && v <= 1000)) { toast(k === 'bw' ? 'Check your bodyweight' : 'Type a weight first'); return i.focus(); }
   if (k === 'bw') { if (!S.profile.gender) S.profile.gender = S.settings.bracket; S.body.push({ id: uid(), date: today(), bw: v, waist: null }); askPersist(); } else S.settings.est[k] = v;
   save(); i.blur(); document.body.classList.remove('typing'); redrawBlocks(id); toast(k === 'bw' ? 'Weigh-in saved. Weights filled in.' : 'Weights filled in');
+}
+// "Add your 2-mile time" beside a rule that needs it (need() in js/calc.js): one box, then the number shows where the button was.
+function numSheet(what, id) {
+  const [k, arg] = what.split(':'); if (k === 'combine') return go('#combine');
+  const NAMES = { squat: 'back squat', bench: 'bench press', dead: 'deadlift', hex: 'hex bar deadlift' }, time = k === 'two' || k === 'ruck', w = k === 'goal';
+  const [t, q] = { pull: ['Pull-up max', 'How many strict pull-ups can you do in one set?'], pushups: ['Push-up score', 'How many push-ups can you do in 2 minutes?'], situps: ['Sit-up score', 'How many sit-ups can you do in 2 minutes?'],
+    two: ['2-mile time', 'How long does a 2-mile run take you?'], ruck: ['Ruck test time', 'How long did your 4-mile ruck test take?'], ort: [ONRAMP_TEST_KEYS[arg], 'How many can you do in the test?'],
+    goal: ['Goal max', `What one-rep max do you want for the ${NAMES[arg] || 'lift'} by the end of this cycle? About 5% above today's max is a good goal.`] }[k];
+  sheet(`<div class="sheet-h"><h2>${esc(t)}</h2><button class="btn small" data-close>Close</button></div>
+    <form class="stack" id="numForm" autocomplete="off"><label class="f">${esc(q)}<input class="lg" id="numVal" inputmode="${w ? 'decimal' : 'numeric'}" placeholder="${time ? 'm:ss' : w ? (maxFor(arg) ? trimN(roundLoad(maxFor(arg) * 1.05)) : U()) : 'reps'}"></label>
+    <p class="muted fs13 m0">A guess is fine. ${w ? 'You can change it on Progress.' : 'Your next test replaces it.'}</p><button class="btn primary wide">Save</button></form>`);
+  $('#numForm').addEventListener('submit', e => {
+    e.preventDefault(); const raw = $('#numVal').value.trim(), type = k === 'pull' ? 'pullups' : k;
+    if (w) { const v = +fromW(raw); if (!raw || !(v > 0) || !inRange(v, 'weight')) return toast('Check the weight'); S.goals[arg] = fromW(raw); }
+    else if (k === 'ort') {
+      if (!/^\d{1,3}$/.test(raw)) return toast('Type a whole number');
+      const sid = ONRAMP_TESTS[0], o = S.logs[sid] = own(S.logs, sid) ? S.logs[sid] : {}, key = 'C:' + (+arg);
+      o._date = o._date || today(); o._names = o._names || {}; o._names[key] = ONRAMP_TEST_KEYS[arg]; o[key] = [{ ...((o[key] || [])[0] || {}), r: String(+raw) }];
+    } else {
+      const v = raw && testValue(TESTS[type].unit, time ? parseTime(raw) : +raw); if (v == null || v === '') return toast('Check the number');
+      S.tests.push({ id: uid(), ts: Date.now(), type, date: today(), value: v, note: 'Typed in during a workout' });
+    }
+    save(); closeSheet(); redrawBlocks(id); toast('Saved. Your numbers are filled in.');
+  });
+  $('#numVal').focus();
 }
 const blockExName = b => b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
@@ -216,6 +254,8 @@ function blockHTML(sid, b, ctx, i) {
     let li = '', items = ''; const rounds = lineRounds(b);
     b.lines.forEach((l, k) => { const it = lineItem(sid, `${id}:L${k}`, l, ctx, rounds); if (it) items += it; else li += `<li>${linkNames(annotate(l, ctx))}</li>`; });
     if (li) h += `<ul class="lines">${li}</ul>`;
+    // "25% of bodyweight for curls" in a sentence: ask here, since no exercise below does
+    if (li && !bw() && !ctx.asked.has('bw') && b.lines.some(l => !lineEx(l) && /\d% (?:of )?(?:your )?(?:BW|bodyweight)\b/.test(l))) { ctx.asked.add('bw'); ctx.askedAny.add('bw'); h += askForm('bw', ''); }
     h += items;
   }
   return h + '</div></section>';
@@ -340,7 +380,7 @@ function mainAct(id) {
   if (Date.now() - mainAt < 700) return;   // a double tap is one tap: the button already names the next step
   mainAt = Date.now();
   const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
-  if (a.act === 'finish') { if (sec) tickBlk(id, sec); return finishSession(id); }
+  if (a.act === 'finish') { if (sec) tickBlk(id, sec); return nothingLogged(id) ? finishEarly(id) : finishSession(id); }
   if (a.act === 'next' && sec) tickBlk(id, sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
@@ -361,10 +401,17 @@ function clearProgress(id) {
   if (sessUi(id)) delete S.settings.ui.sess;
 }
 const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); S.done = {}; };
+// Nothing checked or typed, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
+function nothingLogged(id) {
+  const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);
+  if (Object.keys(o).some(k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && (x.ok || x.w || x.r || x.t)))) return false;
+  return $$('#view .blocks .chk').length > 0 || (t0 > 0 && Date.now() - t0 < 60e3);
+}
 function finishEarly(id) {
   const n = blockStates(id).filter(x => !x).length;
-  if (!n) return finishSession(id);
-  sheet(`<div class="sheet-h"><h2>Finish now?</h2></div><p class="m0">${n === 1 ? '1 block isn\'t' : `${n} blocks aren't`} done yet. What you logged is kept either way.</p>
+  const none = nothingLogged(id); if (!n && !none) return finishSession(id);
+  const left = n === 1 ? '1 block isn\'t done yet' : `${n} blocks aren't done yet`;
+  sheet(`<div class="sheet-h"><h2>Finish now?</h2></div><p class="m0">${none ? `You haven't checked off a set${n ? `, and ${left}` : ''}. Finish only if you did this workout.` : `${left}. What you logged is kept either way.`}</p>
     <div class="stack mt10"><button class="btn primary wide" data-close>Keep going</button><button class="btn wide" id="finishNow">Finish workout</button></div>`);
   $('#finishNow').addEventListener('click', () => { closeSheet(); finishSession(id); });
 }
@@ -464,6 +511,7 @@ AFTER.s = id => {
       if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());   // the block folded: the next one comes to the top
       if (!isDone(id)) { const st = blockStates(id); sessMark(id, st[+sec.dataset.bi] ? '' : sec.dataset.bk); drawBar(id, st); }
     }
+    else if (b.dataset.num) numSheet(b.dataset.num, id);
     else if (b.dataset.askok) askSave(b.closest('.ask'), id);
     else if (b.dataset.askg) { S.settings.bracket = S.profile.gender = b.dataset.askg; save(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
     else if (b.dataset.reask) { const w = b.closest('.ask-set'), f = w.nextElementSibling; w.hidden = true; f.hidden = false; f.querySelector('input').focus(); }
@@ -513,7 +561,7 @@ function storeSet(row) {
   // a box this movement no longer shows keeps what was typed in it before (v1.9.2)
   const kept = (f, v) => get(f) ? v : before[f] ?? '';
   arr[k] = { w: kept('w', fromW(w)), r: kept('r', r), t: kept('t', t), ok, at: ok ? (before.at || Date.now()) : '' };
-  save();
+  save(); carrySets(box);
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
   if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); const m = sessPRs.get(sid) || new Map(); m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
 }
@@ -527,14 +575,14 @@ function sessVolume(sid) {
 function celebrate(id) {
   const seq = seqOf(id), nx = seq[seq.indexOf(id) + 1], s = SESS[id], t = trackOf(s.track);
   const w = workoutBurn(id, S.done[id]), t0 = sessStart(id), el = t0 ? (Date.now() - t0) / 1000 : 0;
-  const sec = el > 60 && el < 6 * 3600 ? el : w && w.sec ? w.sec : 0;
+  const sec = el > 0 && el < 6 * 3600 ? el : 0, quick = sec > 0 && sec < 60;   // the real time, never the planned one
   const v = sessVolume(id), prev = seq[seq.indexOf(id) - 5], pv = prev ? sessVolume(prev).vol : 0;
   const pct = v.vol && pv ? Math.round((v.vol - pv) / pv * 100) : null;
   const prs = [...(sessPRs.get(id) || new Map()).entries()];
   const stat = (big, unit, lbl) => `<div class="sum-stat"><b class="big-v">${big}${unit ? `<small> ${unit}</small>` : ''}</b><span>${lbl}</span></div>`;
   sheet(`<div class="sheet-h"><h2>Workout done</h2><button class="btn small" data-close>Close</button></div><p class="saved-msg" role="status">Done. Saved on this phone.</p>
     <section class="card sum-card"><div class="eyebrow">${esc(t.name)}${t.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · Session ${s.n}</div><h3 class="m0">${esc(s.day.session)}</h3>
-      <div class="sum-row">${stat(sec ? Math.max(1, Math.round(sec / 60)) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${stat(v.sets, '', 'Sets')}</div></section>
+      <div class="sum-row">${stat(quick ? 'Under 1' : sec ? Math.round(sec / 60) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal && !quick ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${stat(v.sets, '', 'Sets')}</div></section>
     ${prs.length ? `<section class="card mt10"><span class="eyebrow">New PRs</span><div class="list">${prs.map(([n, x]) => `<div class="hrow"><span class="pr-tag">PR</span><div class="t"><b>${esc(n)}</b></div><span>${x.w ? esc(showW(x.w)) + ' × ' : ''}${esc(x.r)}${x.w ? '' : ' reps'}</span></div>`).join('')}</div></section>` : ''}
     ${v.vol ? `<div class="card row mt10"><span>Volume</span><span class="spacer"></span><b>${esc(showW(v.vol))} ${U()}</b>${pct != null ? `<span class="${pct >= 0 ? 'c-ok' : 'muted'} ml8">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs last week</span>` : ''}</div>` : ''}
     <label class="f mt10">How did it go? (optional)<textarea class="notes" id="sumNotes">${esc(S.notes[id] || '')}</textarea></label>
@@ -562,6 +610,7 @@ function showExercise(i) {
   if (e.qflow) return showQuickFlow(e.qflow);
   if (e.flow != null) return showFlow(e.flow);
   sheet(`<div class="sheet-h"><h2>${esc(e.title)}</h2><button class="btn small" data-close>Close</button></div>
+    ${figure(e.title)}
     ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
     ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
 }

@@ -14,22 +14,21 @@ function nextTest(from) {
 function viewTrain(trackKey) {
   if (trackKey) trainTrack = trackKey;   // old #train/<cycle> links: Program map opens on that cycle
   const nx = pickup();
-  const allDone = MAIN.every(isDone);
-  const doneMain = MAIN.filter(isDone).length;
+  const main = mainIds(), allDone = main.every(isDone);
   let h = `<div class="page-h"><h1>Train</h1><a class="btn small" id="mapBtn" href="#map">Program map</a></div>`;
   if (allDone) {
     h += `<section class="pickup"><div class="eyebrow">Program complete</div><h2>52 weeks. Done.</h2>
       <p>Every session is checked off. Your logs, PRs, and test results stay. Start again to clear the check marks and run the year one more time.</p>
       <button class="btn primary wide" id="restartAll">Start the program again</button></section>`;
   } else if (nx) {
-    const s = SESS[nx], tr = trackOf(s.track), started = sessStarted(nx), ids = tr.key === 'onramp' ? tr.ids : MAIN, nDone = ids.filter(isDone).length;
+    const s = SESS[nx], tr = trackOf(s.track), started = sessStarted(nx), ids = tr.key === 'onramp' ? tr.ids : main, nDone = ids.filter(isDone).length;
     const pl = plannedBurn(nx), min = pl && pl.sec >= 1200 && pl.sec <= 7200 ? `About ${fmtMin(pl.sec)}` : '';
     h += `<section class="pickup" data-c="${tr.color}"><div class="eyebrow">Today · ${esc(tr.name)}${tr.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''}</div>
       <h2>${esc(s.day.session)}</h2>
       ${min ? `<p>${esc(min)}</p>` : ''}
       <a class="btn primary wide" id="startBtn" href="#s/${nx}">${started ? 'Continue session' : 'Start session'}</a>
       <div class="progress" aria-hidden="true"><span data-pct="${(nDone / ids.length * 100).toFixed(1)}"></span></div>
-      <div class="eyebrow">${nDone} of ${ids.length} ${ids === MAIN ? 'sessions' : 'On-Ramp sessions'} done</div></section>`;
+      <div class="eyebrow">${nDone} of ${ids.length} ${ids === main ? 'sessions' : 'On-Ramp sessions'} done</div></section>`;
     // This week, one row: tap a day to open it
     const wk = s.week;
     if (wk && wk.ids && wk.ids.length) {
@@ -146,7 +145,7 @@ function weekendLinks(n) {
 AFTER.train = () => {
   const v = $('#view'); wireInstallBanner(); wireReminder();
   const wn = $('#wkNotes'); if (wn) wn.addEventListener('click', () => { const nx = pickup(); if (nx) weekNotesSheet(SESS[nx].week); });
-  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { clearAllDone(); save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
+  const ra = $('#restartAll'); if (ra) ra.addEventListener('click', () => confirmTap(ra, 'Tap again to start over', () => { clearAllDone(); S.settings.from = ''; save(); trainTrack = 'entry'; toast('Program restarted. Logs and PRs kept.'); render(); }));
 };
 AFTER.map = () => {
   const v = $('#view');

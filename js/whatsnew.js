@@ -8,6 +8,12 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.19.0', major: false, items: [
+    { i: 'bolt', t: 'A picture for every exercise', d: 'Tap an exercise name in a workout to see how the movement looks, then how to do it.' },
+    { i: 'meter', t: 'Bigger numbers', d: 'Weights, reps and the rest timer read from the bench. Short messages now sit at the top, clear of the buttons.' },
+    { i: 'save', t: 'Fewer blanks', d: 'Your last weight shows in grey on the next set. Where the app needs a number from you, it asks right there.' },
+    { i: 'move', t: 'No finish by accident', d: 'Finishing with nothing checked off asks first, and the summary shows your real time.' },
+  ] },
   { v: '1.17.0', major: true, at: '#train', items: [
     { i: 'bolt', t: 'One button to follow', d: 'Start workout, then Next block, then Finish workout. Finishing early asks first, and coming back opens the block you were in.' },
     { i: 'meter', t: 'Weights without a test', d: 'No one-rep max yet? Type a weight you can lift for 5 reps and the app suggests each set. A tested max takes over.' },

@@ -234,3 +234,14 @@ Send failures to Claude with the step number, your phone model, and a screenshot
 ## After Every Future Update
 
 Open the app from the home-screen icon with a signal. Within a minute or two, **"New version available · Tap to update"** appears at the bottom. Tap it. The app reloads on the new version, and your data stays. Then run steps 10, 13, 16, 22, 27 and 34 again, and check the What's new sheet (V1, V3) ＋ Quick log (W7), and Progress (X9).
+
+## New in v1.19.0
+
+- [ ] **C1. One question.** On a new phone (or after **Erase everything**), the first screen asks what you can do. Tap **Yes** or **Not yet**: the workout opens, then the steps to save the app. No other screens come first.
+- [ ] **C2. Partway.** Tap **I'm partway through**, a cycle and a week. Train opens on that week.
+- [ ] **C3. From the bench.** Lay the phone on the floor in a workout. Weight, reps and the rest timer read easily.
+- [ ] **C4. Last weight.** Type a weight in set 1. Sets 2 and up show it in grey, and checking one off saves it.
+- [ ] **C5. Missing number.** Open On-Ramp Week 1, Monday, block D. Tap **Add your test result**, type 30: it reads 9 reps and you stay on the same block.
+- [ ] **C6. No false finish.** Start a workout, go to the end without checking anything off and tap **Finish workout**. It asks first.
+- [ ] **C7. Pictures.** Tap five exercise names. Each shows a drawing that matches the movement.
+- [ ] **C8. Reset offline.** In airplane mode, tap **More → Settings & Backup → Reset app files** twice. It says there is no signal and the app keeps working.

@@ -8,7 +8,10 @@ let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (route.name === 'train' || route.name === 'more') render(); });
 window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Installed. Open it from your home screen.'); render(); });
 
-/* ---------- first-open tip: how to save the app to the home screen ---------- */
+/* ---------- first-open tip: how to save the app to the home screen ----------
+   v1.19.0: shown after the first question is answered, never over it, and before the first set: an iPhone gives the
+   installed app its own empty storage, so anything logged in Safari first would stay behind. */
+let tipDue = false;
 function firstTip(force) {
   if (!force && (isStandalone() || S.settings.tipShown)) return;
   try { if (!force && localStorage.getItem('fmf-notip')) return; } catch (e) { }   // automated tests only
@@ -26,7 +29,7 @@ function firstTip(force) {
   sheet(`<div class="tip">
     <div class="tip-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#D9CBA3" stroke-width="4" stroke-dasharray="7 6"/><path d="M32 32 L68 68 M68 32 L32 68" stroke="#E07A2F" stroke-width="12"/></svg></div>
     <h2>Save it as an app</h2>
-    <p>Put FMF Program on your home screen. It opens full screen, like a regular app, and works with no signal.</p>
+    <p>${ios && !force ? 'Do this before your first workout. The home screen app keeps its own log, so start there.' : 'Put FMF Program on your home screen. It opens full screen, like a regular app, and works with no signal.'}</p>
     <ol class="tip-steps">${steps}</ol>
     <div class="bt-btns">${android && deferredInstall ? '<button class="btn primary" id="tipInstall">Install app</button>' : ''}<button class="btn ${android && deferredInstall ? '' : 'primary'}" data-close id="tipOk">Got it</button></div>
     <p class="muted fs12 m0">Find these steps again any time under More.</p></div>`);
@@ -162,6 +165,8 @@ $('#updX').addEventListener('click', () => { updLater = true; updSync(); toast('
 /* ---------- troubleshooting: clear the app's saved files, keep the user's data ---------- */
 async function resetCache() {
   flush();
+  // the files have to download again, so check for a signal first. The unknown name is never in a cache (v1.19.0)
+  try { const r = await fetch(`sw.js/online?${Date.now()}`, { cache: 'no-store', method: 'HEAD' }); if (!navigator.onLine || r.type === 'error') throw 0; } catch (e) { return toast('No signal. Try again when you are online.'); }
   // only this app's caches and service worker: other apps on the same site are left alone
   try { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('fmf-')).map(k => caches.delete(k))); } catch (e) { }
   try { const here = new URL('./', location.href).href, regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(r => r.scope === here).map(r => r.unregister())); } catch (e) { }

@@ -320,11 +320,11 @@ describe('tab bar, old links and ＋ Quick log', () => {
 });
 
 describe('first run', () => {
-  test('three screens, then the app; existing users never see it again', async () => {
+  test('one question, then the app; existing users never see it again', async () => {
     const app = keep(await boot());
     expect(app.get('route.name')).toBe('welcome');
-    expect(app.get('OB_STEPS')).toEqual(['hello', 'start', 'pick']);
-    expect(app.w.document.querySelectorAll('.ob-dot').length).toBe(3);
+    expect(app.get('OB_STEPS')).toEqual(['hello', 'where']);
+    expect(app.w.document.querySelectorAll('.ob-ans').length).toBe(2);
     const old = keep(await boot({ ls: { 'fmf-state': JSON.stringify(v17State()) } }));
     expect(old.get('route.name')).toBe('train');
   });

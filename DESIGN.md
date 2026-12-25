@@ -23,6 +23,10 @@ Tokens live at the top of `styles.css` (dark default, plus light). Keep the pale
 - The phone's built-in fonts only (`system-ui`). No font files, and nothing from the internet.
 - Headings and labels: condensed, bold, all caps (`--f-d`). Body: `--f-b`.
 - Inputs and selects are at least **16 px**, so iPhones don't zoom in.
+- Nothing in a workout is under **13 px**. On the open block, weight and reps are **28 px** and the rest timer **40 px**, so they read from the bench.
+- Short messages (toasts) sit at the top, so they never cover the big button or the rest timer.
+- A percentage never stands alone in a workout: show the number, or a button that asks for what is missing.
+- Exercise pictures come from `js/figures.js`: the figure in the text color, weights, cables and bands in the accent, benches and frames muted, a word under each pose. A new exercise needs a picture; the tests check it.
 - All numbers use tabular figures (a global rule), so timers and weights don't jiggle.
 
 ## 4. Screen sizes

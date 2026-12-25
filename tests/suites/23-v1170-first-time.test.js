@@ -48,7 +48,8 @@ describe('the big button', () => {
     const n = app.get("SESS['c1-0-0'].day.blocks.length");
     for (let i = 1; i < n; i++) { expect(b().textContent).toMatch(/^Next block: [A-Z] · /); b().click(); }
     expect(b().textContent).toBe('Finish workout'); expect(app.get("isDone('c1-0-0')")).toBe(false);
-    b().click(); expect(app.get("isDone('c1-0-0')")).toBe(true);
+    b().click(); expect(app.get("isDone('c1-0-0')")).toBe(false); $('#finishNow').click();   // nothing checked off, so it asks (v1.19.0)
+    expect(app.get("isDone('c1-0-0')")).toBe(true);
     expect($('#sheetBody').textContent).toMatch(/Done\. Saved on this phone\./);
     expect(b()).toBeNull(); expect($('#view').textContent).toMatch(/Completed/);
     await sleep(80); expect(JSON.parse((await app.stored()).idb).done['c1-0-0']).toBeTruthy();

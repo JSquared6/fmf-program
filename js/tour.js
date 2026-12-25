@@ -12,9 +12,7 @@ const TOURS = {
     { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tests, runs and PRs. <b>More</b>: Hotel WODs for travel, extra workouts, settings and backup.' },
   ],
   session: [
-    { sel: '.s-strip', t: 'Where you are', d: 'The block you are on, time since you started, and a bar for the whole session.' },
     { sel: '.blk.cur .set', t: 'Log your sets', d: 'Grey numbers are a starting suggestion. Tap ✓ when a set is done and the rest timer starts. A block folds once every set is checked.' },
-    { sel: '#sMenu', t: 'Options', d: '<b>⋯</b> holds Screen stays on, Auto rest timer, and Previous or Skip. <b>⏱</b> is a stopwatch for timed work.' },
     { sel: '.complete-bar', t: 'One button to follow', d: 'Tap <b>Start workout</b>, then <b>Next block</b> as you go. After the last block it says <b>Finish workout</b>. Everything saves as you go.' },
   ],
   fuel: [
@@ -96,7 +94,7 @@ function startTour(key, list, onDone) {
       <div class="coach-btns"><button class="linkbtn coach-off" id="coachOff">Turn off tips</button><span class="spacer"></span>
         <button class="btn small" id="coachSkip">Skip</button><button class="btn primary" id="coachNext">Next</button></div></div>`;
   document.body.appendChild(box);
-  tour = { key, steps, i: 0, at: location.hash, back: document.activeElement, onDone: typeof onDone === 'function' ? onDone : null };
+  tour = { key, steps, i: 0, y: window.scrollY || 0, at: location.hash, back: document.activeElement, onDone: typeof onDone === 'function' ? onDone : null };
   $('#coachNext').addEventListener('click', () => tour.i + 1 < tour.steps.length ? tourStep(tour.i + 1) : endTour(true));
   $('#coachSkip').addEventListener('click', () => endTour(true));
   $('#coachOff').addEventListener('click', () => { S.settings.tips = false; endTour(true); toast('Tips off. Turn them back on in Settings.'); });
@@ -157,8 +155,9 @@ function endTour(done) {
   if (!tour) return;
   if (tour.onDone) tour.onDone();   // What's new tours run once, however they end
   else if (done) { S.settings.tipsSeen[tour.key] = true; save(); }
-  const back = tour.back; tour = null;
+  const back = tour.back, y = tour.y, here = location.hash === tour.at; tour = null;
   const box = $('#coach'); if (box) box.remove();
   if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+  if (here) window.scrollTo(0, y);   // the tips scrolled the page: put it back where it was
 }
 addEventListener('hashchange', () => { if (tour && location.hash !== tour.at) endTour(false); });

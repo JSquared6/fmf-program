@@ -12,11 +12,20 @@ For anyone changing how the app looks or reads.
 
 ## 2. Colour
 
-Tokens live at the top of `styles.css` (dark default, plus light). Keep the palette: dark green-black, warm cream, clay orange (`--accent`), khaki, sage green (`--ok`).
+Tokens live at the top of `styles.css` (dark default, plus light). Carbon and gunmetal in the dark, bone and white in the light. About 90% of any screen is black, white and grey.
 
-- Text must pass WCAG AA (4.5:1) on `--bg`, `--surface` and `--raised` in both themes. The light theme's accent is `#9E4C12` for that reason.
+| Token | Use it for | Never for |
+|---|---|---|
+| `--accent` (cyan / cobalt) | The main button, the next set or session, running timers, progress bars, chart lines | Links, headings, icons, borders of ordinary cards, chosen filters |
+| `--warn` (amber / ochre) | A new record, a warning | Decoration |
+| `--ok` (olive) | A standard met | "Done": a finished set or session is grey with a tick |
+| `--bad` (crimson) | Behind target, an error | Delete buttons at rest |
+
+- Text must pass WCAG AA (4.5:1) on `--bg`, `--surface` and `--raised` in both themes. Suite 28 checks it. That is why olive, ochre and crimson are darker in the light theme.
+- Colours are written only as tokens; no hex codes further down the stylesheet or in the scripts.
 - Never show "done" or "PR" with colour alone. Add a tick, a label or a shape.
-- Cycle colours come from the book (`COLORS` in `js/model.js`), set with `data-c="…"`.
+- Flat: 1 px `--line` borders and 4 px corners. No shadows, gradients or blur. Round is kept for block ticks and dots.
+- A chosen filter or tab is ink on paper (`--fg` behind `--bg`), not the accent.
 
 ## 3. Type
 
@@ -47,7 +56,7 @@ Tokens live at the top of `styles.css` (dark default, plus light). Keep the pale
 The Content-Security-Policy is `style-src 'self'`, so browsers ignore inline `style="…"` attributes and `<style>` blocks.
 
 - Use a class. Small utilities (`.m0`, `.mt10`, `.fs13`, …) sit at the end of `styles.css`.
-- For values computed in JS, use `data-c` (a colour), `data-pct` (a bar width) or `data-cols` (grid columns). `paint()` applies them safely, on render and whenever HTML is inserted.
+- For values computed in JS, use `data-pct` (a bar width) or `data-cols` (grid columns). `paint()` applies them safely, on render and whenever HTML is inserted.
 - Setting `element.style.x = …` from JS is allowed.
 - `fmf-tests/tests/7-csp-static.test.js` fails if an inline style comes back.
 

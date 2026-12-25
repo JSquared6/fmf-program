@@ -30,7 +30,6 @@ for (const [n, of] of [['Dumbbell Thruster', 'Thruster'], ['Dumbbell Push Press'
   if (i >= 0 && !Object.prototype.hasOwnProperty.call(TY.exmap, n)) TY.exmap[n] = i;
 }
 /* ======================= PROGRAM MODEL ======================= */
-const COLORS = { onramp: '#5D4037', entry: '#8C7A4B', c1: '#C62828', c2: '#E07A2F', c3: '#C9A227', c4: '#2E7D32', c5: '#00838F', c6: '#1565C0', c7: '#6A1B9A', gut: '#2B2B2B', hotel: '#AD1457', wod: '#283593' };
 const SHORTDAY = { Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri', Saturday: 'Sat', Sunday: 'Sun' };
 const TRACKS = [];
 const SESS = {};      // id -> session
@@ -38,7 +37,7 @@ const MAIN = [];      // ordered ids: entry + cycles
 function buildModel() {
   programFlows();   // js/flows.js: which flow each day gets
   const add = (key, name, short, objective, weeks) => {
-    const t = { key, name, short, objective, color: COLORS[key], weeks: [], ids: [] };
+    const t = { key, name, short, objective, weeks: [], ids: [] };
     let n = 0;
     weeks.forEach((w, wi) => {
       const wk = { label: w.label, type: w.type, running: w.running, notes: w.notes || [], weekend: w.weekend || [], ids: [] };

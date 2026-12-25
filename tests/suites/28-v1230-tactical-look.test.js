@@ -1,0 +1,38 @@
+// 28. v1.23.0: the tactical palette. Readable in both themes, colours only as tokens, flat surfaces.
+import { describe, test, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..', '..');
+const read = f => readFileSync(join(ROOT, f), 'utf8');
+const css = read('styles.css'), cut = css.indexOf('*{box-sizing'), head = css.slice(0, cut), body = css.slice(cut);
+const themes = [...head.matchAll(/--bg:[^}]*/g)].map(m => Object.fromEntries([...m[0].matchAll(/--([a-z-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(x => [x[1], x[2]])));
+const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+describe('tactical look', () => {
+  test('dark, system light and chosen light are all there, and the two light ones match', () => {
+    expect(themes).toHaveLength(3);
+    expect(themes[1]).toEqual(themes[2]);
+  });
+  test('text colours reach 4.5:1 on every surface, and ink on every filled button', () => {
+    for (const t of themes) {
+      for (const c of ['fg', 'muted', 'accent', 'ok', 'warn', 'bad']) for (const on of ['bg', 'surface', 'raised']) expect(ratio(t[c], t[on]), `${c} on ${on} (${t.bg})`).toBeGreaterThanOrEqual(4.5);
+      for (const fill of ['accent', 'warn', 'bad']) expect(ratio(t['accent-fg'], t[fill]), `ink on ${fill}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t['ok-fg'], t.ok)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  test('no loose colours: hex codes live only in the tokens', () => {
+    expect(body.match(/#[0-9A-Fa-f]{6}\b/g)).toBe(null);
+    for (const f of readdirSync(join(ROOT, 'js'))) expect(read(`js/${f}`).match(/['"]#[0-9A-Fa-f]{6}['"]/g), f).toBe(null);
+    const defined = new Set([...css.matchAll(/(--[a-z-]+):/g)].map(m => m[1])), byScript = ['--pct', '--left', '--cols', '--fly'];
+    const used = new Set([...css.matchAll(/var\((--[a-z-]+)/g)].map(m => m[1]));
+    expect([...used].filter(v => !defined.has(v) && !byScript.includes(v))).toEqual([]);
+  });
+  test('flat: no gradients or blur', () => { expect(body).not.toMatch(/linear-gradient|backdrop-filter/); });
+  test('the status bar and opening screen match the background', () => {
+    const m = JSON.parse(read('manifest.json'));
+    expect([m.background_color, m.theme_color]).toEqual([themes[0].bg, themes[0].bg]);
+    expect([...read('index.html').matchAll(/theme-color" content="(#\w+)"/g)].map(x => x[1])).toEqual([themes[0].bg, themes[1].bg]);
+  });
+});

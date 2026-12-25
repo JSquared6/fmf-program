@@ -6,8 +6,8 @@
 const libCount = d => d.groups.reduce((a, g) => a + g.items.length, 0);
 const MORE_SECTIONS = {
   workouts: { title: 'Additional Workouts', sub: 'Travel, extra work, and Gut Checks', ico: 'dumbbell', items: () => [
-    { href: '#lib/hotel', title: 'Hotel WODs', sub: `Traveling? ${libCount(TY.hotel)} workouts for a hotel gym`, c: COLORS.hotel, when: 'Away a few days: stay in the program. A week or more: pause and run these.' },
-    { href: '#lib/wod', title: 'WOD Library', sub: `${libCount(TY.wods)} standalone workouts when you want more`, c: COLORS.wod, when: 'A rest week, an extra Saturday, or between programs. Never in place of a session.' },
+    { href: '#lib/hotel', title: 'Hotel WODs', sub: `Traveling? ${libCount(TY.hotel)} workouts for a hotel gym`, when: 'Away a few days: stay in the program. A week or more: pause and run these.' },
+    { href: '#lib/wod', title: 'WOD Library', sub: `${libCount(TY.wods)} standalone workouts when you want more`, when: 'A rest week, an extra Saturday, or between programs. Never in place of a session.' },
     { href: '#lib/gut', title: 'Gut Checks', sub: `${libCount(TY.gut)} benchmarks: 7 in the program, 10 extra`, c: 'var(--khaki)', when: 'The scheduled ones come up in your Transition Weeks. The others are yours any time.' }] },
   learn: { title: 'Learn the Movements', sub: 'Exercise guide, flows, substitutions', ico: 'book', items: () => [
     { href: '#ex', title: 'Exercise Guide', sub: 'How to do every movement in the program' },
@@ -37,7 +37,7 @@ function viewMore(sec) {
   const S2 = own(MORE_SECTIONS, sec) ? MORE_SECTIONS[sec] : null;
   if (S2 && S2.view) return S2.view();
   if (S2) return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
-    <div class="list mlist">${S2.items().map(it => `<a class="li${it.c ? ' accent' : ''}" href="${it.href}"${it.c ? ` data-c="${esc(it.c)}"` : ''}><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
+    <div class="list mlist">${S2.items().map(it => `<a class="li" href="${it.href}"><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`).join('')}</div>`;
   const P = S.profile, who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
   return `<div class="page-h"><h1>More</h1></div><div class="list mlist">
     <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
@@ -61,7 +61,7 @@ AFTER.more = () => {
   const sh = $('#mShare'); if (sh) sh.addEventListener('click', share);
   const i = $('#mInstall'); if (i) i.addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) { } deferredInstall = null; render(); });
 };
-const LIBS = { gut: { name: 'Gut Check Library', data: () => TY.gut, color: COLORS.gut }, hotel: { name: 'Hotel WODs', data: () => TY.hotel, color: COLORS.hotel }, wod: { name: 'WOD Library', data: () => TY.wods, color: COLORS.wod } };
+const LIBS = { gut: { name: 'Gut Check Library', data: () => TY.gut }, hotel: { name: 'Hotel WODs', data: () => TY.hotel }, wod: { name: 'WOD Library', data: () => TY.wods } };
 // One timer per lettered part ("**C. 20 Leg Blasters · For Time**") that reads as timed, plus a stopwatch for the whole workout.
 function libTimers(it, k) {
   const parts = it.md.split(/\n(?=\*\*[A-Z]\. )/).filter(p => /^\*\*[A-Z]\. /.test(p));
@@ -85,7 +85,7 @@ function viewLib(k, gi, ii) {
     const id = `${k}-${gi}-${ii}`, dates = S.libDone[id] || [];
     const ctx = { missing: new Set(), wi: 0, lift: null };
     return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
-      <header class="s-head" data-c="${L.color === '#2B2B2B' ? 'var(--khaki)' : L.color}"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
+      <header class="s-head"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
       ${dates.length ? `<span class="pill bg-ok">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
       <div class="lib-timers">${libTimers(it, k)}</div>
       <div class="card">${linkNames(md(it.md, { ...ctx, links: true }))}</div>

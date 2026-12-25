@@ -27,7 +27,7 @@ function firstTip(force) {
       : `<li>Tap <b>⋮</b> at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. Then open FMF Program from your home screen.</li>`;
   else steps = `<li>Open this link on your phone for the full app.</li><li>On a computer, click the install icon at the right end of the address bar (Chrome or Edge).</li>`;
   sheet(`<div class="tip">
-    <div class="tip-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#D9CBA3" stroke-width="4" stroke-dasharray="7 6"/><path d="M32 32 L68 68 M68 32 L32 68" stroke="#E07A2F" stroke-width="12"/></svg></div>
+    <div class="tip-mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--muted)" stroke-width="4" stroke-dasharray="7 6"/><path d="M32 32 L68 68 M68 32 L32 68" stroke="var(--accent)" stroke-width="12"/></svg></div>
     <h2>Save it as an app</h2>
     <p>${ios && !force ? 'Do this before your first workout. The home screen app keeps its own log, so start there.' : 'Put FMF Program on your home screen. It opens full screen, like a regular app, and works with no signal.'}</p>
     <ol class="tip-steps">${steps}</ol>

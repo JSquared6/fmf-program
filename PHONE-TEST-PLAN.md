@@ -267,3 +267,11 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 ## New in v1.21.0
 
 - [ ] **E1. Calorie Counter.** From the home-screen app, tap **More → Get the FMF Calorie Counter**. The other app opens in its own window and shows how to install it. Close it: this app is still on More.
+
+## New in v1.23.0
+
+- [ ] **F1. Both modes.** In **More → Settings & Backup**, switch between dark and light. Train, a workout, Progress and Fuel are easy to read in each.
+- [ ] **F2. In the sun.** Take light mode outside. Weight, reps and the grey text read at arm's length.
+- [ ] **F3. One bright thing.** In a workout, the bright color marks the next set, the big button and the running timer, nothing else.
+- [ ] **F4. A record.** Log a weight above your best. "PR" shows in amber.
+- [ ] **F5. The icon.** Remove the app from the home screen and add it again: the new icon and opening screen are black with a cyan X. Save a backup first.

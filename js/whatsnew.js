@@ -8,6 +8,10 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.23.0', major: false, items: [
+    { i: 'bolt', t: 'A calmer look', d: 'Black, white and grey, with one bright color for what to tap next and what is running. Amber means a new record.' },
+    { i: 'move', t: 'Nothing moved', d: 'Every button is where it was, and your log is untouched.' },
+  ] },
   { v: '1.21.0', major: false, items: [
     { i: 'meal', t: 'Get the FMF Calorie Counter', d: 'Our free food app now has its own button under More.' },
   ] },

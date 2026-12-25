@@ -6,7 +6,7 @@
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
 // The companion app, on its own address. It opens in a new window and offers its own install steps there.
 const CALORIE_APP = 'https://jsquared6.github.io/calorie-counter/';
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.23.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -34,11 +34,9 @@ function isDay(s) {
 // A date typed into a form: blank means today; anything that isn't a real day is refused (null).
 const formDay = v => { v = String(v || '').trim(); return !v ? today() : isDay(v) ? v : null; };
 const fmtDate = d => { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return ''; const [y, m, dd] = d.split('-'); return new Date(+y, +m - 1, +dd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
-// Colors and bar widths come from data attributes and are applied through the CSSOM, so the CSP needs no inline styles.
-// Only a hex color or a theme variable is accepted as a color, and only 0–100 as a width.
-const SAFE_COLOR = /^(#[0-9A-Fa-f]{3,8}|var\(--[a-z-]+\))$/;
+// Bar widths come from data attributes and are applied through the CSSOM, so the CSP needs no inline styles.
+// Only 0–100 is accepted as a width.
 function paint(root = document) {
-  root.querySelectorAll('[data-c]').forEach(el => { if (SAFE_COLOR.test(el.dataset.c)) el.style.setProperty('--c', el.dataset.c); });
   root.querySelectorAll('[data-pct]').forEach(el => { const n = +el.dataset.pct; el.style.width = (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) + '%'; });
   root.querySelectorAll('[data-left]').forEach(el => { const n = +el.dataset.left; el.style.left = (isFinite(n) ? Math.max(0, Math.min(100, n)) : 0) + '%'; });
   root.querySelectorAll('[data-cols]').forEach(el => { const n = +el.dataset.cols; if (Number.isInteger(n) && n > 0 && n < 10) el.style.setProperty('--cols', n); });

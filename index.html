@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>FMF Program</title>
 <meta name="description" content="The Force Multiplication Fitness Program: the one-year training program, offline on your phone.">
-<meta name="theme-color" content="#1E241C" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F2EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0D0E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2EE" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,15 +23,14 @@
 
 <!-- Launch animation: the cover's crosshair mark spins, then shrinks into the header logo -->
 <div id="splash" aria-hidden="true">
-  <div class="sp-grid"></div>
   <div class="sp-center">
     <svg class="sp-mark" viewBox="0 0 100 100">
-      <g class="sp-ring"><circle cx="50" cy="50" r="46" fill="none" stroke="#D9CBA3" stroke-width="1.5" stroke-dasharray="3 3"/></g>
-      <g class="sp-ticks" stroke="#D9CBA3" stroke-width="1.5">
+      <g class="sp-ring"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+      <g class="sp-ticks" stroke="var(--muted)" stroke-width="1.5">
         <line x1="50" y1="0" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="100"/>
         <line x1="0" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="100" y2="50"/>
       </g>
-      <path class="sp-x" d="M30 30 L70 70 M70 30 L30 70" stroke="#E07A2F" stroke-width="12" stroke-linecap="square"/>
+      <path class="sp-x" d="M30 30 L70 70 M70 30 L30 70" stroke="var(--accent)" stroke-width="12" stroke-linecap="square"/>
     </svg>
     <div class="sp-bar"></div>
     <div class="sp-title">The Force<br>Multiplication<br><span>Fitness</span><br>Program</div>

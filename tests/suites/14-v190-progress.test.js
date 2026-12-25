@@ -259,10 +259,10 @@ describe('Train, Program map and the session', () => {
     expect(typeof app.S.settings.autoRest).toBe('boolean');
     app.get('closeSheet()');
     // Finish: the summary sheet, on the same page
-    $(app, '#complete').click(); await sleep(5);
+    $(app, '#early').click(); await sleep(5); $(app, '#finishNow').click(); await sleep(5);
     expect(app.get('route.name')).toBe('s');
     const sum = $(app, '#sheetBody').textContent;
-    expect(sum).toMatch(/Session done/);
+    expect(sum).toMatch(/Workout done/);
     expect(sum).toMatch(/Sets/);
     expect(sum).toMatch(/Back to Train/);
     expect(sum).not.toMatch(BAD);

@@ -154,4 +154,19 @@
   link('Hack Squat (1.5 Reps)', 'Hack Squat'); link('Hack Squat (No Lockout)', 'Hack Squat');
   link('Deadlift', 'Conventional Deadlift');
   link('Push Press', 'Push Press'); link('Overhead Press', 'Overhead Press'); link('Dumbbell Fly', 'Dumbbell Fly');
+
+  /* ---------- On-Ramp: the bodyweight test, spelled out where it is done (v1.17.0) ----------
+     The book's day only says "See The Tests above". The four tests, their rules and a box for each result now sit in the block. */
+  const T = (name, reps, how, secs, rest) => ({ name, reps, rpe: '', load: '', how, test: true, ...(secs ? { secs } : {}), rest });
+  [[0, 'Go hard, but keep every rep clean. These four numbers set your reps for the next three weeks.'], [3, 'Same tests as Week 1. Compare every number.'],
+    [7, 'Same tests as Week 1. Check the pull-up standard: 4 strict.']].forEach(([wi, note]) => {
+    const w = TY.onramp.weeks[wi], b = w && w.days[0].blocks.find(x => x.title === 'On-Ramp Bodyweight Test'); if (!b) return;
+    delete b.lines;
+    Object.assign(b, { type: 'test', note, exercises: [
+      T('In-Place Lunge', 'As many as you can in 2 min', 'Switch legs each rep. Each leg counts as one. Rest standing up if you need to.', 120, '3 min'),
+      T('Hand-Release Push-Up', 'As many as you can in 2 min', 'Rest only at the top, arms straight.', 120, '3 min'),
+      T('Sit-Up', 'As many as you can in 2 min', '', 120, '3 min'),
+      T('Strict Pull-Up', 'As many as you can, no time limit', "Hang to rest, feet off the floor. Can't do one? Jump up, lower yourself for a slow count of 3, and count those. Stop when you can't control the way down.", 0, ''),
+    ] });
+  });
 })();

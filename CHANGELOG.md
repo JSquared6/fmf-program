@@ -5,7 +5,7 @@ Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` toget
 
 ## v1.18.0 (2026-12-25): Gym Manuals to Print, Updated Book
 
-New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suites/23-manuals.test.js`. No change to saved data (still schema 6).
+New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suites/24-manuals.test.js`. No change to saved data (still schema 6).
 
 - **More → Gym Manuals** (`#more/manuals`): On-Ramp and the seven cycles, each with its pages, file size and a **Download** button. Letter size, landscape, with steps for printing two-sided and binding.
 - **Not part of the install.** Like the book, each PDF is saved on the phone the first time it is downloaded, in its own cache (`MANUALS` in `sw.js`), so app updates don't fetch it again. Raise `MANUALS` and `MANUAL_CACHE` (`js/manuals.js`) together when a PDF changes.
@@ -13,6 +13,19 @@ New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suite
 - **iPhone home-screen app:** Download opens the share sheet, with Print and Save to Files.
 - **The book** (PDF and EPUB) now matches the app: the reworked Hypertrophy cycle, the deadlift, the 16 mobility flows and the prone start. `BOOK` is `fmf-book-v2`, so phones drop the old copy and save the new one the next time the book is opened with a signal.
 - The app link is public, so anyone with the link can download the manuals.
+
+## v1.17.0 (2026-12-24): Easier for First-Time Users
+
+No change to the saved data layout (still schema 6). New settings: `est` (a 5-rep weight per lift) and `ui.sess` (the workout under way and its open block). Older versions ignore both.
+
+- **On-Ramp is remembered.** Train follows `settings.start` from the first tap, and counts On-Ramp sessions while On-Ramp is under way.
+- **On-Ramp's bodyweight test** (Weeks 1, 4 and 8) lists the four tests with their rules, a 2-minute timer and one box each (`js/program.js`). The Grind turns "30% of your test max" into reps, rounded up, and shows one check per round.
+- **One big session button:** Start workout, Next block, Finish workout (`nextAct()` in `js/session.js`). The button works on the block that is open, and a double tap moves one step. A block that finished by its last set leads to the next one and ticks nothing else. Finish early asks first. The page then shows Completed. Reset this session also clears its block ticks. A reload or a trip to another tab comes back to the open block.
+- **Effort in words:** RPE reads "Hard: 2 reps left" for sets, "Hard: a few words at a time" for runs and circuits, and "Hard" for sprints, holds and carries (`effort()` in `js/calc.js`). `data.js` and the glossary keep RPE.
+- **Suggested weights without a test:** a lift written as a share of the 1RM asks for a weight they can lift for 5 reps (max = weight x 1 + 5/30). A tested 1RM always wins. Loads written as a share of bodyweight ask for bodyweight and now fill the boxes too.
+- **Fixed:** "10% BW M / 7.5% BW F" was read as 5% of bodyweight for everyone.
+- **Settings** no longer mentions IndexedDB, .json.gz or the data version. Combine times use the number pad (320 becomes 3:20).
+- New suite: `tests/suites/23-v1170-first-time.test.js`.
 
 ## v1.16.0 (2026-12-24): Hypertrophy Rework, Deadlift First
 

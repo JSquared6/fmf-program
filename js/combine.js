@@ -40,7 +40,7 @@ function viewCombine() {
   S.cbDraft = S.cbDraft || { date: today(), r1: '', r2: '', dl: '', carry: '', pp: '', gu: '', pu: '' };
   const f = S.cbDraft;
   const ev = (k, n, title, inputs, foot) => `<div class="ev"><div class="ev-h"><span class="eyebrow">${n}</span><b>${title}</b><span class="pts" id="pt-${k}">–</span></div><div class="grid2">${inputs}</div><div class="ev-f">${foot}</div></div>`;
-  const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="${num ? 'numeric' : 'text'}" placeholder="${ph}" value="${esc(f[id])}"></label>`;
+  const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="numeric" ${num ? '' : 'data-time '} placeholder="${ph}" value="${esc(f[id])}"></label>`;
   let h = `<button class="back" data-back="#progress">← Progress</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
   <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
     <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
@@ -73,6 +73,8 @@ function cbUpdate() {
 AFTER.combine = () => {
   const v = $('#view'); cbUpdate(); if (S.clock.start !== null) { clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len); clockRun(); Awake.on('combine'); } clockDraw();
   v.addEventListener('input', e => { const k = e.target.dataset.cb; if (k) { S.cbDraft[k] = e.target.value; save(); cbUpdate(); } });
+  // number pads have no colon: 320 becomes 3:20 when the box is left
+  v.addEventListener('change', e => { if (e.target.dataset.time === undefined) return; const t = parseTime(e.target.value); if (t > 0) { e.target.value = mmss(t); S.cbDraft[e.target.dataset.cb] = e.target.value; save(); cbUpdate(); } });
   v.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.back) return go(b.dataset.back);

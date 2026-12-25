@@ -142,7 +142,7 @@ describe('timers survive a locked screen', () => {
 });
 
 describe('rapid double taps', () => {
-  const REST = '.sets[data-rest]:not([data-rest=""]) .set .chk:not(.on)';
+  const REST = '.sets[data-rest]:not([data-test]):not([data-rest=""]) .set .chk:not(.on)';
   const chk = app => $(app, REST);
   test('a double tap on a set leaves it unchecked, unlogged, and cancels the rest it started', async () => {
     const app = keep(await populated());
@@ -184,10 +184,10 @@ describe('rapid double taps', () => {
     expect(app.errors).toEqual([]);
   });
 
-  test('Mark complete twice records one completion', async () => {
+  test('Finish twice records one completion', async () => {
     const app = keep(await populated());
-    const id = await sessionWith(app, '#complete'), n = app.get('Object.keys(S.done).length');
-    const c = $(app, '#complete'); c.click(); c.click();
+    const id = await sessionWith(app, '#mainAct'), n = app.get('Object.keys(S.done).length');
+    $(app, '#early').click(); const c = $(app, '#finishNow'); c.click(); c.click();
     expect(app.get(`S.done[${JSON.stringify(id)}]`)).toBeTruthy();
     expect(app.get('Object.keys(S.done).length')).toBe(n + 1);
     expect(app.errors).toEqual([]);

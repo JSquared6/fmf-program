@@ -273,7 +273,7 @@ describe("What's new after an update", () => {
     const app = keep(await bootLegacy(legacyState()));
     expect(sheetText(app)).toMatch(/Updated to version 1\.18\.0/);
     expect(sheetText(app)).toMatch(/Your logs, tests and settings are all still here\./);
-    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6);   // 1.18.0, 1.16.0, 1.15.0, 1.14.1, 1.14.0, 1.13.0, 1.9.2, 1.9.1, 1.9.0 and older together, capped at 6
+    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6);   // 1.18.0, 1.17.0, 1.16.0, 1.15.0, 1.14.1, 1.14.0, 1.13.0, 1.9.2, 1.9.1, 1.9.0 and older together, capped at 6
     expect(app.w.document.querySelector('#wnTour')).not.toBeNull();       // 1.9.0 moved controls: it offers the tour
     expect(app.S.settings.lastSeenVersion).toBe('1.18.0');
     await app.flush();
@@ -295,10 +295,10 @@ describe("What's new after an update", () => {
     const app = keep(await populated());
     app.get(`WHATS_NEW.push({ v: '1.6.5', major: false, items: [1, 2, 3, 4].map(n => ({ i: 'plus', t: 'Old ' + n, d: 'x' })) }, { v: '1.6.4', major: false, items: [{ i: 'plus', t: 'Older', d: 'x' }] })`);
     const n = app.get(`whatsNewSince('1.6.3')`);
-    expect(n.vs.map(w => w.v)).toEqual(['1.18.0', '1.16.0', '1.15.0', '1.14.1', '1.14.0', '1.13.0', '1.9.2', '1.9.1', '1.9.0', '1.8.0', '1.7.0', '1.6.5', '1.6.4']);
+    expect(n.vs.map(w => w.v)).toEqual(['1.18.0', '1.17.0', '1.16.0', '1.15.0', '1.14.1', '1.14.0', '1.13.0', '1.9.2', '1.9.1', '1.9.0', '1.8.0', '1.7.0', '1.6.5', '1.6.4']);
     expect(n.items).toHaveLength(6);
     expect(n.items[0].t).toBe('Print a gym manual');
-    expect(n.items[5].t).toBe('Your log is safe');
+    expect(n.items[5].t).toBe('On-Ramp from the first tap');
     expect(app.get(`verCmp('1.10.0', '1.9.9') > 0 && verCmp('1.7.0', '1.7.0') === 0`)).toBe(true);
   });
 
@@ -328,7 +328,7 @@ describe("What's new after an update", () => {
     expect(v).toMatch(/Version 1\.8\.0/);
     expect(v).toMatch(/Version 1\.7\.0/);
     expect(v).toMatch(/Version 1\.6\.9/);
-    expect(app.w.document.querySelectorAll('[data-replay]').length).toBe(5);   // 1.15.0, 1.14.0, 1.9.0, 1.8.0 and 1.6.9 are major
+    expect(app.w.document.querySelectorAll('[data-replay]').length).toBe(6);   // 1.15.0, 1.14.0, 1.9.0, 1.8.0 and 1.6.9 are major
     app.w.document.querySelector('[data-replay]').click(); await sleep(600);
     expect(app.errors).toEqual([]);
   });

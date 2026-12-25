@@ -1,4 +1,4 @@
-// 23. v1.18.0: More → Gym Manuals. Every cycle's PDF is listed, the file is really there, and offline taps explain themselves.
+// 24. v1.18.0: More → Gym Manuals. Every cycle's PDF is listed, the file is really there, and offline taps explain themselves.
 import { describe, test, expect, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';

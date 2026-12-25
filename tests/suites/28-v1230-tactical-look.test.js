@@ -45,6 +45,7 @@ describe('tactical look', () => {
     const sheet = pct(/dialog#sheet\{background:color-mix\(in srgb,var\(--surface\) (\d+)%/), scrim = +body.match(/@supports[\s\S]*?::backdrop\{background:rgba\(0,0,0,(\.\d+)\)/)[1], tab = pct(/\.tab-plus\{color:color-mix\(in srgb,var\(--fg\) (\d+)%/);
     for (const t of themes) for (const behind of ['accent', 'warn', 'bad', 'ok']) {
       for (const [on, p] of Object.entries(bars)) expect(ratio(t.fg, over(t[on], t[behind], p)), `bar ${on} over ${behind}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t.accent, over(t.surface, t[behind], bars.surface)), `24 px bold stopwatch digits over ${behind}`).toBeGreaterThanOrEqual(3);   // large text: 3:1
       const tb = over(t.surface, t[behind], bars.surface); expect(ratio(over(t.fg, tb, tab), tb), `tab over ${behind}`).toBeGreaterThanOrEqual(4.5);
       const sh = over(t.surface, over('#000000', t[behind], scrim), sheet);
       for (const c of ['fg', 'muted', 'accent', 'ok', 'warn', 'bad']) expect(ratio(t[c], sh), `${c} on pop-up over ${behind}`).toBeGreaterThanOrEqual(4.5);

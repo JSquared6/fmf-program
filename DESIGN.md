@@ -25,7 +25,7 @@ Tokens live at the top of `styles.css` (dark default, plus light). Carbon and gu
 - Colours are written only as tokens; no hex codes further down the stylesheet or in the scripts.
 - Never show "done" or "PR" with colour alone. Add a tick, a label or a shape.
 - 1 px `--line` borders, no shadows or gradients. Corners come from four tokens: `--r-s` 8 px (tags, icon tiles), `--r-m` 12 px (buttons, boxes, rows), `--r-l` 16 px (cards, rest timer), `--r-xl` 22 px (pop-ups). Thin progress bars keep their own small radius. Full circles are kept for block ticks and dots.
-- See-through is only for what floats over a scrolling screen: header, workout strip, tab bar, rest timer, stopwatch bar (62% solid) and pop-ups (90% solid), all with a 22 px blur. Cards and rows stay solid. Text on a see-through bar is `--fg`, never `--muted`. It turns solid when the browser can't blur or the phone asks for less transparency or more contrast. Suite 28 checks the text against the brightest and darkest things that can sit behind it.
+- See-through is only for what floats over a scrolling screen: header, workout strip, tab bar, rest timer, stopwatch bar (62% solid) and the pop-up sheet (90% solid), all with a 22 px blur. Cards, rows and tour tips stay solid; tips already sit on a dimmed screen. Text on a see-through bar is `--fg`, never `--muted`. It turns solid when the browser can't blur or the phone asks for less transparency or more contrast. Suite 28 checks the text against the brightest and darkest things that can sit behind it.
 - A chosen filter or tab is ink on paper (`--fg` behind `--bg`), not the accent.
 
 ## 3. Type

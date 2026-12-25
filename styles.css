@@ -921,3 +921,78 @@ details.card[open]>summary{margin-bottom:0}
 .ask input{min-width:0;flex:1 1 90px;min-height:48px;font-size:16px}
 .ask .btn{flex:0 0 auto;min-height:48px}
 .ask-set{font-size:13px;margin:4px 0 8px}
+
+/* ---------- v1.19.0: numbers you can read from the bench ----------
+   The open exercise gets big weights, reps and rest. Nothing in the app is under 13 px, except labels inside charts and the logo screen. */
+.set input{font-size:28px;font-weight:700;line-height:1.1;min-height:56px;padding:4px 2px}
+.set input::placeholder{font-weight:600}
+.set .chk{height:56px;font-size:22px}
+.set .hold-btn{height:56px}
+.sets.k-done .chk,.sets.k-done .hold-btn{height:48px}
+.set .sn{font-size:15px}
+.set.pr .sn::after{font-size:13px;letter-spacing:0}
+#restBar b{font-size:40px}
+.fold-blk.open .ex-name .ex-link,.fold-blk.open .ex-name .n{font-size:18px;line-height:1.25}
+.fold-blk.open .ex-sub{font-size:15px}
+.eyebrow,.set-h{font-size:13px;letter-spacing:.06em}
+.last,.kind-note,.blk-timer .muted,.blk-ex,.fold-blk .blk-pr,.pill,.wk-h .muted,.wk-day i,.sess i,.cyc small,.stat .k,.stat .s,.hrow .t span,.ring small,.ev-f,
+.fine,.fine .linkbtn,.minor-bar,.mlist .when,.coach-n,.pk-sh,.dash-tile .k,.dash-tile .s,.sum-stat span,.rc,.pr-tag,.del,.fs12,.tbl th,#btBar .bt-state,.seg4 button,.set .tgt{font-size:13px!important}
+.tabbar a,.tabbar .tab-plus{font-size:13px;letter-spacing:0}
+@media (max-width:360px){.tabbar a,.tabbar .tab-plus{font-size:12px}}
+.s-strip .icon-btn{min-width:48px;min-height:48px}
+/* short messages sit over the logo at the top, so they never cover the big button or the rest timer */
+#toast{top:calc(6px + var(--safe-t));bottom:auto;transform:translate(-50%,-20px);border-radius:14px;font-size:15px;width:max-content}
+#toast.on{transform:translate(-50%,0)}
+/* a number the app needs, asked for right where it is used */
+.add-num{display:inline-flex;align-items:center;min-height:40px;margin:4px 0;padding:4px 12px;border:1px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--fg);font-size:15px;font-weight:700;position:relative}
+.add-num::after{content:"";position:absolute;inset:-4px 0}
+/* first run: one question */
+.ob{min-height:0}
+.ob-hero{padding:2px 0 0}
+.ob-hero h1{font-size:26px;line-height:1.15;margin-top:6px}
+.ob-hero h1 span{font-size:inherit}
+.ob-body h2{font-size:24px}
+.ob-ans{display:grid;justify-content:start;gap:2px;justify-items:start;text-align:left;padding:14px 16px;font-weight:400}
+.ob-ans b{font-size:18px}
+.ob-ans span{font-size:15px}
+.ob-more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.ob-more .linkbtn{min-height:48px}
+.ob-units{margin-top:0}
+.ob-units .seg button{min-width:56px}
+.ob-wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.ob-wks .btn{padding:8px 6px}
+
+/* exercise pictures (js/figures.js) */
+.fig{margin:4px 0 10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+.fig svg{display:block;width:100%;height:auto;max-height:min(380px,60vh);margin:0 auto;font-family:var(--f-b);font-weight:600}
+.fig.one svg{max-width:200px}
+.fig text{fill:var(--fg)}
+.fig polyline,.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fg-n{stroke:var(--fg);stroke-width:5.5}
+.fig .fg-o{stroke:var(--raised);stroke-width:8.5}
+.fg-f{stroke:color-mix(in srgb,var(--fg) 45%,var(--raised));stroke-width:5.5}
+.fg-b{stroke:var(--fg);stroke-width:9}
+.fg-t{fill:var(--fg);stroke:var(--fg);stroke-width:5;stroke-linejoin:round}
+.fg-h{fill:var(--fg)}
+.fg-floor{stroke:var(--line);stroke-width:1.5}
+.fg-p{stroke:var(--muted);stroke-width:2.5}
+.fg-pad{stroke:var(--muted);stroke-width:5}
+.fg-box{fill:color-mix(in srgb,var(--muted) 45%,var(--raised));stroke:var(--muted);stroke-width:1.5}
+.fg-c{stroke:var(--accent);stroke-width:1.5}
+.fg-e{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:3 4}
+.fg-q{stroke:var(--accent);stroke-width:3}
+.fg-w{stroke:var(--accent);stroke-width:4.5}
+.fg-r{fill:color-mix(in srgb,var(--accent) 30%,transparent);stroke:var(--accent);stroke-width:2.5}
+.fig .fg-g{fill:var(--accent)}
+@media (max-width:360px){
+  .ob-hero .eyebrow{letter-spacing:.02em}
+  .ob-hero h1{font-size:23px}
+  .ob-hero h1 span{display:inline}
+  .ob-body h2{font-size:22px}
+  .ob-ans{padding:12px 14px}
+  .ob-more{gap:0 6px}
+  .ob-more .linkbtn{font-size:14px;padding-left:0;padding-right:0}
+}
+.ob .ob-top{padding:0;min-height:40px}
+.ob-units .seg button{padding-left:10px;padding-right:10px;white-space:nowrap}
+@media (max-width:360px){.ob-units .seg button{min-width:48px;font-size:14px;letter-spacing:0;padding-left:8px;padding-right:8px}}

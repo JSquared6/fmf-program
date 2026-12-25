@@ -8,6 +8,12 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.19.0', major: false, items: [
+    { i: 'bolt', t: 'A picture for every exercise', d: 'Tap an exercise name in a workout to see how the movement looks, then how to do it.' },
+    { i: 'meter', t: 'Bigger numbers', d: 'Weights, reps and the rest timer read from the bench. Short messages now sit at the top, clear of the buttons.' },
+    { i: 'save', t: 'Fewer blanks', d: 'Your last weight shows in grey on the next set. Where the app needs a number from you, it asks right there.' },
+    { i: 'move', t: 'No finish by accident', d: 'Finishing with nothing checked off asks first, and the summary shows your real time.' },
+  ] },
   { v: '1.18.0', major: false, items: [
     { i: 'box', t: 'Print a gym manual', d: 'More → Gym Manuals has a PDF for On-Ramp and each cycle. Download one, print it and carry it to the gym.' },
     { i: 'save', t: 'The book is updated', d: 'It now matches the workouts in the app. Open it once with a signal to save the new copy on this phone.' },

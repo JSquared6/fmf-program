@@ -3,6 +3,19 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.19.0 (2026-12-25): Clear Start, Big Numbers, Pictures
+
+No change to the saved data layout (still schema 6). New setting `from` (the first session of someone who starts partway); older versions ignore it.
+
+- **One question on first run:** "Can you do all three today?" Yes opens the Entry Week, Not yet opens On-Ramp, with pounds or kilograms and male or female above the buttons. Either answer goes straight to the first workout. "I'm partway through" picks a cycle and week. The two middle screens are gone; the full guide stays under More. The add-to-home-screen steps come after the choice and before the first set.
+- **Readable from the bench:** weight and reps are 28 px and the rest timer 40 px on the open block. No workout text is under 13 px. Toasts moved to the top.
+- **No blanks:** a typed weight shows in grey on the sets after it, unless they have their own planned weight. A percentage the app can't work out shows a button that asks for the number (`need()` in `js/calc.js`, `numSheet()` in `js/session.js`).
+- **No false finishes:** finishing with nothing checked off asks first. The summary shows the time since Start, and no calories under a minute.
+- **Exercise pictures** (`js/figures.js`): a drawing of each movement at the top of its page, drawn from a table of poses. No image files, works offline.
+- **Fixed:** Back between two screens with the same address could leave the app on a blank page. "Reset app files" without a signal now says so and changes nothing.
+- "Load sample data" moved from the first screen to Settings, shown only while the log is empty.
+- New suite: `tests/suites/25-v1190-clear-start.test.js`.
+
 ## v1.18.0 (2026-12-25): Gym Manuals to Print, Updated Book
 
 New files: `js/manuals.js`, `manuals/` (eight PDFs, 7.0 MB in all), `tests/suites/24-manuals.test.js`. No change to saved data (still schema 6).

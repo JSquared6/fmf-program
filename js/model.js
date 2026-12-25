@@ -77,13 +77,15 @@ function loggedOld(id, d) {
 }
 const trackOf = k => TRACKS.find(t => t.key === k);
 const isDone = id => !!S.done[id];
-function nextMain() { return MAIN.find(id => !isDone(id)) || null; }
+// Someone who joined partway through starts at the week they picked (settings.from, v1.19.0): the weeks before it are left out.
+const mainIds = () => { const i = MAIN.indexOf(S.settings.from); return i > 0 ? MAIN.slice(i) : MAIN; };
+function nextMain() { return mainIds().find(id => !isDone(id)) || null; }
 function pickup() {
   const or = trackOf('onramp');
   const orDone = or.ids.filter(isDone).length, mainDone = MAIN.some(isDone);
   // On-Ramp was picked at the start, or is under way (v1.17.0: it no longer waits for the first finished day)
   const on = orDone || S.settings.start === 'onramp' || (S.settings.start !== 'entry' && or.ids.some(id => own(S.logs, id)) && !MAIN.some(id => own(S.logs, id)));
-  if (on && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
+  if (on && !S.settings.from && orDone < or.ids.length && !mainDone) return or.ids.find(id => !isDone(id));
   return nextMain();
 }
 function seqOf(id) { return SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN; }

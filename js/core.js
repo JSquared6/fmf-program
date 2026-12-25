@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.19.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -173,7 +173,7 @@ const BLANK = () => ({
   goals: { squat: '', dead: '', hex: '', bench: '' },
   profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '', height: '' },   // height in inches (v1.8.0)   // optional, all on this phone
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
-    guideSeen: false, start: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
+    guideSeen: false, start: '', from: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
     lastSeenVersion: '', toursSeen: {}, splashSeen: false,
     fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
     dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
@@ -336,6 +336,7 @@ function hydrate(d) {
   st.guideSeen = bool(st.guideSeen, false); st.tips = bool(st.tips, true); st.assessDismissed = bool(st.assessDismissed, false);
   st.remindFuel = bool(st.remindFuel, true); st.remindWeigh = bool(st.remindWeigh, true); st.sound = bool(st.sound, true); st.tipShown = bool(st.tipShown, false);
   if (!['', 'entry', 'onramp', 'pick', 'free'].includes(st.start)) st.start = '';
+  if (!own(SESS, st.from)) st.from = '';
   st.remindFuelHour = Number.isInteger(st.remindFuelHour) && st.remindFuelHour >= 5 && st.remindFuelHour <= 23 ? st.remindFuelHour : 19;
   st.remindWeighDays = [1, 3, 7, 14].includes(st.remindWeighDays) ? st.remindWeighDays : 7;
   st.entriesAtBackup = Number.isInteger(st.entriesAtBackup) && st.entriesAtBackup >= 0 ? st.entriesAtBackup : 0;

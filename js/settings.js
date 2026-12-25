@@ -58,7 +58,7 @@ function viewSettings(sub) {
       <p class="muted m0 fs13">Saved on this phone, one month at a time, so saving stays quick as your log grows.</p></div>
     <div class="card stack"><b>Start over</b><p class="muted m0 fs13">Clear every check mark and run the program again. Your logs, PRs, tests, and food history stay. To clear one cycle, use the Reset button on that cycle. To clear one session, open it and tap Reset this session.</p>
       <button class="btn" id="clrDone">Clear all check marks</button>
-      ${st.sample ? '<button class="btn" id="clrSample">Remove the sample data</button>' : ''}
+      ${st.sample ? '<button class="btn" id="clrSample">Remove the sample data</button>' : !hasData() ? '<button class="btn" id="addSample">Load sample data</button>' : ''}
       <button class="btn c-bad" id="wipe">Erase everything on this phone</button></div>
     <div class="card stack"><b>About</b>
       <dl class="about"><dt>App version</dt><dd>${APP_VERSION}</dd><dt>Installed</dt><dd>${isStandalone() ? 'Yes, running from the home screen' : 'No, running in the browser'}</dd></dl>
@@ -82,6 +82,7 @@ function wireSettings() {
   v.addEventListener('click', e => { const bk = e.target.closest('[data-back]'); if (bk) go(bk.dataset.back); });
   $('#setU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); render(); });
   $('#resetCache').addEventListener('click', e => confirmTap(e.currentTarget, 'Tap again to reset app files', resetCache));
+  const as = $('#addSample'); if (as) as.addEventListener('click', loadSample);
   const cs = $('#clrSample'); if (cs) cs.addEventListener('click', () => confirmTap(cs, 'Tap again to remove the sample', clearSample));
   $('#setBr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = S.profile.gender = b.dataset.v; save(); render(); });
   $('#setTheme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.theme = b.dataset.v; applyTheme(); save(); render(); });

@@ -32,6 +32,9 @@ function navStart() {
 // One spare history entry for that screen takes the back press instead, and popstate closes the sheet.
 function sheetGuard() { if (navPos === 0 && !(history.state && history.state.guard)) { try { history.pushState({ n: 0, guard: 1 }, ''); } catch (e) { } } }
 addEventListener('popstate', () => { if (navPos === 0 && $('#sheet').open && !(history.state && history.state.guard) && normHash(location.hash) === navStack[0]) closeSheet(); });
+// Back between two entries with the same address fires no hashchange, so navPos moves here. Without this, a later step
+// back to the start went one page too far and left the app (v1.19.0).
+addEventListener('popstate', () => { const st = history.state, h = normHash(location.hash); if (h === lastHash && st && Number.isInteger(st.n) && !st.guard && navStack[st.n] === h) navPos = st.n; });
 function navSteps(k) { navBusy = Date.now(); history.go(k); }
 function go(hash) {
   hash = normHash(hash); const here = normHash(location.hash);
@@ -102,7 +105,7 @@ function render() {
   const a = route.args;
   const G = () => LIBS[a[0]].data().groups, grp = () => /^\d+$/.test(a[1]) && G()[+a[1]];
   const valid = { s: () => own(SESS, a[0]), lib: () => own(LIBS, a[0]) && (a[1] == null || (grp() && (a[2] == null || (/^\d+$/.test(a[2]) && !!grp().items[+a[2]])))),
-    more: () => !a[0] || own(MORE_SECTIONS, a[0]), settings: () => !a[0] || a[0] === 'profile', guide: () => !a[0] || /^[0-4]$/.test(a[0]), welcome: () => !a[0] || /^[0-7]$/.test(a[0]), my: () => !a[0] || (a[0] === 'edit' && (a[1] === 'new' || !!routineById(a[1]))) || (a[0] === 'run' && !!routineById(a[1])), info: () => ['tests', 'nutrition', 'subs', 'new', undefined].includes(a[0]),
+    more: () => !a[0] || own(MORE_SECTIONS, a[0]), settings: () => !a[0] || a[0] === 'profile', guide: () => !a[0] || /^[0-4]$/.test(a[0]), welcome: () => !a[0] || /^[01]$/.test(a[0]), my: () => !a[0] || (a[0] === 'edit' && (a[1] === 'new' || !!routineById(a[1]))) || (a[0] === 'run' && !!routineById(a[1])), info: () => ['tests', 'nutrition', 'subs', 'new', undefined].includes(a[0]),
     progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), food: () => !a[0] || a[0] === 'history' || a[0] === 'body' || /^\d{4}-\d{2}-\d{2}$/.test(a[0]), train: () => !a[0] || !!trackOf(a[0]) }[route.name];
   // unknown screens (old bookmarks, typos, hostile links) go home instead of half-rendering
   const known = ['welcome', 'guide', 'train', 'map', 's', 'food', 'combine', 'tests', 'progress', 'more', 'lib', 'my', 'settings', 'glossary', 'flows', 'ex', 'info'];
@@ -123,6 +126,7 @@ function render() {
   paint(fresh); wireBack(fresh);
   document.title = route.name === 'train' ? 'FMF Program' : `${names[route.name] || 'FMF'} · FMF Program`;
   const after = AFTER[route.name === 'progress' ? 'tests' : route.name]; if (after) { try { after(...route.args); } catch (err) { return crashCard(err); } }
+  if (tipDue && route.name !== 'welcome') { tipDue = false; setTimeout(firstTip, 60); }
   try { maybeTour(); } catch (e) { }
 }
 // Progress sub-screens (v1.9.0): chart/<metric>, edit, insights, test/<type>, tests, prs, runs.
@@ -198,6 +202,6 @@ function splash() {
   render();
   if (S.timer) Rest.ensure();
   if (S.bt) { Clock.ensure(); Clock.draw(); if (Clock.running()) Awake.on('stopwatch'); }
-  splash().then(() => { if (!maybeWhatsNew()) firstTip(); });
+  splash().then(() => { if (!maybeWhatsNew() && S.settings.welcomed) firstTip(); });
   registerSW();
 })();

@@ -1,11 +1,11 @@
-/* FMF Program · First run: three screens (what the program is, On-Ramp or Entry Week, where to start), since v1.8.0.
+/* FMF Program · First run (v1.19.0): one screen with one question, and a list of weeks for people who are partway through.
    Height and gender are asked at the first weigh-in or test instead. Every screen can be skipped straight into the app.
-   The full guide is under More → How the program works. The 'you' screen is kept for old links only. */
+   The full guide is under More → How the program works. */
 'use strict';
 
-const OB_STEPS = ['hello', 'start', 'pick'];
+const OB_STEPS = ['hello', 'where'];
 const GUIDE_STEPS = ['start', 'entry', 'cycles', 'tests', 'beyond'];   // More → How the program works: the guide alone, no setup
-const OB_TITLES = { hello: 'Welcome', start: 'Where to start', entry: 'The Entry Week', cycles: 'Cycles and Transition Weeks', tests: 'When you test', beyond: 'Beyond the 52 weeks', you: 'About you', pick: 'Pick your start' };
+const OB_TITLES = { hello: 'Welcome', start: 'Where to start', entry: 'The Entry Week', cycles: 'Cycles and Transition Weeks', tests: 'When you test', beyond: 'Beyond the 52 weeks', where: 'Where you are' };
 
 // The testing calendar, read from the book's own table so the guide never drifts from it.
 function obCalendar() {
@@ -20,14 +20,26 @@ function obCalendar() {
 const obDot = (k, i) => `<span class="ob-dot" aria-hidden="true" data-on="${i <= k}"></span>`;
 
 function obScreen(step) {
-  const st = S.settings, P = S.profile;
+  const st = S.settings;
   const cyc = TRACKS.filter(t => /^c\d/.test(t.key));
   switch (step) {
     case 'hello': return `
-      <div class="ob-hero"><div class="eyebrow">The Force Multiplication Fitness Program</div>
-        <h1>One year.<br>Seven cycles.<br><span>Every day is interview day.</span></h1></div>
-      <p>This app is the whole program from the book: every session, every test, your logs and PRs, and the weights worked out for you. It all stays on this phone.</p>
-      <p class="muted ob-small">Two more screens: where to start, then your first session. How the whole year is laid out is under <b>More → How the program works</b>.</p>`;
+      <div class="ob-hero">
+        <h1>One year. <span>Every day is interview day.</span></h1></div>
+      <h2>Can you do all three today?</h2>
+      <div class="card ob-check"><ul class="ob-list"><li>Run <b>2 miles</b> without stopping</li><li>Do a few <b>strict pull-ups</b></li><li>Squat, deadlift and press a <b>loaded bar</b></li></ul></div>
+      <div class="row ob-units"><div class="seg" id="obU" role="group" aria-label="Weights in"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div><span class="spacer"></span><div class="seg" id="obG" role="group" aria-label="Loads for men or women"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div></div>
+      <div class="stack" id="obPick">
+        <button class="btn primary wide ob-ans" data-start="entry"><b>Yes, start the program</b><span>Week 1 tests what you can do and sets your weights.</span></button>
+        <button class="btn wide ob-ans" data-start="onramp"><b>Not yet, build me up first</b><span>8 weeks that get you ready for all three.</span></button>
+      </div>
+      <div class="ob-more"><button class="linkbtn" id="obWhere">I'm partway through</button><button class="linkbtn" id="obSkip">Just look around</button></div>`;
+    case 'where': return `
+      <h2>Which week are you in?</h2>
+      <p class="muted">Tap your cycle, then your week. Train opens on that week.</p>
+      <div class="list" id="obWeeks">${cyc.map(t => t.weeks.length === 1 ? `<button class="li ob-pick" data-from="${t.weeks[0].ids[0]}" data-c="${t.color}"><div class="t"><b>${esc(t.name)}</b><span>${esc(t.short)}</span></div><span class="chev">›</span></button>`
+        : `<details class="card fold-card ob-pick" data-c="${t.color}"><summary>${esc(t.name)}</summary><div class="ob-wks">${t.weeks.map(w => `<button class="btn" data-from="${w.ids[0]}">${esc(w.label.replace(/ of \d+$/, ''))}</button>`).join('')}</div></details>`).join('')}</div>
+      <p class="muted ob-small">Still in the Entry Week or On-Ramp? Go back and pick that one.</p>`;
     case 'start': return `
       <h2>On-Ramp or Entry Week?</h2>
       <p>The Entry Week assumes you can already do all three:</p>
@@ -73,34 +85,6 @@ function obScreen(step) {
           <p>17 in all. <b>7 are already in the program.</b> The other <b>10 are yours</b> whenever you want to go above and beyond.</p></div>
       </div>
       <p class="muted ob-small">Find them all under <b>More</b>. There's a "Traveling?" shortcut on the Train screen too.</p>`;
-    case 'you': return `
-      <h2>About you <span class="pill">Optional</span></h2>
-      <p class="muted mt4">Fill in what you know. All of it stays on this phone, and you can change it later in Settings.</p>
-      <form class="stack" id="obYou" autocomplete="off">
-        <div class="card stack"><label class="f">What should we call you?<input id="pPref" maxlength="40" placeholder="Preferred name or username" value="${esc(P.preferred)}"></label>
-          <div class="grid3"><label class="f">First<input id="pFirst" maxlength="40" value="${esc(P.first)}"></label><label class="f">Middle<input id="pMid" maxlength="40" value="${esc(P.middle)}"></label><label class="f">Last<input id="pLast" maxlength="40" value="${esc(P.last)}"></label></div>
-          <div class="grid2"><label class="f">Birthday<input id="pBday" type="date" value="${esc(P.birthday)}"></label><div class="f ob-age"><span>Age</span><b id="pAge">${obAge(P.birthday) ?? '—'}</b></div></div></div>
-        <div class="card stack"><b>Gender</b><div class="seg" id="obG"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div>
-          <p class="muted ob-small m0">Sets your Phantoms Combine bracket and the book's loads for men or women.</p>
-          <b>Units</b><div class="seg" id="obU"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">Pounds (lb)</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">Kilograms (kg)</button></div></div>
-        <details class="card" id="obStats"><summary><b>Numbers you already know</b> <span class="muted ob-small">· skip if you'll test in the Entry Week</span></summary>
-          <div class="stack mt12">
-            <div class="grid2"><label class="f">Bodyweight (${U()})<input id="sBw" type="number" min="0" step="any" inputmode="decimal"></label><label class="f">Waist (${LEN()})<input id="sWa" type="number" min="0" step="any" inputmode="decimal"></label></div>
-            <div class="grid3">${[['squat', 'Squat 1RM'], ['bench', 'Bench 1RM'], ['dead', 'Deadlift 1RM']].map(([k, l]) => `<label class="f">${l}<input data-t="${k}" type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}"></label>`).join('')}</div>
-            <div class="grid2"><label class="f">2-mile (m:ss)<input data-t="two" inputmode="numeric" placeholder="16:30"></label><label class="f">Pull-ups (max)<input data-t="pullups" type="number" min="0" inputmode="numeric"></label></div>
-            <div class="grid2"><label class="f">Push-ups (2 min)<input data-t="pushups" type="number" min="0" inputmode="numeric"></label><label class="f">Sit-ups (2 min)<input data-t="situps" type="number" min="0" inputmode="numeric"></label></div>
-            <p class="muted ob-small m0">These are saved as today's results, so the app can work out your weights right away. Testing in the Entry Week replaces them.</p></div></details>
-      </form>`;
-    case 'pick': return `
-      <h2>${P.preferred ? `${esc(P.preferred)}, where` : 'Where'} do you want to start?</h2>
-      <div class="list" id="obPick">
-        <button class="li ob-pick" data-start="entry" data-c="${COLORS.entry}"><div class="t"><b>Entry Week <span class="pill">Recommended</span></b><span>Start the 52 weeks: test everything this week, then Hypertrophy.</span></div><span class="chev">›</span></button>
-        <button class="li ob-pick" data-start="onramp" data-c="${COLORS.onramp}"><div class="t"><b>On-Ramp · 8 weeks</b><span>Build the base first. Then the Entry Week.</span></div><span class="chev">›</span></button>
-        <button class="li ob-pick" data-start="pick" data-c="var(--khaki)"><div class="t"><b>I'm partway through</b><span>Pick your cycle and check off what you've done.</span></div><span class="chev">›</span></button>
-        <button class="li ob-pick" data-start="free" data-c="var(--line)"><div class="t"><b>Just let me in</b><span>Look around and start wherever you like.</span></div><span class="chev">›</span></button>
-      </div>
-      <div class="row ob-units"><span class="muted ob-small">Units</span><div class="seg" id="obU"><button type="button" data-v="lb" aria-pressed="${st.units === 'lb'}">lb</button><button type="button" data-v="kg" aria-pressed="${st.units === 'kg'}">kg</button></div></div>
-      <p class="muted ob-small ob-minor">Just browsing? <button class="linkbtn" id="obSample">Load sample data</button> to see the app filled in. Remove it any time in Settings.</p>`;
   }
   return '';
 }
@@ -110,53 +94,26 @@ function obAge(b) {
   return a >= 0 && a < 130 ? a : null;
 }
 function viewWelcome(n) {
-  const k = Math.max(0, Math.min(OB_STEPS.length - 1, +n || 0)), step = OB_STEPS[k], last = k === OB_STEPS.length - 1;
-  return `<section class="ob" data-step="${step}">
-    <div class="ob-top"><div class="ob-dots" role="progressbar" aria-valuemin="1" aria-valuemax="${OB_STEPS.length}" aria-valuenow="${k + 1}" aria-label="Step ${k + 1} of ${OB_STEPS.length}: ${OB_TITLES[step]}">${OB_STEPS.map((_, i) => obDot(k, i)).join('')}</div>
-      <button class="ob-skip" id="obSkip">Skip<span class="sr-only"> the guide and open the app</span></button></div>
-    <div class="ob-body" id="obBody">${obScreen(step)}</div>
-    ${last ? '' : `<div class="ob-nav">${k ? `<button class="btn" id="obBack">Back</button>` : '<span></span>'}<button class="btn primary" id="obNext">${k === 0 ? 'Get started' : step === 'you' ? 'Save and continue' : 'Next'}</button></div>`}
-  </section>`;
+  const k = +n === 1 ? 1 : 0, step = OB_STEPS[k];
+  return `<section class="ob" data-step="${step}">${k ? '<div class="ob-top"><button class="back m0" id="obBack">← Back</button></div>' : ''}
+    <div class="ob-body" id="obBody">${obScreen(step)}</div></section>`;
 }
-function obGo(k) { go(`#welcome/${k}`); }
-function obFinish(where) {
-  S.settings.welcomed = true; S.settings.guideSeen = true; S.settings.start = where; save();
-  trainTrack = where === 'onramp' ? 'onramp' : where === 'pick' ? 'c1' : where === 'entry' ? 'entry' : null;
-  if (where === 'pick') toast('Pick your cycle, then open a session and mark the ones you’ve done.');
+// from: the first session of the week they are in, for someone partway through.
+function obFinish(where, from) {
+  Object.assign(S.settings, { welcomed: true, guideSeen: true, start: where, from: from || '' }); save();
+  trainTrack = from ? SESS[from].track : where === 'onramp' || where === 'entry' ? where : null;
+  tipDue = true;   // how to save the app, after the choice and before the first set
   go(where === 'entry' ? '#s/entry-0-0' : where === 'onramp' ? '#s/onramp-0-0' : '#train');
 }
-function obSaveYou() {
-  const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
-  Object.assign(S.profile, { preferred: v('pPref'), first: v('pFirst'), middle: v('pMid'), last: v('pLast'), birthday: isDay(v('pBday')) ? v('pBday') : '' });
-  const bw = v('sBw'), wa = v('sWa'); let saved = 0;
-  if (bw || wa) { const b = bw && inRange(+fromW(bw), 'bw') ? +fromW(bw) : null, w = wa && inRange(+fromLen(wa), 'waist') ? +fromLen(wa) : null; if (b || w) { S.body.push({ id: uid(), date: today(), bw: b, waist: w }); saved++; } }
-  $$('#obYou [data-t]').forEach(i => {
-    const raw = i.value.trim(); if (!raw) return; const type = i.dataset.t, t = TESTS[type];
-    const val = testValue(t.unit, t.unit === 'time' ? parseTime(raw) : t.unit === 'lb' ? +fromW(raw) : +raw);
-    if (val != null) { S.tests.push({ id: uid(), ts: Date.now(), type, date: today(), value: val, note: 'Entered at setup' }); saved++; }
-  });
-  save(); if (saved) toast(`${saved} number${saved === 1 ? '' : 's'} saved`);
-}
-AFTER.welcome = n => {
-  const k = Math.max(0, Math.min(OB_STEPS.length - 1, +n || 0)), step = OB_STEPS[k];
-  $('#obSkip').addEventListener('click', () => { if (step === 'you') obSaveYou(); obFinish('free'); });
-  const nx = $('#obNext'); if (nx) nx.addEventListener('click', () => { if (step === 'you') obSaveYou(); obGo(k + 1); });
-  const bk = $('#obBack'); if (bk) bk.addEventListener('click', () => obGo(k - 1));
-  // swipe between screens
-  let x0 = null; const body = $('#obBody');
-  body.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  body.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) < 60 || step === 'you') return; if (dx < 0 && k < OB_STEPS.length - 1) obGo(k + 1); else if (dx > 0 && k) obGo(k - 1); });
-  if (step === 'you') {
-    const seg = (id, key) => $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings[key] = b.dataset.v; if (key === 'bracket') S.profile.gender = b.dataset.v; save(); $$(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    seg('obG', 'bracket'); seg('obU', 'units');
-    $('#pBday').addEventListener('input', e => { $('#pAge').textContent = obAge(e.target.value) ?? '—'; });
-    $('#obYou').addEventListener('submit', e => { e.preventDefault(); obSaveYou(); obGo(k + 1); });
-  }
-  if (step === 'pick') {
-    $('#obU').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    $('#obPick').addEventListener('click', e => { const b = e.target.closest('[data-start]'); if (b) obFinish(b.dataset.start); });
-    $('#obSample').addEventListener('click', () => { S.settings.guideSeen = true; loadSample(); });
-  }
+AFTER.welcome = () => {
+  const on = (id, fn) => { const x = $(id); if (x) x.addEventListener('click', fn); };
+  on('#obPick', e => { const b = e.target.closest('[data-start]'); if (b) obFinish(b.dataset.start); });
+  on('#obWeeks', e => { const b = e.target.closest('[data-from]'); if (b) obFinish('pick', b.dataset.from); });
+  on('#obSkip', () => obFinish('free'));
+  on('#obWhere', () => go('#welcome/1'));
+  on('#obBack', () => go('#welcome'));
+  on('#obG', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = S.profile.gender = b.dataset.v; save(); $$('#obG button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('#obU', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 };
 
 // More → How the program works: the same explanation, any time, without the setup screens.

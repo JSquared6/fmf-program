@@ -3,6 +3,13 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.21.0 (2026-12-25): Calorie Counter Button
+
+No change to the saved data layout (still schema 6).
+
+- **More → Get the FMF Calorie Counter** opens https://jsquared6.github.io/calorie-counter/ (`CALORIE_APP` in `js/core.js`) in a new window, where it can be added to the home screen. The two apps share no data.
+- New suite: `tests/suites/27-v1210-calorie-link.test.js`.
+
 ## v1.20.0 (2026-12-25): Tests Logged Where You Do Them
 
 No change to the saved data layout (still schema 6). A test result or Combine typed in a workout carries `sid` (its session) and, for a hard set of 3, `from3` (the weight lifted). Older versions ignore both.

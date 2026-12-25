@@ -1,6 +1,6 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.20.0';
+const VERSION = 'fmf-v1.21.0';
 const BOOK = 'fmf-book-v2';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
 const ASSETS = [

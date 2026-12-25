@@ -29,6 +29,7 @@ const ICO = {
   me: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/>',
   gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   build: '<path d="M4 20h16M6 16l9-9 3 3-9 9H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  phone: '<path d="M7 2.5h10v19H7zM12 6v7M9 10.5l3 3 3-3M10.5 18h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   share: '<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
 const ico = k => `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
@@ -45,6 +46,7 @@ function viewMore(sec) {
     ${Object.entries(MORE_SECTIONS).map(([k, x]) => `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`).join('')}</div>
   <div class="list mlist grouped">
     <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a>
+    <a class="li" id="mCalories" href="${CALORIE_APP}" target="_blank" rel="noopener">${ico('phone')}<div class="t"><b>Get the FMF Calorie Counter</b><span>Our free food app. Opens in a new window.</span></div><span class="chev" aria-hidden="true">↗</span></a>
     <button class="li" id="mShare">${ico('share')}<div class="t"><b>Share with a friend</b><span>A link and a QR code, free for them too</span></div><span class="chev">›</span></button></div>
   <div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}
   <div class="minor-links">

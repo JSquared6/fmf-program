@@ -27,6 +27,15 @@ Tokens live at the top of `styles.css` (dark default, plus light). Carbon and gu
 - Flat: 1 px `--line` borders and 4 px corners. No shadows, gradients or blur. Round is kept for block ticks and dots.
 - A chosen filter or tab is ink on paper (`--fg` behind `--bg`), not the accent.
 
+### Moments
+
+Small answers to something the person just did. Too many get annoying, so the list is short:
+
+- A set checked or a block finished: one flash on that tick (`flash()`), never on a redraw.
+- A record: the amber banner (`Record`), 4 seconds, once per lift or test per workout. Later sets only get the "PR" mark on the row.
+- A finished workout: this week's marks on the summary, and the day just done fills in.
+- Nothing waits for a tap, and all of it is still with reduced motion on.
+
 ## 3. Type
 
 - The phone's built-in fonts only (`system-ui`). No font files, and nothing from the internet.

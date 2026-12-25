@@ -253,3 +253,13 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **C6. No false finish.** Start a workout, go to the end without checking anything off and tap **Finish workout**. It asks first.
 - [ ] **C7. Pictures.** Tap five exercise names. Each shows a drawing that matches the movement.
 - [ ] **C8. Reset offline.** In airplane mode, tap **More → Settings & Backup → Reset app files** twice. It says there is no signal and the app keeps working.
+
+## New in v1.20.0
+
+- [ ] **D1. Test boxes.** Open Entry Week, Tuesday. Type your push-ups in the box and tap the check: the block folds and the sit-ups open. Progress shows the result.
+- [ ] **D2. Times.** On the plank, type minutes and seconds. On Friday's broad jump, type feet and inches.
+- [ ] **D3. Fix a result.** Go back to the push-ups, type another number and tap the check. Progress shows one result, the new one.
+- [ ] **D4. Combine day.** Open Entry Week, Monday. The big button opens the clock. Type scores and tap **Save and finish**: the workout is done.
+- [ ] **D5. Retype.** Log 115 lb, tap the 115 and type 120. The box reads 120, not 115120.
+- [ ] **D6. Too big.** Type 99999 over it and tap another box. It goes back to 120.
+- [ ] **D7. Next set.** In a superset, check off set 1 of the first exercise. Set 1 of the second one gets the frame, is on screen, and the top line names it.

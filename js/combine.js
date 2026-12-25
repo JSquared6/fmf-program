@@ -20,6 +20,8 @@ const CB = {
     { at: 2400, len: 300, name: 'Block 7', ev: '800m run' },
   ],
 };
+// The Combine workout this score belongs to: the one under way, when it is a Combine day (v1.20.0). Saving the score finishes it.
+const cbSession = () => { const u = S.settings.ui.sess; return u && isCombineDay(u.id) && !isDone(u.id) ? u.id : null; };
 let cbSaveAt = 0;   // a double tap on Save can't store the same result twice
 function cbPoints(k, val, br) {
   if (val === null || val === undefined || val === '' || Number.isNaN(val)) return null;
@@ -41,7 +43,8 @@ function viewCombine() {
   const f = S.cbDraft;
   const ev = (k, n, title, inputs, foot) => `<div class="ev"><div class="ev-h"><span class="eyebrow">${n}</span><b>${title}</b><span class="pts" id="pt-${k}">–</span></div><div class="grid2">${inputs}</div><div class="ev-f">${foot}</div></div>`;
   const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="numeric" ${num ? '' : 'data-time '} placeholder="${ph}" value="${esc(f[id])}"></label>`;
-  let h = `<button class="back" data-back="#progress">← Progress</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
+  const sid = cbSession();
+  let h = `<button class="back" data-back="${sid ? '#s/' + sid : '#progress'}">← ${sid ? 'Workout' : 'Progress'}</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
   <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
     <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
     <div class="clock-bar"><span id="clkBar"></span></div><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
@@ -56,7 +59,7 @@ function viewCombine() {
     ${ev('gu', 'Block 5', `Sandbag get-ups · ${L.bag}`, inp('gu', 'Reps', '0', 1), 'Standing → flat on your back → standing. Switch shoulders at the top.')}
     ${ev('pu', 'Block 6', 'Pull-ups', inp('pu', 'Reps, one unbroken set', '0', 1), 'Dead hang to chin over the bar. No kipping. Your new pull-up max.')}
   </div>
-  <div class="total"><div><div class="eyebrow">Total</div><div class="total-n"><span id="cbTotal">0</span><small> / 36</small></div></div><div class="row"><button class="btn" id="cbClear">Clear</button><button class="btn primary" id="cbSave">Save result</button></div></div>
+  <div class="total"><div><div class="eyebrow">Total</div><div class="total-n"><span id="cbTotal">0</span><small> / 36</small></div></div><div class="row"><button class="btn" id="cbClear">Clear</button><button class="btn primary" id="cbSave">${sid ? 'Save and finish' : 'Save result'}</button></div></div>
   <div class="sec-h"><h2>Scoring Table · ${br === 'F' ? 'Female' : 'Male'}</h2></div>
   <div class="tbl"><table><thead><tr><th>Event</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody>${Object.keys(CB.TYPES).map(k => `<tr><td><b>${{ run: '800m runs', dl: 'Hex bar DL', carry: 'Carry medley', pp: 'DKB push press', gu: 'Sandbag get-ups', pu: 'Pull-ups' }[k]}</b></td>${CB.BANDS[br][k].map(v => `<td>${CB.TYPES[k] === 'time' ? '&lt;' + mmss(v) : v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="muted fs12">Below the 1-point line scores 0. Times are "under". Every band except male pull-ups is a first estimate.</p>
@@ -79,7 +82,20 @@ AFTER.combine = () => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.back) return go(b.dataset.back);
     if (b.dataset.br) { S.settings.bracket = b.dataset.br; save(); render(); }
-    if (b.id === 'cbSave') { if (Date.now() - (cbSaveAt || 0) < 3000) return; cbSaveAt = Date.now(); const { tot } = cbScore(S.cbDraft, S.settings.bracket); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot }); save(); Sfx.triad(); Haptic.win(); toast(`Combine saved: ${tot}/36. It's in Progress.`); }
+    if (b.id === 'cbSave') {
+      if (Date.now() - (cbSaveAt || 0) < 3000) return;
+      const sid = cbSession(), { tot, vals } = cbScore(S.cbDraft, S.settings.bracket);
+      const put = () => {
+        cbSaveAt = Date.now(); S.combine.push({ id: uid(), date: S.cbDraft.date || today(), br: S.settings.bracket, fields: { ...S.cbDraft }, tot, ...(sid ? { sid } : {}) }); save();
+        toast(`Combine saved: ${tot}/36. It's in Progress.`);
+        if (sid) { clockStop(); S.cbDraft = null; finishSession(sid); }   // the next Combine day starts with empty boxes
+        else { Sfx.triad(); Haptic.win(); }
+      };
+      // it ends the workout, so a missed box is pointed out first
+      const left = Object.values(vals).filter(x => x == null || isNaN(x)).length;
+      if (sid && left === 6) return toast('Type your scores first');
+      return sid && left ? confirmTap(b, `${left} blank, 0 pts. Save?`, put) : put();
+    }
     if (b.id === 'cbClear') confirmTap(b, 'Tap again', () => { S.cbDraft = null; save(); render(); });
     if (b.id === 'clkStart') { Sfx.click(); Haptic.tap(); clockToggle(); }
     if (b.id === 'clkReset') confirmTap(b, 'Tap again', clockReset);

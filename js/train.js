@@ -156,7 +156,7 @@ AFTER.map = () => {
   v.querySelector('.cycles').addEventListener('click', e => { const b = e.target.closest('.cyc'); if (!b) return; trainTrack = b.dataset.track; render(); });
   const sel = v.querySelector('.cyc[aria-pressed="true"]'), row = v.querySelector('.cycles'); if (sel) row.scrollLeft = sel.offsetLeft - row.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2;
   v.querySelectorAll('.wk-info').forEach(b => b.addEventListener('click', () => { const el = $('#wk-' + b.dataset.wk); el.hidden = !el.hidden; b.setAttribute('aria-expanded', !el.hidden); b.textContent = el.hidden ? 'Week notes' : 'Hide notes'; }));
-  const rt = $('#resetTrack'); if (rt) rt.addEventListener('click', () => confirmTap(rt, 'Tap again to clear this cycle', () => { trackOf(trainTrack).ids.forEach(id => delete S.done[id]); save(); toast('Check marks cleared'); render(); }));
+  const rt = $('#resetTrack'); if (rt) rt.addEventListener('click', () => confirmTap(rt, 'Tap again to clear this cycle', () => { const ids = new Set(trackOf(trainTrack).ids); ids.forEach(id => delete S.done[id]); letGo(x => ids.has(x)); save(); toast('Check marks cleared'); render(); }));
 };
 
 // Android home-screen app: a new-window link opens in a light in-app viewer that shows the PDF but ignores the

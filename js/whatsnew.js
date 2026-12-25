@@ -8,6 +8,12 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.20.0', major: false, items: [
+    { i: 'save', t: 'Type test results in the workout', d: 'Each test has its own box. The result goes to Progress, and the workout shows it when you come back.' },
+    { i: 'bolt', t: 'The next set is marked', d: 'After each check mark, a frame and a line at the top show what comes next, also in supersets.' },
+    { i: 'meter', t: 'Tap a number and type the new one', d: 'The old number is replaced. One that is too big goes back to what it was.' },
+    { i: 'move', t: 'Combine day opens its clock', d: 'The big button takes you to the clock and score boxes, and saving your score finishes the workout.' },
+  ] },
   { v: '1.19.0', major: false, items: [
     { i: 'bolt', t: 'A picture for every exercise', d: 'Tap an exercise name in a workout to see how the movement looks, then how to do it.' },
     { i: 'meter', t: 'Bigger numbers', d: 'Weights, reps and the rest timer read from the bench. Short messages now sit at the top, clear of the buttons.' },

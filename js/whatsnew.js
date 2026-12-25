@@ -8,6 +8,14 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.17.0', major: true, at: '#train', items: [
+    { i: 'bolt', t: 'One button to follow', d: 'Start workout, then Next block, then Finish workout. Finishing early asks first, and coming back opens the block you were in.' },
+    { i: 'meter', t: 'Weights without a test', d: 'No one-rep max yet? Type a weight you can lift for 5 reps and the app suggests each set. A tested max takes over.' },
+    { i: 'meal', t: 'Plain words for effort', d: '"RPE 8" now reads "Hard: 2 reps left".' },
+    { i: 'save', t: 'On-Ramp from the first tap', d: 'Pick On-Ramp and Train opens it. The four tests have boxes, and your results set the reps for the next weeks.' },
+  ], tour: [
+    { sel: '.pickup', t: 'Start here', d: 'Open your workout, then follow the big button at the bottom from block to block.' },
+  ] },
   { v: '1.16.0', major: false, items: [
     { i: 'bolt', t: 'New Hypertrophy cycle', d: 'Every main lift has a partner. Leg press, hack squat and more back work are in, and shoulders switch between dumbbells and the barbell each week.' },
     { i: 'plus', t: 'Long Arm Superset', d: 'Thursdays in Weeks 2, 4 and 6 run 28, 20 and 40 minutes of arms, 30 s on and 30 s off, with its own timer.' },

@@ -24,7 +24,7 @@ S._saved=Date.now()+1e9;
  await p.evaluate(()=>{const d=[...document.querySelectorAll('.blk')][3];d.scrollIntoView();window.scrollBy(0,-70)});await shot('04-ladder-weights');
  await nav('#s/c1-1-3');await p.evaluate(()=>{const w=document.querySelector('.logwrap');if(w.hidden)document.querySelector('.logbtn[data-tog="'+w.dataset.for+'"]').click();const s=w.closest('.ex');s.scrollIntoView();window.scrollBy(0,-70)});
 const rows=await p.$$('.logwrap:not([hidden]) .set');await (await rows[0].$('[data-f=w]')).fill('8');await (await rows[0].$('[data-f=r]')).fill('2');await (await rows[0].$('.chk')).click();await p.waitForTimeout(1200);await shot('05-logging-rest-timer');
- await nav('#s/c1-1-3');await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await p.click('[data-rest=skip]').catch(()=>{});await p.click('#complete');await shot('06-session-done');
+ await nav('#s/c1-1-3');await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await p.click('[data-rest=skip]').catch(()=>{});await p.click('#early');await p.click('#finishNow');await shot('06-session-done');
  await p.keyboard.press('Escape');await nav('#train');await p.evaluate(()=>window.scrollTo(0,560));await shot('07-checkmarks');
  await nav('#food');await shot('08-fuel');
  await nav('#combine');await p.fill('[data-cb=r1]','3:18');await p.fill('[data-cb=r2]','3:31');await p.fill('[data-cb=dl]','24');await p.click('#clkStart');await p.waitForTimeout(1500);await shot('09-combine');

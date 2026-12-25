@@ -4,7 +4,7 @@
 /* ======================= CONFIG ======================= */
 // The book ships inside the app. Each file is saved on the phone the first time it's opened.
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.17.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -177,7 +177,8 @@ const BLANK = () => ({
     lastSeenVersion: '', toursSeen: {}, splashSeen: false,
     fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
     dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
-    ui: { range: '4w', grp: {}, mus: '', eq: '' } },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
+    ui: { range: '4w', grp: {}, mus: '', eq: '' },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
+    est: {} },        // v1.17.0: a weight the user can lift for 5 reps, per lift (lb). Suggests loads until there is a tested 1RM
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
   cbDraft: null,    // Combine scores in progress
@@ -361,6 +362,7 @@ function hydrate(d) {
   b.profile.height = numText(b.profile.height, 'height', trimN);
   st.fuelTotal = bool(st.fuelTotal, false);
   st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
+  { const o = st.est; st.est = {}; if (isObj(o)) for (const k of EST_LIFTS) if (fin(o[k], 5, 1000)) st.est[k] = o[k]; }
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));
   b.tests = b.tests.filter(t => own(TESTS, t.type) && isDay(t.date)).map(t => ({ ...t, value: testValue(TESTS[t.type].unit, t.value) })).filter(t => t.value != null);
@@ -410,11 +412,19 @@ function cleanDash(v) {
   return { focus: f ? f.slice(0, DASH_FOCUS_MAX) : [...DASH_FOCUS], order: [...ord, ...DASH_IDS.filter(x => !ord.includes(x))] };
 }
 // v1.9.0: the Progress range, the Daily / Weekly / Monthly choice per chart, and the Exercise Guide filters.
+const EST_LIFTS = ['squat', 'bench', 'dead', 'hex', 'ohp'];
 function cleanUi(v) {
   const o = isObj(v) ? v : {}, grp = {};
   if (isObj(o.grp)) for (const k of Object.keys(o.grp)) if (DASH_IDS.includes(k) && ['d', 'w', 'm'].includes(o.grp[k])) grp[k] = o.grp[k];
   const tag = x => typeof x === 'string' && /^[A-Za-z -]{0,20}$/.test(x) ? x : '';
-  return { range: DASH_RANGES.includes(o.range) ? o.range : '4w', grp, mus: tag(o.mus), eq: tag(o.eq) };
+  const out = { range: DASH_RANGES.includes(o.range) ? o.range : '4w', grp, mus: tag(o.mus), eq: tag(o.eq) };
+  // v1.17.0: the workout in progress { id, at: when Start was tapped, bk: the block left open }
+  if (isObj(o.sess) && typeof o.sess.id === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(o.sess.id)) {
+    out.sess = { id: o.sess.id };
+    if (typeof o.sess.at === 'number' && o.sess.at > 0 && o.sess.at < 8.64e15) out.sess.at = o.sess.at;
+    if (typeof o.sess.bk === 'string' && /^[A-Z]{1,2}$/.test(o.sess.bk)) out.sess.bk = o.sess.bk;
+  }
+  return out;
 }
 // A typed number saved as text (maintenance calories, Strength Ladder goals): kept only inside its limits, else blank.
 function numText(v, k, norm) { if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return ''; const n = +String(v).trim(); return (String(v).trim() !== '' && isFinite(n) && inRange(n, k)) ? String(norm(n)) : ''; }
@@ -614,6 +624,7 @@ function mergeState(a, b, bTime, aTime) {
     const first = bTime > aTime ? [a, aTime] : [b, bTime], then = bTime > aTime ? [b, bTime] : [a, aTime];   // the newer side goes last and wins
     for (const [st, t] of [first, then]) for (const id of Object.keys(st[k])) if (!badKey(id) && !gone(k, id, t)) out[k][id] = st[k][id];
   }
+  if (isObj(a.settings) && isObj(b.settings)) out.settings = { ...a.settings, est: { ...b.settings.est, ...a.settings.est } };   // this phone's settings, plus 5-rep weights it doesn't have
   out.libDone = {};
   for (const st of [a, b]) for (const id of Object.keys(st.libDone)) if (!badKey(id) && Array.isArray(st.libDone[id])) out.libDone[id] = [...new Set([...(own(out.libDone, id) ? out.libDone[id] : []), ...st.libDone[id]])];
   const live = new Set(); for (const k of REC_ARRAYS) for (const x of out[k]) live.add(k + ' ' + x.id);

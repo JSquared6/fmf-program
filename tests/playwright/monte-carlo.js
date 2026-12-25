@@ -40,7 +40,7 @@ async function oneRun(browser, seed) {
     toggleLog: async () => click('.blk-h[data-open]'),   // v1.9.0: fold or open a block
     typeSet: async () => { const f = pick(['w', 'r', 't']); const els = (await p.$$(`.logwrap:not([hidden]) [data-f=${f}]`)); if (els.length) await pick(els).fill(val()).catch(() => { }); },
     checkSet: async () => click('.logwrap:not([hidden]) .chk'),
-    complete: async () => { await p.evaluate(() => document.activeElement && document.activeElement.blur()); await click('#complete'); await p.keyboard.press('Escape'); },
+    complete: async () => { await p.evaluate(() => document.activeElement && document.activeElement.blur()); await click('#early'); await click('#finishNow'); await p.keyboard.press('Escape'); },
     resetSession: async () => { await click('#undo'); await click('#undo'); },
     resetCycle: async () => { await nav('#map'); await p.waitForTimeout(60); if (await click('#resetTrack')) await click('#resetTrack'); },
     nextPrev: async () => click('.s-nav a'),

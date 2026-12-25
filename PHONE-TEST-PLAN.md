@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.14.1)
+# FMF Program App: Phone Test Plan (v1.17.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -18,7 +18,7 @@ Where things live:
 
 - **Train:** a **Program map** button at the top right, the **Today** card with **Start session**, a **This week** row of five days (green is done, the outlined one is next), and at most one reminder. Hotel WODs and extra work are in **More → Additional Workouts**.
 - **Program map** (from Train): the row of program tabs (**On-Ramp**, **Entry Week**, **Cycle 1**, and so on; swipe it sideways), then the grid of numbered session squares. A green check on a square means done.
-- **A session screen:** a strip at the top with the session name, **Block X of Y**, the time since your first set, a progress bar, **⏱** (stopwatch) and **⋯** (Screen stays on, Auto rest timer, Previous, Skip). Below it are the blocks, lettered A, B, C. The block you're on is open with its set boxes. Done blocks fold to one line with a green tick. Timed blocks show an orange **⏱ timer button** when open. **Finish workout** sits at the bottom.
+- **A session screen:** a strip at the top with the session name, **Block X of Y**, the time since you started, a progress bar, **⏱** (stopwatch) and **⋯** (Screen stays on, Auto rest timer, Previous, Skip). Below it are the blocks, lettered A, B, C. The block you're on is open with its set boxes. Done blocks fold to one line with a green tick. Timed blocks show an orange **⏱ timer button** when open. **Finish workout** sits at the bottom.
 - **Progress:** range chips (Week to All), your starred tiles large at the top, the other tiles, an Insights card, then tests, runs and rucks, lift PRs, training paces and Strength Ladder goals. **Edit** is at the top right.
 - **More:** grouped like a phone's Settings app. From the top: **Your profile**, **My Workouts**, **Additional Workouts** (Hotel WODs, WOD Library, Gut Checks), **Learn the Movements** (exercise guide, mobility flows, substitutions), **Program Info** (how the program works, tests, nutrition, glossary), **Settings & Backup**. **Share with a friend** sits under Settings & Backup. Small links at the bottom: the book and **How to save it as an app**.
 
@@ -70,8 +70,8 @@ Turn on **Airplane Mode**, close the browser, and from now on open the app **fro
 - [ ] **19. Timer keeps going in the background.** Start any block timer. Tap the empty area above the card, or swipe it down, to close the card. A **timer bar** stays at the top, showing the time, with **play/pause** and **stop** buttons. Tap pause, then play. Lock the phone for 20 seconds, unlock, and the time is right. Swipe the app away and reopen it. The timer bar is still there and still counting. Tap the bar's time to reopen the card and close it again. Then tap the bar's **stop** button: it asks you to tap again; tap it again and the bar disappears.
 - [ ] **20. Stopwatch and custom timer.** On any session, tap **⏱** in the strip at the top. Tap **Start**, wait 5 seconds, tap **Start** again to pause. Then open **Change the timer** inside the card, pick **Work/Rest**, enter 20 s work, 10 s rest, 8 rounds, and tap **Use this timer**. Tap **Start**, and it runs the intervals. Tap **Close timer**.
 - [ ] **21. Gut check and WOD timers.** Tap **More → Additional Workouts → Gut Checks**, open any gut check. Above the workout text there's a **⏱ Whole gut check, for time** button (plus one for any timed part). Tap it, **Start**, then **Close timer**. Then go back to **Additional Workouts**, open **WOD Library**, open a WOD, and check it shows a timer button.
-- [ ] **22. Finish a session.** Back in a session, check off a few sets, then tap **Finish workout** at the bottom. The **Session done** sheet opens. Tap **Back to Train**: that day is green in **This week**.
-- [ ] **23. Reset works.** Open the session you just finished. At the bottom, tap **Reset this session**, then tap it again to confirm. The check mark is gone. Tap **Finish workout** again.
+- [ ] **22. Finish a session.** Back in a session, check off a few sets, then tap **Next block** until it says **Finish workout** at the bottom. The **Workout done** sheet opens. Tap **Back to Train**: that day is green in **This week**.
+- [ ] **23. Reset works.** Open the session you just finished. At the bottom, tap **Reset this session**, then tap it again to confirm. The check mark is gone. Tap **Finish workout** again (or **Finish early**).
 - [ ] **24. Results.** Tap **Results**. Your tests show next to their targets. Scroll to **Lift PRs** and tap **Bench Press**. A progress chart opens.
 - [ ] **25. Fuel, any field.** Tap **Fuel** and add **calories only**. Protein, carbs and fat show a dash, not a 0. Add a weigh-in with **only a waist**. It saves.
 - [ ] **26. Combine clock.** Tap **Combine** and tap **Start**. Wait 5 seconds, then close and reopen the app. The clock kept counting. Tap **Reset**, then **Reset** again to confirm.
@@ -135,7 +135,7 @@ Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so t
 - [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx** on Body (tap your numbers), with its band (for example "under 0.50").
 - [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Six rows: Log a meal, Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
 - [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
-- [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Session done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
+- [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Workout done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
 - [ ] **W10. Planned length.** Train's **Today** card shows "about N min · about N kcal (est.)" under the session name.
 - [ ] **W11. Tiers.** **Progress** tiles show Ready / Proven / Force Multiplier lines. With no height, the broad jump says "add your height". Log a **Plank** of 150: it saves as 2:30 and shows "Proven ✓ · next Force Multiplier 3:40".
 - [ ] **W12. Old links and Share.** **Progress** has a **Run the Phantoms Combine** row that opens the Combine. **More** has **Share with a friend** with a QR code. The top bar has no share button.
@@ -151,8 +151,8 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **X4. Session strip.** Open today's session. The strip shows **Block 1 of N** and "not started". Check a set: it says "0:0X elapsed" and keeps counting. Scroll: the strip stays at the top.
 - [ ] **X5. Folding blocks.** Check every set of the open block: it folds to one line with a green tick and the next block opens. Tap a folded block's name: it opens. Tap the round tick on a block with no sets (a flow): it ticks and folds.
 - [ ] **X6. ⋯ and ⏱.** Tap **⋯**: **Screen stays on**, **Auto rest timer**, **Previous** and **Skip to next** are there, and the toggles work. Tap **⏱**: the stopwatch starts.
-- [ ] **X7. Rest bar.** With Auto rest on, check a set. The rest timer shows at the bottom and **Finish workout** hides until the rest ends or you skip it.
-- [ ] **X8. Finish summary.** Tap **Finish workout**. The **Session done** sheet shows Time, kcal (est.), Sets, any new PRs with an orange **PR** label, Volume against last week (when last week has one), a notes box, **Next: …** and **Back to Train**. Type a note, close, and the session's Notes box shows it.
+- [ ] **X7. Rest bar.** With Auto rest on, check a set. The rest timer shows at the bottom and the big button hides until the rest ends or you skip it.
+- [ ] **X8. Finish summary.** Tap **Finish workout**. The **Workout done** sheet shows Time, kcal (est.), Sets, any new PRs with an orange **PR** label, Volume against last week (when last week has one), a notes box, **Next: …** and **Back to Train**. Type a note, close, and the session's Notes box shows it.
 - [ ] **X9. Progress tiles.** Open **Progress**. Tap each range chip: the tiles change. Tap a tile: its chart opens full screen with **← Progress**, a one-line summary, and **Daily / Weekly / Monthly**. On **Year** the chart switches to weekly and says why. Days with nothing logged show small dots, not zero bars. Nothing says NaN or undefined.
 - [ ] **X10. Calories and protein charts.** The Calories eaten chart shows a green target band and the macro split ring. The Protein chart shows a band and a "Days at target" ring.
 - [ ] **X11. Edit.** Tap **Edit**. Star two more tiles (four in all). Try a fifth: a toast says up to 4. Move one with ▲ ▼, then drag one by **≡**. Tap **Done**: the starred tiles are large at the top in your order. Close the app fully and reopen: still the same. **Reset to default** (tap twice) puts it back.
@@ -210,9 +210,19 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **H3. Old workouts.** Open a Hypertrophy or Strength Friday you logged before this update. It still shows the hex bar and your sets.
 - [ ] **H4. Strength Ladder.** Progress → Strength Ladder Goals asks for Squat, Deadlift and Bench.
 
+## Part 16: New in v1.17.0 (First-Time Users)
+
+- [ ] **N1. On-Ramp sticks.** On a new phone, pick On-Ramp in the walkthrough. Train shows On-Ramp Week 1. Log one set, close the app and open it: still On-Ramp.
+- [ ] **N2. Four tests.** On-Ramp day 1, block C has four tests with a box each. Fill them in. The Grind below shows your reps.
+- [ ] **N3. The big button.** Tap Start workout, then Next block to the end. The last tap says Finish workout, and the page then says Completed.
+- [ ] **N4. Finish early.** With blocks left, scroll down and tap Finish early. It asks first.
+- [ ] **N5. Come back.** Mid-workout, open Fuel, then Train, then Continue session. The block you were in is open.
+- [ ] **N6. Suggested weights.** With no Squat 1RM, open Hypertrophy Week 1 Monday. Type a 5-rep weight. Every set shows a weight.
+- [ ] **N7. Combine times.** Run 1 opens the number pad. Type 320 and leave the box: it reads 3:20.
+
 ## Results
 
-Passed: ____ / 116 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0)
+Passed: ____ / 123 (45 + U1–U3 on an upgraded phone + V1–V12 for v1.7.0 + W1–W13 for v1.8.0 + X1–X14 for v1.9.0 + Y1–Y4 for v1.9.1 + L1–L4 for v1.9.2 + M1–M5 for v1.13.0 + Z1–Z5 for v1.14.0 + S1 for v1.14.1 + F1–F6 for v1.15.0 + H1–H4 for v1.16.0 + N1–N7 for v1.17.0)
 
 | Step | What happened | Screenshot? |
 |---|---|---|

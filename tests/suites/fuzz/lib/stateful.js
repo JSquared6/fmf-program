@@ -93,7 +93,7 @@ class ToggleUnits extends Cmd {
 }
 class Complete extends Cmd {
   check(m) { return !!m.cur; }
-  run(m, r) { const b = r.w.document.querySelector('#complete'); if (b) { b.click(); m.done.add(m.cur); r.w.eval('closeSheet()'); } }
+  run(m, r) { const b = r.w.document.querySelector('#mainAct'); if (b) { r.w.document.querySelector('#early').click(); const f = r.w.document.querySelector('#finishNow'); if (f) f.click(); m.done.add(m.cur); r.w.eval('closeSheet()'); } }
   toString() { return 'CompleteWorkout'; }
 }
 class ResetSession extends Cmd {

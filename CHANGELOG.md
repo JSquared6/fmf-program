@@ -3,6 +3,15 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.24.0: How You Feel, and Small Moments
+
+No change to the saved data layout (still schema 6). `settings.feel` holds the answer per workout; older versions ignore it.
+
+- **How do you feel today?** An optional question above each workout: Good, Worn out, Sick. Worn out keeps the weights and cuts about a third of the work, the book's rule after several short nights (Chapter 8). Sick adds the fever rule and marks hard runs to skip (Introduction). Warm-ups and sets that climb to a top set stay whole. One tap brings the full workout back, and logged sets are never hidden. Not asked on test days, Transition Weeks, Lighter Weeks, Entry Week or days with nothing to cut.
+- The timers and the calorie estimate follow the lighter version. `data.js` is untouched (`js/ready.js` works it out on screen).
+- **Moments:** a flash on a checked set and a finished block, a banner for a new record (once per lift or test per workout), and this week's marks on the finish summary. Rules in `DESIGN.md` §2.
+- New suite: `tests/suites/29-v1240-ready.test.js`.
+
 ## v1.23.1 (2026-12-25): Icon and Opening Screen
 
 - **Icon files renamed** (`-v2`). Installed Chrome apps treat an icon address as unchanging, so new artwork under the old name never reached the home screen or the Android opening screen. Rename the files whenever the artwork changes.

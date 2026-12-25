@@ -133,7 +133,8 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
   // A session where face pulls were logged before v1.13.0 keeps showing them as face pulls, not as the fly that replaced them.
   const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name); ctx.name = ex.name; ctx.sid = sid;
-  const n = Math.min(10, parseInt(rounds) || 3);
+  // a lighter day never hides a set that is already logged
+  const n = Math.min(10, Math.max(parseInt(rounds) || 3, ctx.light && own(S.logs, sid) ? (S.logs[sid][key] || []).length : 0));
   // reps written as a share of a test ("25% of your Combine pull-up max"): the number shows beside the rule and in the boxes
   const rule = /\d% of/.test(ex.reps || '') ? annotate(ex.reps, ctx) : '', rn = /→ (\d+) reps/.exec(rule);
   const reps = rn ? [rn[1]] : numList(ex.reps);
@@ -271,7 +272,7 @@ function testSave(id, box) {
   if (same) Object.assign(same, now ? rec : { linked: true, ...(x3 ? { from3: v } : {}) }, { sid: id });   // linked: it was logged elsewhere, so emptying the box only lets go of it
    else S.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
   if (!sessStarted(id)) sessMark(id, box.closest('.blk').dataset.bk);
-  save(); askPersist(); show(); return true;
+  save(); askPersist(); show(); flash(box.querySelector('.chk')); testRecord(id, type); return true;
 }
 // A result belongs to one time through the program: after a reset it stays in the history, and the box is empty again.
 const letGo = ok => { for (const x of [...S.tests, ...S.combine]) if (x.sid && ok(x.sid)) { delete x.sid; delete x.linked; } };
@@ -337,7 +338,9 @@ function blockHTML(sid, b, ctx, i) {
   if (b.type === 'superset' || b.type === 'circuit') meta.push(`${b.type === 'superset' ? 'Superset' : 'Circuit'} · ${esc(b.rounds)} rounds`);
   if (b.sets) meta.push(`${esc(b.sets)} sets`);
   if (b.rest) meta.push(esc(restText(b.rest)));
+  if (b.cut) meta.push(esc(b.cut));
   if (b.rpe && b.type !== 'superset') meta.push(esc(effort(b.rpe, b.type === 'run' ? 'pace' : b.type === 'exercise' ? effortKind({ name: blockExName(b), reps: b.reps, load: b.load }) : /^(?:Builder|Superset)|\(Ramp\)/.test(b.title) ? 'reps' : effortKind({ name: b.title }))));
+  if (ctx.sick && HARD_RUN.test(b.title) && b.type !== 'warm_up') h += '<p class="hint m0">Sick today: skip this one.</p>';
   if (meta.length) h += `<div class="meta">${meta.map(x => `<span class="pill">${x}</span>`).join('')}</div>`;
   if (b.type === 'exercise') {
     ctx.lift = liftOf(b.title);
@@ -426,6 +429,7 @@ function blockStates(id) {
 function refreshBlocks(id) {
   const v = $('#view'); if (!v || route.name !== 's') return;
   const secs = [...v.querySelectorAll('.blocks > .blk')]; if (!secs.length) return;
+  foldFeel(id);
   const st = blockStates(id), cur = st.indexOf(false), done = isDone(id);
   secs.forEach((sec, i) => {
     const d = st[i], c = !done && i === cur;
@@ -436,7 +440,7 @@ function refreshBlocks(id) {
   });
   const n = st.filter(Boolean).length, lbl = $('#sBlk');
   if (lbl) lbl.textContent = done ? `All ${secs.length} blocks` : `Block ${Math.min(secs.length, (cur < 0 ? secs.length : cur + 1))} of ${secs.length}`;
-  v.querySelectorAll('.sbar-seg i').forEach((x, i) => { x.className = st[i] ? 'ok' : i === cur && !done ? 'cur' : ''; });
+  v.querySelectorAll('.sbar-seg i').forEach((x, i) => { x.classList.toggle('ok', st[i]); x.classList.toggle('cur', !st[i] && i === cur && !done); });
   drawBar(id, st);
   return n;
 }
@@ -476,6 +480,7 @@ function toBlk(sec) {
   const st = $('.s-strip'); if (!sec || !st) return; const k = cssScale();
   window.scrollTo(0, Math.max(0, (window.scrollY || 0) + (sec.getBoundingClientRect().top / k) - (st.offsetHeight + ($('header.top') ? $('header.top').offsetHeight : 0)) - 8));
 }
+function blkHit(sec) { flash(sec.querySelector('.blk-tick')); flash($$('#view .sbar-seg i')[+sec.dataset.bi]); }
 function tickBlk(id, sec) {
   const o = S.logs[id] = own(S.logs, id) ? S.logs[id] : {}; o._date = o._date || today(); o._bd = o._bd || {}; o._bd[sec.dataset.bk] = true; delete sec.dataset.touched; save();
 }
@@ -487,6 +492,7 @@ function mainAct(id) {
   if (a.act === 'combine') return go('#combine');
   if (a.act === 'finish') { if (nothingLogged(id)) return finishEarly(id); if (sec) tickBlk(id, sec); return finishSession(id); }
   if (a.act === 'next' && sec) { tickBlk(id, sec); if (sec.querySelector('.tres')) redrawBlocks(id, sec); }   // a result fills in numbers further down
+  if (a.act === 'next' && sec) blkHit(sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
   secs.forEach(x => delete x.dataset.touched);
@@ -503,9 +509,9 @@ function openOnly(sec) {
 function clearProgress(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
   if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
-  letGo(x => x === id); if (sessUi(id)) delete S.settings.ui.sess;
+  letGo(x => x === id); delete S.settings.feel[id]; if (sessUi(id)) delete S.settings.ui.sess;
 }
-const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.from = ''; };
+const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.feel = {}; S.settings.from = ''; };
 // Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
   const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);
@@ -523,7 +529,7 @@ function finishEarly(id) {
 }
 function finishSession(id) {
   if (isDone(id)) return;
-  S.done[id] = today(); Rest.stop(true); Sfx.triad(); Haptic.win();
+  S.done[id] = today(); Rest.stop(true); Record.hide(); Sfx.triad(); Haptic.win();
   const saved = flush(); render(); window.scrollTo(0, 0); celebrate(id);
   saved.then(ok => { if (ok === false) $$('.saved-msg').forEach(x => { x.textContent = "This phone couldn't save it. Keep the app open and export a backup in Settings."; }); });
 }
@@ -531,13 +537,13 @@ function finishSession(id) {
 function redrawBlocks(id, keep) {
   const s = SESS[id], ctx = sessCtx(s), t = document.createElement('template');
   // the same escaped markup viewSession() prints, read in a template (nothing in one runs)
-  t.innerHTML = s.day.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('') + `<div class="new-hint">${sessHint(ctx)}</div>`;
+  t.innerHTML = dayFor(id).blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('') + `<div class="new-hint">${sessHint(ctx)}</div>`;
   const now = $$('#view .blocks > .blk'), next = [...t.content.children];
   now.forEach((sec, i) => { const a = sec.querySelector('.blk-body'), b = next[i] && next[i].querySelector('.blk-body'); if (!b || sec === keep || (a.contains(document.activeElement) && document.activeElement.matches('input'))) return; a.replaceWith(b); paint(b); });
   const h = $('#sHint'), nh = t.content.querySelector('.new-hint'); if (h && nh) h.replaceChildren(...nh.childNodes);
   refreshBlocks(id);
 }
-const sessCtx = s => ({ missing: new Set(), askedAny: new Set(), asked: new Set(), wi: s.wi, lift: null });
+const sessCtx = s => ({ light: dayFor(s.id) !== s.day, sick: feelOf(s.id) === 'sick', missing: new Set(), askedAny: new Set(), asked: new Set(), wi: s.wi, lift: null });
 function sessHint(ctx) {
   ctx.askedAny.forEach(k => ctx.missing.delete(k));   // the block asks for these itself
   return ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#progress">Add them</a></p>` : '';
@@ -547,7 +553,7 @@ function viewSession(id) {
   const t = trackOf(s.track), d = s.day;
   const ctx = sessCtx(s);
   const seq = seqOf(id), pos = seq.indexOf(id);
-  let body = d.blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('');
+  let body = dayFor(id).blocks.map((b, i) => blockHTML(id, b, ctx, i)).join('');
   const done = isDone(id);
   const sw = esc(JSON.stringify({ cfg: { mode: 'up', label: 'Stopwatch' }, label: 'Stopwatch' }));
   let h = `<div class="s-strip"><div class="row"><button class="back m0" data-back aria-label="Back to Train">‹</button><b class="s-name">${esc(d.day)} · ${esc(d.session)}</b><span class="spacer"></span>
@@ -561,7 +567,7 @@ function viewSession(id) {
     ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
   if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   h += `<div id="sHint">${sessHint(ctx)}</div>`;
-  h += `<div class="blocks">${body}</div>`;
+  h += feelHTML(id) + `<div class="blocks">${body}</div>`;
   h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>${done ? '' : '<div class="early"><button class="linkbtn" id="early">Finish early</button></div>'}`;
   h += `<div class="complete-bar">${done
     ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
@@ -594,6 +600,7 @@ AFTER.s = id => {
     const was = curBlk(), i = +sec.dataset.bi, st = blockStates(id); if (left && st[i]) delete sec.dataset.touched;   // its last set: it folds, also when the big button opened it
     refreshBlocks(id);
     if (!isDone(id)) { sessMark(id, st[i] ? '' : sec.dataset.bk); drawBar(id, st); }
+    if (left && st[i]) blkHit(sec);
     if (was === sec && curBlk() && curBlk() !== sec) toBlk(curBlk());
     else if (!isDone(id) && !st[i] && b.classList.contains('on')) { toNext(b); restNext(sec); }
   };
@@ -613,6 +620,7 @@ AFTER.s = id => {
       if (!Object.keys(o._bd).length) delete o._bd;
       save(); const sec = b.closest('.blk'); delete sec.dataset.touched; const u = sessUi(id); if (u && u.bk === sec.dataset.bk) sessMark(id); refreshBlocks(id); Haptic.tap();
     }
+    else if (b.dataset.feel !== undefined) tapFeel(id, b.dataset.feel);
     else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.flow !== undefined) showFlow(+b.dataset.flow);
     else if (b.dataset.qflow !== undefined) showQuickFlow(b.dataset.qflow);
@@ -654,7 +662,7 @@ AFTER.s = id => {
 function checkSet(b) {
   const row = b.closest('.set'), on = !b.classList.contains('on');
   if (on) row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => { if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph; });
-  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) flash(b);
   Sfx.click(); Haptic.tap();
   storeSet(row);
   const box = row.closest('.sets'), me = `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
@@ -686,7 +694,7 @@ function storeSet(row, typing) {
   arr[k] = { w: kept('w', fromW(w)), r: kept('r', r), t: kept('t', t), ok, at: ok ? (before.at || Date.now()) : '' };
   save(); carrySets(box);
   // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
-  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = checkPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { toast(pr); row.classList.add('pr'); Sfx.triad(); Haptic.win(); const m = sessPRs.get(sid) || new Map(); m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
+  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) { const pr = findPR(box.dataset.name, +arr[k].w, +r, sid, key, k); if (pr) { row.classList.add('pr'); const m = sessPRs.get(sid) || new Map(); if (!m.has(box.dataset.name)) Record.show(box.dataset.name, pr.big, pr.sub); /* the first record of a lift gets the banner; later sets only the PR mark */ m.set(box.dataset.name, { w: +arr[k].w || 0, r: +r }); sessPRs.set(sid, m); } }
 }
 // Volume and sets checked in one session's logs.
 function sessVolume(sid) {
@@ -704,7 +712,7 @@ function celebrate(id) {
   const prs = [...(sessPRs.get(id) || new Map()).entries()];
   const res = S.tests.filter(x => x.sid === id).map(x => [TESTS[x.type].label, fmtVal(x.type, x.value)]).concat(S.combine.filter(x => x.sid === id).slice(-1).map(x => ['Phantoms Combine', `${x.tot} / 36`]));
   const stat = (big, unit, lbl) => `<div class="sum-stat"><b class="big-v">${big}${unit ? `<small> ${unit}</small>` : ''}</b><span>${lbl}</span></div>`;
-  sheet(`<div class="sheet-h"><h2>Workout done</h2><button class="btn small" data-close>Close</button></div><p class="saved-msg" role="status">Done. Saved on this phone.</p>
+  sheet(`<div class="sheet-h"><h2>Workout done</h2><button class="btn small" data-close>Close</button></div><p class="saved-msg" role="status">Done. Saved on this phone.</p>${weekRow(id)}
     <section class="card sum-card"><div class="eyebrow">${esc(t.name)}${t.weeks.length > 1 ? ' · ' + esc(s.week.label) : ''} · Session ${s.n}</div><h3 class="m0">${esc(s.day.session)}</h3>
       <div class="sum-row">${stat(quick ? 'Under 1' : sec ? Math.round(sec / 60) : '—', sec ? 'min' : '', 'Time')}${stat(w && w.kcal && !quick ? '~' + w.kcal.toLocaleString('en-US') : '—', '', w && w.need ? 'kcal (needs a weigh-in)' : 'kcal (est.)')}${res.length && !v.sets ? stat(res.length, '', res.length === 1 ? 'Result' : 'Results') : stat(v.sets, '', 'Sets')}</div></section>
     ${res.length ? `<section class="card mt10"><span class="eyebrow">Saved to Progress</span><div class="list">${res.map(([n, x]) => `<div class="hrow"><div class="t"><b>${esc(n)}</b></div><span>${esc(x)}</span></div>`).join('')}</div></section>` : ''}

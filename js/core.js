@@ -6,7 +6,7 @@
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
 // The companion app, on its own address. It opens in a new window and offers its own install steps there.
 const CALORIE_APP = 'https://jsquared6.github.io/calorie-counter/';
-const APP_VERSION = '1.23.1';
+const APP_VERSION = '1.24.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -178,6 +178,7 @@ const BLANK = () => ({
     fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
     dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
     ui: { range: '4w', grp: {}, mus: '', eq: '' },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
+    feel: {},         // v1.24.0: "How do you feel today?" per session { id: { v: 'good' | 'worn' | 'sick', d: day } }
     est: {} },        // v1.17.0: a weight the user can lift for 5 reps, per lift (lb). Suggests loads until there is a tested 1RM
   timer: null,      // { end: ms timestamp, total: s, label }
   bt: null,         // workout timer (clock.js)
@@ -362,7 +363,7 @@ function hydrate(d) {
   }).filter(r => r.mi && r.sec);
   b.profile.height = numText(b.profile.height, 'height', trimN);
   st.fuelTotal = bool(st.fuelTotal, false);
-  st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
+  st.feel = cleanFeel(st.feel); st.dash = cleanDash(st.dash); st.ui = cleanUi(st.ui);
   { const o = st.est; st.est = {}; if (isObj(o)) for (const k of EST_LIFTS) if (fin(o[k], 5, 1000)) st.est[k] = o[k]; }
   b.body = b.body.map(x => ({ ...x, bw: (nn(x.bw) && inRange(+x.bw, 'bw')) ? +x.bw : null, waist: (nn(x.waist) && inRange(+x.waist, 'waist')) ? +x.waist : null })).filter(x => x.bw || x.waist);
   b.body = b.body.filter(x => isDay(x.date));

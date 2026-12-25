@@ -68,7 +68,7 @@ function pandolfKcal(lb, packLb, sec, mi) {
 }
 // The blocks of a program session or a custom workout run, as { key, b }.
 function burnBlocks(sid) {
-  if (own(SESS, sid)) return SESS[sid].day.blocks.map(b => ({ key: b.id || '', b }));
+  if (own(SESS, sid)) return dayFor(sid).blocks.map(b => ({ key: b.id || '', b }));
   if (sid.startsWith('u-')) {
     const run = S.runs.find(r => 'u-' + r.id === sid), r = run && routineById(run.rid);
     return r ? r.items.map((it, i) => ({ key: String.fromCharCode(65 + (i % 26)), b: { title: it.name, rest: it.rest } })) : [];
@@ -132,7 +132,7 @@ function blockPlanSec(b, kind) {
 function plannedBurn(sid) {
   if (!own(SESS, sid)) return null;
   const lb = bwOn(today()); let sec = 0, kcal = 0;
-  for (const b of SESS[sid].day.blocks) {
+  for (const b of dayFor(sid).blocks) {
     const kind = blockKind(b); if (!kind) continue;
     const s = blockPlanSec(b, kind); sec += s;
     if (lb) kcal += kind === 'ruck' ? burnKcal(6.3, lb, s) : burnKcal(MET[kind].met, lb, s);

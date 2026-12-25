@@ -275,3 +275,8 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **F3. One bright thing.** In a workout, the bright color marks the next set, the big button and the running timer, nothing else.
 - [ ] **F4. A record.** Log a weight above your best. "PR" shows in amber.
 - [ ] **F5. The icon.** Remove the app from the home screen and add it again: the new icon is black with a cyan X. The opening screen is black with a cyan X in dark mode, bone with a blue X in light mode. Save a backup first.
+
+## New in v1.23.1
+
+- [ ] **G1. The icon on Android.** Open the app, then tap **⋮ → Review app update** and accept. After you close and reopen the app, the icon and opening screen are black with a cyan X.
+- [ ] **G2. First screen.** On a new install, the headline reads "Every day is interview day."

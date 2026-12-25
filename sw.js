@@ -1,12 +1,12 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.23.0';
+const VERSION = 'fmf-v1.23.1';
 const BOOK = 'fmf-book-v2';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
   'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/flows.js', 'js/figures.js', 'js/program.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/charts.js', 'js/dash.js', 'js/insights.js', 'js/train.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/body.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/manuals.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', '404.html',
+  'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/maskable-512-v2.png', 'icons/apple-touch-icon-v2.png', '404.html',
 ];
 
 self.addEventListener('install', e => {
@@ -25,7 +25,7 @@ self.addEventListener('activate', e => {
 // Look only in this app's own caches, never in another app's on the same site.
 const fromCache = req => caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || caches.open(BOOK).then(c => c.match(req, { ignoreSearch: true }))).then(hit => hit || caches.open(MANUALS).then(c => c.match(req, { ignoreSearch: true })));
 // Offline and the book was never opened: a short page that says so, instead of the browser's network error.
-const BOOK_OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../icons/icon-192.png">' +
+const BOOK_OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../icons/icon-192-v2.png">' +
   '<title>FMF Program: the book is not saved yet</title><h1>The book isn\'t on this phone yet</h1>' +
   '<p>It saves to your phone the first time you open it with a signal. Open it once while connected, and it works offline after that.</p>' +
   '<p><a href="../">Back to the app</a></p></html>';

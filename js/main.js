@@ -185,6 +185,7 @@ function splash() {
 }
 /* ======================= START ======================= */
 (async function start() {
+  window.fmfStarted = true;   // from here on start() decides about the welcome page, not js/gate.js
   buildModel();
   await DB.open();
   // v1.7.0 layout first. Nothing there yet (the first launch after the update): the old single copy, moved into the new layout.
@@ -196,6 +197,9 @@ function splash() {
     dataRead = true;
     if (legacy) moveToChunks().catch(() => { });
   }
+  // a browser visitor who hasn't started yet: the welcome page first. Nothing has been saved at this point
+  if (!Gate.hasStarted(S) && Gate.visitor() && Gate.go()) return;
+  Gate.chose();
   stampBase(S);
   applyTheme();
   navStart();

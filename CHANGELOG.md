@@ -3,6 +3,16 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.26.0 (2026-12-25): Welcome Page
+
+No change to the saved data layout (still schema 6), and nothing changes for anyone who already uses the app.
+
+- **A welcome page for new visitors** (`welcome/`): what the program is, the seven cycles with their real Week 1, all 17 Gut Checks, the Combine with a scoring try-out, the three tiers, a look inside the book and manuals with downloads, and how to put the app on a phone.
+- **Who sees it:** people who open the app's address in a browser with nothing saved. The home screen app, anyone with saved data and links into a screen open the app as before (`js/gate.js`, and `start()` in `js/main.js`). `?app` skips it.
+- **Get the app** uses the browser's own install prompt where there is one (Chrome and Edge) and shows the steps everywhere else, iPhone included.
+- The page has its own CSS, scripts, fonts and images under the same strict CSP. They are not part of the app's offline install.
+- New suite: `tests/suites/30-v1260-welcome.test.js`. It fails when the page's workouts, tiers, scoring or manuals no longer match the app.
+
 ## v1.25.0 (2026-12-25): Rounded and See-Through
 
 Looks only: no control moved and the saved data is untouched.

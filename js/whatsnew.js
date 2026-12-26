@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.26.0', major: false, items: [
+    { i: 'plus', t: 'Send a friend the link', d: 'New people who open it now see what the program is first, with the test, sample weeks, the book and the manuals. Your app opens as before.' },
+  ] },
   { v: '1.25.0', major: false, items: [
     { i: 'bolt', t: 'Rounder and lighter', d: 'Corners are rounded, and the bars and pop-ups let the screen behind show through. Nothing moved.' },
   ] },

@@ -294,3 +294,11 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **I1. Scrolling.** Scroll Train, Progress and an open workout quickly. It moves as smoothly as before, with the blurred bars on screen.
 - [ ] **I2. Reading the bars.** With the rest timer running, scroll a workout. The timer, the strip at the top and the tab names stay easy to read, in dark and light mode.
 - [ ] **I3. Pop-ups.** Tap **+ Log**. Every row reads clearly over the blurred screen.
+
+## New in v1.26.0
+
+- [ ] **J1. Your app.** Open the app from the home screen, then open the link in the browser you already use it in. Both go straight to Train with your log.
+- [ ] **J2. A new visitor.** Open the link in a private window. The welcome page shows. Slide the week, Gut Check and manual cards with a finger.
+- [ ] **J3. Get the app.** On an Android phone without the app, tap **Get the app**: Chrome offers to install, or the steps show. On an iPhone the steps show. The installed app opens on "Every day is interview day", not on the welcome page.
+- [ ] **J4. Downloads.** Download one manual and the book from the welcome page.
+- [ ] **J5. Use it in this browser.** Tap it at the bottom of the page. The app opens and asks its first question.

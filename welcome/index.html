@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Force Multiplication Fitness: The One-Year Program</title>
+<meta name="description" content="A one-year military fitness program for people who serve, have served, or plan to join. 52 weeks, 5 days a week, 1 hour a day.">
+<meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E8E8E2" media="(prefers-color-scheme: light)">
+<!-- Installing from this page installs the app: the manifest's start address is the app, not this page. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FMF Program">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icons/icon-192-v2.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon-v2.png">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<header class="hero">
+  <div class="top">
+    <span class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--ink)" stroke-width="5" stroke-dasharray="7 5"/><path d="M31 31 69 69M69 31 31 69" stroke="var(--accent)" stroke-width="14"/></svg>FMF Program</span>
+    <a class="txt" href="../?app">Open the app</a>
+  </div>
+  <div class="say">
+    <h1 aria-label="Force Multiplication Fitness"><span aria-hidden="true"><b>F</b>orce</span><span aria-hidden="true"><b>M</b>ultiplication</span><span aria-hidden="true"><b>F</b>itness</span></h1>
+    <p class="hook">Every day is interview day.</p>
+    <p class="lead">A one-year military fitness program for people who serve, have served, or plan to join.</p>
+    <ul class="facts"><li><b>52</b>weeks</li><li><b>5</b>days a week</li><li><b>1 hr</b>a day</li></ul>
+    <div class="act"><button type="button" class="btn" data-get>Get the app</button><a class="txt" href="#combine">See how the test works</a></div>
+  </div>
+  <div id="ridge" role="img" aria-label="Drawing of a ridge. Figures along it squat, run, carry kettlebells, do pull-ups and press overhead."></div>
+</header>
+
+<main>
+<section class="band alt" id="year">
+  <h2>Train everything, emphasize one thing</h2>
+  <p class="lead">The year runs in seven cycles. Each one turns up a single quality while the others stay in the week, so you don't lose your run while you build your squat.</p>
+  <div class="year" id="weeks" role="group" aria-label="Pick a cycle"></div>
+  <div class="cyc">
+    <div><div id="cPic"></div><h3 id="cName"></h3><p id="cWhat"></p></div>
+    <div><div class="mix" id="mix"></div><p class="soft small t14">Approximate share of each week's training time. Mobility and weekend runs and rucks are extra.</p></div>
+  </div>
+  <div class="swh"><h3 id="wkT"></h3><div class="arr" data-for="wk"><button type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="soft small">The real first week, day by day.</p></div>
+  <ul class="sw" id="wk" tabindex="0" aria-labelledby="wkT"></ul>
+  <div class="swh"><h3 id="gcT">Gut Checks</h3><div class="arr" data-for="gc"><button type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="soft small">One long, hard workout between cycles, plus 10 extra. It trains your mind to accomplish more than you think you can.</p></div>
+  <ul class="sw" id="gc" tabindex="0" aria-labelledby="gcT"></ul>
+</section>
+
+<section class="band" id="combine">
+  <h2>The test: the Phantoms Combine</h2>
+  <p class="lead">Six events on one 45-minute clock that never stops. After a 10-minute warm-up, each event gets its own five minutes. Finish early and the time left is your rest. You take it in the first week, after every cycle, and in the last week.</p>
+  <ol class="clock" id="clock"></ol>
+
+  <div class="score">
+    <div>
+      <h3 class="try">Try the scoring</h3>
+      <p class="soft t6">Move the sliders to what you think you'd do. Further right is always better, up to 6 points an event.</p>
+      <div class="seg" role="group" aria-label="Scoring table"><button type="button" id="brM" aria-pressed="true">Men</button><button type="button" id="brF" aria-pressed="false">Women</button></div>
+      <div id="events"></div>
+    </div>
+    <div class="tot">
+      <div class="big"><span id="tot" aria-live="polite"></span> <small>of 36</small></div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <p id="weak"></p>
+      <p class="soft small">The goal for one full year is 6 to 9 points more than you started with.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="num">
+    <div>
+      <h2>Your results set your training</h2>
+      <ul class="do">
+        <li><h3>Your lifts set the weight on the bar</h3><p class="soft">This athlete's squat number is 300 lb, so the app fills in 195, 225, 245 and 270. No math at the rack.</p></li>
+        <li><h3>Your 2-mile sets your running paces</h3><p class="soft">Easy runs, intervals and race pace all move when your time does.</p></li>
+        <li><h3>Your next test shows what worked</h3><p class="soft">You retest after every cycle, so you see what moved and what to fix next.</p></li>
+      </ul>
+    </div>
+    <figure class="shot"><div class="phone"><img src="app-set.webp" loading="lazy" width="390" height="664" alt="The app during a back squat. The first set reads 195 lb for 8 reps, with one button for the next block."></div><figcaption class="soft">The app, with sample data</figcaption></figure>
+  </div>
+
+  <h2 class="t-far">Three standards to chase</h2>
+  <p class="lead">The Combine has its own points. These 12 tests each have three tiers, and the program tells you when to take each one.</p>
+  <div class="seg" role="group" aria-label="Standards table"><button type="button" id="stM" aria-pressed="true">Men</button><button type="button" id="stF" aria-pressed="false">Women</button></div>
+  <table><thead><tr><td></td><th scope="col">Ready<small>Gets you in the door</small></th><th scope="col">Proven<small>The one to train for</small></th><th scope="col">Force Multiplier<small>Beyond any test</small></th></tr></thead><tbody id="tiers"></tbody></table>
+  <p class="soft small t14" id="tierNote"></p>
+</section>
+
+<section class="band" id="read">
+  <h2>Look inside the book and manuals</h2>
+  <p class="lead">Read the whole year in one book, or print a manual for the cycle you're in and carry it to the gym. Download them right here.</p>
+  <div class="look">
+    <figure><img src="book-cover.webp" loading="lazy" width="600" height="776" alt="The front cover of The Force Multiplication Fitness Program."><figcaption class="soft">The book</figcaption></figure>
+    <figure><img src="book-page.webp" loading="lazy" width="600" height="776" alt="A page from the book: Strength, Week 3, Monday, with every set written out."><figcaption class="soft">A workout in the book</figcaption></figure>
+    <figure><img src="manual-week.webp" loading="lazy" width="1100" height="850" alt="A page from the Strength manual: Week 1, Monday to Friday side by side, with boxes to fill in."><figcaption class="soft">A full week on one manual page</figcaption></figure>
+  </div>
+  <div class="swh"><h3>The book</h3><p class="soft small">Every workout, how to do each lift, and why the year is built this way. 503 pages.</p></div>
+  <div class="dls"><a class="dl" href="../book/FMF-Program.pdf" download="FMF-Program.pdf">Download PDF<small>19 MB</small></a><a class="dl" href="../book/FMF-Program.epub" download="FMF-Program.epub">Download EPUB<small>for e-readers, 1.3 MB</small></a></div>
+  <div class="swh"><h3>Gym manuals</h3><div class="arr" data-for="mn"><button type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="soft small">One per cycle, plus the On-Ramp. Every week on a page, blank logs and a test sheet, ready to print.</p></div>
+  <ul class="sw" id="mn">
+    <li><img src="manual-0.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 0"><h4>0. On-Ramp</h4><p>The 8-week base before the program, 44 pages</p><a class="dl" href="../manuals/FMF-Manual-0-On-Ramp.pdf" download="FMF-Manual-0-On-Ramp.pdf" aria-label="Download Manual 0, On-Ramp, PDF">Download<small>PDF, 570 KB</small></a></li>
+    <li><img src="manual-1.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 1"><h4>1. Hypertrophy</h4><p>Entry Week, 7 training weeks and Transition Week 1, 44 pages</p><a class="dl" href="../manuals/FMF-Manual-1-Hypertrophy.pdf" download="FMF-Manual-1-Hypertrophy.pdf" aria-label="Download Manual 1, Hypertrophy, PDF">Download<small>PDF, 1.1 MB</small></a></li>
+    <li><img src="manual-2.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 2"><h4>2. Power</h4><p>4 training weeks and Transition Week 2, 36 pages</p><a class="dl" href="../manuals/FMF-Manual-2-Power.pdf" download="FMF-Manual-2-Power.pdf" aria-label="Download Manual 2, Power, PDF">Download<small>PDF, 850 KB</small></a></li>
+    <li><img src="manual-3.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 3"><h4>3. Strength</h4><p>7 training weeks and Transition Week 3, 42 pages</p><a class="dl" href="../manuals/FMF-Manual-3-Strength.pdf" download="FMF-Manual-3-Strength.pdf" aria-label="Download Manual 3, Strength, PDF">Download<small>PDF, 1.0 MB</small></a></li>
+    <li><img src="manual-4.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 4"><h4>4. Endurance</h4><p>11 training weeks and Transition Week 4, 50 pages</p><a class="dl" href="../manuals/FMF-Manual-4-Endurance.pdf" download="FMF-Manual-4-Endurance.pdf" aria-label="Download Manual 4, Endurance, PDF">Download<small>PDF, 1.1 MB</small></a></li>
+    <li><img src="manual-5.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 5"><h4>5. Speed &amp; Peak</h4><p>4 training weeks and Transition Week 5, 36 pages</p><a class="dl" href="../manuals/FMF-Manual-5-Speed-and-Peak.pdf" download="FMF-Manual-5-Speed-and-Peak.pdf" aria-label="Download Manual 5, Speed &amp; Peak, PDF">Download<small>PDF, 700 KB</small></a></li>
+    <li><img src="manual-6.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 6"><h4>6. Work Capacity</h4><p>6 training weeks and Transition Week 6, 40 pages</p><a class="dl" href="../manuals/FMF-Manual-6-Work-Capacity.pdf" download="FMF-Manual-6-Work-Capacity.pdf" aria-label="Download Manual 6, Work Capacity, PDF">Download<small>PDF, 930 KB</small></a></li>
+    <li><img src="manual-7.webp" loading="lazy" width="520" height="402" alt="Cover of Manual 7"><h4>7. Run/Ruck</h4><p>5 training weeks and the Final Week, 38 pages</p><a class="dl" href="../manuals/FMF-Manual-7-Run-Ruck.pdf" download="FMF-Manual-7-Run-Ruck.pdf" aria-label="Download Manual 7, Run/Ruck, PDF">Download<small>PDF, 860 KB</small></a></li>
+  </ul>
+</section>
+
+<section class="band alt">
+  <div class="num">
+    <div>
+      <h2>Open it, tap Start, do the next thing</h2>
+      <ul class="do">
+        <li><h3>Today's workout is always on top</h3><p class="soft">One button takes you from block to block, with a rest timer.</p></li>
+        <li><h3>It works fully offline</h3><p class="soft">Open it once, and after that you need no signal and no Wi-Fi. Train in a basement gym or in the field.</p></li>
+        <li><h3>Your data is never shared</h3><p class="soft">No account and no cloud storage. Your log is saved on your phone, and it stays there.</p></li>
+      </ul>
+    </div>
+    <figure class="shot"><div class="phone"><img src="app-train.webp" loading="lazy" width="390" height="664" alt="The app's Train screen with today's session, a Start session button and this week's five days."></div><figcaption class="soft">The app, with sample data</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="start">
+  <h2>Can you do all three today?</h2>
+  <div class="go">
+    <div>
+      <ul><li>Run 2 miles without stopping</li><li>Do a few strict pull-ups</li><li>Squat, deadlift and press a loaded bar</li></ul>
+      <p class="t18"><b>Yes:</b> start with the Entry Week. Five days of tests set your numbers.</p>
+      <p class="t10"><b>Not yet:</b> start with the On-Ramp, 8 weeks that get you ready for all three.</p>
+      <p class="soft t18">You'll need a gym with a barbell, a hex bar, kettlebells, a pull-up bar, a sandbag and a rucksack, plus somewhere to run.</p>
+      <div class="act"><button type="button" class="btn" data-get>Get the app</button><a class="txt" href="../?app">Use it in this browser</a></div>
+    </div>
+    <div>
+      <h3>Put it on your phone first</h3>
+      <p class="soft t6">On an iPhone the home screen app keeps its own log, so add it before your first workout.</p>
+      <p class="t16"><b>iPhone</b></p>
+      <ol><li>Open this page in Safari and tap Share.</li><li>Tap Add to Home Screen, then Add.</li></ol>
+      <p class="t16"><b>Android</b></p>
+      <ol><li>Open this page in Chrome and tap the ⋮ menu.</li><li>Tap Install app or Add to Home screen.</li></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <p>See a physician before you start this or any new exercise program, especially if you have a health condition, an injury, or have been inactive for six months or more.</p>
+  <p>The Force Multiplication Fitness (FMF) Program is not affiliated with, sponsored by, or endorsed by the Department of Defense or any branch of the U.S. Armed Forces.</p>
+  <p>© 2026 Jonathan J. Suter</p>
+</footer>
+
+<dialog id="how" aria-labelledby="howT"><h2 id="howT">Put it on your phone</h2><p class="t10" id="howP"></p><ol id="howL"></ol>
+  <div class="act"><button type="button" class="btn" id="howX">Got it</button><a class="txt" href="../?app">Use it in this browser</a></div></dialog>
+
+<script src="program.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

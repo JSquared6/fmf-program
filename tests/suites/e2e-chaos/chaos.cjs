@@ -81,6 +81,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
   page.on('filechooser', fc => fc.setFiles(pick(files)).catch(() => { }));
   ctx.on('page', p => { if (p !== page) p.close().catch(() => { }); });
   await page.addInitScript(() => {
+    try { sessionStorage.setItem('fmf-gate', '1'); } catch (e) { }   // go straight to the app, not the welcome page
     document.addEventListener('securitypolicyviolation', e => console.error('CSP ' + e.violatedDirective + ' ' + (e.sample || '') + ' @' + e.sourceFile + ':' + e.lineNumber));
     try { navigator.share = undefined; } catch (e) { }   // the desktop share window would block a headless run
   });

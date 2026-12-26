@@ -65,7 +65,7 @@ The app link is public, so anyone with the link can download the book.
 | `js/onboard.js`, `js/tour.js` | The first-run walkthrough and "How the program works" guide; the tips tour |
 | `js/gate.js`, `welcome/` | Decides who gets the welcome page; the page itself (own CSS, scripts, fonts, images). `welcome/program.js` holds copies of Week 1, the Gut Checks and the drawings |
 | `js/main.js` | Router, crash recovery card, start-up |
-| `sw.js` | Service worker. Saves every file on the phone for offline use |
+| `sw.js` | Service worker. Saves the app's files on the phone for offline use (not `welcome/`) |
 | `manifest.json`, `icons/` | Home-screen name, colors, and icons |
 | `book/` | The book as a PDF and an EPUB |
 | `manuals/` | The eight gym manuals as print-ready PDFs. After changing one, raise `MANUALS` in `sw.js` and `MANUAL_CACHE` in `js/manuals.js`, and update its pages and size in `js/manuals.js` |

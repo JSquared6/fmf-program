@@ -50,6 +50,16 @@ describe('who gets the welcome page', () => {
     const one = await boot(); one.get("S.body.push({ id: 'b', date: today(), bw: 180 }); save()"); await one.flush();
     const b = await start({ idb: one.idb, ls: one.lsDump() }); expect(b.n).toBe(0); b.a.close(); one.close();
   });
+  test.each([
+    ['a library workout ticked off', "S.libDone['x-0-0'] = [today()]"], ['a changed setting', "S.settings.theme = 'dark'"], ['a name', "S.profile.first = 'Al'"], ['a goal', "S.goals.squat = '300'"],
+  ])('%s counts as started', async (_, js) => {
+    const one = await boot(); one.get(js + '; save()'); await one.flush();
+    const b = await start({ idb: one.idb, ls: one.lsDump() }); expect(b.n).toBe(0); b.a.close(); one.close();
+  });
+  test('when the database cannot be opened, the app opens', () => {
+    expect(app.get('Gate.hasStarted(hydrate(null))')).toBe(false);
+    expect(app.get('(() => { const d = DB.db; DB.db = null; const r = Gate.hasStarted(hydrate(null)); DB.db = d; return r; })()')).toBe(true);
+  });
 });
 
 describe('the page itself', () => {
@@ -58,6 +68,9 @@ describe('the page itself', () => {
     expect(csp(html)).toBe(csp(read('index.html')));
     for (const f of ['index.html', 'welcome.js', 'program.js']) { const s = read('welcome/' + f); expect(s.match(/\sstyle\s*=\s*["'`$]/g), f).toBeNull(); expect(s, f).not.toMatch(/<style[\s>]|\son(click|load|error|input)\s*=\s*["']/i); }
     expect(html.match(/<script(?![^>]*src=)/)).toBeNull();
+  });
+  test('built from elements, never from markup strings', () => {
+    for (const f of ['welcome.js', 'program.js']) expect(read('welcome/' + f), f).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|DOMParser/);
   });
   test('every file it links to exists, and nothing points outside', () => {
     const refs = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]).concat([...read('welcome/welcome.css').matchAll(/url\(([^)]+)\)/g)].map(m => m[1]));

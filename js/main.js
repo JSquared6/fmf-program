@@ -198,8 +198,8 @@ function splash() {
     if (legacy) moveToChunks().catch(() => { });
   }
   // a browser visitor who hasn't started yet: the welcome page first. Nothing has been saved at this point
-  if (!S.settings.welcomed && !hasData() && !entryCount() && !S.routines.length && Gate.visitor() && Gate.go()) return;
-  if (/[?&]app\b/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { } }
+  if (!Gate.hasStarted(S) && Gate.visitor() && Gate.go()) return;
+  Gate.chose();
   stampBase(S);
   applyTheme();
   navStart();

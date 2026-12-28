@@ -142,7 +142,12 @@
         "name": "DB Lateral Raise",
         "sets": "x failure",
         "load": "at least 20% of BW (both DBs together)"
-       },
+       }
+      ]
+     },
+     {
+      "header": null,
+      "exercises": [
        {
         "name": "Ab Rollout",
         "sets": "3 sets x 10–12 reps",
@@ -1187,7 +1192,12 @@
         "name": "Sprint (Standing Start)",
         "sets": "x 25 yd",
         "load": "BW, RPE 9"
-       },
+       }
+      ]
+     },
+     {
+      "header": null,
+      "exercises": [
        {
         "name": "Back Squat",
         "sets": "5, 3, 3, 3 reps",
@@ -1582,7 +1592,12 @@
         "name": "Sprint (Standing Start)",
         "sets": "x 25 yd",
         "load": "BW, RPE 9"
-       },
+       }
+      ]
+     },
+     {
+      "header": null,
+      "exercises": [
        {
         "name": "Back Squat",
         "sets": "5, 3, 3, 3 reps",
@@ -1677,7 +1692,12 @@
         "name": "DB Lateral Raise",
         "sets": "x 12 reps",
         "load": "at least 25% of BW (both DBs together)"
-       },
+       }
+      ]
+     },
+     {
+      "header": null,
+      "exercises": [
        {
         "name": "Ab Rollout",
         "sets": "3 sets x 8–10 reps",
@@ -1912,7 +1932,12 @@
         "name": "Sprint (Standing Start)",
         "sets": "x 25 yd",
         "load": "BW, RPE 9"
-       },
+       }
+      ]
+     },
+     {
+      "header": null,
+      "exercises": [
        {
         "name": "Back Squat",
         "sets": "12 sets x 6 reps",

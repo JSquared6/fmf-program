@@ -52,6 +52,9 @@ It replaces the hypertrophy cycle in the app (v1.26.0), the book and the manuals
 
 - BB Pushpress | x 8–12 reps | at least 60% of BW
 - DB Lateral Raise | x failure | at least 20% of BW (both DBs together)
+
+**On its own, not part of the superset above**
+
 - Ab Rollout | 3 sets x 10–12 reps | bar + 45 lb plate each side, RPE 7
 
 **Optional, later in the day**
@@ -376,6 +379,9 @@ It replaces the hypertrophy cycle in the app (v1.26.0), the book and the manuals
 
 - Broad Jump | x 2 reps | BW, RPE 8
 - Sprint (Standing Start) | x 25 yd | BW, RPE 9
+
+**On its own, not part of the superset above**
+
 - Back Squat | 5, 3, 3, 3 reps | 50/70/80/85% of 1RM, last set RPE 8, 90 s rest
 
 **Superset Following 8 Times: 2 min Rest**
@@ -499,6 +505,9 @@ It replaces the hypertrophy cycle in the app (v1.26.0), the book and the manuals
 
 - Broad Jump | x 2 reps | BW, RPE 8
 - Sprint (Standing Start) | x 25 yd | BW, RPE 9
+
+**On its own, not part of the superset above**
+
 - Back Squat | 5, 3, 3, 3 reps | 50/70/80/85% of 1RM, last set RPE 8, 90 s rest
 - Front Squat | 1 set x failure (12–20 reps) | complete failure, RPE 10
 - Back Squat | 5 sets x AMAP | 55% of squat 1RM (65% of 5RM), 2 min rest
@@ -527,6 +536,9 @@ It replaces the hypertrophy cycle in the app (v1.26.0), the book and the manuals
 
 - Seated DB Press | x 15, 15, 8, 8, 8 reps | heavy on the 8s
 - DB Lateral Raise | x 12 reps | at least 25% of BW (both DBs together)
+
+**On its own, not part of the superset above**
+
 - Ab Rollout | 3 sets x 8–10 reps | bar + 45 lb plate each side, RPE 7
 
 **Optional, later in the day**
@@ -597,6 +609,9 @@ It replaces the hypertrophy cycle in the app (v1.26.0), the book and the manuals
 
 - Broad Jump | x 2 reps | BW, RPE 8
 - Sprint (Standing Start) | x 25 yd | BW, RPE 9
+
+**On its own, not part of the superset above**
+
 - Back Squat | 12 sets x 6 reps | 75% of squat 1RM (85% of 5RM), 2 min rest
 
 **Superset Following 4 Times: 60 s Rest**

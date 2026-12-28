@@ -1,0 +1,2592 @@
+[
+ {
+  "week": 1,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Broad Jump",
+        "sets": "4 sets x 2 reps",
+        "load": "BW, RPE 8, walk back rest"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "RDL f/ 6 inch Deficit",
+        "sets": "x 10–12 reps",
+        "load": "45% of deadlift 1RM (50% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 8 reps",
+        "load": "65% of squat 1RM (75% of 5RM)"
+       },
+       {
+        "name": "Leg Press",
+        "sets": "x 10–12 reps",
+        "load": "95% of squat 1RM (110% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Hack Squat (1.5 Reps)",
+        "sets": "x 4 reps",
+        "load": "70% of squat 1RM (80% of 5RM)"
+       },
+       {
+        "name": "Hanging Leg Raise",
+        "sets": "x 8–12 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 1",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 30% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: no Rest, as fast as you can",
+      "exercises": [
+       {
+        "name": "Incline Bench Press (BB or DB)",
+        "sets": "x 10 reps",
+        "load": "60% of bench 1RM (65% of 3RM)"
+       },
+       {
+        "name": "Military Press (BB or DB)",
+        "sets": "x 10 reps",
+        "load": "40% of bench 1RM (45% of 3RM)"
+       },
+       {
+        "name": "Chest Activated Dips",
+        "sets": "x 20, 15, 12, 8, 5 reps",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "BB Pushpress",
+        "sets": "x 8–12 reps",
+        "load": "at least 60% of BW"
+       },
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x failure",
+        "load": "at least 20% of BW (both DBs together)"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "3 sets x 10–12 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "400m Intervals",
+        "sets": "6 x 400m",
+        "load": "800m pace, RPE 8–9, 90 s walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 30 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 2",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Close Grip Bench Press",
+        "sets": "x 8 reps",
+        "load": "60% of bench 1RM (65% of 3RM)"
+       },
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Cable Curl w/ Bar",
+        "sets": "x 12 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Cable Curl w/ Rope",
+        "sets": "x 10–12 reps",
+        "load": "at least 45% of BW"
+       }
+      ]
+     },
+     {
+      "header": "As Many Rounds As You Can in 20 minutes",
+      "exercises": [
+       {
+        "name": "Tricep Pressdown w/ Bar",
+        "sets": "x 12 reps",
+        "load": "at least 40% of BW"
+       },
+       {
+        "name": "Tricep Pressdown w/ Rope",
+        "sets": "x 8–12 reps",
+        "load": "at least 30% of BW"
+       },
+       {
+        "name": "Overhead Cable Tricep Ext w/ Rope (slow)",
+        "sets": "x 10 reps",
+        "load": "at least 40% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 2",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "4 sets x 20 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Double Kettlebell Bent Over Row",
+        "sets": "x 10 reps",
+        "load": "at least 50% of BW (both bells together)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Lat Pulldown to Chest w/ Triangle Bar",
+        "sets": "x 12 reps",
+        "load": "at least 65% of BW"
+       },
+       {
+        "name": "Triangle Bar Row",
+        "sets": "x 12 reps",
+        "load": "at least 75% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Single-Bell Complex",
+        "sets": "x 1 round",
+        "load": "RPE 7"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 10–12 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Incline Garhammer Raise",
+        "sets": "x 12–15 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 2,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 3",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Double Kettlebell RDL",
+        "sets": "x 8 reps",
+        "load": "40% of deadlift 1RM (45% of 5RM), both bells together"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 8 reps",
+        "load": "65% of squat 1RM (75% of 5RM)"
+       },
+       {
+        "name": "Hack Squat (1.5 Reps)",
+        "sets": "x 12 reps",
+        "load": "75% of squat 1RM (85% of 5RM)"
+       },
+       {
+        "name": "Leg Press",
+        "sets": "x AMAP",
+        "load": "85% of squat 1RM (100% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Leg Extension",
+        "sets": "x 15 reps",
+        "load": "manageable weight, RPE 7"
+       },
+       {
+        "name": "Hamstring Curl",
+        "sets": "x 20 reps",
+        "load": "manageable weight, RPE 7"
+       },
+       {
+        "name": "Hanging Knee Raise w/ Twist",
+        "sets": "x 8 each side",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 3",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 35% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Complete as Circuit, 30 seconds ON, 30 seconds OFF, for 30 minutes",
+      "exercises": [
+       {
+        "name": "Pushpress (BB or DB)",
+        "sets": "x AMAP",
+        "load": "at least 55% of BW"
+       },
+       {
+        "name": "Correct Form Pushups",
+        "sets": "x AMAP",
+        "load": "BW"
+       },
+       {
+        "name": "Chest Activated Dips",
+        "sets": "x AMAP",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x 8 reps",
+        "load": "at least 15% of BW (both DBs together)"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "x 10–12 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 2",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "400m Intervals",
+        "sets": "7 x 400m",
+        "load": "800m pace, RPE 8–9, 90 s walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 30 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 4",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Close Grip Bench Press",
+        "sets": "x 8 reps",
+        "load": "60% of bench 1RM (65% of 3RM)"
+       },
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Tricep Pressdown w/ Bar",
+        "sets": "x 8 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Tricep Pressdown w/ Rope",
+        "sets": "x 8 reps",
+        "load": "at least 30% of BW"
+       }
+      ]
+     },
+     {
+      "header": "As Many Rounds As You Can in 20 minutes",
+      "exercises": [
+       {
+        "name": "BB Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW"
+       },
+       {
+        "name": "Hammer Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW (both DBs together)"
+       },
+       {
+        "name": "Smith Bicep Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 4",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "4 sets x 20 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Lat Pulldown to Chest w/ Triangle Bar",
+        "sets": "x 12 reps",
+        "load": "at least 65% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 6 reps",
+        "load": "55% of deadlift 1RM (65% of 5RM)"
+       },
+       {
+        "name": "Cable Lat Sweep",
+        "sets": "x 15 reps",
+        "load": "at least 45% of BW"
+       }
+      ]
+     },
+     {
+      "header": "As Many Reps As You Can in 15 minutes",
+      "exercises": [
+       {
+        "name": "Sandbag Get-Up",
+        "sets": "sets of 4",
+        "load": "40–60 lb sandbag, RPE 6"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 3,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 5",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "RDL f/ 6 inch Deficit",
+        "sets": "x 8 reps",
+        "load": "45% of deadlift 1RM (55% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 8 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "BB Lunges",
+        "sets": "x 8 reps each leg",
+        "load": "30% of squat 1RM (35% of 5RM)"
+       },
+       {
+        "name": "RDL f/ 6 inch Deficit",
+        "sets": "x 8 reps",
+        "load": "45% of deadlift 1RM (55% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Hanging Leg Raise",
+        "sets": "x 8–12 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "x 8–10 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 5",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 40% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Incline Bench Press (DB)",
+        "sets": "x 10–12 reps",
+        "load": "40% of bench 1RM (45% of 3RM)"
+       },
+       {
+        "name": "Deficit Push-Up (hands on 2 DBs)",
+        "sets": "x 35, 30, 25, 20, 15 reps",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Arnold Press",
+        "sets": "x 10–12 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x 12 reps",
+        "load": "at least 25% of BW (both DBs together)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 10–12 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Incline Garhammer Raise",
+        "sets": "x 12–15 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 3",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "400m Intervals",
+        "sets": "8 x 400m",
+        "load": "800m pace, RPE 8–9, 90 s walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 45 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 1",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Behind Head Cable Bicep Curl (bar, lat pulldown machine)",
+        "sets": "x 1 short of failure",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Preacher Curl (slow, focus on muscle tension)",
+        "sets": "x 1 short of failure",
+        "load": "at least 45% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Cable Curl w/ Bar",
+        "sets": "x 12 reps",
+        "load": "heavy weight"
+       },
+       {
+        "name": "Cable Curl w/ Rope",
+        "sets": "x 12 reps",
+        "load": "heavy weight"
+       }
+      ]
+     },
+     {
+      "header": "Complete as Circuit, 30 seconds ON, 30 seconds OFF, for 30 minutes",
+      "exercises": [
+       {
+        "name": "Skull Crusher",
+        "sets": "x AMAP",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Overhead Cable Tricep Ext w/ Rope",
+        "sets": "x AMAP",
+        "load": "at least 30% of BW"
+       },
+       {
+        "name": "Tricep Dips",
+        "sets": "x AMAP",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "4 sets x 20 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Kettlebell Swing",
+        "sets": "x 12 reps",
+        "load": "about 25% of BW"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 40% of pull-up max",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Double Kettlebell Bent Over Row",
+        "sets": "x 10 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Lat Pulldown w/ Bar (reversed palms)",
+        "sets": "x 10 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 40% of pull-up max",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "As Many Rounds As You Can in 25 minutes",
+      "exercises": [
+       {
+        "name": "Sandbag Get-Up",
+        "sets": "x 6 reps (3 each side)",
+        "load": "40–60 lb sandbag"
+       },
+       {
+        "name": "Sandbag Snatch",
+        "sets": "x 6 reps",
+        "load": "40–60 lb sandbag"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 40% of pull-up max",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 4,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 2",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Back Squat",
+        "sets": "5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8, 90 s rest"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 8 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 6 reps",
+        "load": "75% of squat 1RM (90% of 5RM)"
+       },
+       {
+        "name": "RDL",
+        "sets": "x 6 reps",
+        "load": "55% of deadlift 1RM (65% of 5RM)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Lunges (BB or DB)",
+        "sets": "x 20 reps each leg",
+        "load": "at least 25% of BW"
+       },
+       {
+        "name": "Hack Squat (No Lockout)",
+        "sets": "x 8 reps",
+        "load": "moderate weight, RPE 8–9"
+       },
+       {
+        "name": "Hanging Knee Raise w/ Twist",
+        "sets": "x 8 each side",
+        "load": "BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 2",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 8 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 8 reps",
+        "load": "70% of bench 1RM (75% of 3RM)"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 35% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Upright BB Row",
+        "sets": "x 12 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Arnold Press",
+        "sets": "x 12 reps",
+        "load": "at least 45% of BW (both DBs together)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Chest Activated Dips",
+        "sets": "x failure",
+        "load": "BW"
+       },
+       {
+        "name": "Weighted Push-Up",
+        "sets": "x failure",
+        "load": "25–45 lb"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "x failure",
+        "load": "bar + 45 lb plate each side"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "400m Sprint",
+        "sets": "2 x 400m",
+        "load": "RPE 9, 90 s walk"
+       },
+       {
+        "name": "200m Sprint",
+        "sets": "8 x 200m",
+        "load": "RPE 9, 90 s walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 45 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 3",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Close Grip Bench Press",
+        "sets": "x 20 reps",
+        "load": "manageable weight, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Skull Crusher",
+        "sets": "x 8 reps",
+        "load": "at least 30% of BW"
+       },
+       {
+        "name": "Behind Head Cable Bicep Curl (bar, lat pulldown machine)",
+        "sets": "x 12 reps",
+        "load": "at least 30% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Tricep Pressdown w/ Rope",
+        "sets": "x 12 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Cable Curl w/ Rope",
+        "sets": "x 12 reps",
+        "load": "at least 45% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Single-Arm Cable Tricep Ext",
+        "sets": "x 12 reps each arm",
+        "load": "at least 25% of BW"
+       },
+       {
+        "name": "Smith Curl w/ DB",
+        "sets": "x failure",
+        "load": "RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 3",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "3 sets x 20 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 2 min Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 40% of pull-up max",
+        "load": "BW, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Hex Bar Deadlift",
+        "sets": "x 6 reps",
+        "load": "70% of deadlift 1RM (80% of 5RM)"
+       },
+       {
+        "name": "Double Kettlebell Bent Over Row",
+        "sets": "x 8–12 reps",
+        "load": "very heavy"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Overhead Press (BB)",
+        "sets": "x 8 reps",
+        "load": "at least 45% of BW"
+       },
+       {
+        "name": "Kettlebell Swing",
+        "sets": "x 12 reps",
+        "load": "RPE 6"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Turkish Get-Up w/ Kettlebell",
+        "sets": "x 4 reps (2 each side)",
+        "load": "as heavy as is safe, RPE 9"
+       },
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 10–12 reps",
+        "load": "RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 5,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 4",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Back Squat",
+        "sets": "5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8, 90 s rest"
+       },
+       {
+        "name": "Front Squat",
+        "sets": "1 set x failure (12–20 reps)",
+        "load": "complete failure, RPE 10"
+       },
+       {
+        "name": "Back Squat",
+        "sets": "5 sets x AMAP",
+        "load": "55% of squat 1RM (65% of 5RM), 2 min rest"
+       },
+       {
+        "name": "Leg Press",
+        "sets": "5 sets x 6 reps",
+        "load": "85% of squat 1RM (100% of 5RM), 90 s rest"
+       },
+       {
+        "name": "Hanging Leg Raise",
+        "sets": "3 sets x 8–12 reps",
+        "load": "BW, RPE 8, 60 s rest"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 4",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 5, 3, 3, 3 reps",
+        "load": "50/70/80/85% of 1RM, last set RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 45% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Incline Bench Press (BB or DB)",
+        "sets": "x 8 reps",
+        "load": "RPE 7–8"
+       },
+       {
+        "name": "DB Fly",
+        "sets": "x 12 reps",
+        "load": "at least 25% of BW (both DBs together)"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 45 s Rest",
+      "exercises": [
+       {
+        "name": "Seated DB Press",
+        "sets": "x 15, 15, 8, 8, 8 reps",
+        "load": "heavy on the 8s"
+       },
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x 12 reps",
+        "load": "at least 25% of BW (both DBs together)"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "3 sets x 8–10 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 2",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "800m Intervals",
+        "sets": "4 x 800m",
+        "load": "800m pace, RPE 8–9, 2 min walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 60 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 5",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 10 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Tricep Pressdown w/ Rope",
+        "sets": "x 12 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Skull Crusher",
+        "sets": "x 12 reps",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Overhead Cable Tricep Ext w/ Rope",
+        "sets": "x 10 reps",
+        "load": "at least 30% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 10 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "BB Curl",
+        "sets": "x 12 reps",
+        "load": "at least 25% of BW"
+       },
+       {
+        "name": "Hammer Curl",
+        "sets": "x 12 reps",
+        "load": "at least 25% of BW (both DBs together)"
+       },
+       {
+        "name": "Smith Bicep Curl",
+        "sets": "x 10 reps",
+        "load": "at least 25% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 5",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "4 sets x 20 yd",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Deadlift",
+        "sets": "10 sets x 6 reps",
+        "load": "75% of deadlift 1RM (85% of 5RM), 2 min rest"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 5 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Triangle Bar Row",
+        "sets": "x 12 reps",
+        "load": "at least 85% of BW"
+       },
+       {
+        "name": "Cable Lat Sweep",
+        "sets": "x 12 reps",
+        "load": "at least 55% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 10–12 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Incline Garhammer Raise",
+        "sets": "x 12–15 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 6,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Back Squat",
+        "sets": "12 sets x 6 reps",
+        "load": "75% of squat 1RM (85% of 5RM), 2 min rest"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Leg Extension",
+        "sets": "x 15 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Hamstring Curl",
+        "sets": "x 22 reps",
+        "load": "RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Hanging Knee Raise w/ Twist",
+        "sets": "x 8–10 each side",
+        "load": "BW, RPE 9"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "x 12–15 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 1",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 10 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 6 reps",
+        "load": "75% of 1RM, RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 45% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Overhead Press",
+        "sets": "x 8–10 reps",
+        "load": "BB, RPE 9"
+       },
+       {
+        "name": "DB Fly",
+        "sets": "x 12 reps",
+        "load": "RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 45 s Rest, last lateral raise set is a drop set",
+      "exercises": [
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x 15 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Chest-Supported Rear Delt Fly",
+        "sets": "x 15 reps",
+        "load": "RPE 7–8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 3",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "800m Intervals",
+        "sets": "5 x 800m",
+        "load": "800m pace, RPE 8–9, 2 min walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 60 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 2",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Close Grip Bench Press",
+        "sets": "x 6 reps",
+        "load": "65% of bench 1RM (70% of 3RM)"
+       },
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Complete as Circuit, 30 seconds ON, 30 seconds OFF, for 45 minutes",
+      "exercises": [
+       {
+        "name": "Tricep Pressdown w/ Rope",
+        "sets": "x AMAP",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Skull Crusher",
+        "sets": "x AMAP",
+        "load": "at least 35% of BW"
+       },
+       {
+        "name": "Tricep Dips",
+        "sets": "x AMAP",
+        "load": "BW"
+       },
+       {
+        "name": "Overhead Cable Tricep Ext w/ Rope",
+        "sets": "x AMAP",
+        "load": "at least 30% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 2",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 10 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 6 reps",
+        "load": "75% of 1RM, RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 25% of pull-up max",
+        "load": "BW, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Wide-Grip Lat Pulldown",
+        "sets": "x 12–15 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 12–15 reps",
+        "load": "RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "As Many Rounds As You Can in 20 minutes",
+      "exercises": [
+       {
+        "name": "Farmer Carry",
+        "sets": "x 100m (25m lane)",
+        "load": "2 x 53 lb M / 2 x 35 lb F"
+       },
+       {
+        "name": "Sandbag Bear-Hug Carry",
+        "sets": "x 100m (25m lane)",
+        "load": "60 lb M / 40 lb F"
+       },
+       {
+        "name": "Sprint",
+        "sets": "x 100m (25m lane)",
+        "load": "BW"
+       },
+       {
+        "name": "Double Kettlebell Push Press",
+        "sets": "x 8 reps",
+        "load": "2 x 53 lb M / 2 x 35 lb F"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "week": 7,
+  "days": [
+   {
+    "day": "Monday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 3",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 4 Times: walk back Rest",
+      "exercises": [
+       {
+        "name": "Broad Jump",
+        "sets": "x 2 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Sprint (Standing Start)",
+        "sets": "x 25 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Back Squat",
+        "sets": "x 5 reps",
+        "load": "80% of 1RM, RPE 8"
+       },
+       {
+        "name": "Double Kettlebell RDL",
+        "sets": "x 10–12 reps",
+        "load": "RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Leg Press",
+        "sets": "x 10 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Rear Foot Elevated Split Squat",
+        "sets": "x 8 each leg",
+        "load": "RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Hanging Leg Raise",
+        "sets": "x 8–12 reps",
+        "load": "BW, RPE 8"
+       },
+       {
+        "name": "Ab Rollout",
+        "sets": "x 6–8 reps",
+        "load": "bar + 45 lb plate each side, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Tuesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 3",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 75 s Rest",
+      "exercises": [
+       {
+        "name": "Bench Press",
+        "sets": "x 5 reps",
+        "load": "80% of 1RM, RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 45% of pull-up max",
+        "load": "BW (20 lb vest if max is 15+), RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Arnold Press",
+        "sets": "x 10–12 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "DB Fly",
+        "sets": "x 12 reps",
+        "load": "RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 45 s Rest",
+      "exercises": [
+       {
+        "name": "DB Lateral Raise",
+        "sets": "x 15 reps",
+        "load": "RPE 9"
+       },
+       {
+        "name": "Chest-Supported Rear Delt Fly",
+        "sets": "x 15 reps",
+        "load": "RPE 7–8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Run Flow 1",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Warm-Up",
+        "sets": "8 min jog, 4 x 20 s strides",
+        "load": null
+       },
+       {
+        "name": "800m Intervals",
+        "sets": "5 x 800m",
+        "load": "800m pace, RPE 8–9, 2 min walk"
+       },
+       {
+        "name": "Cool-Down Jog",
+        "sets": "3 min",
+        "load": "easy, RPE 5"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 2 Times: 30 s Rest",
+      "exercises": [
+       {
+        "name": "Side Plank",
+        "sets": "x 75 s each side",
+        "load": "BW, RPE 7"
+       },
+       {
+        "name": "Dead Bug",
+        "sets": "x 8 each side",
+        "load": "BW, RPE 7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Thursday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Upper Flow 4",
+        "sets": "5 min",
+        "load": null
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Close Grip Bench Press",
+        "sets": "x 12 reps",
+        "load": "60% of bench 1RM (65% of 3RM)"
+       },
+       {
+        "name": "Chin-Up",
+        "sets": "x 1 short of failure",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Complete as Circuit, 30 seconds ON, 30 seconds OFF, for 45 minutes",
+      "exercises": [
+       {
+        "name": "BB Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW"
+       },
+       {
+        "name": "Hammer Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW (both DBs together)"
+       },
+       {
+        "name": "Smith Bicep Curl",
+        "sets": "x AMAP",
+        "load": "at least 25% of BW"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "day": "Friday",
+    "blocks": [
+     {
+      "header": null,
+      "exercises": [
+       {
+        "name": "Quick Hip Flow 4",
+        "sets": "5 min",
+        "load": null
+       },
+       {
+        "name": "Sprint Warm-Up",
+        "sets": "6 min",
+        "load": null
+       },
+       {
+        "name": "Acceleration Sprint (Prone Start)",
+        "sets": "4 sets x 20 yd",
+        "load": "BW, RPE 9"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 6 Times: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Deadlift",
+        "sets": "x 5 reps",
+        "load": "80% of 1RM, RPE 8"
+       },
+       {
+        "name": "Pull-Up",
+        "sets": "x 45% of pull-up max",
+        "load": "BW, RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Front Squat",
+        "sets": "x 8 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Bench Reverse Hyper",
+        "sets": "x 15 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Complete 3 Rounds: 90 s Rest",
+      "exercises": [
+       {
+        "name": "Single-Bell Complex",
+        "sets": "x 1 round",
+        "load": "RPE 7"
+       }
+      ]
+     },
+     {
+      "header": "Superset Following 3 Times: 60 s Rest",
+      "exercises": [
+       {
+        "name": "Kneeling Rope Cable Crunch",
+        "sets": "x 10–12 reps",
+        "load": "RPE 8"
+       },
+       {
+        "name": "Reverse Sit-Up",
+        "sets": "x 12–15 reps",
+        "load": "BW, RPE 8"
+       }
+      ]
+     },
+     {
+      "header": "Optional, later in the day",
+      "exercises": [
+       {
+        "name": "Optional Easy Run",
+        "sets": "15 min",
+        "load": "easy, RPE 5–6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

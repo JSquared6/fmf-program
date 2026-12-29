@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.28.0', major: false, items: [
+    { i: 'save', t: 'New book and gym manuals', d: 'Both now match the new Hypertrophy cycle. Download them again under More to replace the old copies.' },
+  ] },
   { v: '1.27.0', major: false, items: [
     { i: 'bolt', t: 'The new Hypertrophy cycle', d: 'All seven weeks are rebuilt: more volume, heavier arm days, and back work with the deadlift on Friday.' },
     { i: 'meter', t: 'More weights worked out for you', d: 'Leg press, hack squat, RDLs and arm work now show a weight from your maxes or your bodyweight.' },

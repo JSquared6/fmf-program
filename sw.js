@@ -1,9 +1,9 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.27.0';
-const BOOK = 'fmf-book-v2';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
+const VERSION = 'fmf-v1.28.0';
+const BOOK = 'fmf-book-v3';   // the PDF and EPUB live in their own cache, so app updates don't download the book again
 // The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed.
-const MANUALS = 'fmf-manuals-v1';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
+const MANUALS = 'fmf-manuals-v2';   // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
 const ASSETS = [
   './', 'index.html', 'styles.css', 'data.js',
   'js/gate.js', 'js/core.js', 'js/soundEffects.js', 'js/model.js', 'js/flows.js', 'js/figures.js', 'js/program.js', 'js/hypertrophy.js', 'js/calc.js', 'js/timer.js', 'js/clock.js', 'js/progress.js', 'js/charts.js', 'js/dash.js', 'js/insights.js', 'js/train.js', 'js/ready.js', 'js/session.js', 'js/calories.js', 'js/fuel.js', 'js/body.js', 'js/results.js', 'js/combine.js', 'js/library.js', 'js/manuals.js', 'js/routines.js', 'js/settings.js', 'js/whatsnew.js', 'js/release.js', 'js/onboard.js', 'js/tour.js', 'js/quicklog.js', 'js/main.js', 'manifest.json', 'vendor/qrcode.js',

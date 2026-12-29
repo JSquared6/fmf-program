@@ -13,7 +13,7 @@ async function show(app, hash) { app.w.location.hash = hash; await sleep(10); ap
 describe('Train', () => {
   test('on Combine day: one card, the week, nothing else to choose from', async () => {
     const app = keep(await boot());
-    app.get('S.settings.welcomed = true; S.settings.remindFuel = S.settings.remindWeigh = false; render()');
+    app.get('S.settings.welcomed = true; S.settings.remindWeigh = false; render()');
     expect(app.get('SESS[pickup()].day.session')).toMatch(/Combine/);
     expect($$(app, '#view a.btn.primary, #view button.primary')).toHaveLength(1);
     expect($$(app, '.next-test, .combine-card, .qlink, .nudge')).toHaveLength(0);
@@ -28,7 +28,7 @@ describe('Train', () => {
   });
   test('reminders: one at a time, and hiding one does not bring up the next', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; S.settings.remindFuelHour = 0; S.done['entry-0-0'] = today(); save(); render()`);
+    app.get(`S.settings.welcomed = true; S.done['entry-0-0'] = today(); save(); render()`);
     expect(app.get('nudgeList().length')).toBeGreaterThan(1);
     expect($$(app, '.nudge')).toHaveLength(1);
     expect($(app, '.nudge').dataset.k).toBe('backup');
@@ -52,7 +52,7 @@ describe('Train', () => {
 describe('Progress', () => {
   test('rows open their own screens, each with a Log button', async () => {
     const app = keep(await populated()); await show(app, '#progress');
-    expect($$(app, '.prog-menu a').map(a => a.getAttribute('href'))).toEqual(['#progress/tests', '#combine', '#progress/runs', '#progress/prs']);
+    expect($$(app, '.prog-menu a').map(a => a.getAttribute('href'))).toEqual(['#body', '#progress/tests', '#combine', '#progress/runs', '#progress/prs']);
     expect($(app, '.stat-grid')).toBeNull();
     for (const [h, btn, form] of [['tests', '#tAddBtn', '#tForm'], ['runs', '#cAddBtn', '#cForm'], ['prs', '#logLift', '#xForm']]) {
       await show(app, '#progress'); $(app, `.prog-menu a[href="#progress/${h}"]`).dispatchEvent(new app.w.MouseEvent('click', { bubbles: true, cancelable: true })); await sleep(30);

@@ -97,18 +97,6 @@ function cardioBurn(c) {
   const kcal = c.kind === 'ruck' ? pandolfKcal(lb, c.pack, c.sec, c.mi) : burnKcal(runMet(c.mi / (c.sec / 3600)), lb, c.sec);
   return { kcal: Math.round(kcal / 10) * 10, sec: c.sec };
 }
-// Everything trained on one day: program sessions, custom workouts and logged runs or rucks.
-// { kcal, n } when there's something to count, { need: 'bw' } when there's training but no weigh-in, null with no training.
-function dayBurn(day) {
-  const sids = new Set();
-  for (const id of Object.keys(S.done)) if (S.done[id] === day && own(SESS, id)) sids.add(id);
-  for (const id of Object.keys(S.logs)) if (dayOfSession(S, id) === day && (own(SESS, id) || id.startsWith('u-'))) sids.add(id);
-  let kcal = 0, n = 0, need = false;
-  for (const id of sids) { const w = workoutBurn(id, day); if (!w) continue; if (w.need) need = true; else { kcal += w.kcal; n++; } }
-  for (const c of S.cardio) if (c.date === day) { const w = cardioBurn(c); if (w.need) need = true; else { kcal += w.kcal; n++; } }
-  if (n) return { kcal, n };
-  return need ? { need: 'bw' } : null;
-}
 const fmtKcal = n => `about ${Math.round(n).toLocaleString('en-US')} kcal`;
 const fmtMin = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
 // "About 540 kcal · 58 min, estimated", or the hint to add a weigh-in, or '' when there's nothing to estimate.

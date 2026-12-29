@@ -6,6 +6,7 @@
 'use strict';
 
 /* ======================= DAYS AND RANGES ======================= */
+const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 const dayNum = d => { const [y, m, dd] = d.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, dd) / 864e5); };
 const dayGap = (a, b) => dayNum(b) - dayNum(a);
 const mondayOf = d => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd); return addDays(d, -((x.getDay() + 6) % 7)); };
@@ -32,9 +33,9 @@ function rangeOf(k, D) {
 }
 
 /* ======================= EVERYTHING LOGGED, BY DAY ======================= */
-// One pass over the logs, made once per screen: sessions done, training time and calories burned, fuel totals, weigh-ins.
+// One pass over the logs, made once per screen: sessions done, training time and calories burned, weigh-ins.
 function dashData() {
-  const t = today(), D = { done: new Map(), train: new Map(), fuel: new Map(), body: new Map(), first: null };
+  const t = today(), D = { done: new Map(), train: new Map(), body: new Map(), first: null };
   const seen = d => { if (!D.first || d < D.first) D.first = d; };
   const ok = d => typeof d === 'string' && isDay(d) && d <= t;
   // sessions done: program sessions and custom workouts
@@ -54,7 +55,6 @@ function dashData() {
     const w = cardioBurn(c), x = tr(c.date); x.sec += safeNum(c.sec) || 0;
     if (w.need) x.need = true; else { x.kcal += safeNum(w.kcal) || 0; x.n++; }
   }
-  for (const r of S.fuel) if (ok(r.date) && hasFuel(r.date)) { D.fuel.set(r.date, dayTotalOf(r)); seen(r.date); }
   for (const b of S.body) if (ok(b.date)) {
     if (!D.body.has(b.date)) D.body.set(b.date, { bw: [], waist: [] });
     const x = D.body.get(b.date); if (safeNum(b.bw)) x.bw.push(+b.bw); if (safeNum(b.waist)) x.waist.push(+b.waist); seen(b.date);
@@ -69,7 +69,6 @@ function dayVal(id, d, D) {
   if (id === 'sessions') return D.done.get(d) || 0;
   if (id === 'time') { const x = D.train.get(d); return x ? x.sec / 3600 : 0; }
   if (id === 'burn') { const x = D.train.get(d); return x && x.n ? x.kcal : x && x.need ? null : 0; }
-  if (id === 'cal' || id === 'protein') { const x = D.fuel.get(d); const v = x ? (id === 'cal' ? x.cal : x.p) : null; return safeNum(v); }
   if (id === 'bw') { const x = D.body.get(d); const m = x && mean(x.bw); return m == null ? null : +showW(m); }
   if (id === 'waist') { const x = D.body.get(d); const m = x && mean(x.waist); return m == null ? null : m; }
   return null;
@@ -87,8 +86,6 @@ const METRIC = {
   burn: { label: 'Burned (est.)', grp: 'w', sum: true, bar: true, unit: ' kcal' },
   bw: { label: 'Bodyweight', grp: 'd', line: true, dp: 1 },
   waist: { label: 'Waist and ratio', grp: 'd', line: true, dp: 1 },
-  cal: { label: 'Calories eaten', grp: 'd', bar: true, gapDots: true, unit: ' kcal' },
-  protein: { label: 'Protein', grp: 'd', bar: true, gapDots: true, unit: ' g' },
   prs: { label: 'PRs', grp: 'w', sum: true, bar: true },
   strength: { label: 'Strength vs bodyweight', grp: 'w' },
 };
@@ -113,7 +110,7 @@ function buckets(r, g) {
   }
   return out;
 }
-// A chart's points: sums for training, averages over the days logged for fuel and the body. n: days with something logged.
+// A chart's points: sums for training, averages over the days logged for the body. n: days with something logged.
 function seriesOf(id, r, g, D) {
   const m = METRIC[id];
   return buckets(r, g).map(b => {
@@ -130,15 +127,9 @@ function seriesOf(id, r, g, D) {
     return { v: safeNum(v), n, label: b.label, raw, from: b.from, to: b.to };
   });
 }
-// Days with a value for an averaged metric, and the average over them.
-function avgOver(id, r, D) {
-  const v = []; for (const d of eachDay(r.from, r.to)) { const x = dayVal(id, d, D); if (x != null) v.push(x); }
-  return { n: v.length, avg: mean(v), vals: v };
-}
 const sumOver = (id, r, D) => { let s = 0; for (const d of eachDay(r.from, r.to)) s += dayVal(id, d, D) || 0; return s; };
 const weekdays = r => { let n = 0; for (const d of eachDay(r.from, r.to)) if (isWeekday(d)) n++; return n; };
 const weeksIn = r => Math.max(1, r.days / 7);
-const proteinTarget = () => { const b = bw(); return b ? [Math.round(b * 0.7), Math.round(b * 1.0)] : null; };
 const arrow = (dv, unit, good) => { if (safeNum(dv) == null) return ''; const z = Math.abs(dv) < 0.05; return `<span class="chg ${z ? '' : (dv < 0) === (good === 'down') ? 'good' : 'warn'}">${z ? '=' : dv < 0 ? '▼' : '▲'} ${fmtNum(Math.abs(dv), 1)}${unit}</span>`; };
 // Weigh-ins in a range, oldest first, in screen units.
 function weighIns(r, D, k) { const out = []; for (const d of eachDay(r.from, r.to)) { const x = D.body.get(d); const m = x && mean(x[k]); if (m != null) out.push({ d, v: k === 'bw' ? +showW(m) : +showLen(m), lb: m }); } return out; }
@@ -198,14 +189,6 @@ function tileOf(id, r, D, big) {
     const chg = w.length >= 2 ? arrow(last.v - w[0].v, ' ' + LEN(), 'down') : '';
     return { v: fmtNum(last.v, 1), unit: ' ' + LEN(), sub: [ratio != null ? `ratio ${fmtRatio(ratio)}` : (h ? '' : 'add height for the ratio'), chg].filter(Boolean).join(' · '), html: true, mini: sparkLine(w.map(x => h ? whtr(x.lb, h) : x.v)) };
   }
-  if (id === 'cal' || id === 'protein') {
-    const a = avgOver(id, r, D);
-    if (!a.n) return { v: '—', sub: id === 'cal' ? 'Log a meal to see your average' : 'Log protein to see your average', mini: '' };
-    const s = seriesOf(id, r, r.days > 92 ? 'w' : 'd', D), tg = id === 'protein' ? proteinTarget() : calTarget() && [calTarget().lo, calTarget().hi];
-    let sub = `avg on ${a.n} of ${r.days} days`;
-    if (id === 'protein' && tg) { let hit = 0; for (const d of eachDay(r.from, r.to)) { const v = dayVal('protein', d, D); if (v != null && v >= tg[0]) hit++; } sub = `hit target ${hit} of ${a.n} days`; }
-    return { v: fmtNum(a.avg), unit: id === 'protein' ? ' g' : '', sub, label: big ? `${METRIC[id].label} · daily avg` : METRIC[id].label, mini: sparkBars(s.map(p => p.v), tg) };
-  }
   if (id === 'prs') {
     const ev = prEvents(), inR = ev.filter(e => e.date >= r.from && e.date <= r.to);
     if (!ev.length && !allSets().length) return { v: '—', sub: 'Log sets to track PRs', mini: '' };
@@ -248,28 +231,20 @@ function viewChart(id) {
   h += `<p class="ch-sum">${sum.top}</p>${sum.sub ? `<p class="muted fs14 m0">${esc(sum.sub)}</p>` : ''}
     <div class="seg seg3 mt12" role="group" aria-label="Group by">${[['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']].map(([k, l]) => `<button type="button" data-grp="${k}" aria-pressed="${k === g}">${l}</button>`).join('')}</div>
     <div class="mt10">${rangeChips(r.k)}</div>${note || r.note ? `<p class="adapt">${esc(note || r.note)}</p>` : ''}`;
-  const tg = id === 'cal' ? (calTarget() && [calTarget().lo, calTarget().hi]) : id === 'protein' ? proteinTarget() : null;
-  if (m.bar) h += barChart(pts, { band: g === 'd' || !m.sum ? tg : null, ref: id === 'sessions' ? (g === 'w' ? 5 : null) : null, refLabel: 'planned', gapDots: m.gapDots, unit: m.unit, dp: m.dp, what: g === 'd' ? 'days' : g === 'w' ? 'weeks' : 'months' });
+  if (m.bar) h += barChart(pts, { ref: id === 'sessions' ? (g === 'w' ? 5 : null) : null, refLabel: 'planned', unit: m.unit, dp: m.dp, what: g === 'd' ? 'days' : g === 'w' ? 'weeks' : 'months' });
   else h += lineChart2(pts, { unit: id === 'bw' ? ' ' + U() : id === 'waist' && heightIn() ? '' : ' ' + LEN(), dp: id === 'waist' && heightIn() ? 2 : 1, ref: id === 'waist' && heightIn() ? 0.5 : null, refLabel: '0.50' });
-  if (m.gapDots) h += `<p class="muted fs13 m0 mt6">${g === 'd' ? "Dots mark days with nothing logged. They don't count as zero." : 'Each bar is the average over the days logged in it.'}</p>`;
-  else if (m.sum) h += `<p class="muted fs13 m0 mt6">Each bar is the ${g === 'd' ? "day's" : g === 'w' ? "week's" : "month's"} total.</p>`;
+  if (m.sum) h += `<p class="muted fs13 m0 mt6">Each bar is the ${g === 'd' ? "day's" : g === 'w' ? "week's" : "month's"} total.</p>`;
   else if (id === 'bw') h += `<p class="muted fs13 m0 mt6">${g === 'd' ? 'The line is the 7-day average. Faint dots are each weigh-in.' : 'Each point is the average of the weigh-ins in it.'}</p>`;
   h += chartExtra(id, r, D, pts);
   return h;
 }
 function chartSummary(id, r, D, g) {
   const days = `${r.days} day${r.days === 1 ? '' : 's'}`;
-  if (id === 'cal' || id === 'protein') {
-    const a = avgOver(id, r, D), u = id === 'cal' ? '' : ' g';
-    const ct = calTarget(), pt = proteinTarget();
-    const sub = id === 'cal' ? (ct ? `Target ${ct.lo.toLocaleString('en-US')} to ${ct.hi.toLocaleString('en-US')} (${ct.why})` : 'Set your maintenance calories in Settings to see a target.') : (pt ? `Target ${pt[0]} to ${pt[1]} g (0.7 to 1.0 g per lb of bodyweight)` : 'Log a weigh-in to see a protein target.');
-    return { top: a.n ? `Average ${fmtNum(a.avg)}${u} a day, on ${a.n} of ${days} logged` : `Nothing logged in ${RANGE_WORDS[r.k]}`, sub };
-  }
   if (id === 'sessions') { const n = sumOver('sessions', r, D), p = weekdays(r); return { top: `${fmtNum(n)} of ${p} planned session${p === 1 ? '' : 's'}${p ? ` (${fmtNum(n / p * 100)}%)` : ''}`, sub: 'Planned is 5 a week, Monday to Friday.' }; }
   if (id === 'time') { const h = sumOver('time', r, D); return { top: h > 0 ? `${fmtNum(h, 1)} h in all, about ${fmtNum(h / weeksIn(r), 1)} h a week` : `No timed workouts in ${RANGE_WORDS[r.k]}`, sub: 'From the times your sets were checked, or the minutes in a block\'s title.' }; }
   if (id === 'burn') {
     let k = 0, n = 0, need = false; for (const d of eachDay(r.from, r.to)) { const x = D.train.get(d); if (x) { k += x.kcal; n += x.n; need = need || x.need; } }
-    return { top: n ? `About ${fmtNum(Math.round(k / weeksIn(r) / 10) * 10)} kcal a week, estimated, from ${n} workout${n === 1 ? '' : 's'}` : need ? 'Calories need a weigh-in' : `No timed workouts in ${RANGE_WORDS[r.k]}`, sub: 'An estimate from the time and type of work and your bodyweight. Never subtracted from what you eat.' };
+    return { top: n ? `About ${fmtNum(Math.round(k / weeksIn(r) / 10) * 10)} kcal a week, estimated, from ${n} workout${n === 1 ? '' : 's'}` : need ? 'Calories need a weigh-in' : `No timed workouts in ${RANGE_WORDS[r.k]}`, sub: 'An estimate from the time and type of work and your bodyweight.' };
   }
   if (id === 'bw') {
     const w = weighIns(r, D, 'bw');
@@ -287,18 +262,6 @@ function chartSummary(id, r, D, g) {
 }
 function chartExtra(id, r, D, pts) {
   if (id === 'sessions') { const n = sumOver('sessions', r, D), p = weekdays(r); return p ? `<div class="card row mt12">${ring(n / p * 100, `${fmtNum(n / p * 100)}% of planned sessions done`)}<div class="grow"><b>Done in ${esc(RANGE_WORDS[r.k])}</b><p class="muted fs13 m0">${fmtNum(n)} of ${p} planned</p></div></div>` : ''; }
-  if (id === 'protein') {
-    const pt = proteinTarget(), a = avgOver('protein', r, D); if (!pt || !a.n) return '';
-    const hit = a.vals.filter(v => v >= pt[0]).length;
-    return `<div class="card row mt12">${ring(hit / a.n * 100, `Target hit on ${hit} of ${a.n} days`)}<div class="grow"><b>Days at target</b><p class="muted fs13 m0">${hit} of ${a.n} days logged reached ${pt[0]} g</p></div></div>`;
-  }
-  if (id === 'cal') {
-    let p = 0, c = 0, f = 0, n = 0;
-    for (const d of eachDay(r.from, r.to)) { const x = D.fuel.get(d); if (x && x.p != null && x.c != null && x.f != null) { p += x.p * 4; c += x.c * 4; f += x.f * 9; n++; } }
-    const tot = p + c + f; if (!(tot > 0)) return `<p class="muted fs13 mt12">Log protein, carbs and fat on the same day to see your macro split.</p>`;
-    const pc = v => Math.round(v / tot * 100);
-    return `<div class="card row mt12 macro"><div class="grow"><span class="eyebrow">Macro split · ${esc(RANGE_LBL[r.k])}</span><p class="m0 mt4">Protein ${pc(p)}% · Carbs ${pc(c)}% · Fat ${pc(f)}%</p><p class="muted fs12 m0">Shares of calories, from ${n} day${n === 1 ? '' : 's'} with all three logged.</p></div>${donut([{ v: p, cls: 'p' }, { v: c, cls: 'c' }, { v: f, cls: 'f' }])}</div>`;
-  }
   return '';
 }
 function prChart(r, D) {

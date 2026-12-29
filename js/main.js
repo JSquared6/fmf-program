@@ -10,10 +10,10 @@ let trainTrack = null;   // selected cycle tab on Train
    navStack is this visit's trail of screens and navPos is where we are in it. It mirrors the browser's history (each entry's
    state holds its place, n), so the ← button on a screen and the phone's own back button or swipe do the same thing.
    - Going to a screen already behind us steps back to it, so Back never bounces between two screens.
-   - Stepping from session to session, or day to day on Fuel, swaps the screen: Back leaves for where you came from.
+   - Stepping from session to session swaps the screen: Back leaves for where you came from.
    - Train is always at the bottom of the trail. */
 const normHash = h => h && h !== '#' ? h : '#train';
-const NAV_SWAP = [/^#s\//, /^#food(\/\d{4}-\d{2}-\d{2})?$/];   // screens of one kind: moving between two of them swaps
+const NAV_SWAP = [/^#s\//];   // screens of one kind: moving between two of them swaps
 let navStack = [normHash(location.hash)], navPos = 0;
 let navBusy = 0, navNext = null, navBounce = false, navSwap = false;
 const navSave = () => { try { sessionStorage.setItem('fmf-nav', JSON.stringify(navStack)); } catch (e) { } };
@@ -54,7 +54,7 @@ document.addEventListener('click', e => {
   e.preventDefault(); go(a.getAttribute('href'));
 });
 // What the ← button calls a screen.
-const SCREEN_NAMES = { guide: 'How the program works', welcome: 'Welcome', train: 'Train', map: 'Program map', s: 'Session', food: 'Fuel', combine: 'Phantoms Combine', tests: 'Progress', progress: 'Progress', more: 'More', lib: 'Library', my: 'My Workouts', settings: 'Settings', glossary: 'Glossary', flows: 'Mobility Flows', ex: 'Exercise Guide', info: 'Reference' };
+const SCREEN_NAMES = { guide: 'How the program works', welcome: 'Welcome', train: 'Train', map: 'Program map', s: 'Session', body: 'Body', combine: 'Phantoms Combine', tests: 'Progress', progress: 'Progress', more: 'More', lib: 'Library', my: 'My Workouts', settings: 'Settings', glossary: 'Glossary', flows: 'Mobility Flows', ex: 'Exercise Guide', info: 'Reference' };
 function screenName(hash) {
   const [n, a, b] = normHash(hash).slice(1).split('/');
   if (n === 's' && own(SESS, a)) return SESS[a].day.session;
@@ -62,8 +62,6 @@ function screenName(hash) {
   if (n === 'more' && own(MORE_SECTIONS, a)) return MORE_SECTIONS[a].title;
   if (n === 'progress' && a === 'chart' && own(METRIC, b)) return METRIC[b].label;
   if (n === 'progress' && a) return ({ edit: 'Edit Progress', tests: 'Tests', prs: 'Lift PRs', runs: 'Runs and Rucks', insights: 'Insights' })[a] || (a === 'test' && own(TESTS, b) ? TESTS[b].label : 'Progress');
-  if (n === 'food' && a === 'history') return 'Past Days';
-  if (n === 'food' && a === 'body') return 'Body';
   if (n === 'settings' && a === 'profile') return 'Your Profile';
   if (n === 'info') return ({ new: "What's New", nutrition: 'Nutrition', subs: 'Equipment Substitutions' })[a] || 'Tests';
   return own(SCREEN_NAMES, n) ? SCREEN_NAMES[n] : 'Back';
@@ -75,7 +73,7 @@ function wireBack(root) {
   $$('[data-back]', root).forEach(b => { b.dataset.back = prev; if (b.classList.contains('m0')) b.setAttribute('aria-label', `Back to ${name}`); else b.textContent = `← ${name}`; });
 }
 // Long lists keep their scroll position when reopened; any screen keeps it when you come Back to it.
-const scrollMem = new Map(), KEEP_SCROLL = /^#(progress|tests|ex|map|lib\/[a-z]+|food\/history|progress\/(tests|prs|runs|insights))$/;
+const scrollMem = new Map(), KEEP_SCROLL = /^#(progress|tests|ex|map|lib\/[a-z]+|progress\/(tests|prs|runs|insights))$/;
 let lastHash = normHash(location.hash);
 window.addEventListener('hashchange', () => {
   const here = normHash(location.hash), st = history.state;
@@ -98,6 +96,8 @@ window.addEventListener('hashchange', () => {
 });
 function render() {
   let parts; try { parts = (location.hash.slice(1) || 'train').split('/').map(decodeURIComponent); } catch (e) { parts = ['train']; }
+  // Body lived under Fuel until v1.30.0: its old address still opens it. The other Fuel screens go home, like any unknown one.
+  if (parts[0] === 'food' && parts[1] === 'body') { parts = ['body']; history.replaceState({ n: navPos }, '', '#body'); navStack[navPos] = lastHash = '#body'; navSave(); }
   route = { name: parts[0], args: parts.slice(1) };
   // first run: the welcome screen, unless they followed a link into a specific screen
   if (!S.settings.welcomed && !hasData() && ['train', ''].includes(route.name)) route = { name: 'welcome', args: [] };
@@ -106,13 +106,13 @@ function render() {
   const G = () => LIBS[a[0]].data().groups, grp = () => /^\d+$/.test(a[1]) && G()[+a[1]];
   const valid = { s: () => own(SESS, a[0]), lib: () => own(LIBS, a[0]) && (a[1] == null || (grp() && (a[2] == null || (/^\d+$/.test(a[2]) && !!grp().items[+a[2]])))),
     more: () => !a[0] || own(MORE_SECTIONS, a[0]), settings: () => !a[0] || a[0] === 'profile', guide: () => !a[0] || /^[0-4]$/.test(a[0]), welcome: () => !a[0] || /^[01]$/.test(a[0]), my: () => !a[0] || (a[0] === 'edit' && (a[1] === 'new' || !!routineById(a[1]))) || (a[0] === 'run' && !!routineById(a[1])), info: () => ['tests', 'nutrition', 'subs', 'new', undefined].includes(a[0]),
-    progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), food: () => !a[0] || a[0] === 'history' || a[0] === 'body' || /^\d{4}-\d{2}-\d{2}$/.test(a[0]), train: () => !a[0] || !!trackOf(a[0]) }[route.name];
+    progress: () => progressArgs(a), tests: () => progressArgs(a), map: () => !a[0] || !!trackOf(a[0]), body: () => !a[0], train: () => !a[0] || !!trackOf(a[0]) }[route.name];
   // unknown screens (old bookmarks, typos, hostile links) go home instead of half-rendering
-  const known = ['welcome', 'guide', 'train', 'map', 's', 'food', 'combine', 'tests', 'progress', 'more', 'lib', 'my', 'settings', 'glossary', 'flows', 'ex', 'info'];
+  const known = ['welcome', 'guide', 'train', 'map', 's', 'body', 'combine', 'tests', 'progress', 'more', 'lib', 'my', 'settings', 'glossary', 'flows', 'ex', 'info'];
   if (!known.includes(route.name) || (valid && !valid())) { history.replaceState({ n: navPos }, '', '#train'); navStack[navPos] = lastHash = '#train'; navSave(); route = { name: 'train', args: [] }; }
-  const tab = { guide: 'more', welcome: 'train', s: 'train', train: 'train', map: 'train', food: 'food', combine: 'progress', tests: 'progress', progress: 'progress', more: 'more', lib: 'more', ex: 'more', settings: 'more', my: 'more', glossary: 'more', flows: 'more', info: 'more' }[route.name] || 'train';
+  const tab = { guide: 'more', welcome: 'train', s: 'train', train: 'train', map: 'train', body: 'progress', combine: 'progress', tests: 'progress', progress: 'progress', more: 'more', lib: 'more', ex: 'more', settings: 'more', my: 'more', glossary: 'more', flows: 'more', info: 'more' }[route.name] || 'train';
   $$('.tabbar a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const V = { guide: viewGuide, welcome: viewWelcome, train: viewTrain, map: viewMap, s: viewSession, food: viewFood, combine: viewCombine, tests: viewTests, progress: viewTests, more: viewMore, lib: viewLib, my: viewMy, settings: viewSettings, glossary: viewGlossary, flows: viewFlows, ex: viewExercises, info: viewInfo }[route.name] || viewTrain;
+  const V = { guide: viewGuide, welcome: viewWelcome, train: viewTrain, map: viewMap, s: viewSession, body: viewBody, combine: viewCombine, tests: viewTests, progress: viewTests, more: viewMore, lib: viewLib, my: viewMy, settings: viewSettings, glossary: viewGlossary, flows: viewFlows, ex: viewExercises, info: viewInfo }[route.name] || viewTrain;
   if (route.name !== 's' && !(route.name === 'my' && route.args[0] === 'run')) Awake.off('page');
   if (route.name !== 'combine') Awake.off('combine');
   if (route.name !== 'combine') { clearInterval(clk.timer); clk.timer = null; }

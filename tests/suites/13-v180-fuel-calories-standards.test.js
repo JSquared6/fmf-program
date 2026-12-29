@@ -55,8 +55,8 @@ describe('food → Fuel (schema 4 → 5)', () => {
     const want = oldTotals(old.food);
     expect(S.fuel.map(f => f.date).sort()).toEqual(Object.keys(want).sort());
     for (const [d, t] of Object.entries(want)) {
-      const got = app.get(`dayTotalOf(fuelDay(${JSON.stringify(d)}))`);
-      for (const k of ['cal', 'p', 'c', 'f']) expect(got[k] || 0).toBe(t[k]);
+      const day = S.fuel.find(f => f.date === d);
+      ['cal', 'p', 'c', 'f'].forEach((k, i) => expect(day.x.reduce((a, e) => a + (e.v[i] || 0), 0)).toBe(t[k]));
     }
     // each old entry is a named extra; a blank label becomes "Entry"; the day's id comes from its date
     const d3 = S.fuel.find(f => f.date === day(3));
@@ -92,17 +92,6 @@ describe('food → Fuel (schema 4 → 5)', () => {
     for (const id of app.get('PLANK_DAYS')) expect(app.get(`SESS[${JSON.stringify(id)}].day.blocks.find(b => b.id === 'D').title`)).toMatch(/plank/i);
   });
 
-  test('Day total only switches how a day is entered, never what it adds up to', async () => {
-    const app = keep(await populated());
-    const before = app.get('dayTotalOf(fuelDay(today()))');
-    app.get('S.settings.fuelTotal = true');
-    const after = app.get('dayTotalOf(fuelDay(today()))');
-    expect(after.cal).toBe(before.cal);   // no day total yet: the meals still count
-    app.get(`fuelDay(today()).t = [2000, 150, null, null]`);
-    expect(app.get('dayTotalOf(fuelDay(today()))').cal).toBe(2000);
-    app.get('S.settings.fuelTotal = false');
-    expect(app.get('dayTotalOf(fuelDay(today()))').cal).toBe(before.cal);
-  });
 });
 
 describe('calories burned (estimated)', () => {
@@ -115,9 +104,9 @@ describe('calories burned (estimated)', () => {
     logSquat(app, Date.now() - 700000);
     expect(app.get(`workoutBurn('c1-0-0')`)).toMatchObject({ need: 'bw' });
     expect(app.get(`burnLine(workoutBurn('c1-0-0'))`)).toBe('Add a weigh-in to see calories burned.');
-    app.w.location.hash = '#food'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#progress/chart/burn'; await sleep(5); app.get('render()');
     const v = app.w.document.querySelector('#view').textContent;
-    expect(v).toMatch(/Add a weigh-in to see calories burned/);
+    expect(v).toMatch(/Calories need a weigh-in/);
     expect(v).not.toMatch(/NaN|undefined/);
     app.w.location.hash = '#s/c1-0-0'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('#view').textContent).not.toMatch(/NaN|undefined/);
@@ -140,20 +129,20 @@ describe('calories burned (estimated)', () => {
     app.get(`S.done['c1-0-1'] = today(); S.logs['c1-0-1'] = { _date: today() }`);
     const a = app.get(`workoutBurn('c1-0-0').kcal`), b = app.get(`workoutBurn('c1-0-1').kcal`);
     expect(a).toBeGreaterThan(0); expect(b).toBeGreaterThan(0);
-    expect(app.get('dayBurn(today())')).toEqual({ kcal: a + b, n: 2 });
+    expect(app.get(`dayVal('burn', today(), dashData())`)).toBe(a + b);
     app.get(`S.cardio.push({ id: 'r1', date: today(), kind: 'run', mi: 3, sec: 1800 })`);   // 6 mph: 9.3 MET
     const run = Math.round(9.3 * 180 * 0.45359237 * 0.5 / 10) * 10;
     expect(app.get(`cardioBurn(S.cardio[0]).kcal`)).toBe(run);
-    expect(app.get('dayBurn(today())')).toEqual({ kcal: a + b + run, n: 3 });
+    expect(app.get(`dayVal('burn', today(), dashData())`)).toBe(a + b + run);
   });
 
   test('kilograms show the same estimate as pounds', async () => {
     const app = keep(await boot());
     app.get(`S.body = [{ id: 'b', date: today(), bw: 185, waist: null }]; S.cardio.push({ id: 'k', date: today(), kind: 'ruck', mi: 4, sec: 3300, pack: 45 })`);
     logSquat(app, Date.now() - 700000);
-    const lb = app.get('JSON.stringify([dayBurn(today()), cardioBurn(S.cardio[0])])');
+    const lb = app.get('JSON.stringify([workoutBurn(today()), cardioBurn(S.cardio[0])])');
     app.get(`S.settings.units = 'kg'`);
-    expect(app.get('JSON.stringify([dayBurn(today()), cardioBurn(S.cardio[0])])')).toBe(lb);
+    expect(app.get('JSON.stringify([workoutBurn(today()), cardioBurn(S.cardio[0])])')).toBe(lb);
   });
 
   test('a ruck stays inside the loaded-marching range (4 to 8 MET)', async () => {
@@ -189,7 +178,7 @@ describe('waist-to-height ratio', () => {
   test('Body shows the ratio once there is a height', async () => {
     const app = keep(await boot());
     app.get(`S.settings.welcomed = true; S.body = [{ id: 'b', date: today(), bw: 180, waist: 34 }]`);
-    app.w.location.hash = '#food/body'; await sleep(5); app.get('render()');
+    app.w.location.hash = '#body'; await sleep(5); app.get('render()');
     expect(app.w.document.querySelector('.bd-f').textContent).not.toMatch(/0\.48/);
     app.get(`S.profile.height = '70'; render()`);
     expect(app.w.document.querySelector('.bd-f').textContent).toMatch(/0\.48 under 0\.50/);
@@ -250,18 +239,15 @@ describe('three tiers, the plank, and the broad jump scaled to height', () => {
 });
 
 describe('tab bar, old links and ＋ Quick log', () => {
-  test('Train · Fuel · ＋ · Progress · More; old #tests and #combine links still open, under Progress', async () => {
+  test('Train · ＋ · Progress · More; old #tests and #combine links still open, under Progress', async () => {
     const app = keep(await populated());
-    expect([...app.w.document.querySelectorAll('.tabbar > *')].map(a => a.textContent.trim())).toEqual(['Train', 'Fuel', 'Log', 'Progress', 'More']);
+    expect([...app.w.document.querySelectorAll('.tabbar > *')].map(a => a.textContent.trim())).toEqual(['Train', 'Log', 'Progress', 'More']);
     expect(app.w.document.querySelector('#shareBtn')).toBeNull();
     for (const h of ['#tests', '#progress', '#combine']) {
       app.w.location.hash = h; await sleep(5); app.get('render()');
       expect(app.get('route.name')).toBe(h.slice(1));
       expect(app.w.document.querySelector('.tabbar [aria-current="page"]').dataset.tab).toBe('progress');
     }
-    app.w.location.hash = '#food/history'; await sleep(5); app.get('render()');
-    expect(app.get('route.name')).toBe('food');
-    expect(app.w.document.querySelector('#view').textContent).toMatch(/Past Days/);
     expect(app.errors).toEqual([]);
   });
 
@@ -272,7 +258,6 @@ describe('tab bar, old links and ＋ Quick log', () => {
   });
 
   const targets = [
-    ['meal', app => expect(sheetH(app)).toMatch(/Breakfast|Lunch|Dinner|Snack|Day Total/i)],
     ['weigh', app => expect(sheetH(app)).toMatch(/Weigh/i)],
     ['run', app => expect(sheetH(app)).toBe('Log a Run or Ruck')],
     ['test', app => { expect(sheetH(app)).toBe('Log a Test'); expect(app.w.document.querySelector('#tType').value).toBe('two'); }],
@@ -283,7 +268,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
     const app = keep(await populated());
     app.w.document.querySelector('#quickBtn').click();
     expect(sheetH(app)).toBe('Quick Log');
-    expect(app.w.document.querySelectorAll('#sheetBody [data-ql]').length).toBe(6);
+    expect(app.w.document.querySelectorAll('#sheetBody [data-ql]').length).toBe(5);
     app.w.document.querySelector(`#sheetBody [data-ql="${k}"]`).click();
     await sleep(5);
     check(app);

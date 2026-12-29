@@ -44,35 +44,25 @@ export async function setRowsProperty(runs) {
   app.close();
 }
 
-/** Fuel (v1.8.0): the meal sheet, the extra-entry sheet, the weigh-in sheet (with height) and Log a Run or Ruck. */
-export async function fuelProperty(runs) {
+/** Body: the weigh-in sheet (with height) and Log a Run or Ruck. */
+export async function bodyProperty(runs) {
   const app = await fuzzApp();
   const w = app.w, $ = s => w.document.querySelector(s);
-  const meal = fc.record({ cal: hostile, p: hostile, c: hostile, f: hostile });
-  fc.assert(fc.property(meal, freeText, fc.constantFrom('b', 'l', 'n', 's', 't'), hostile, hostile, hostile, fc.oneof(fc.constant(''), hostile),
-    fc.record({ dist: hostile, time: hostile, pack: hostile, kind: fc.constantFrom('run', 'ruck') }), fc.constantFrom('lb', 'kg'), fc.boolean(),
-    (m, name, slot, bw, waist, height, date, cardio, u, dayTotal) => {
-    if (app.S.fuel.length + app.S.body.length + app.S.cardio.length > 60) app.reset();
-    w.eval(`S.settings.units = '${u}'; S.settings.fuelTotal = ${dayTotal}`); app.nav('#food');
-    const fill = () => { for (const k of ['cal', 'p', 'c', 'f']) $('#m_' + k).value = m[k]; };
-    w.eval(`mealSheet(today(), '${slot}')`); fill(); submit(w, $('#mForm'));
-    check(app, `meal ${slot} ${JSON.stringify(m)}`);
-    w.eval('closeSheet()'); app.nav('#food');
-    w.eval(`extraSheet(today(), 'new')`);
-    if ($('#xNameF')) { $('#xNameF').value = name; fill(); submit(w, $('#mForm')); }
-    check(app, `extra ${JSON.stringify(name)} ${JSON.stringify(m)}`);
-    w.eval('closeSheet()'); app.nav('#food');
+  fc.assert(fc.property(hostile, hostile, hostile, fc.oneof(fc.constant(''), hostile),
+    fc.record({ dist: hostile, time: hostile, pack: hostile, kind: fc.constantFrom('run', 'ruck') }), fc.constantFrom('lb', 'kg'),
+    (bw, waist, height, date, cardio, u) => {
+    if (app.S.body.length + app.S.cardio.length > 60) app.reset();
+    w.eval(`S.settings.units = '${u}'`); app.nav('#body');
     w.eval('weighSheet()');
     $('#bW').value = bw; $('#bWa').value = waist; if ($('#bH')) $('#bH').value = height; $('#bD').type = 'text'; $('#bD').value = date;
     submit(w, $('#bAdd'));
     check(app, `weigh-in bw=${JSON.stringify(bw)} waist=${JSON.stringify(waist)} height=${JSON.stringify(height)} date=${JSON.stringify(date)} ${u}`);
-    w.eval('closeSheet()'); app.nav('#food');
+    w.eval('closeSheet()'); app.nav('#body');
     w.eval(`cardioSheet('${cardio.kind}')`);
     $('#cDist').value = cardio.dist; $('#cTime').value = cardio.time; $('#cPack').value = cardio.pack; $('#cDate').type = 'text'; $('#cDate').value = date;
     submit(w, $('#cForm'));
     check(app, `cardio ${JSON.stringify(cardio)} date=${JSON.stringify(date)} ${u}`);
-    w.eval('closeSheet()'); app.nav('#progress'); check(app, 'progress');
-    app.nav('#food/history'); check(app, 'fuel history'); app.nav('#food/body'); check(app, 'body');
+    w.eval('closeSheet()'); app.nav('#progress'); check(app, 'progress'); app.nav('#body'); check(app, 'body');
     return true;
   }), { numRuns: runs });
   app.close();
@@ -102,8 +92,6 @@ export async function resultsProperty(runs) {
       check(app, `lift ${JSON.stringify(sets)} date=${JSON.stringify(date)} ${u}`);
       const g = w.document.querySelector('[data-g]');
       if (g) { raw(g, rawMode).value = goal; g.dispatchEvent(new w.Event('input', { bubbles: true })); check(app, `goal ${JSON.stringify(goal)}`); }
-      app.nav('#settings'); const m = raw($('#setMaint'), rawMode); m.value = goal; m.dispatchEvent(new w.Event('input', { bubbles: true }));
-      app.nav('#food'); check(app, `maintenance ${JSON.stringify(goal)}`);
       return true;
     }), { numRuns: runs });
   app.close();

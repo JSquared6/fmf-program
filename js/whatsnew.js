@@ -8,6 +8,15 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.30.0', major: true, at: '#progress', items: [
+    { i: 'meal', t: 'Food has its own app', d: 'Fuel is gone from here. Log meals in the FMF Calorie Counter: the button is under More.' },
+    { i: 'meter', t: 'Body moved to Progress', d: 'Your weight, waist and height, with every weigh-in you logged. You can still weigh in from ＋.' },
+    { i: 'save', t: 'Your old meals are kept', d: 'They no longer show here, but they stay on this phone and in your backups.' },
+  ], tour: [
+    { sel: '.prog-menu a[href="#body"]', t: 'Body', d: 'Your weight trend, waist and height are here now.' },
+    { sel: '#quickBtn', t: 'Weigh in from anywhere', d: 'Tap <b>＋</b>, then <b>Weigh in</b>.' },
+    { sel: '.tabbar [data-tab="more"]', t: 'Log food', d: 'The <b>FMF Calorie Counter</b> button is under <b>More</b>.' },
+  ] },
   { v: '1.29.0', major: false, items: [
     { i: 'move', t: 'Manuals beside the book', d: 'Gym manuals moved to the bottom of More, next to the book downloads.' },
   ] },
@@ -70,14 +79,10 @@ const WHATS_NEW = [
     { i: 'meter', t: 'Deadlift first', d: 'Hypertrophy and Strength now use the deadlift. Log a Deadlift 1RM on Progress to see your weights. The hex bar stays in the other cycles.' },
     { i: 'save', t: 'Your log is safe', d: 'Workouts you already logged keep showing what you did.' },
   ] },
-  { v: '1.15.0', major: true, at: '#food', items: [
+  { v: '1.15.0', major: false, items: [
     { i: 'meal', t: 'Fuel shows what is left', d: 'Calories and protein left for the day come first. A recent meal logs in one tap.' },
     { i: 'meter', t: 'Body', d: 'Your weight trend, waist, height and waist-to-height ratio on one screen. Tap a weigh-in to fix it.' },
     { i: 'bolt', t: 'A target that follows you', d: 'After 3 weeks of meals and weigh-ins, the app works out what you burn and suggests a calorie target. You decide.' },
-  ], tour: [
-    { sel: '.fuel-tgt', t: 'What is left', d: 'Calories and protein left for the day.' },
-    { sel: '.slots .slot', t: 'One tap for repeats', d: 'Tap a meal and pick one you logged before, or type new numbers.' },
-    { sel: '.weigh', t: 'Body', d: 'Tap your numbers for your weight trend, waist and height. <b>Weigh in</b> logs a new one.' },
   ] },
   { v: '1.14.1', major: false, items: [
     { i: 'save', t: 'Safer start-up', d: 'Closing the app while it is still opening, or a file that fails to load, can no longer clear your log.' },
@@ -116,16 +121,11 @@ const WHATS_NEW = [
     { sel: '.insight-card', t: 'Insights', d: 'Your numbers compared with each other. Each card says what it needs before it shows.' },
     { sel: '.tabbar [data-tab="train"]', t: 'Train is simpler', d: "Today's session, this week and your next test. The cycles and every session are under <b>Program map</b>." },
   ] },
-  { v: '1.8.0', major: true, at: '#food', items: [
+  { v: '1.8.0', major: false, items: [
     { i: 'plus', t: 'Quick log', d: 'The ＋ button in the middle of the tab bar logs a meal, a weigh-in, a run or ruck, or a test from any screen.' },
     { i: 'meal', t: 'Meals on Fuel', d: 'Log breakfast, lunch, dinner and snacks, or one day total. Use the arrows to fix another day.' },
     { i: 'bolt', t: 'Calories burned (est.)', d: 'Finished workouts, runs and rucks show an estimate of calories burned, once you add a weigh-in.' },
     { i: 'meter', t: 'New standards', d: 'Three tiers for every test (Ready, Proven, Force Multiplier), a new plank test, and a broad jump scaled to your height.' },
-  ], tour: [
-    { sel: '#quickBtn', t: 'Quick log', d: 'Tap <b>＋</b> from any screen to log a meal, weigh in, log a run or ruck, log a test, start a stopwatch or open the Combine.' },
-    { sel: '.slots .slot', t: 'Meals', d: 'Tap a meal to log it. A recent meal logs in one tap. Prefer one number a day? Turn on Day total only in Settings.' },
-    { sel: '#weighBtn', t: 'Weigh-ins live here', d: 'Bodyweight sets your protein target and your calories burned. Add your waist to see your waist-to-height ratio.' },
-    { sel: '.tabbar [data-tab="progress"]', t: 'Results is now Progress', d: 'Your tests and tiers, runs and rucks, PRs and the Combine. The Combine left the tab bar: it is here, in ＋, and on Train when one is next.' },
   ] },
   { v: '1.7.0', major: false, items: [
     { i: 'save', t: 'Faster, safer saving', d: 'The app saves only what changed, one month at a time, so saving stays quick as your log grows.' },

@@ -35,7 +35,7 @@ const { chromium, devices } = require('playwright');
     const t0 = Date.now(); await p.reload(); await p.waitForFunction(() => document.querySelector('#view .pickup, #view .cycles')); const boot = Date.now() - t0;
     const times = await p.evaluate(() => {
       const out = {}; const ids = Object.keys(SESS);
-      for (const [name, h] of [['Train', '#train'], ['Session', '#s/' + ids[60]], ['Fuel', '#food'], ['Results', '#tests'], ['Combine', '#combine'], ['More', '#more'], ['Exercise Guide', '#ex'], ['My Workouts', '#my']]) {
+      for (const [name, h] of [['Train', '#train'], ['Session', '#s/' + ids[60]], ['Body', '#body'], ['Results', '#tests'], ['Combine', '#combine'], ['More', '#more'], ['Exercise Guide', '#ex'], ['My Workouts', '#my']]) {
         const t = performance.now(); location.hash = h; render(); out[name] = Math.round(performance.now() - t);
       }
       let t = performance.now(); showProgress('Bench Press'); out['Progress chart'] = Math.round(performance.now() - t); closeSheet();

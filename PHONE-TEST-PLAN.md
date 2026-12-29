@@ -222,7 +222,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 ## Part 17: New in v1.18.0 (Gym Manuals)
 
-- [ ] **P1. The list.** **More → Gym Manuals** shows Manual 0 to Manual 7, each with pages, size and **Download**.
+- [ ] **P1. The list.** **More**, at the bottom under **Book and Gym Manuals**, tap **Gym manuals**. It shows Manual 0 to Manual 7, each with pages, size and **Download**.
 - [ ] **P2. Download.** From the home-screen app, tap **Download** on Manual 1. On Android the PDF downloads. On iPhone the share sheet opens, with **Print** and **Save to Files**. You can get back to the app.
 - [ ] **P3. Print.** Print pages 17 to 20, Letter, landscape, two-sided, **flip on short edge**. The backs are the right way up and the wide margin is on the left of odd pages.
 - [ ] **P4. Airplane mode.** Manual 1 downloads again. A manual you never downloaded shows a short message instead of an error.

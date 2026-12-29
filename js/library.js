@@ -19,10 +19,9 @@ const MORE_SECTIONS = {
     { href: '#info/nutrition', title: 'Nutrition Guide', sub: 'Calories, protein, rate of change' },
     { href: '#glossary', title: 'Glossary', sub: `${TY.glossary.length} terms` },
     { href: '#info/new', title: "What's new", sub: `What changed in each update. This is version ${APP_VERSION}.` }] },
-  manuals: { title: 'Gym Manuals', sub: 'Download and print one for each cycle', ico: 'print', view: () => viewManuals() },
+  manuals: { title: 'Gym Manuals', view: () => viewManuals() },   // opened from the book buttons at the bottom of More, not from the menu
 };
 const ICO = {
-  print: '<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   dumbbell: '<path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -43,12 +42,12 @@ function viewMore(sec) {
     <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
   <div class="list mlist grouped">
     <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
-    ${Object.entries(MORE_SECTIONS).map(([k, x]) => `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`).join('')}</div>
+    ${Object.entries(MORE_SECTIONS).filter(([, x]) => !x.view).map(([k, x]) => `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`).join('')}</div>
   <div class="list mlist grouped">
     <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a>
     <a class="li" id="mCalories" href="${CALORIE_APP}" target="_blank" rel="noopener">${ico('phone')}<div class="t"><b>Get the FMF Calorie Counter</b><span>Our free food app. Opens in a new window.</span></div><span class="chev" aria-hidden="true">↗</span></a>
     <button class="li" id="mShare">${ico('share')}<div class="t"><b>Share with a friend</b><span>A link and a QR code, free for them too</span></div><span class="chev">›</span></button></div>
-  <div class="sec-h minor"><h2>The Book</h2></div>${bookButtons()}
+  <div class="sec-h minor"><h2>Book and Gym Manuals</h2></div>${bookButtons()}
   <div class="minor-links">
     ${isStandalone() ? '' : deferredInstall ? '<button class="linkbtn" id="mInstall">Install on this phone</button>' : '<button class="linkbtn" id="mTip">How to save it as an app</button>'}
   </div>

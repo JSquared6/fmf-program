@@ -3,6 +3,12 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.29.0 (2026-12-29): Manuals Beside the Book
+
+No change to the saved data layout (still schema 6).
+
+- **Gym manuals sit next to the book.** The bottom of More is now "Book and Gym Manuals", with the PDF, EPUB and manuals together. Their row in the More menu is gone.
+
 ## v1.28.0 (2026-12-29): Book and Manuals for the New Hypertrophy Cycle
 
 No change to the saved data layout (still schema 6), and no workout in the app changes. `data.js` is untouched.

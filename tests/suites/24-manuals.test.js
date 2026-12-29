@@ -19,7 +19,7 @@ async function open({ online = true } = {}) {
 function rig(app, { saved = {}, net = {}, full = false } = {}) {
   const store = new Map(Object.entries(saved)), got = [], given = [];
   const name = u => String(u).split('/').pop(), body = t => ({ status: 200, blob: async () => t, clone: () => body(t) });
-  app.w.caches = { open: async c => ({ match: async u => c === 'fmf-manuals-v1' && store.has(name(u)) ? body(store.get(name(u))) : undefined, put: async (u, r) => { if (full) throw new Error('QuotaExceededError'); store.set(name(u), await r.blob()); } }) };
+  app.w.caches = { open: async c => ({ match: async u => c === 'fmf-manuals-v2' && store.has(name(u)) ? body(store.get(name(u))) : undefined, put: async (u, r) => { if (full) throw new Error('QuotaExceededError'); store.set(name(u), await r.blob()); } }) };
   app.w.fetch = async u => { got.push(name(u)); const r = net[name(u)]; if (r === undefined) throw new TypeError('Failed to fetch'); return typeof r === 'number' ? { status: r } : body(r); };
   app.w.__give = (b, n) => given.push([n, b]); app.get('saveBlob = (b, n) => window.__give(b, n)');
   return { store, got, given, toast: () => app.w.document.querySelector('#toast').textContent };

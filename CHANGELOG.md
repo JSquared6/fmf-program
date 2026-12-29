@@ -3,6 +3,15 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.28.0 (2026-12-29): Book and Manuals for the New Hypertrophy Cycle
+
+No change to the saved data layout (still schema 6), and no workout in the app changes. `data.js` is untouched.
+
+- **The book** (PDF and EPUB) carries the seven new Hypertrophy weeks, with how to do the seven new exercises, timed circuits, bodyweight loads and the machine swaps. Still 502 pages.
+- **Manual 1, Hypertrophy** has the new weeks, a fuller load table and a new page of loads by bodyweight. 46 pages, up from 44.
+- **The other seven manuals** are rebuilt from the same source, with small wording changes and the same page counts.
+- `BOOK` is `fmf-book-v3` and the manuals' cache is `fmf-manuals-v2`, so phones drop the old copies and fetch the new ones on the next download.
+
 ## v1.27.0 (2026-12-29): The New Hypertrophy Cycle
 
 No change to the saved data layout (still schema 6). `data.js` is untouched: the seven weeks are in `js/hypertrophy.js`, which runs after `js/program.js`.

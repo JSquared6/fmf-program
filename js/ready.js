@@ -6,9 +6,9 @@
 
 /* ======================= READINESS ======================= */
 const FEELS = { good: 'Good', worn: 'Worn out', sick: 'Sick' };
-// The book's Lighter Weeks (Chapter 3), already cut by a third: [track, week index].
-const LIGHT_WEEKS = ['c1-3', 'c4-5', 'c5-2', 'c5-3', 'c7-4'];
-const HARD_RUN = /interval|repeat|tempo|threshold|race-pace|shuttle/i;
+// The book's Lighter Weeks (Chapter 3), already cut by a third: [track, week index]. Hypertrophy has none since v1.27.0.
+const LIGHT_WEEKS = ['c4-5', 'c5-2', 'c5-3', 'c7-4'];
+const HARD_RUN = /\dm sprints|interval|repeat|tempo|threshold|race-pace|shuttle/i;
 const third = n => n > 2 ? Math.max(2, Math.round(n * 2 / 3)) : n;   // 8 → 5, 6 → 4, 5 → 3, 4 → 3, 3 → 2
 const isRamp = x => /\d\s*\/\s*\d/.test(String(x.reps || '')) || /^\d+(?:\.\d+)?\s*\/\s*\d[^M]*%/.test(String(x.load || '')) || /build to|heavier each/i.test(String(x.load || ''));   // sets that climb to the top set stay whole
 // One block, about a third shorter, or the same block when there is nothing to take out. `cut` is its label: "Was 6 rounds".
@@ -30,7 +30,12 @@ function lighterBlock(b) {
   if (b.lines && b.lines.length && !b.lines.some(l => /ramp to|adding weight/i.test(l))) {
     // the Long Arm Superset: 30 s on, 30 s off, so many times through its stations
     const long = /× (\d+)\. .* (\d+) times through/.exec(b.lines[0]);
-    if (long) {
+    // work against the clock (js/hypertrophy.js): "30 s on, 30 s off × 45. …", "As many rounds as possible in 20 min. …"
+    const timed = /^(30 s on, 30 s off × |As many (?:rounds|reps) as possible in )(\d+)\b/.exec(b.lines[0]);
+    if (timed && !long) {
+      const k = Math.max(5, Math.round(timed[2] * 2 / 15) * 5);
+      if (k < +timed[2]) { cut = `Was ${timed[2]} min`; o.title = t.replace(`(${timed[2]} min)`, `(${k} min)`); o.lines = [b.lines[0].replace(timed[0], timed[1] + k), ...b.lines.slice(1)]; }
+    } else if (long) {
       const k = third(+long[2]), n = +long[1] / +long[2] * k;
       if (k < +long[2]) { cut = `Was ${long[1]} min`; o.title = t.replace(`(${long[1]} min)`, `(${n} min)`); o.lines = b.lines.map((l, i) => i ? l : l.replace(`× ${long[1]}.`, `× ${n}.`).replace(`${long[2]} times`, `${k} times`)); }
     } else o.lines = b.lines.map((l, i) => {   // On-Ramp writes its rounds, minutes and sets into the lines

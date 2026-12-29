@@ -44,8 +44,8 @@ function buildModel() {
       (w.days || []).forEach((d, di) => {
         const id = `${key}-${wi}-${di}`; n++;
         SESS[id] = { id, track: key, wi, di, n, day: d, week: wk };
-        // A day the program changed (js/program.js) keeps its old version for a workout logged before the change.
-        if (d.was) { SESS[id].was = d.was; Object.defineProperty(SESS[id], 'day', { enumerable: true, get: () => loggedOld(id, d) ? d.was : d }); }
+        // A day the program changed (js/program.js, js/hypertrophy.js) keeps its old versions for a workout logged before the change.
+        if (d.was) { SESS[id].was = d.was; Object.defineProperty(SESS[id], 'day', { enumerable: true, get: () => loggedDay(id, d) }); }
         wk.ids.push(id); t.ids.push(id);
       });
       t.weeks.push(wk);
@@ -65,14 +65,18 @@ function dayKeys(d) {
   for (const b of d.blocks) { const id = b.id || ''; if (b.type === 'exercise') m.set(id, blockExName(b)); (b.exercises || []).forEach((x, k) => m.set(`${id}:${k}`, x.name)); }
   _dayKeys.set(d, m); return m;
 }
-// True when this session holds a set of a movement that only the day's old version has in that place.
-function loggedOld(id, d) {
-  const o = own(S.logs, id) ? S.logs[id] : null; if (!o || !o._names) return false;
-  const now = dayKeys(d), old = dayKeys(d.was);
-  return Object.keys(o).some(k => {
-    if (k.startsWith('_') || !Array.isArray(o[k]) || !own(o._names, k) || !o[k].some(x => x && (x.ok || x.w || x.r || x.t))) return false;
-    const n = proneStart(o._names[k]); return n !== now.get(k) && (n === old.get(k) || (n === 'Face Pull' && old.get(k) === REAR_DELT));
-  });
+// Every version of a day, newest first: the day, the one it replaced (was), and the one before that.
+const dayVersions = d => { const out = []; for (; d; d = d.was) out.push(d); return out; };
+// The version of the day this session was logged with: the one that has the logged movements in their places. The newest wins a tie.
+function loggedDay(id, d) {
+  const o = own(S.logs, id) ? S.logs[id] : null; if (!o || !o._names) return d;
+  const keys = Object.keys(o).filter(k => !k.startsWith('_') && Array.isArray(o[k]) && own(o._names, k) && o[k].some(x => x && (x.ok || x.w || x.r || x.t))); if (!keys.length) return d;
+  let best = d, most = -1;
+  for (const v of dayVersions(d)) {
+    const m = dayKeys(v), n = keys.filter(k => { const x = proneStart(o._names[k]), y = m.get(k) && proneStart(m.get(k)); return x === y || (v !== d && x === 'Face Pull' && y === REAR_DELT); }).length;
+    if (n > most) { best = v; most = n; }
+  }
+  return best;
 }
 const trackOf = k => TRACKS.find(t => t.key === k);
 const isDone = id => !!S.done[id];

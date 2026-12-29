@@ -8,6 +8,12 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.27.0', major: false, items: [
+    { i: 'bolt', t: 'The new Hypertrophy cycle', d: 'All seven weeks are rebuilt: more volume, heavier arm days, and back work with the deadlift on Friday.' },
+    { i: 'meter', t: 'More weights worked out for you', d: 'Leg press, hack squat, RDLs and arm work now show a weight from your maxes or your bodyweight.' },
+    { i: 'move', t: 'An optional easy run', d: 'Monday, Tuesday, Thursday and Friday end with one. Skip it and the workout still counts as finished.' },
+    { i: 'save', t: 'Your log is safe', d: 'Workouts you already logged keep showing what you did.' },
+  ] },
   { v: '1.26.0', major: false, items: [
     { i: 'plus', t: 'Send a friend the link', d: 'New people who open it now see what the program is first, with the test, sample weeks, the book and the manuals. Your app opens as before.' },
   ] },

@@ -6,7 +6,7 @@
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
 // The companion app, on its own address. It opens in a new window and offers its own install steps there.
 const CALORIE_APP = 'https://jsquared6.github.io/calorie-counter/';
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -197,6 +197,7 @@ const finN = x => isFinite(x) ? trimN(x) : '';   // a number as text, or blank w
 const showW = lb => (lb === '' || lb == null || !isFinite(+lb)) ? '' : finN(isKg() ? +lb * KG : +lb);     // stored lb → shown
 const fromW = v => (v === '' || v == null || !isFinite(+v)) ? '' : finN(isKg() ? +v / KG : +v);          // shown → stored lb (never "Infinity")
 const roundLoad = lb => isKg() ? Math.round(lb * KG / 2.5) * 2.5 : r5(lb);                         // a worked-out load, plate-friendly
+const atLeast = lb => isKg() ? Math.ceil(lb * KG / 2.5 - 1e-6) * 2.5 / KG : Math.ceil(lb / 5 - 1e-6) * 5;   // "at least" a load: the next plate-friendly one up
 const fmtW = lb => `${showW(lb)} ${U()}`;
 const fmtLoad = lb => `${trimN(roundLoad(lb))} ${U()}`;
 const showLen = inch => (inch === '' || inch == null || !isFinite(+inch)) ? '' : trimN(isKg() ? inch * 2.54 : inch);

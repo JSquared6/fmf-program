@@ -2,7 +2,9 @@
 
 Weeks 1 to 7 of the new cycle are final. The program is in `hypertrophy-cycle-final.md`, and `hypertrophy-cycle-final.json` has the same content for scripts.
 
-**Not built yet.** The app (v1.26.0), book and manuals still have the old cycle. The app update is on hold until the owner says to start. This branch holds only these plan files, no app change.
+**Built in the app as v1.27.0 (2026-12-29)**, in `js/hypertrophy.js`. `tests/suites/31-v1270-hypertrophy.test.js` compares the app with the json file line by line. The book and the manuals still have the old cycle and come next.
+
+In the app: percentages of a 5RM or 3RM are left out (the 1RM share is the same weight), "at least" loads round up, the how-to pages for new movements are at the end of `js/hypertrophy.js`, and Week 4 is no longer a Lighter Week.
 
 ## Rules the cycle follows
 - "At least X% of BW" is a minimum share of bodyweight. Pairs of dumbbells or bells count together.
@@ -15,7 +17,7 @@ Weeks 1 to 7 of the new cycle are final. The program is in `hypertrophy-cycle-fi
 - Week 5: the 5, 3, 3, 3 sets take the place of 8 x 8 on Monday squats and Tuesday bench.
 - Weeks 6 and 7 Thursday: the close grip bench and chin-up superset, then a 45 min circuit (triceps in Week 6, biceps in Week 7).
 
-## App update: how to build it
+## App update: how it was built (done)
 1. Start from current `main`, with a version above the live one (v1.26.0 on 2026-12-28).
 2. Check session lengths first. Rough guesses so far: Week 6 Thursday about 60 min, Week 7 Thursday about 60 to 65 min.
 3. Replace Monday, Tuesday, Thursday and Friday of Cycle 1, Weeks 1 to 7, in `js/program.js`, and check Wednesday against the app (runs, planks). `data.js` stays untouched. `change()` keeps the old day as `day.was`, so workouts already logged still show what was done; check that a day changed twice (book, v1.16.0, this) still does that.
@@ -26,4 +28,4 @@ Weeks 1 to 7 of the new cycle are final. The program is in `hypertrophy-cycle-fi
 8. Raise `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, add to `CHANGELOG.md` and `js/whatsnew.js`, and run the tests in `tests/`.
 9. Push the branch and open a pull request. It is tested on a phone and approved before it is merged, because `main` is the live site.
 
-Then the book and the manuals get the same changes. `js/program.js` can go once `data.js` is rebuilt from the updated book.
+Then the book and the manuals get the same changes. `js/program.js` and `js/hypertrophy.js` can go once `data.js` is rebuilt from the updated book.

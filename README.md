@@ -63,6 +63,7 @@ The app link is public, so anyone with the link can download the book.
 | `js/library.js`, `js/routines.js` | Library screens and My Workouts (the builder) |
 | `js/settings.js`, `js/release.js` | Settings, profile, reminders, backup, sharing; sample data, install banner, update prompt, backup reminder, cache reset |
 | `js/onboard.js`, `js/tour.js` | The first-run walkthrough and "How the program works" guide; the tips tour |
+| `js/program.js`, `js/hypertrophy.js` | Changes to the program made after the book was written, applied to `data.js` at load: v1.16.0, then the rebuilt Hypertrophy cycle (v1.27.0). A replaced day stays as `day.was`, for workouts already logged |
 | `js/gate.js`, `welcome/` | Decides who gets the welcome page; the page itself (own CSS, scripts, fonts, images). `welcome/program.js` holds copies of Week 1, the Gut Checks and the drawings |
 | `js/main.js` | Router, crash recovery card, start-up |
 | `sw.js` | Service worker. Saves the app's files on the phone for offline use (not `welcome/`) |

@@ -45,7 +45,7 @@ describe('the big button', () => {
   it('goes Start, Next block, Finish, and the page then says it is done and saved', async () => {
     fresh('entry'); await go('#s/c1-0-0'); const b = () => { app.get('mainAt = 0'); return $('#mainAct'); };
     expect(b().textContent).toBe('Start workout'); b().click();
-    const n = app.get("SESS['c1-0-0'].day.blocks.length");
+    const n = app.get("SESS['c1-0-0'].day.blocks.length") - 1;   // the optional run at the end is never asked for (v1.27.0)
     for (let i = 1; i < n; i++) { expect(b().textContent).toMatch(/^Next block: [A-Z] · /); b().click(); }
     expect(b().textContent).toBe('Finish workout'); expect(app.get("isDone('c1-0-0')")).toBe(false);
     b().click(); expect(app.get("isDone('c1-0-0')")).toBe(false); $('#finishNow').click();   // nothing checked off, so it asks (v1.19.0)

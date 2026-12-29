@@ -3,6 +3,20 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.27.0 (2026-12-29): The New Hypertrophy Cycle
+
+No change to the saved data layout (still schema 6). `data.js` is untouched: the seven weeks are in `js/hypertrophy.js`, which runs after `js/program.js`.
+
+- **Weeks 1 to 7 of Hypertrophy are rebuilt**, from `plans/hypertrophy-cycle/hypertrophy-cycle-final.json`. Monday legs, Tuesday chest and shoulders, Wednesday the key run, Thursday arms, Friday deadlift and back. Week 4's key run is sprints, and the side planks grow from 30 to 75 seconds.
+- **Timed work** (30 seconds on and off, or as many rounds as you can) is one block with its timer and one check. Nothing to type between stations.
+- **Suggested weights** now also come from another lift's max ("95% of your back squat 1RM") and from bodyweight ("at least 35% of your bodyweight").
+- **An optional 15 minute easy run** ends Monday, Tuesday, Thursday and Friday. The big button never waits for it, and it only counts toward calories when it is checked off.
+- **Workouts already logged** keep the version they were logged with, whichever of the older versions that was.
+- Up to 12 sets of one lift can be logged. Week 4 is no longer a Lighter Week, so it asks how you feel like the others. "Worn out" shortens the timed blocks by a third.
+- Seven new how-to pages with drawings: Barbell RDL, Hanging Knee Raise with Twist, Reverse Sit-Up, Smith Machine Curl, Single-Arm Cable Extension, Deficit Push-Up and Sandbag Snatch.
+- The welcome page shows the new Week 1.
+- New suite: `tests/suites/31-v1270-hypertrophy.test.js` compares every line of the app's seven weeks with the plan.
+
 ## v1.26.0 (2026-12-25): Welcome Page
 
 No change to the saved data layout (still schema 6), and nothing changes for anyone who already uses the app.

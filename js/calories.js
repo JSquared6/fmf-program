@@ -82,7 +82,7 @@ function workoutBurn(sid, day) {
   let kcal = 0, sec = 0, n = 0;
   const lb = bwOn(day);
   for (const { key, b } of burnBlocks(sid)) {
-    const kind = blockKind(b); if (!kind) continue;
+    const kind = blockKind(b); if (!kind || (isOptional(b) && !(log && log._bd && log._bd[key]))) continue;   // an optional run counts when it is checked off
     const s = blockSeconds(log, key, b, kind); if (!s) continue;
     n++; sec += s;
     if (lb) kcal += kind === 'ruck' ? burnKcal(6.3, lb, s) : burnKcal(MET[kind].met, lb, s);
@@ -133,7 +133,7 @@ function plannedBurn(sid) {
   if (!own(SESS, sid)) return null;
   const lb = bwOn(today()); let sec = 0, kcal = 0;
   for (const b of dayFor(sid).blocks) {
-    const kind = blockKind(b); if (!kind) continue;
+    const kind = blockKind(b); if (!kind || isOptional(b)) continue;
     const s = blockPlanSec(b, kind); sec += s;
     if (lb) kcal += kind === 'ruck' ? burnKcal(6.3, lb, s) : burnKcal(MET[kind].met, lb, s);
   }

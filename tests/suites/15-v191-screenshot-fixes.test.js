@@ -13,9 +13,9 @@ const click = (app, el) => el.dispatchEvent(new app.w.MouseEvent('click', { bubb
 describe('session blocks', () => {
   test('two blocks with the same name are told apart by their exercises', async () => {
     const app = keep(await boot());
-    await go(app, '#s/c1-0-3');
-    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Biceps & Triceps');
-    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['EZ-Bar Curl + Rope Pushdown', 'Incline Dumbbell Curl + EZ-Bar Skull Crusher']);
+    await go(app, '#s/c1-3-3');
+    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Triceps & Biceps');
+    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['EZ-Bar Skull Crusher + Behind-the-Head Cable Curl', 'Rope Pushdown + Cable Curl (Rope)', 'Single-Arm Cable Extension + Smith Machine Curl (Dumbbells)']);
   });
 
   test('every rest in the program reads on its own', async () => {
@@ -23,7 +23,7 @@ describe('session blocks', () => {
     const rests = app.get(`[...new Set(Object.values(SESS).flatMap(s => s.day.blocks.map(b => b.rest)).filter(Boolean))].map(restText)`);
     expect(rests.length).toBeGreaterThan(20);
     rests.forEach(r => expect(r).toMatch(/^(Rest (\d|only|for)|Walk back|Start (a|one)|No rest)/));
-    await go(app, '#s/c1-0-0');
+    await go(app, '#s/c1-1-0');
     expect($$(app, '.blk-pr').map(e => e.textContent)).toContain('4 rounds · Walk back to the start');
   });
 

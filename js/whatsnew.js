@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.31.0', major: false, items: [
+    { i: 'plus', t: 'A calmer Log button', d: 'Log now matches the other tabs at the bottom. Its pop-up lists three things to log, with the stopwatch and the Combine below.' },
+  ] },
   { v: '1.30.0', major: true, at: '#progress', items: [
     { i: 'meal', t: 'Food has its own app', d: 'Fuel is gone from here. Log meals in the FMF Calorie Counter: the button is under More.' },
     { i: 'meter', t: 'Body moved to Progress', d: 'Your weight, waist and height, with every weigh-in you logged. You can still weigh in from ＋.' },

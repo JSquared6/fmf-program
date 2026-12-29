@@ -54,7 +54,7 @@ describe('no blanks', () => {
   });
   it('a half squat asks for the back squat, and a line about bodyweight asks for that', async () => {
     fresh('entry'); await go('#s/c2-0-0'); expect($('[data-ask=squat]').textContent).toMatch(/back squat for 5 good reps/);
-    await go('#s/c1-1-3'); expect($$('[data-ask=bw]').length).toBe(1);
+    await go('#s/c1-1-3'); expect($$('[data-ask=bw]').length).toBe(2);   // the pushdowns and the biceps block
   });
 });
 

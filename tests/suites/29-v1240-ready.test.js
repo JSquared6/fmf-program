@@ -25,7 +25,7 @@ describe('how do you feel today', () => {
     click($('#feel [data-feel="worn"]'));
     expect(W()).toEqual(was); expect(sum(rounds())).toBeLessThan(sum(full));
     expect($$('#view [data-name="Back Squat"]')[0].querySelectorAll('.set')).toHaveLength(4);
-    expect($('#view').textContent).toContain('Was 6 rounds');
+    expect($('#view').textContent).toContain('Was 5 rounds');
     click($('#feel [data-feel="worn"]')); expect(rounds()).toEqual(full);   // a second tap takes the answer back
   });
   test('it stays for that workout, and one tap brings the full workout back without losing a set', async () => {
@@ -37,9 +37,9 @@ describe('how do you feel today', () => {
     click($('#feel [data-feel=""]')); expect(rounds()).toEqual(full); expect($$('#view .chk.on')).toHaveLength(1);
   });
   test('sets logged past the lighter count still show', async () => {
-    await open(DAY); const key = $$('#view .sets').find(b => b.querySelectorAll('.set').length === 6).dataset.key;
-    app.get(`S.logs['${DAY}'] = { _date: today(), _names: {}, '${key}': Array.from({ length: 6 }, () => ({ r: '5', ok: true })) }; S.settings.feel['${DAY}'] = { v: 'worn', d: today() }; render()`);
-    expect($(`#view .sets[data-key="${key}"]`).querySelectorAll('.set')).toHaveLength(6);
+    await open(DAY); const key = $$('#view .sets').find(b => b.querySelectorAll('.set').length === 5).dataset.key;
+    app.get(`S.logs['${DAY}'] = { _date: today(), _names: {}, '${key}': Array.from({ length: 5 }, () => ({ r: '5', ok: true })) }; S.settings.feel['${DAY}'] = { v: 'worn', d: today() }; render()`);
+    expect($(`#view .sets[data-key="${key}"]`).querySelectorAll('.set')).toHaveLength(5);
   });
   test("yesterday's answer is forgotten unless the workout was started", () => {
     app.get(`S.settings.feel['${DAY}'] = { v: 'worn', d: '2026-01-01' }`); expect(app.get(`feelOf('${DAY}')`)).toBe('');
@@ -53,8 +53,8 @@ describe('how do you feel today', () => {
   });
   test('not asked on test days, Transition Weeks, Lighter Weeks or Entry Week', () => {
     const asked = app.get(`Object.keys(SESS).filter(id => lighterDay(id))`);
-    for (const id of ['entry-0-0', 'c1-3-0', 'c1-7-0', 'c4-5-2', 'c5-2-0', 'c7-4-1', 'onramp-0-0', 'onramp-1-2']) expect(asked, id).not.toContain(id);
-    for (const id of ['c1-1-0', 'c6-1-1', 'c7-1-1', 'onramp-1-0']) expect(asked, id).toContain(id);
+    for (const id of ['entry-0-0', 'c1-7-0', 'c4-5-2', 'c5-2-0', 'c7-4-1', 'onramp-0-0', 'onramp-1-2']) expect(asked, id).not.toContain(id);
+    for (const id of ['c1-1-0', 'c1-3-0', 'c6-1-1', 'c7-1-1', 'onramp-1-0']) expect(asked, id).toContain(id);
   });
   test('a "for time" circuit gets shorter too', () => {
     const [id, i] = app.get(`(() => { for (const id in SESS) { const i = SESS[id].day.blocks.findIndex(b => /Circuit: For Time/.test(b.title)); if (i >= 0) return [id, i]; } })()`);

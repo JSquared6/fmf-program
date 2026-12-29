@@ -46,7 +46,7 @@ function plainRpe(t) {
     .replace(new RegExp(`· RPE ${N}`, 'g'), (m, a, b) => '· ' + EFFORT[Math.min(10, Math.max(5, +(b || a)))].toLowerCase())
     .replace(new RegExp(`at RPE ${N}`, 'g'), (m, a, b) => `with ${R(a, b)} left`);
 }
-const plainMax = t => t.replace(/(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F/g, (m, a, b) => `${S.settings.bracket === 'F' ? b : a}% of your bodyweight`).replace(/% BW\b(?! [MF]\b)/g, '% of your bodyweight').replace(/% of (?:your )?1RM/g, '% of your max').replace(/\b1RMs\b/g, 'one-rep maxes').replace(/\b1RM\b/g, 'one-rep max');
+const plainMax = t => t.replace(/(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F/g, (m, a, b) => `${S.settings.bracket === 'F' ? b : a}% of your bodyweight`).replace(/% BW\b(?! [MF]\b)/g, '% of your bodyweight').replace(/% of (?:your )?1RM/g, '% of your max').replace(/% of your (back squat|bench press|deadlift) 1RM/g, '% of your $1 max').replace(/\b1RMs\b/g, 'one-rep maxes').replace(/\b1RM\b/g, 'one-rep max');
 // A number the app needs and doesn't have (v1.19.0): in a workout, a button right there asks for it, so a percentage never stands alone.
 const NEED = { pull: 'Add your pull-up max', pushups: 'Add your push-up score', situps: 'Add your sit-up score', two: 'Add your 2-mile time', ruck: 'Add your ruck test time', combine: 'Add your Combine result', goal: 'Set your goal max', ort: 'Add your test result' };
 function need(ctx, miss, k, arg) {
@@ -58,7 +58,7 @@ function annotate(text, ctx) {
   if (!text) return '';
   text = plainRpe(text);
   const rules = [
-    [/((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)%\s+of\s+(?:your\s+)?(back squat |bench press |bench |hex bar |overhead press )?1RM/gi, (m, p, l) => {
+    [/((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)%\s+of\s+(?:your\s+)?(back squat |bench press |bench |deadlift |hex bar |overhead press )?1RM/gi, (m, p, l) => {
       const lift = l ? liftOf(l.trim() === 'bench' ? 'bench press' : l.trim()) : ctx.lift; if (!lift) return null;
       const rm = maxFor(lift); if (!rm) { ctx.missing.add('1rm'); return null; }
       return p.split('/').map(x => trimN(roundLoad(rm * parseFloat(x) / 100))).join(' / ') + ' ' + U();
@@ -80,7 +80,7 @@ function annotate(text, ctx) {
     }],
     [/(\d+)% of your test max/gi, (m, p) => { const t = onrampTest(ctx.name, ctx.sid); if (!t) { const k = ONRAMP_TEST_KEYS.indexOf(ctx.name); return k < 0 ? null : need(ctx, 'ort', 'ort', k); } return Math.max(1, Math.ceil(t.v * p / 100)) + ' reps'; }],
     [/(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F/g, (m, pm, pf) => { const b = bw(); if (!b) { ctx.missing.add('bw'); return null; } return fmtLoad(b * (S.settings.bracket === 'F' ? pf : pm) / 100); }],
-    [/(\d+(?:\.\d+)?)% (?:of )?(?:your )?(?:BW|bodyweight)\b(?! M)/g, (m, p) => { const b = bw(); if (!b) { ctx.missing.add('bw'); return null; } return fmtLoad(b * p / 100); }],
+    [/(at least )?(\d+(?:\.\d+)?)% (?:of )?(?:your )?(?:BW|bodyweight)\b(?! M)/g, (m, min, p) => { const b = bw(); if (!b) { ctx.missing.add('bw'); return null; } return fmtLoad(min ? atLeast(b * p / 100) : b * p / 100); }],
     [/\b(1-mile pace|800m pace|threshold pace|Combine pace|ruck interval pace)\b/gi, (m, k) => {
       k = k.toLowerCase();
       if (k === 'combine pace') { const c = combinePace(); if (!c) return need(ctx, 'combine', 'combine'); return `${mmss(c)} per 800m · 800s ${mmss(c - 5)} · 400s ${mmss(c / 2 - 5)}`; }

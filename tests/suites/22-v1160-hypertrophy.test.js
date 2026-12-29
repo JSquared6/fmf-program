@@ -1,4 +1,4 @@
-// 21. v1.16.0: the reworked Hypertrophy cycle, the deadlift in Strength, the Deadlift 1RM, and old workouts kept as logged.
+// 22. v1.16.0: the deadlift in Strength, the Deadlift 1RM, and old workouts kept as logged. The Hypertrophy weeks themselves are in suite 31 (v1.27.0).
 import { describe, it, expect, beforeAll } from 'vitest';
 import { boot } from './harness.js';
 
@@ -9,42 +9,8 @@ const FRI = 4, MON = 0, TUE = 1, THU = 3;
 beforeAll(async () => { app = await boot(); });
 
 describe('the seven Hypertrophy weeks', () => {
-  it('gives every main lift a partner, every week', () => {
-    for (let w = 0; w < 7; w++) for (const [n, re] of [[MON, /^Back Squat$/], [TUE, /^Bench Press$/], [FRI, /^(Deadlift|Hex Bar Deadlift)$/]]) {
-      const blocks = day(1, w, n).blocks.filter(b => names({ blocks: [b] }).some(x => re.test(x)));
-      expect(blocks.length, `week ${w + 1} day ${n}`).toBeGreaterThan(0);
-      for (const b of blocks) { expect(b.type).toBe('superset'); expect(b.exercises.length).toBe(2); }
-    }
-  });
-  it('deadlifts every Friday, with the hex bar in Week 4, and pull-ups as a share of the Combine max', () => {
-    for (let w = 0; w < 7; w++) {
-      const [lift, pull] = day(1, w, FRI).blocks[3].exercises;
-      expect(lift.name).toBe(w === 3 ? 'Hex Bar Deadlift' : 'Deadlift');
-      expect(pull).toMatchObject({ name: 'Pull-Up', reps: '25% of your Combine pull-up max (round up)' });
-    }
-    expect([4, 5, 6].map(w => { const b = day(1, w, FRI).blocks[3]; return `${b.rounds}×${b.exercises[0].reps} ${b.exercises[0].load}`; }))
-      .toEqual(['6×8 70% of 1RM', '8×6 75% of 1RM', '6×5 80% of 1RM']);
-  });
-  it('keeps the sprint, the circuit and the abs around the Friday lifts', () => {
-    for (let w = 0; w < 7; w++) { const b = day(1, w, FRI).blocks; expect(b.length).toBe(7); expect(b[2].title).toMatch(/Prone Start/); expect(b[5].type).toBe('circuit'); expect(names({ blocks: [b[6]] })).toEqual(['Kneeling Rope Cable Crunch', 'Incline Garhammer Raise']); }
-  });
-  it('has no weighted face pull, and changes the shoulder press every week', () => {
-    const press = [];
-    for (let w = 0; w < 7; w++) {
-      for (const n of [MON, TUE, THU, FRI]) expect(names(day(1, w, n))).not.toContain('Face Pull');
-      expect(names(day(1, w, TUE))).toContain('Chest-Supported Rear Delt Fly');
-      press.push(day(1, w, TUE).blocks.find(b => b.title === 'Shoulders & Chest').exercises[0].name);
-    }
-    for (let i = 1; i < 7; i++) expect(press[i]).not.toBe(press[i - 1]);
-  });
-  it('runs the Long Arm Superset in Weeks 2, 4 and 6, with a 30 on / 30 off timer', () => {
-    const mins = [];
-    for (let w = 0; w < 7; w++) {
-      const b = day(1, w, THU).blocks.find(x => /^Long Arm Superset/.test(x.title)); if (!b) { mins.push(0); continue; }
-      const t = app.get('blockTimer')(b); expect(t).toMatchObject({ mode: 'int', work: 30, rest: 30 }); mins.push(t.rounds);
-      expect(b.lines.filter(l => /^Station \d/.test(l)).length).toBe(4);
-    }
-    expect(mins).toEqual([0, 28, 0, 20, 0, 40, 0]);
+  it('has the weighted face pull on no lifting day', () => {
+    for (let w = 0; w < 7; w++) for (const n of [MON, TUE, THU, FRI]) expect(names(day(1, w, n))).not.toContain('Face Pull');
   });
   it('letters the blocks in order, and every exercise in a superset has a how-to page', () => {
     for (const c of [1, 3]) for (let w = 0; w < 7; w++) for (const n of [MON, TUE, THU, FRI]) {
@@ -75,7 +41,7 @@ describe('the deadlift', () => {
     const a = await boot();
     a.w.eval("S.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400},{id:'b',ts:2,type:'hex',date:today(),value:500},{id:'c',ts:3,type:'pullups',date:today(),value:14}); S.goals.dead='420'");
     const el = id => { const x = a.w.document.createElement('div'); x.innerHTML = a.get('viewSession')(id); return x.textContent; };
-    expect(el('c1-0-4')).toMatch(/200 \/ 280 \/ 320 \/ 340 lb/); expect(el('c1-0-4')).toMatch(/→ 4 reps/);
+    expect(el('c1-0-4')).toMatch(/200 \/ 280 \/ 320 \/ 340 lb/); expect(el('c1-3-4')).toMatch(/→ 6 reps/);
     expect(el('c2-0-4')).toMatch(/→ 400 lb/);           // 80% of the hex bar 1RM
     expect(el('c3-0-4')).toMatch(/Ladder Max 345 lb/);   // 82% of 420, to the nearest 5
   });

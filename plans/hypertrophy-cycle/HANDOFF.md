@@ -1,0 +1,31 @@
+# Hypertrophy cycle: handoff (2026-12-28)
+
+Weeks 1 to 7 of the new cycle are final. The program is in `hypertrophy-cycle-final.md`, and `hypertrophy-cycle-final.json` has the same content for scripts.
+
+**Built in the app as v1.27.0 (2026-12-29)**, in `js/hypertrophy.js`. `tests/suites/31-v1270-hypertrophy.test.js` compares the app with the json file line by line. The book and the manuals still have the old cycle and come next.
+
+In the app: percentages of a 5RM or 3RM are left out (the 1RM share is the same weight), "at least" loads round up, the how-to pages for new movements are at the end of `js/hypertrophy.js`, and Week 4 is no longer a Lighter Week.
+
+## Rules the cycle follows
+- "At least X% of BW" is a minimum share of bodyweight. Pairs of dumbbells or bells count together.
+- Percentages for back squat, leg press, hack squat and lunges come from the back squat max. RDL percentages come from the deadlift max.
+- 5RM is taken as about 86% of 1RM and 3RM as about 91%, rounded to 5%. Both numbers are shown.
+- Pull-ups are a share of the pull-up max, never a fixed number.
+- Wednesday is the key run day. The optional 15 min easy run is on the other four days, every week.
+- Side planks: 30 s in Weeks 1 and 2, 45 s in 3 and 4, 60 s in 5 and 6, 75 s in 7.
+- Close grip bench: Weeks 1 and 2 are 8 reps at 60% of bench 1RM, Week 6 is 6 reps at 65%, Week 7 is 3 x 12 at 60%.
+- Week 5: the 5, 3, 3, 3 sets take the place of 8 x 8 on Monday squats and Tuesday bench.
+- Weeks 6 and 7 Thursday: the close grip bench and chin-up superset, then a 45 min circuit (triceps in Week 6, biceps in Week 7).
+
+## App update: how it was built (done)
+1. Start from current `main`, with a version above the live one (v1.26.0 on 2026-12-28).
+2. Check session lengths first. Rough guesses so far: Week 6 Thursday about 60 min, Week 7 Thursday about 60 to 65 min.
+3. Replace Monday, Tuesday, Thursday and Friday of Cycle 1, Weeks 1 to 7, in `js/program.js`, and check Wednesday against the app (runs, planks). `data.js` stays untouched. `change()` keeps the old day as `day.was`, so workouts already logged still show what was done; check that a day changed twice (book, v1.16.0, this) still does that.
+4. About 60 names in the new cycle are written differently from the app's exercise library (for example "BB Pushpress", "Tricep Pressdown w/ Rope"). Match them to the library name where it is the same exercise. Truly new ones need a how-to page, such as Smith Bicep Curl, Sandbag Snatch, Behind Head Cable Bicep Curl and Deficit Push-Up on dumbbells.
+5. New things the app must handle: circuits of 30 s on and 30 s off for 30 or 45 min, blocks of as many rounds as possible, reps that change each set, loads given as a share of bodyweight, and the optional easy run on Monday, Tuesday, Thursday and Friday.
+6. Logging rule: boxes only where Progress tracks the result, otherwise one check per set (`logKind()` in `js/session.js`).
+7. Refresh the sample weeks on the welcome page (`welcome/program.js`).
+8. Raise `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, add to `CHANGELOG.md` and `js/whatsnew.js`, and run the tests in `tests/`.
+9. Push the branch and open a pull request. It is tested on a phone and approved before it is merged, because `main` is the live site.
+
+Then the book and the manuals get the same changes. `js/program.js` and `js/hypertrophy.js` can go once `data.js` is rebuilt from the updated book.

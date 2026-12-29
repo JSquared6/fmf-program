@@ -84,6 +84,7 @@ const FIGS = {
   'Conventional Deadlift': pair(S(36, 67, 58, [57, 79], FT), stand([54, 52]), ['bb']),
   'Floor Hinge Lift': pair(S(37, 59, 86, [58, 80], FT), stand([54, 52]), ['bb'], { lab: ['Hips high', 'Finish'] }),
   'Kettlebell and Dumbbell RDL': pair(stand([54, 52]), hinge([58, 74]), ['db']),
+  'Barbell RDL': pair(stand([54, 52]), hinge([58, 74]), ['bb']),
   'Deficit RDL': pair(S(50, 44, 0, [54, 44], [51, 82, 49, 82]), S(37, 49, 82, [58, 72], [51, 82, 49, 82]), ['bb', 'box 38 84 24']),
   'Good Morning': pair(stand(BACK), hinge([57, 50]), ['bb']),
   'Standing Hip Hinge Hold': hold(S(37, 56, 80, [84, 46], FT)),
@@ -114,6 +115,7 @@ const FIGS = {
   'Hand-Release Push-Up': pair(S(47, 86, 90, [68, 82], [10, 87], { fa: 80 }), plankTop(), [], { lab: ['Lift your hands', 'Push up'] }),
   'Clapping Push-Up': pair(plankLow(), S(48, 68, 68, [80, 74], [14, 84], { fa: 80 }), [], { lab: ['Start', 'Push off and clap'] }),
   'Push-Up on Handles': pushUp,
+  'Deficit Push-Up': pushUp,
   'Incline Push-Up': pair(S(40, 65, 55, [70, 70], [14, 88], { fa: 60 }), S(44, 71, 62, [70, 70], [14, 88], { fa: 60 }), ['box 60 72 26']),
   'Dip': pair(F(50, 38, 0, [36, 36, 64, 36], [47, 75.8, 53, 75.8], { fa: 90 }), F(50, 53, 0, [36, 36, 64, 36], [47, 87, 53, 87], { fa: 90 }), ['l 36 37 36 91', 'l 64 37 64 91']),
   'Weighted Dip': pair(F(50, 38, 0, [36, 36, 64, 36], [47, 75.8, 53, 75.8], { fa: 90 }), F(50, 53, 0, [36, 36, 64, 36], [47, 87, 53, 87], { fa: 90 }), ['l 36 37 36 91', 'l 64 37 64 91', 'belt']),
@@ -154,6 +156,7 @@ const FIGS = {
   'Double-Kettlebell Row': pair(S(37, 57, 74, [59, 74], FT), S(37, 57, 74, [47, 58], FT), ['kb']),
   'The Single-Bell Complex': steps([S(37, 57, 74, [47, 58], FT), stand([73, 33]), S(37, 75, 16, [53, 58], FT), plankTop()], ['kb1'], { lab: ['Row, clean', 'Swing', 'Squat, curl', 'Push-ups'] }),
   'Sandbag Get-Up': steps([floorUp([36, 76]), S(50, 69, 6, [54, 46], [66, 90, 31, 90], { fa: [0, 180] }), stand([55, 28])], ['bag'], { lab: ['Lie', 'Kneel', 'Stand'] }),
+  'Sandbag Snatch': pair(S(35, 72, 60, [58, 82], FT), stand([52, 6]), ['bag']),
   'Sandbag Clean': pair(S(35, 72, 60, [58, 82], FT), stand([58, 33]), ['bag']),
   'Cross Clean': pair(S(35, 72, 60, [58, 82], FT), stand([54, 22]), ['bag'], { lab: ['Start', 'To one shoulder'] }),
   'Clean and Press': steps([S(35, 72, 60, [58, 82], FT), stand([58, 33]), stand([53, 4])], ['bag'], { lab: ['Start', 'Clean', 'Press'] }),
@@ -189,6 +192,7 @@ const FIGS = {
   // ---------- Arms ----------
   'Barbell or EZ-Bar Curl': pair(stand([54, 52]), stand([59, 32]), ['ez']),
   'Hammer Curl': pair(stand([53, 52]), stand([59, 32]), ['dbv2']),
+  'Smith Machine Curl': pair(stand([54, 52]), stand([57, 34]), ['bb', 'l 57 -10 57 91']),
   'Cable Curl': pair(S(42, 52, 0, [50, 51], [44, 90]), S(42, 52, 0, [52, 32], [44, 90]), ['post 86', 'cable 86 86']),
   'Behind-the-Head Cable Curl': pair(S(54, 52, 0, [35, 14], [56, 90], { e: 1 }), S(54, 52, 0, [49, 17], [56, 90], { e: 1 }), ['post 14', 'cable 14 -6']),
   'Seated Dumbbell Curl': pair(sit([48, 68]), sit([55, 48]), ['db', ...SEAT]),
@@ -199,11 +203,14 @@ const FIGS = {
   'Overhead Cable Extension': pair(S(44, 54, 18, [38, 22], [54, 90, 34, 88], { e: -1 }), S(44, 54, 18, [68, 14], [54, 90, 34, 88]), ['post 12', 'cable 12 10']),
   'Rope Pushdown': pair(S(44, 53, 6, [57, 36], [46, 90]), S(44, 53, 6, [51, 53], [46, 90]), ['post 78', 'cable 66 -10', 'l 66 -10 78 -10']),
   'Bar Pushdown': pair(S(44, 53, 6, [57, 36], [46, 90]), S(44, 53, 6, [51, 53], [46, 90]), ['post 78', 'cable 66 -10', 'l 66 -10 78 -10']),
+  'Single-Arm Cable Extension': pair(S(44, 53, 6, [57, 36, 46, 53], [46, 90]), S(44, 53, 6, [51, 53, 46, 53], [46, 90]), ['post 78', 'cable 66 -10', 'l 66 -10 78 -10']),
   'Cross-Cable Extension': pair(fstand([56, 26, 44, 26]), fstand([30, 48, 70, 48]), ['cross', 'l 6 -10 6 91', 'l 94 -10 94 91'], { lab: ['Hands cross', 'Down and out'] }),
 
   // ---------- Trunk ----------
   'Ab Rollout': pair(S(46, 71, 34, [66, 84], [27, 90], { fa: 180 }), S(51, 77, 80, [93, 85], [19, 90], { fa: 180 }), ['wheel']),
   'Hanging Leg Raise': legRaise([80, 46]),
+  'Hanging Knee Raise with Twist': legRaise([66, 52]),
+  'Reverse Sit-Up': pair(floorUp([54, 89], [76, 90]), S(54, 82, -78, [54, 89], [62, 54], { fa: -30 })),
   'Ankles to Bar': legRaise([53, -2], 34),
   'Toes to Bar': legRaise([53, -2], 34),
   'Knee Raise': legRaise([66, 52]),
@@ -333,13 +340,13 @@ const FIGS = {
 const FIG_AS = {
   'Clean-Lunge-Press': 'Clean-Lunge-Press (Dumbbell or Kettlebell)', 'The Clean-Lunge-Press': 'Clean-Lunge-Press (Dumbbell or Kettlebell)',
   'The Clean & Squat': 'Clean & Squat (Dumbbell or Kettlebell)', 'Sandbag Clean and Variations': 'Sandbag Clean', 'A-Skip': 'A-Skips',
-  'Vested Step-Up': 'Step-Up', 'Standing Hip Hinge': 'Standing Hip Hinge Hold', 'Pick Up and Carry': 'Bear-Hug Carry',
+  'Vested Step-Up': 'Step-Up', 'Standing Hip Hinge': 'Standing Hip Hinge Hold', 'Pick Up and Carry': 'Bear-Hug Carry', 'Chest-Focused Dip': 'Dip', 'Triceps-Focused Dip': 'Dip',
 };
 // These go down first, so the second pose is the bottom, not the finish.
 const LOWER = new Set(['Back Squat', 'Front Squat', 'Box Squat', 'Front Squat and Goblet Squat', 'Double-Dumbbell Squat', 'Air Squat', 'Overhead Squat', 'Leg Press', 'Hack Squat', 'Split Squat',
-  'Rear-Foot-Elevated Split Squat', 'Walking Lunge', 'In-Place Lunge', 'Reverse Lunge', 'Rear Lunge', 'Barbell Walking Lunge', 'Lateral Squat', 'Nordic Hamstring Curl', 'Kettlebell and Dumbbell RDL', 'Deficit RDL',
+  'Rear-Foot-Elevated Split Squat', 'Walking Lunge', 'In-Place Lunge', 'Reverse Lunge', 'Rear Lunge', 'Barbell Walking Lunge', 'Lateral Squat', 'Nordic Hamstring Curl', 'Kettlebell and Dumbbell RDL', 'Barbell RDL', 'Deficit Push-Up', 'Deficit RDL',
   'Good Morning', 'Pyramid Hinge', 'Bench Press', 'Close-Grip Bench Press', 'Dumbbell Bench Press', 'JM Press', 'Incline Bench Press', 'Incline Dumbbell Press', 'Push-Up', 'Weighted Push-Up', 'Push-Up on Handles',
-  'Incline Push-Up', 'Dip', 'Weighted Dip', 'Bench Dip', 'EZ-Bar Skull Crusher', 'Kettlebell Skull Crusher', 'Dumbbell Pullover', 'Dumbbell Fly']);
+  'Incline Push-Up', 'Dip', 'Chest-Focused Dip', 'Triceps-Focused Dip', 'Weighted Dip', 'Bench Dip', 'EZ-Bar Skull Crusher', 'Kettlebell Skull Crusher', 'Dumbbell Pullover', 'Dumbbell Fly']);
 const figFor = title => { const t = own(FIG_AS, title) ? FIG_AS[title] : title; return own(FIGS, t) ? FIGS[t] : null; };
 
 // ---------- Drawing ----------

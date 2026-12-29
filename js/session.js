@@ -121,6 +121,8 @@ function lastTime(name, notSid, F = ['w', 'r']) {
 function loadsFor(rule, ctx) {
   const p = /^(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F(?: per dumbbell)?$/.exec(String(rule || ''));
   if (p) { const b = bw(); return b ? [Math.max(5, b * (S.settings.bracket === 'F' ? p[2] : p[1]) / 100)] : null; }
+  const l = /^at least (\d+)% of your bodyweight$/.exec(String(rule || '')); if (l) { const b = bw(); return b ? [atLeast(b * l[1] / 100)] : null; }
+  const o = /^(\d+)% of your (back squat|bench press|deadlift) 1RM$/.exec(String(rule || '')); if (o) { const x = maxFor(liftOf(o[2])); return x ? [r5(x * o[1] / 100)] : null; }
   const m = String(rule || '').match(/^((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)% of (1RM|Ladder Max)$/);
   if (!m || !ctx.lift) return null;
   let base = null;
@@ -134,7 +136,7 @@ function exItem(sid, key, ex, rounds, ctx, open, rest) {
   const was = own(S.logs, sid) && S.logs[sid]._names; if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name); ctx.name = ex.name; ctx.sid = sid;
   // a lighter day never hides a set that is already logged
-  const n = Math.min(10, Math.max(parseInt(rounds) || 3, ctx.light && own(S.logs, sid) ? (S.logs[sid][key] || []).length : 0));
+  const n = Math.min(/^\d+$/.test(rounds) ? 12 : 10, Math.max(parseInt(rounds) || 3, ctx.light && own(S.logs, sid) ? (S.logs[sid][key] || []).length : 0));
   // reps written as a share of a test ("25% of your Combine pull-up max"): the number shows beside the rule and in the boxes
   const rule = /\d% of/.test(ex.reps || '') ? annotate(ex.reps, ctx) : '', rn = /→ (\d+) reps/.exec(rule);
   const reps = rn ? [rn[1]] : numList(ex.reps);
@@ -162,8 +164,8 @@ const lineRounds = b => { for (const l of b.lines || []) { const m = /^(\d+) rou
 /* ---------- no test yet: ask for one number, then suggest the weights (v1.17.0) ----------
    A lift written as a share of the 1RM asks what they can lift for 5 reps. One written as a share of bodyweight asks for that.
    Asked once per block, and only where the number is used. A tested 1RM always wins. */
-const askLift = (ex, ctx) => { const m = /% of (?:your )?(back squat |bench press |bench |hex bar |overhead press )?1RM/i.exec(ex.load || ''); return !m ? null : m[1] ? liftOf(m[1].trim() === 'bench' ? 'bench press' : m[1].trim()) : ctx.lift; };
-const askKey = (ex, ctx) => askLift(ex, ctx) && !oneRM(askLift(ex, ctx)) ? askLift(ex, ctx) : /% BW\b/.test(ex.load || '') && !bw() ? 'bw' : null;
+const askLift = (ex, ctx) => { const m = /% of (?:your )?(back squat |bench press |bench |deadlift |hex bar |overhead press )?1RM/i.exec(ex.load || ''); return !m ? null : m[1] ? liftOf(m[1].trim() === 'bench' ? 'bench press' : m[1].trim()) : ctx.lift; };
+const askKey = (ex, ctx) => askLift(ex, ctx) && !oneRM(askLift(ex, ctx)) ? askLift(ex, ctx) : /% BW\b|% of your bodyweight/.test(ex.load || '') && !bw() ? 'bw' : null;
 function askHTML(ex, ctx) {
   if (!ctx.asked) return '';   // your own workouts and the WODs take the weight you type
   const k = askKey(ex, ctx); if (!k || ctx.asked.has(k)) return ''; ctx.asked.add(k); ctx.askedAny.add(k === 'bw' ? 'bw' : '1rm');
@@ -171,7 +173,7 @@ function askHTML(ex, ctx) {
   if (est) return `<div class="ask-set muted">Worked out from ${esc(fmtW(est))} for 5 reps. <button class="linkbtn" data-reask="${k}">Change</button></div>${askForm(k, showW(est), true)}`;
   return askForm(k, '');
 }
-const LIFT_DO = { squat: 'back squat', bench: 'bench press', ohp: 'press overhead' };   // the block may be another movement
+const LIFT_DO = { squat: 'back squat', bench: 'bench press', ohp: 'press overhead', dead: 'deadlift' };   // the block may be another movement
 function askForm(k, val, hide) {
   const g = k === 'bw' && !S.profile.gender;
   return `<div class="ask" data-ask="${k}"${hide ? ' hidden' : ''}><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : `What weight can you ${LIFT_DO[k] || 'lift'} for 5 good reps? A guess is fine. The app then suggests each set.`}</label>
@@ -455,6 +457,7 @@ function drawElapsed(id) {
 const sessUi = id => { const u = S.settings.ui.sess; return u && u.id === id ? u : null; };
 const sessStarted = id => !!sessUi(id) || own(S.logs, id);
 function sessMark(id, bk) { const u = sessUi(id) || (S.settings.ui.sess = own(S.logs, id) ? { id } : { id, at: Date.now() }); if (bk) u.bk = bk; else delete u.bk; save(); }
+const isOptional = b => /^Optional\b/.test((b && b.title) || '');
 const blockName = b => plainMax(noRpe(b.title)).replace(/\s*\([^)]*\)$/, '').replace(/ · \d+ min$/, '').replace(/^Circuit: /, '');
 // The block being worked on: the one they started or opened. -1 when they just finished one and haven't gone on yet.
 function atBlk(id, st) {
@@ -465,7 +468,8 @@ function nextAct(id, st) {
   if (!sessStarted(id)) return { act: 'start', label: 'Start workout' };
   const at = SESS[id].day.blocks[atBlk(id, st)]; if (at && isCombineBlk(at)) return { act: 'combine', label: 'Open the Combine clock' };   // saving the score there finishes the workout
   // on from there, then back to any block left open; the last block's tap finishes the workout
-  const cur = atBlk(id, st); let nx = st.indexOf(false, cur + 1); if (nx < 0) { nx = st.indexOf(false); if (nx === cur) nx = -1; }
+  // An optional block never holds the finish back: open it to do it, and it counts then (v1.27.0)
+  const cur = atBlk(id, st), todo = st.map((x, i) => x || isOptional(SESS[id].day.blocks[i])); let nx = todo.indexOf(false, cur + 1); if (nx < 0) { nx = todo.indexOf(false); if (nx === cur) nx = -1; }
   return nx < 0 ? { act: 'finish', label: 'Finish workout' } : { act: 'next', nx, label: `Next block: ${blockKey(SESS[id].day.blocks[nx], nx)} · ${blockName(SESS[id].day.blocks[nx])}` };
 }
 function drawBar(id, st) {
@@ -519,7 +523,7 @@ function nothingLogged(id) {
   return $$('#view .blocks .chk').length > 0 || (t0 > 0 && Date.now() - t0 < 60e3);
 }
 function finishEarly(id) {
-  const n = blockStates(id).filter(x => !x).length;
+  const n = blockStates(id).filter((x, i) => !x && !isOptional(SESS[id].day.blocks[i])).length;
   const none = nothingLogged(id); if (!n && !none) return finishSession(id);
   const v = $('#view'), did = !v.querySelector('.blocks .chk'), what = v.querySelector('.blocks .set') ? "checked off a set" : "saved a result";   // did: nothing in it to check off
   const left = n === 1 ? '1 block isn\'t done yet' : `${n} blocks aren't done yet`;
@@ -565,7 +569,7 @@ function viewSession(id) {
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
     ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
     ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
-  if (s.was && d === s.was) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
+  if (s.was && dayVersions(s.was).includes(d)) h += '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   h += `<div id="sHint">${sessHint(ctx)}</div>`;
   h += feelHTML(id) + `<div class="blocks">${body}</div>`;
   h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>${done ? '' : '<div class="early"><button class="linkbtn" id="early">Finish early</button></div>'}`;

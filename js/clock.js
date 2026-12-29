@@ -40,7 +40,7 @@ function detectTimer(text, opts = {}) {
   if ((m = lo.match(/(\d+) × (\d+ ?(?:m|yd)\b|\d+(?:\.\d+)? mile)/)) && (opts.rest || /interval|repeat|sprints?\b/.test(lo))) return { mode: 'laps', reps: +m[1], rest: secsIn(opts.rest) || 0, label: `${m[1]} × ${m[2]}` };
   if ((m = lo.match(/(\d+)[- ]min(?:ute)?s? (?:time )?cap/))) return { mode: 'up', cap: +m[1] * 60, label: `For time · ${m[1]} min cap` };
   // fixed windows: AMRAP, max reps in N minutes, N-minute tests, grinds
-  if ((m = lo.match(/(\d+)[- ]min(?:ute)?s? amrap|amrap (?:in )?(\d+)|as many rounds as possible in (\d+) min|max (?:reps|snatches|rounds)[^.]*? in (\d+) min|(\d+)-minute|^(\d+) min, steady/))) {
+  if ((m = lo.match(/(\d+)[- ]min(?:ute)?s? amrap|amrap (?:in )?(\d+)|as many (?:rounds|reps) as possible in (\d+) min|max (?:reps|snatches|rounds)[^.]*? in (\d+) min|(\d+)-minute|^(\d+) min, steady/))) {
     const n = +(m[1] || m[2] || m[3] || m[4] || m[5] || m[6]); return { mode: 'down', secs: n * 60, label: `${n}:00 countdown` };
   }
   // "for time" with a cap

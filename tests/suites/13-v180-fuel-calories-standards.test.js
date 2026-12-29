@@ -267,7 +267,8 @@ describe('tab bar, old links and ＋ Quick log', () => {
   for (const [k, check] of targets) test(`＋ → ${k} reaches its form in two taps`, async () => {
     const app = keep(await populated());
     app.w.document.querySelector('#quickBtn').click();
-    expect(sheetH(app)).toBe('Quick Log');
+    expect(sheetH(app)).toBe('Log');
+    expect(app.w.document.querySelectorAll('#sheetBody .ql-tools [data-ql]').length).toBe(2);   // v1.31.0: stopwatch and Combine sit apart
     expect(app.w.document.querySelectorAll('#sheetBody [data-ql]').length).toBe(5);
     app.w.document.querySelector(`#sheetBody [data-ql="${k}"]`).click();
     await sleep(5);

@@ -675,22 +675,23 @@ html.framed body{display:none}
 /* ---------- v1.6.2 · every tappable exercise or flow name gets the same accent underline, so it stands out even inside a bold heading ---------- */
 .ex-link{text-decoration-color:var(--muted);text-decoration-thickness:1px}
 
-/* ---------- v1.8.0 · tab bar with the centre ＋ Quick log button ---------- */
-.tabbar .tab-plus{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 0 7px;border:0;background:none;color:var(--muted);font:600 11px/1.2 var(--f-b);letter-spacing:.02em;min-height:56px;cursor:pointer}
-.tabbar .tab-plus svg{width:44px;height:44px;padding:9px;border-radius:var(--r-m);background:var(--raised);color:var(--fg);border:1px solid var(--line);margin-top:-14px}
-.tabbar .tab-plus:active svg{transform:scale(.94)}
-@media (orientation:landscape) and (max-height:500px){.tabbar .tab-plus{grid-auto-flow:column;gap:6px;align-items:center;min-height:0;padding:4px}.tabbar .tab-plus svg{width:32px;height:32px;padding:6px;margin-top:0}}
+/* ---------- v1.8.0 · tab bar with the ＋ Log button: the same size and height as the tabs beside it (v1.31.0) ---------- */
+.tabbar .tab-plus{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;border:0;background:none;color:var(--muted);font-family:inherit;font-weight:600;line-height:inherit;min-height:56px;cursor:pointer}
+.tabbar .tab-plus:active{opacity:.6}
+@media (orientation:landscape) and (max-height:500px){.tabbar .tab-plus{grid-auto-flow:column;gap:6px;align-items:center;padding:6px 4px}}
 @media (min-width:1024px){
   .tabbar .tab-plus{order:-1;display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:8px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--raised);color:var(--fg);font-size:15px;letter-spacing:0}
-  .tabbar .tab-plus svg{width:22px;height:22px;padding:0;margin:0;background:none;border:0}
 }
-/* ---------- Quick log sheet ---------- */
+/* ---------- Log sheet: three things to log, then two tools side by side ---------- */
 .ql{display:grid;gap:8px}
 .ql-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);text-align:left;font:inherit;cursor:pointer}
 .ql-row .t{display:grid;flex:1;min-width:0}
 .ql-row .t span{font-size:13px;color:var(--muted)}
 .ql-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-s);background:var(--raised);color:var(--fg);flex:none}
 .ql-ico svg{width:22px;height:22px}
+.ql-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.ql-tools .ql-row{min-height:48px;padding:6px 10px;gap:10px;background:none}
+.ql-tools .ql-ico{width:24px;background:none}
 /* ---------- Body: weight, waist, weigh-ins ---------- */
 .bd-h,.bd-f{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .big{font:700 44px/1 var(--f-d);font-variant-numeric:tabular-nums}
@@ -711,7 +712,7 @@ label.f .last{text-align:center;font-weight:500}
 .ob-units{align-items:center;gap:10px;margin-top:14px}
 /* one pressed look for every tappable row */
 .slot:active,.ql-row:active,.li:active{transform:scale(.985);background:var(--raised)}
-@media (prefers-reduced-motion:reduce){.slot:active,.ql-row:active,.li:active,.tabbar .tab-plus:active svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.slot:active,.ql-row:active,.li:active{transform:none}}
 
 /* ======================= v1.9.0: Progress dashboard, charts, Train, Session ======================= */
 .ml8{margin-left:8px}.center{text-align:center}.ac{color:var(--fg)}.c-ok{color:var(--ok)}

@@ -1,5 +1,5 @@
-/* FMF Program · ＋ Quick log (v1.8.0): every common entry two taps from any screen.
-   Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. */
+/* FMF Program · ＋ Log (v1.8.0): every common entry two taps from any screen.
+   To log: Weigh in, Run or ruck, Test result. Below them, two tools: Stopwatch and Combine (v1.31.0). */
 'use strict';
 
 const QL_ICO = {
@@ -12,12 +12,11 @@ const QL_ICO = {
 function quickLog() {
   const lb = lastBody();
   const row = (id, ic, t, s) => `<button class="ql-row" data-ql="${id}"><span class="ql-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${QL_ICO[ic]}</svg></span><span class="t"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</span></button>`;
-  sheet(`<div class="sheet-h"><h2>Quick Log</h2><button class="btn small" data-close>Close</button></div>
+  sheet(`<div class="sheet-h"><h2>Log</h2><button class="btn small" data-close>Close</button></div>
     <div class="ql">${row('weigh', 'weigh', 'Weigh in', lb && lb.bw ? `Last: ${esc(fmtW(lb.bw))}, ${daysSince(lb.date) === 0 ? 'today' : daysSince(lb.date) === 1 ? 'yesterday' : daysSince(lb.date) + ' days ago'}` : 'Bodyweight and waist')}
-    ${row('run', 'run', 'Log a run or ruck', 'Distance and time, no GPS')}
-    ${row('test', 'test', 'Log a test', '2-mile, push-ups, plank, 1RM…')}
-    ${row('watch', 'watch', 'Start stopwatch', '')}
-    ${row('combine', 'star', 'Run the Combine', 'Clock and scorer')}</div>`);
+    ${row('run', 'run', 'Run or ruck', 'Distance and time, no GPS')}
+    ${row('test', 'test', 'Test result', '2-mile, push-ups, plank, 1RM…')}
+    <div class="ql-tools">${row('watch', 'watch', 'Stopwatch', '')}${row('combine', 'star', 'Combine', '')}</div></div>`);
   $('#sheetBody').querySelector('.ql').addEventListener('click', e => {
     const b = e.target.closest('[data-ql]'); if (!b) return;
     const k = b.dataset.ql; closeSheet(); Sfx.click();

@@ -3,6 +3,14 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.31.0 (2026-12-29): A Plain Log Tab
+
+No change to the saved data layout (still schema 6), and nothing that could be logged before is gone.
+
+- **Log matches the other tabs.** The ＋ was raised to sit in the middle of five tabs. With Fuel gone it stuck up off center, so it is now the same size and height as Train, Progress and More. The side menu on computers is unchanged.
+- **A simpler pop-up.** Weigh in, Run or ruck and Test result come first. Stopwatch and Combine are two smaller buttons below them.
+- The welcome page's two app pictures are retaken.
+
 ## v1.30.0 (2026-12-29): Food Has Its Own App
 
 No change to the saved data layout (still schema 6). Meals logged before stay in the saved data and in every backup; no screen shows them.

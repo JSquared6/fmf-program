@@ -125,8 +125,8 @@ Run Part 6 on a phone that had **v1.6.x** installed with real data, so the updat
 ## Part 7: New in v1.8.0 (Quick Log, Calories, Standards)
 
 - [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx** on Body (tap your numbers), with its band (for example "under 0.50").
-- [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Five rows: Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
-- [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
+- [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Three rows, Weigh in, Run or ruck and Test result, with Stopwatch and Combine below. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
+- [ ] **W8. Log a run.** **＋ → Run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
 - [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Workout done** sheet and the session's header show "About N kcal · N min, estimated". **Progress → Calories burned** counts it. Nothing says NaN.
 - [ ] **W10. Planned length.** Train's **Today** card shows "about N min · about N kcal (est.)" under the session name.
 - [ ] **W11. Tiers.** **Progress** tiles show Ready / Proven / Force Multiplier lines. With no height, the broad jump says "add your height". Log a **Plank** of 150: it saves as 2:30 and shows "Proven ✓ · next Force Multiplier 3:40".
@@ -297,3 +297,8 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **O1. Update.** Accept the update on a phone with meals logged. The bar at the bottom shows Train, ＋, Progress and More, evenly spaced, and nothing else you logged has changed.
 - [ ] **O2. Body.** Tap **Progress**, then **Body**. Your weigh-ins are all there. ← returns to Progress.
 - [ ] **O3. Food.** **More → Get the FMF Calorie Counter** still opens the other app.
+
+## New in v1.31.0
+
+- [ ] **P1. Log tab.** The bar at the bottom shows Train, Log, Progress and More at one height, with nothing sticking up. Turn the phone sideways: still even.
+- [ ] **P2. Log pop-up.** Tap **Log** during a workout, then Back. The pop-up closes and you are still in the workout.

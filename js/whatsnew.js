@@ -8,6 +8,9 @@
 // major: true when controls moved or were added, with a tour of up to 5 steps. Each step points at a real control
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 const WHATS_NEW = [
+  { v: '1.29.0', major: false, items: [
+    { i: 'move', t: 'Manuals beside the book', d: 'Gym manuals moved to the bottom of More, next to the book downloads.' },
+  ] },
   { v: '1.28.0', major: false, items: [
     { i: 'save', t: 'New book and gym manuals', d: 'Both now match the new Hypertrophy cycle. Download them again under More to replace the old copies.' },
   ] },

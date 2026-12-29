@@ -30,7 +30,8 @@ const tap = (app, el) => { const ev = new app.w.MouseEvent('click', { bubbles: t
 describe('gym manuals', () => {
   test('More lists it, and it has On-Ramp and all seven cycles, named as the program names them', async () => {
     const app = await open();
-    expect(app.get('viewMore()')).toContain('href="#more/manuals"');
+    const more = app.get('viewMore()'); expect(more.split('href="#more/manuals"')).toHaveLength(2);   // one way in, beside the book
+    expect(more).toMatch(/Book and Gym Manuals[^]*FMF-Program\.pdf[^]*FMF-Program\.epub[^]*href="#more\/manuals"/);
     expect($$(app, '[data-manual]')).toHaveLength(8);
     expect(app.get('MANUALS.slice(1).map(m => m.name)')).toEqual(app.get('TY.cycles.map(c => c.name)'));
     expect(app.get('MANUALS.every(m => !!trackOf(m.k))')).toBe(true);

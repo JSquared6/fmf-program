@@ -74,10 +74,11 @@ function viewMap(trackKey) {
   }).join('')}</div>`;
   return h;
 }
-// Book links are small: they're used once or twice, not every workout.
+// Book and manual links are small: they're used once or twice, not every workout. They sit together on More (v1.29.0).
 function bookButtons() {
   return `<div class="booklinks"><a class="btn small" href="${BOOK_FILES.pdf}" target="_blank" rel="noopener">Read the book (PDF)</a>
-    <a class="btn small" href="${BOOK_FILES.epub}" download="FMF-Program.epub">Download EPUB</a></div>
+    <a class="btn small" href="${BOOK_FILES.epub}" download="FMF-Program.epub">Download EPUB</a>
+    <a class="btn small" href="#more/manuals">Gym manuals</a></div>
     <p class="fine"><button class="linkbtn" data-kindle>How to open the EPUB on Kindle or Apple Books</button></p>`;
 }
 

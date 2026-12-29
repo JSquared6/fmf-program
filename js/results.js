@@ -15,18 +15,19 @@ function viewTests(sub, a) {
   return viewProgress();
 }
 // Anything logged at all: the dashboard has something to show.
-const progressData = () => Object.keys(S.done).length || Object.keys(S.logs).length || S.tests.length || S.combine.length || S.body.length || S.fuel.length || S.cardio.length || S.extra.length || S.runs.length;
+const progressData = () => Object.keys(S.done).length || Object.keys(S.logs).length || S.tests.length || S.combine.length || S.body.length || S.cardio.length || S.extra.length || S.runs.length;
 function viewProgress() {
   const D = dashData();
   let h = `<div class="sec-h page-h mt4"><h2>Progress</h2><a class="btn small" href="#progress/edit" id="dashEdit">Edit</a></div>`;
   if (!progressData()) h += S.tombs.length
     ? `<div class="card stack empty-card"><b>Everything here was deleted</b><p class="muted m0">Restore a backup in Settings, or log something new and it shows up here.</p><a class="btn primary" href="#settings">Settings and backup</a></div>`
-    : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session, weigh in or log a meal, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
+    : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session or weigh in, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
   h += dashTop(D);
   // One row each: the details open on their own screens, with their own Log button.
-  const done = Object.keys(TESTS).filter(latest).length, c = lastCombine(), prs = prTable().length, runs = S.cardio.length;
+  const done = Object.keys(TESTS).filter(latest).length, c = lastCombine(), prs = prTable().length, runs = S.cardio.length, w = lastOf('bw'), wa = lastOf('waist');
   const row = (href, t, s) => `<a class="li" href="${href}"><div class="t"><b>${t}</b><span>${esc(s)}</span></div><span class="chev">›</span></a>`;
   h += `<div class="list mlist grouped prog-menu">
+    ${row('#body', 'Body', [w && fmtW(w.bw), wa && `${showLen(wa.waist)} ${LEN()} waist`].filter(Boolean).join(' · ') || 'Weight, waist and height')}
     ${row('#progress/tests', 'Tests', done ? `${done} of ${Object.keys(TESTS).length} tested` : 'Not tested yet')}
     ${row('#combine', 'Phantoms Combine', c ? `${c.tot} / 36 on ${fmtDate(c.date)}` : 'Clock and scorer for test day')}
     ${row('#progress/runs', 'Runs and Rucks', runs ? `${runs} logged` : 'None logged yet')}
@@ -62,7 +63,7 @@ function viewTestHistory() {
     const l = latest(k), s = tierText(k, br, l ? l.value : null), tr = l ? tierOf(k, l.value, br) : null;
     return `<a class="stat nodeco cinherit" href="#progress/test/${k}" data-test="${k}"><span class="k">${esc(t.label)}</span><span class="v">${l ? fmtVal(k, l.value) : '—'}</span><span class="s ${tr != null && tr >= 0 ? 'good' : ''}">${esc(s || (l ? fmtDate(l.date) : 'Not tested yet'))}</span></a>`;
   }).join('')}
-  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in from ＋ or Fuel</span></div></div>
+  <div class="stat"><span class="k">Bodyweight</span><span class="v">${b ? fmtW(b) : '—'}</span><span class="s">Weigh in from ＋ or Body</span></div></div>
     <div class="sec-h"><h2>Test History</h2></div>
     <div class="list mt10">${hist.map(testRow).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>
     <div class="sec-h"><h2>Combine History</h2></div><div class="list">${[...S.combine].sort(byDate).map(c => `<div class="hrow"><div class="t"><b>${c.tot} / 36</b><span>${fmtDate(c.date)} · ${c.br === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`).join('') || '<p class="empty">Score a Combine from ＋ → Run the Combine.</p>'}</div>`;

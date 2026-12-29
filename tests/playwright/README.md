@@ -5,7 +5,6 @@ Playwright scripts for the FMF Program app. Serve the app first: `cd pwa && pyth
 - `qa.js`: first run, offline boot, full offline workout, refresh mid-workout, Combine refresh, edge cases, number pads, tap targets
 - `qa2.js`: My Workouts builder: create, reorder, run, refresh, finish, history, delete
 - `qa3.js`: v1 → v2 data migration, no-IndexedDB mode, kg units, PR math edge cases, bad links, iOS install tip, input font sizes, keyboard behavior, update banner, cache reset
-- `qa4.js`: Fuel with optional fields (calories only, fat only, weight only, waist only)
 - `t2.js <outdir> all`: screenshots plus an overflow sweep on 9 screen sizes
 - `tour.js <outdir>`: the screenshot tour with sample data
 

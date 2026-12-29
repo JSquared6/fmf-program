@@ -62,12 +62,12 @@ describe('the big button', () => {
   it('comes back to the block that was open, also from a backup', async () => {
     fresh('entry'); await go('#s/c1-0-0'); $('#mainAct').click(); $('[data-bk=D] [data-open]').click();
     expect($('#mainAct').textContent).toMatch(/^Next block: E/);
-    await go('#food'); expect(app.get("sessStarted('c1-0-0')")).toBe(true);
+    await go('#body'); expect(app.get("sessStarted('c1-0-0')")).toBe(true);
     app.get('S = hydrate(JSON.parse(JSON.stringify(S)))');
     await go('#s/c1-0-0'); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['D']);
     app.get('mainAt = 0'); $('#mainAct').click();   // finishes D, the open block, not A
     expect(app.get("S.logs['c1-0-0']._bd")).toEqual({ D: true }); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['E']);
-    $('[data-bk=E] .blk-tick').click(); await go('#food'); await go('#s/c1-0-0'); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['A']);
+    $('[data-bk=E] .blk-tick').click(); await go('#body'); await go('#s/c1-0-0'); expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['A']);
   });
   it('a double tap moves one step, and a reset starts over', async () => {
     fresh('entry'); await go('#s/c1-0-0'); $('#mainAct').click(); $('#mainAct').click();

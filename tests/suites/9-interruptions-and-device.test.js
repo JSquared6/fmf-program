@@ -64,7 +64,7 @@ describe('wake lock', () => {
     app.get('Clock.play()'); await sleep(10);                 // pause
     expect(wl.held.size).toBe(1);                            // the session still wants it
     app.get('Clock.play()'); await sleep(10);                 // running again
-    await go(app, '#food'); await sleep(10);
+    await go(app, '#body'); await sleep(10);
     expect(wl.held.size).toBe(1);                            // the stopwatch still wants it
     app.get('Clock.close()'); await sleep(10);
     expect(wl.held.size).toBe(0);

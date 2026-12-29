@@ -453,7 +453,7 @@ function drawElapsed(id) {
   el.textContent = sec > 6 * 3600 ? 'started earlier' : `${mmss(sec)} elapsed`;
 }
 /* ---------- the one big button (v1.17.0): Start workout → Next block → Finish workout ----------
-   Where they are (the block left open, when they started) is kept in settings.ui.sess, so a reload or a trip to Fuel comes back to it. */
+   Where they are (the block left open, when they started) is kept in settings.ui.sess, so a reload or a trip to another tab comes back to it. */
 const sessUi = id => { const u = S.settings.ui.sess; return u && u.id === id ? u : null; };
 const sessStarted = id => !!sessUi(id) || own(S.logs, id);
 function sessMark(id, bk) { const u = sessUi(id) || (S.settings.ui.sess = own(S.logs, id) ? { id } : { id, at: Date.now() }); if (bk) u.bk = bk; else delete u.bk; save(); }

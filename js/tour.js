@@ -8,18 +8,12 @@ const TOURS = {
     { sel: '.pickup', t: 'Start here every day', d: 'Your next workout is always on this card. Tap <b>Start session</b>. Come back any time and it opens where you left off.' },
     { sel: '.wk-row', t: 'This week', d: 'Five sessions a week. Done days are green and the next one is outlined. Tap any day to open it.' },
     { sel: '#mapBtn', t: 'The whole program', d: 'On-Ramp is optional. Entry Week comes first, then the cycles. <b>Program map</b> shows every week and session.' },
-    { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a meal, a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
-    { sel: '.tabbar', t: 'Everything else', d: '<b>Fuel</b>: meals and weigh-ins. <b>Progress</b>: your numbers, tests, runs and PRs. <b>More</b>: Hotel WODs for travel, extra workouts, settings and backup.' },
+    { sel: '#quickBtn', t: 'Log anything fast', d: 'The <b>＋</b> button logs a weigh-in, a run or ruck, or a test from any screen. It also starts a stopwatch and opens the Combine.' },
+    { sel: '.tabbar', t: 'Everything else', d: '<b>Progress</b>: your numbers, body, tests, runs and PRs. <b>More</b>: Hotel WODs for travel, extra workouts, settings and backup.' },
   ],
   session: [
     { sel: '.blk.cur .set', t: 'Log your sets', d: 'Grey numbers are a starting suggestion. Tap ✓ when a set is done and the rest timer starts. A block folds once every set is checked.' },
     { sel: '.complete-bar', t: 'One button to follow', d: 'Tap <b>Start workout</b>, then <b>Next block</b> as you go. After the last block it says <b>Finish workout</b>. Everything saves as you go.' },
-  ],
-  fuel: [
-    { sel: '.fuel-tgt', t: 'The day at a glance', d: 'Calories and protein left against the targets for your current cycle. Calories burned in training are never subtracted.' },
-    { sel: '.slots .slot', t: 'Log by meal', d: 'Tap <b>+</b> and pick a recent meal in one tap, or type whatever you track, even just calories.' },
-    { sel: '.dayswitch', t: 'Fix another day', d: 'The arrows move a day at a time. Tap the date to jump to any day.' },
-    { sel: '.weigh', t: 'Weigh in weekly', d: 'Once a week, same time of day, is enough. Tap your numbers to open <b>Body</b>: weight trend, waist and height.' },
   ],
   // The Combine tour walks the whole test in order. Loads, block times and scores are read from CB, so they always match the scorer.
   combine: [
@@ -38,7 +32,7 @@ const TOURS = {
   ],
   results: [
     { sel: '.dash-tile', t: 'Your numbers', d: 'Each tile is a number for the range above it. Tap one for its chart. <b>Edit</b> picks what shows at the top.' },
-    { sel: '.prog-menu', t: 'Tests, runs and PRs', d: 'Each opens its own screen, with a Log button at the top.' },
+    { sel: '.prog-menu', t: 'Body, tests, runs and PRs', d: 'Each opens its own screen, with a button at the top to log.' },
   ],
   more: [
     { sel: 'a.li[href="#more/workouts"]', t: 'Extra workouts', d: 'Hotel WODs for travel, plus extra WODs and Gut Checks for going beyond the plan.' },
@@ -46,7 +40,7 @@ const TOURS = {
     { sel: 'a.li[href="#settings"]', t: 'Settings & backup', d: 'Units, reminders and tips. Your data lives only on this phone, so save a backup now and then.' },
   ],
 };
-const TOUR_OF = { train: 'train', s: 'session', food: 'fuel', combine: 'combine', tests: 'results', progress: 'results', more: 'more' };
+const TOUR_OF = { train: 'train', s: 'session', combine: 'combine', tests: 'results', progress: 'results', more: 'more' };
 // Combine tour helpers: block start time, the bracket's loads, and a plain-words score range for one event.
 const cbAt = i => mmss(CB.BLOCKS[i].at);
 const cbL = () => cbLoads(S.settings.bracket);

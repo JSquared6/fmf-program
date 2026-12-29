@@ -11,7 +11,7 @@ Phone and OS: ______________________ Date: __________ Tester: __________
 The app has three fixed parts on every screen.
 
 - **Top bar.** The FMF logo sits at the top left. Tap it any time to jump back to Train.
-- **Tab bar.** Along the bottom: **Train**, **Fuel**, an orange **＋** in the middle, **Progress**, **More**. The tab you are on is highlighted. **＋** logs anything from any screen.
+- **Tab bar.** Along the bottom: **Train**, **＋**, **Progress**, **More**. The tab you are on is highlighted. **＋** logs anything from any screen.
 - **Back links.** Screens inside a tab show a **← back** link at the top left (for example **← More**). Your phone's own back gesture works too.
 
 Where things live:
@@ -73,7 +73,7 @@ Turn on **Airplane Mode**, close the browser, and from now on open the app **fro
 - [ ] **22. Finish a session.** Back in a session, check off a few sets, then tap **Next block** until it says **Finish workout** at the bottom. The **Workout done** sheet opens. Tap **Back to Train**: that day is green in **This week**.
 - [ ] **23. Reset works.** Open the session you just finished. At the bottom, tap **Reset this session**, then tap it again to confirm. The check mark is gone. Tap **Finish workout** again (or **Finish early**).
 - [ ] **24. Results.** Tap **Results**. Your tests show next to their targets. Scroll to **Lift PRs** and tap **Bench Press**. A progress chart opens.
-- [ ] **25. Fuel, any field.** Tap **Fuel** and add **calories only**. Protein, carbs and fat show a dash, not a 0. Add a weigh-in with **only a waist**. It saves.
+- [ ] **25. Weigh-in, any field.** Tap **＋**, then **Weigh in**. Enter **only a waist**. It saves.
 - [ ] **26. Combine clock.** Tap **Combine** and tap **Start**. Wait 5 seconds, then close and reopen the app. The clock kept counting. Tap **Reset**, then **Reset** again to confirm.
 - [ ] **27. Book offline.** On **Train**, scroll to the bottom and tap **Read the Book (PDF)**. It opens with no signal.
 - [ ] **28. Turn the phone sideways.** On a session screen, rotate to landscape. Open a timer too. Everything fits with no sideways scrolling. Rotate back.
@@ -93,11 +93,10 @@ Turn **Airplane Mode off**.
 
 ## Part 5: New in v1.6.0 (Signal On or Off)
 
-- [ ] **34. Tips tour.** Open **Fuel**, **Combine**, **Results** and **More** for the first time. Each shows tip cards pointing at real parts of the screen (the rest of the screen dims): 3 or 4 on most screens, 12 on **Combine**. The Combine tips explain what the test is, why and when to take it, the clock, then each event in order with what to type in and how it scores. The scores match your Male/Female bracket. No tip card covers the part it points at. **Next** moves on; the last says **Got it**. Reopen a screen: the tips don't come back.
+- [ ] **34. Tips tour.** Open **Combine**, **Results** and **More** for the first time. Each shows tip cards pointing at real parts of the screen (the rest of the screen dims): 3 or 4 on most screens, 12 on **Combine**. The Combine tips explain what the test is, why and when to take it, the clock, then each event in order with what to type in and how it scores. The scores match your Male/Female bracket. No tip card covers the part it points at. **Next** moves on; the last says **Got it**. Reopen a screen: the tips don't come back.
 - [ ] **35. Tips settings.** In **Settings & Backup → Tips**, tap **Show all tips again**. Train shows its tips again. Tap **Turn off tips** on one card: no more tips anywhere. Turn them back on in Settings if you like.
 - [ ] **36. Assessment prompt.** Tap **Remove the sample data** (twice). On Train, a small card says you haven't done an assessment yet, with **Entry Week tests** and **Log a result**. Tap its **✕**. Leave Train and come back: it stays gone.
-- [ ] **37. Fuel reminder.** In **Settings → Reminders**, set the fuel reminder to the earliest time (5 pm) if it's later than that now, or wait until after the time. With nothing logged today, Train shows a small **Log today's fuel** card. Tap **✕** and it's gone for today. Turn the reminder off and the card never shows.
-- [ ] **38. Weigh-in reminder.** In **Settings → Reminders**, pick **every day**. With no weigh-in today, Train shows a small weigh-in card. Log a weigh-in in Fuel; the card goes away.
+- [ ] **38. Weigh-in reminder.** In **Settings → Reminders**, pick **every day**. With no weigh-in today, Train shows a small weigh-in card. Log a weigh-in with **＋**; the card goes away.
 - [ ] **39. Backup reminder.** After the sample is removed and a few things are logged, a small **back up** row shows at the very bottom of Train (not a big banner at the top). Export a backup; the row goes away.
 - [ ] **40. Profile.** **More → Your profile**: your name and details from the walkthrough are there. Change the preferred name and save. The More list shows the new name.
 - [ ] **41. How the program works.** **More → Program Info → How the program works** reopens the guide. **Skip** or swipe through it.
@@ -111,31 +110,24 @@ Turn **Airplane Mode off**.
 Run Part 6 on a phone that had **v1.6.x** installed with real data, so the update and the move to the new saving layout are tested.
 
 - [ ] **V1. Update and What's new.** Open the app from the home-screen icon with a signal. Tap **"New version available · Tap to update"**. After the app reloads, a sheet slides up: **Updated to version 1.7.0**, **What's new**, "Your logs, tests and settings are all still here.", four items (Faster, safer saving; Smaller backups; See your storage; Opens faster) and one **Got it** button. Tap **Got it**.
-- [ ] **V2. Nothing lost.** Train, Fuel, Results and My Workouts show everything you had before the update: check marks, logged sets, food, weigh-ins, tests, Combine scores and your own workouts. **Settings → About** shows **1.7.0** and Data version **4**.
+- [ ] **V2. Nothing lost.** Train, Results and My Workouts show everything you had before the update: check marks, logged sets, food, weigh-ins, tests, Combine scores and your own workouts. **Settings → About** shows **1.7.0** and Data version **4**.
 - [ ] **V3. Once only.** Close the app fully and reopen it. The What's new sheet does **not** come back.
 - [ ] **V4. Not mid-workout.** (Needs a second update later, or skip.) If an update arrives while a session or rest timer is open, the What's new sheet waits and shows on the next launch instead.
 - [ ] **V5. Opens faster.** Close and reopen the app. There is no spinning crosshair: Train shows in about a second. (A brand-new install still shows the full animation once.)
 - [ ] **V6. Storage meter.** **More → Settings & Backup → Storage** shows **Your data** (a size in KB and a number of months), **Phone allows** (a size in GB) and **Protected**. No dashes, "NaN" or "undefined".
 - [ ] **V7. Smaller backup.** Under **Back up your data**, tap **Export a smaller backup (.json.gz)**. The file saves (or the share sheet opens) and its name ends in **.json.gz**. If the link is missing, note the phone model: the browser can't compress, and **Export backup** still works.
-- [ ] **V8. Import a .gz.** Log one test food entry. Tap **Import backup** and pick the .json.gz file. **"Backup restored"** shows and the test entry is gone. Tap **Undo the import**: it comes back.
-- [ ] **V9. Merge.** Log one food entry. Tap **Merge a backup with what's here** and pick the backup from V7. **"Backup merged"** shows, and both the new entry and everything from the backup are there.
+- [ ] **V8. Import a .gz.** Log one test weigh-in. Tap **Import backup** and pick the .json.gz file. **"Backup restored"** shows and the test entry is gone. Tap **Undo the import**: it comes back.
+- [ ] **V9. Merge.** Log one weigh-in. Tap **Merge a backup with what's here** and pick the backup from V7. **"Backup merged"** shows, and both the new entry and everything from the backup are there.
 - [ ] **V10. Old backup.** Import a backup made with v1.6.x (a .json file). It imports as before.
 - [ ] **V11. What's new on demand.** **More → Program Info → What's new** lists version 1.7.0 and its four items.
-- [ ] **V12. A month of edits.** Log a set, delete a food entry, clear a check mark, then close and reopen the app. Everything is as you left it, and the deleted entry stays deleted.
+- [ ] **V12. A month of edits.** Log a set, delete a weigh-in, clear a check mark, then close and reopen the app. Everything is as you left it, and the deleted entry stays deleted.
 
-## Part 7: New in v1.8.0 (Fuel, Quick Log, Calories, Standards)
+## Part 7: New in v1.8.0 (Quick Log, Calories, Standards)
 
-Run Part 7 on a phone that had **v1.7.0** installed with real food entries, so the move to meals is tested.
-
-- [ ] **W1. Update and What's new.** Tap **"New version available · Tap to update"**. The sheet shows **Updated to version 1.8.0** with four items (Quick log, Meals on Fuel, Calories burned (est.), New standards) and **Show me around (30 seconds)**. Tap it. The tour points at the ＋ button, a meal, the weigh-in card and the Progress tab.
-- [ ] **W2. Food kept.** Open **Fuel** and use ‹ to go back to a day you logged food in v1.7.0. Each old entry shows as its own row with its old label, and the totals at the top match what v1.7.0 showed for that day.
-- [ ] **W3. Log a meal.** On today, tap **Breakfast**, enter 600 calories and 40 protein, tap **Save breakfast**. The row shows the numbers and the calories bar moves.
-- [ ] **W4. Recent meals.** On today, tap **Lunch**. Lunches you logged before are listed at the top. Tap one and it saves.
-- [ ] **W5. Day total only.** **Settings → Fuel → Day total only** on. Fuel shows one **Day total** row and the totals don't change. Turn it off again.
 - [ ] **W6. Weigh in with waist.** Tap **Weigh in**. Enter weight and waist. The first time it asks for your height. Save. The card shows the weight, waist and **ratio 0.xx** on Body (tap your numbers), with its band (for example "under 0.50").
-- [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Six rows: Log a meal, Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
+- [ ] **W7. ＋ Quick log.** From Train, tap **＋**. Five rows: Weigh in, Log a run or ruck, Log a test, Start stopwatch, Run the Combine. Tap each in turn (close in between): each opens its form, the stopwatch bar, or the Combine.
 - [ ] **W8. Log a run.** **＋ → Log a run or ruck**, Run, 3.1 miles, 24:48. Save. The toast shows an estimate. **Progress → Runs and Rucks** shows it with **8:00/mi**. Tap **Delete** twice to remove it.
-- [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Workout done** sheet and the session's header show "About N kcal · N min, estimated". Fuel shows **Burned in training** for today. Nothing says NaN.
+- [ ] **W9. Calories after a workout.** Finish a session with a few sets checked. The **Workout done** sheet and the session's header show "About N kcal · N min, estimated". **Progress → Calories burned** counts it. Nothing says NaN.
 - [ ] **W10. Planned length.** Train's **Today** card shows "about N min · about N kcal (est.)" under the session name.
 - [ ] **W11. Tiers.** **Progress** tiles show Ready / Proven / Force Multiplier lines. With no height, the broad jump says "add your height". Log a **Plank** of 150: it saves as 2:30 and shows "Proven ✓ · next Force Multiplier 3:40".
 - [ ] **W12. Old links and Share.** **Progress** has a **Run the Phantoms Combine** row that opens the Combine. **More** has **Share with a friend** with a QR code. The top bar has no share button.
@@ -194,14 +186,11 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 
 - [ ] **S1. Close while opening.** With some sets logged, close the app fully, open it and swipe it away at once. Do that five times. Open it again: every log is still there.
 
-## Part 14: New in v1.15.0 (Fuel and Body)
+## Part 14: New in v1.15.0 (Body)
 
-- [ ] **F1. Fuel.** Calories and protein left show first. Log a lunch with only the three grams: calories fill in by themselves.
-- [ ] **F2. Repeat a meal.** On a new day tap **+** next to a meal you logged before and tap a recent one. It saves in one tap.
-- [ ] **F3. Body.** Tap your weight on Fuel. The trend, waist, ratio and height show. ← returns to Fuel.
+- [ ] **F3. Body.** Tap **Progress**, then **Body**. The trend, waist, ratio and height show. ← returns to Progress.
 - [ ] **F4. Fix a weigh-in.** On Body, tap a weigh-in, change it and save. Then delete one (it asks for a second tap).
 - [ ] **F5. Height.** Tap the height on Body and enter it as 5'10. The ratio updates.
-- [ ] **F6. Target.** After 3 weeks of meals and weigh-ins, a weigh-in offers a target. **Keep** changes nothing. **Use this target** changes Fuel.
 
 ## Part 15: New in v1.16.0 (Hypertrophy Rework)
 
@@ -216,7 +205,7 @@ Run Part 8 on a phone that had **v1.8.0** installed with some real logs.
 - [ ] **N2. Four tests.** On-Ramp day 1, block C has four tests with a box each. Fill them in. The Grind below shows your reps.
 - [ ] **N3. The big button.** Tap Start workout, then Next block to the end. The last tap says Finish workout, and the page then says Completed.
 - [ ] **N4. Finish early.** With blocks left, scroll down and tap Finish early. It asks first.
-- [ ] **N5. Come back.** Mid-workout, open Fuel, then Train, then Continue session. The block you were in is open.
+- [ ] **N5. Come back.** Mid-workout, open Progress, then Train, then Continue session. The block you were in is open.
 - [ ] **N6. Suggested weights.** With no Squat 1RM, open Hypertrophy Week 1 Monday. Type a 5-rep weight. Every set shows a weight.
 - [ ] **N7. Combine times.** Run 1 opens the number pad. Type 320 and leave the box: it reads 3:20.
 
@@ -270,7 +259,7 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 
 ## New in v1.23.0
 
-- [ ] **F1. Both modes.** In **More → Settings & Backup**, switch between dark and light. Train, a workout, Progress and Fuel are easy to read in each.
+- [ ] **F1. Both modes.** In **More → Settings & Backup**, switch between dark and light. Train, a workout, Progress and Body are easy to read in each.
 - [ ] **F2. In the sun.** Take light mode outside. Weight, reps and the grey text read at arm's length.
 - [ ] **F3. One bright thing.** In a workout, the bright color marks the next set, the big button and the running timer, nothing else.
 - [ ] **F4. A record.** Log a weight above your best. "PR" shows in amber.
@@ -302,3 +291,9 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **J3. Get the app.** On an Android phone without the app, tap **Get the app**: Chrome offers to install, or the steps show. On an iPhone the steps show. The installed app opens on "Every day is interview day", not on the welcome page.
 - [ ] **J4. Downloads.** Download one manual and the book from the welcome page.
 - [ ] **J5. Use it in this browser.** Tap it at the bottom of the page. The app opens and asks its first question.
+
+## New in v1.30.0
+
+- [ ] **O1. Update.** Accept the update on a phone with meals logged. The bar at the bottom shows Train, ＋, Progress and More, evenly spaced, and nothing else you logged has changed.
+- [ ] **O2. Body.** Tap **Progress**, then **Body**. Your weigh-ins are all there. ← returns to Progress.
+- [ ] **O3. Food.** **More → Get the FMF Calorie Counter** still opens the other app.

@@ -82,7 +82,7 @@ function bookButtons() {
     <p class="fine"><button class="linkbtn" data-kindle>How to open the EPUB on Kindle or Apple Books</button></p>`;
 }
 
-/* ---------- the reminder on Train: assessment, backup, weigh-in or fuel, most important first (in the app only: no server, no push) ---------- */
+/* ---------- the reminder on Train: assessment, backup, weigh-in, most important first (in the app only: no server, no push) ---------- */
 const daysSince = d => isDay(d) ? Math.floor((Date.now() - new Date(d + 'T00:00:00').getTime()) / 864e5) : Infinity;
 function nudgeList() {
   const st = S.settings, out = []; if (!st.welcomed || st.sample) return out;
@@ -97,9 +97,7 @@ function nudgeList() {
   }
   const lastWeigh = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
   if (st.remindWeigh && shown('weigh') && daysSince(lastWeigh) >= st.remindWeighDays)
-    out.push({ k: 'weigh', b: 'Weigh-in due', s: lastWeigh ? `Last one ${fmtDate(lastWeigh)}.` : 'Sets your protein and calorie targets.', act: '<button class="btn small" data-weigh>Weigh in</button>', x: 'Hide until tomorrow' });
-  if (st.remindFuel && shown('fuel') && new Date().getHours() >= st.remindFuelHour && !hasFuel(t))
-    out.push({ k: 'fuel', b: "Log today's fuel", s: 'Nothing logged today yet.', act: '<a class="btn small" href="#food">Log fuel</a>', x: 'Hide until tomorrow' });
+    out.push({ k: 'weigh', b: 'Weigh-in due', s: lastWeigh ? `Last one ${fmtDate(lastWeigh)}.` : 'Some of your weights are worked out from it.', act: '<button class="btn small" data-weigh>Weigh in</button>', x: 'Hide until tomorrow' });
   return out;
 }
 // One reminder at a time, under today's session. Hiding one keeps the next one quiet for a few hours, so they never queue up.

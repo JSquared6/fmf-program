@@ -83,8 +83,10 @@ class LogSet extends Cmd {
     const others = [...m.slots.entries()].filter(([s, x]) => s !== slot && x.name === name && +x.r > 0);
     const wNow = +stored.w || 0, rNow = +stored.r;
     const expectNewPR = changed && !!name && rNow > 0 && wNow > 0 && others.some(([s]) => !s.startsWith(sid + '|')) && others.every(([, x]) => wNow > Math.max(0, +x.w || 0));
-    const said = d.querySelector('#toast').textContent;
-    if (expectNewPR !== said.startsWith('New PR:')) throw new Error(`PR toast: expected ${expectNewPR ? '"New PR"' : 'none'}, got ${JSON.stringify(said)} for ${name} ${stored.w}×${stored.r}`);
+    // since v1.24.0 a record shows as the PR mark on its row (and one banner per lift), no longer as a toast
+    const said = changed ? r.w.eval('checkPR')(name, wNow, rNow, sid, key, k) || '' : '';
+    if (changed && !!said !== row.classList.contains('pr')) throw new Error(`PR mark: ${said ? 'missing' : 'shown without a record'} for ${name} ${stored.w}×${stored.r}`);
+    if (expectNewPR !== said.startsWith('New PR:')) throw new Error(`PR: expected ${expectNewPR ? '"New PR"' : 'none'}, got ${JSON.stringify(said)} for ${name} ${stored.w}×${stored.r}`);
     m.slots.set(slot, { name, w: stored.w, r: stored.r, t: stored.t, ok: stored.ok });
   }
   toString() { return `LogSet(box ${this.bi}, row ${this.ri}, w=${JSON.stringify(this.w)}${this.keepW ? ' (keep)' : ''}, r=${JSON.stringify(this.rr)}, t=${JSON.stringify(this.t)}, ${this.tap ? 'tap ✓' : 'type'}${this.raw ? ', raw' : ''})`; }
@@ -171,7 +173,7 @@ export const commandArbs = [
   fc.constantFrom('play', 'play', 'lap', 'skip', 'reset', 'close').map(op => new ClockCmd(op)),
   fc.oneof(fc.integer({ min: -3 * 3600e3, max: 6 * 3600e3 }), fc.constantFrom(1000, 15e3, 60e3, -60e3, 8 * 3600e3)).map(ms => new TimeJump(ms)),
   fc.constant(new ClearChecks()), fc.constant(new EraseAll()), fc.constant(new Reload()),
-  fc.constantFrom('#train', '#tests', '#progress', '#food', '#food/history', '#food/body', '#more', '#combine', '#my').map(h => new Navigate(h)),
+  fc.constantFrom('#train', '#tests', '#progress', '#body', '#more', '#combine', '#my').map(h => new Navigate(h)),
 ];
 
 /** Invariants checked after EVERY step. */

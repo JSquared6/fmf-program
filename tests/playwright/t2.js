@@ -32,7 +32,7 @@ SEED.food=[{id:'f1',date:T,cal:650,p:45,c:70,label:'Breakfast'},{id:'f2',date:T,
  await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(150);await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(150);await p.click('#early');await p.click('#finishNow');await shot('g-complete-sheet');
  await p.keyboard.press('Escape');
  await p.evaluate(()=>location.hash='#train');await p.waitForTimeout(300);await p.evaluate(()=>window.scrollTo(0,480));await shot('h-home-checks');
- await p.evaluate(()=>location.hash='#food');await shot('i-fuel');
+ await p.evaluate(()=>location.hash='#body');await shot('i-body');
  await p.evaluate(()=>location.hash='#combine');await shot('j-combine');
  await p.evaluate(()=>location.hash='#tests');await shot('k-results');
  await p.evaluate(()=>location.hash='#more');await shot('l-more');
@@ -50,7 +50,7 @@ SEED.food=[{id:'f1',date:T,cal:650,p:45,c:70,label:'Breakfast'},{id:'f2',date:T,
   const q=await c2.newPage();await q.addInitScript(()=>{try{Object.defineProperty(window,'indexedDB',{value:undefined})}catch(e){}});
   await q.goto('http://localhost:8765/');await q.waitForTimeout(2600);
   const bad=[];
-  for(const h of ['#train','#s/c3-0-0','#s/c1-0-2','#s/onramp-4-0','#food','#combine','#tests','#more','#lib/wod','#lib/wod/4/0','#settings','#ex','#glossary','#info/tests']){
+  for(const h of ['#train','#s/c3-0-0','#s/c1-0-2','#s/onramp-4-0','#body','#combine','#tests','#more','#lib/wod','#lib/wod/4/0','#settings','#ex','#glossary','#info/tests']){
    await q.evaluate(h=>location.hash=h,h);await q.waitForTimeout(200);
    const r=await q.evaluate(()=>{const W=document.documentElement.clientWidth;const over=[...document.querySelectorAll('main *')].filter(e=>{const x=e.getBoundingClientRect();return x.width&&x.right>W+1&&!e.closest('.cycles,.tbl')}).slice(0,3).map(e=>(e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().left)+'-'+Math.round(e.getBoundingClientRect().right)+'/'+W+':'+(e.textContent||'').slice(0,40));
      const small=[...document.querySelectorAll('main button,main a.btn,.tabbar a')].filter(e=>{const x=e.getBoundingClientRect();return x.width&&x.height<30}).length;return {sw:document.documentElement.scrollWidth>W,over,small}});

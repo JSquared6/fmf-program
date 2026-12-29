@@ -58,7 +58,7 @@ The app link is public, so anyone with the link can download the book.
 | `js/timer.js`, `js/clock.js` | Rest timer and keep-screen-on; the workout stopwatch and interval timer |
 | `js/progress.js` | PRs, estimated 1RM, progress charts |
 | `js/train.js`, `js/session.js` | Train tab and the session logger |
-| `js/fuel.js`, `js/results.js`, `js/combine.js` | Fuel, Results, and Combine tabs |
+| `js/results.js`, `js/body.js`, `js/combine.js` | Progress, Body (weight, waist, height) and the Combine. `S.fuel` holds meals logged before v1.30.0: kept in backups, not shown |
 | `js/manuals.js` | Gym Manuals: the download list and how to print |
 | `js/library.js`, `js/routines.js` | Library screens and My Workouts (the builder) |
 | `js/settings.js`, `js/release.js` | Settings, profile, reminders, backup, sharing; sample data, install banner, update prompt, backup reminder, cache reset |

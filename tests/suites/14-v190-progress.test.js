@@ -12,7 +12,7 @@ const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x
 const $ = (app, s) => app.w.document.querySelector(s);
 const $$ = (app, s) => [...app.w.document.querySelectorAll(s)];
 const BAD = /\bNaN\b|Infinity|undefined|\[object Object\]/;
-const IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'cal', 'protein', 'prs', 'strength'];
+const IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'prs', 'strength'];
 const RANGES = ['wk', '4w', '12w', 'cyc', 'yr', 'all'];
 
 async function show(app, hash) { app.w.location.hash = hash; await sleep(3); app.get('render()'); return $(app, '#view').textContent + ($(app, '#sheet').open ? $(app, '#sheetBody').textContent : ''); }
@@ -87,12 +87,12 @@ describe('Progress dashboard: every screen, every range and grouping, no NaN', (
   test('a long range switches to weekly or monthly, and says so', async () => {
     const app = keep(await boot());
     app.get(SIM(0));
-    app.get(`S.settings.ui.range = 'yr'; S.settings.ui.grp.cal = 'd'`);
-    const t = await show(app, '#progress/chart/cal');
+    app.get(`S.settings.ui.range = 'yr'; S.settings.ui.grp.bw = 'd'`);
+    const t = await show(app, '#progress/chart/bw');
     expect($(app, '[data-grp="w"]').getAttribute('aria-pressed')).toBe('true');
     expect(t).toMatch(/Showing weekly/);
     app.get(`S.settings.ui.range = 'wk'`);
-    await show(app, '#progress/chart/cal');
+    await show(app, '#progress/chart/bw');
     expect($(app, '[data-grp="d"]').getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -101,43 +101,22 @@ describe('Progress dashboard: every screen, every range and grouping, no NaN', (
     await show(app, '#progress');
     $(app, '[data-range="12w"]').click(); await sleep(5);
     expect(app.S.settings.ui.range).toBe('12w');
-    await show(app, '#progress/chart/protein');
+    await show(app, '#progress/chart/time');
     $(app, '[data-grp="m"]').click(); await sleep(5);
-    expect(app.S.settings.ui.grp.protein).toBe('m');
+    expect(app.S.settings.ui.grp.time).toBe('m');
     expect($(app, '[data-back="#progress"]')).not.toBeNull();
     // a bad metric falls back to Train, never a broken screen
     app.w.location.hash = '#progress/chart/nope'; await sleep(5); app.get('render()');
     expect(app.get('route.name')).toBe('train');
   });
 
-  test('averages match a plain count: calories and protein over 4 weeks, sessions in 12 weeks', async () => {
-    const app = keep(await boot());
-    app.get(SIM(40));
-    const got = app.get(`(() => { const D = dashData(), r = rangeOf('4w', D), r12 = rangeOf('12w', D); return { cal: avgOver('cal', r, D), p: avgOver('protein', r, D), s: sumOver('sessions', r12, D), from: r.from, to: r.to, from12: r12.from }; })()`);
-    // brute force over the raw records
-    const raw = app.get(`JSON.parse(JSON.stringify({ fuel: S.fuel, done: S.done }))`);
-    const cals = [], prot = [];
-    for (const f of raw.fuel) {
-      if (f.date < got.from || f.date > got.to) continue;
-      const meals = ['b', 'l', 'n', 's'].map(k => f[k]).filter(Boolean);
-      const c = meals.reduce((a, m) => a + (m[0] || 0), 0), p = meals.reduce((a, m) => a + (m[1] || 0), 0);
-      if (meals.some(m => m[0] != null)) cals.push(c);
-      if (meals.some(m => m[1] != null)) prot.push(p);
-    }
-    expect(got.cal.n).toBe(cals.length);
-    expect(got.cal.avg).toBeCloseTo(cals.reduce((a, x) => a + x, 0) / cals.length, 6);
-    expect(got.p.n).toBe(prot.length);
-    expect(got.p.avg).toBeCloseTo(prot.reduce((a, x) => a + x, 0) / prot.length, 6);
-    const sess = Object.values(raw.done).filter(d => d >= got.from12 && d <= got.to).length;
-    expect(got.s).toBe(sess);
-  });
 });
 
 describe('Edit Progress: focus and order', () => {
   test('star, unstar, a 5th star is refused, reorder, and it all survives a reload and a backup round trip', async () => {
     const app = keep(await populated());
     await show(app, '#progress/edit');
-    for (const id of ['cal', 'protein']) { $(app, `[data-star="${id}"]`).click(); await sleep(3); }
+    for (const id of ['time', 'prs']) { $(app, `[data-star="${id}"]`).click(); await sleep(3); }
     expect(app.S.settings.dash.focus.length).toBe(4);
     $(app, '[data-star="waist"]').click(); await sleep(3);
     expect(app.S.settings.dash.focus).not.toContain('waist');
@@ -193,18 +172,9 @@ describe('Insights stay hidden until there is enough data', () => {
     expect(t).not.toMatch(BAD);
   });
 
-  test('maintenance needs 14 finished days of calories and 3 weigh-ins; protein needs a weigh-in; 2-mile needs 2 tests', async () => {
-    const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() - i); S.fuel.push({ id: 'f' + i, date: d.toISOString().slice(0, 10), b: [2600, 150, 250, 80] }); } save();`);
+  test('2-mile vs bodyweight needs 2 tests', async () => {
+    const app = keep(await boot()); app.get('S.settings.welcomed = true');
     const get = id => app.get(`insightList(dashData()).find(x => x.id === '${id}').ready`);
-    expect(get('maint')).toBe(false);
-    expect(get('protein')).toBe(false);
-    app.get(`S.body.push({ id: 'a', date: '${day(18)}', bw: 190 }, { id: 'b', date: '${day(9)}', bw: 190 }, { id: 'c', date: '${day(1)}', bw: 190 }); S.fuel.push({ id: 'g', date: '${day(15)}', b: [2600, 150, 250, 80] }); save();`);
-    expect(get('protein')).toBe(true);
-    expect(get('maint')).toBe(true);   // the 14th finished day
-    app.get('S.fuel.pop(); save()'); expect(get('maint')).toBe(false);   // 13 finished days, weigh-ins in place
-    app.get(`S.fuel.push({ id: 'g', date: '${day(15)}', b: [2600, 150, 250, 80] }); save()`);
-    expect(app.get(`insightList(dashData()).find(x => x.id === 'maint')`).ready).toBe(true);
     expect(get('two')).toBe(false);
     app.get(`S.tests.push({ id: 't1', date: '${day(40)}', type: 'two', value: 960, ts: 1 }, { id: 't2', date: '${day(2)}', type: 'two', value: 930, ts: 2 }); save();`);
     expect(get('two')).toBe(true);

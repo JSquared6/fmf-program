@@ -55,7 +55,7 @@ const srv = http.createServer((q, r) => {
     Storage.prototype.setItem = ls ? function () { throw new DOMException('full', 'QuotaExceededError'); } : window.__ls;
     IDBObjectStore.prototype.put = idb ? function () { throw new DOMException('full', 'QuotaExceededError'); } : window.__put;
   }, [ls, idb]);
-  const saveNow = () => p.evaluate(() => { fuelDayMake(today()).s = [100, 5, null, null]; return flush(); });
+  const saveNow = () => p.evaluate(() => { S.extra.push({ id: uid(), name: 'Front Squat', date: today(), sets: [{ w: '95', r: '5' }] }); return flush(); });
   await p.goto(base + '#train');
   await setFail(true, false); await saveNow(); await p.waitForTimeout(200);
   ok('full localStorage alone (IndexedDB has the data): no warning', !(await vis('#saveWarn')));
@@ -87,7 +87,7 @@ const srv = http.createServer((q, r) => {
   const manual = async () => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }), p.click('[data-manual] >> nth=1')]); const f = await d.path(); return fs.readFileSync(f).equals(fs.readFileSync(path.join(APP, 'manuals', d.suggestedFilename()))); };
   const where = () => p.evaluate(async () => { const o = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes("/manuals/")) o.push(k); return o.join(); });
   await p.goto(base + '#more/manuals'); await p.waitForTimeout(300);
-  ok('manual: the first download is the whole file, kept only in the manuals cache', await manual() && await where() === 'fmf-manuals-v1');
+  ok('manual: the first download is the whole file, kept only in the manuals cache', await manual() && await where() === 'fmf-manuals-v2');
   await ctx.setOffline(true); ok('manual: it downloads again offline', await manual()); await ctx.setOffline(false);
 
   // ---- 3. update banner: publish a new service worker while a workout is open
@@ -105,12 +105,12 @@ const srv = http.createServer((q, r) => {
   await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]);
   await p.waitForFunction(() => typeof S === 'object');
   const now = await p.evaluate(async () => (await caches.keys()).join(','));
-  ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.fuel.length > 0));
+  ok('tap applies it: page reloads on the new version, data kept', /fmf-v1\.6\.0-next/.test(now) && await p.evaluate(() => S.extra.length > 0));
   await p.goto(base + '#more/manuals'); await p.waitForTimeout(300); await ctx.setOffline(true);
-  ok('manual: still saved after the app updates', await where() === 'fmf-manuals-v1' && await manual()); await ctx.setOffline(false);
+  ok('manual: still saved after the app updates', await where() === 'fmf-manuals-v2' && await manual()); await ctx.setOffline(false);
   // ---- 4. a launch where data.js never arrives must not save anything over the real log
   { const x = await b.newContext({ serviceWorkers: 'block' }), q = await x.newPage(); await q.addInitScript(() => localStorage.setItem('fmf-notip', '1'));
-    const n = () => q.evaluate(() => [S.fuel.length, S.body.length, Object.keys(S.logs).length].join()); await q.goto(base); await q.waitForTimeout(500);
+    const n = () => q.evaluate(() => [S.body.length, Object.keys(S.logs).length].join()); await q.goto(base); await q.waitForTimeout(500);
     await q.evaluate(() => { loadSample(); return flush(); }); await q.reload(); await q.waitForTimeout(500); const want = await n();
     await q.route('**/data.js', r => r.abort()); await q.reload(); await q.waitForTimeout(500);
     await q.unroute('**/data.js'); await q.reload(); await q.waitForTimeout(500);

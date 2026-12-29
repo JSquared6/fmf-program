@@ -6,7 +6,7 @@
 const BOOK_FILES = { pdf: 'book/FMF-Program.pdf', epub: 'book/FMF-Program.epub' };
 // The companion app, on its own address. It opens in a new window and offers its own install steps there.
 const CALORIE_APP = 'https://jsquared6.github.io/calorie-counter/';
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 const SCHEMA_VERSION = 6;   // bump when the saved data shape changes, and add a step to MIGRATIONS
 /* ======================= HELPERS ======================= */
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);   // own keys only: never "__proto__" or "toString"
@@ -162,12 +162,14 @@ function saveTrouble(saved, lsErr, idbErr) {
 }
 const AFTER = {};   // per-view wiring, run after a view renders
 // Progress metrics (v1.9.0), in their default order. Default focus: Bodyweight and Sessions.
-const DASH_IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'cal', 'protein', 'prs', 'strength'];
+const DASH_IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'prs', 'strength'];
 const DASH_FOCUS = ['bw', 'sessions'], DASH_FOCUS_MAX = 4;
 const DASH_RANGES = ['wk', '4w', '12w', 'cyc', 'yr', 'all'];
 const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION, done: {}, logs: {}, notes: {}, libDone: {}, extra: [], tests: [], combine: [], fuel: [], body: [], routines: [], runs: [], cardio: [],
-  // fuel (v1.8.0): one record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
+  // fuel (v1.8.0): meals. No screen shows them since v1.30.0 (food moved to the FMF Calorie Counter), but they stay saved and
+  // go into every backup, so the settings that went with them (maint, protein, remindFuel, remindFuelHour, fuelTotal) stay too.
+  // One record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
   // cardio (v1.8.0): runs and rucks logged from Quick log { id, u, date, kind: 'run' | 'ruck', mi, sec, pack (lb, rucks) }
   tombs: [],       // deleted records: { id, del: true, u, k: kind, d: date }, kept 180 days (v1.7.0)
   goals: { squat: '', dead: '', hex: '', bench: '' },
@@ -175,7 +177,7 @@ const BLANK = () => ({
   settings: { bracket: 'M', theme: 'system', maint: '', protein: 'book', autoRest: true, keepAwake: true, units: 'lb', welcomed: false, installDismissed: '', tipShown: false, lastBackup: '', sample: false,
     guideSeen: false, start: '', from: '', tips: true, tipsSeen: {}, assessDismissed: false, remindFuel: true, remindFuelHour: 19, remindWeigh: true, remindWeighDays: 7, nudged: {}, entriesAtBackup: 0, sound: true,
     lastSeenVersion: '', toursSeen: {}, splashSeen: false,
-    fuelTotal: false,   // v1.8.0: Fuel shows one day-total row instead of meal slots
+    fuelTotal: false,   // v1.8.0: meals logged as one day total (no screen since v1.30.0)
     dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] },   // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
     ui: { range: '4w', grp: {}, mus: '', eq: '' },          // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
     feel: {},         // v1.24.0: "How do you feel today?" per session { id: { v: 'good' | 'worn' | 'sick', d: day } }
@@ -437,7 +439,6 @@ const roundFood = (n, k) => k === 'cal' ? Math.round(n) : Math.round(n * 10) / 1
 /* Fuel days (v1.8.0). A meal is [cal, p, c, f]: each a number inside its limits, rounded as stored, or null.
    An empty meal is left out of the record. Extras keep a short name (30 characters). One record per day (the newest wins). */
 const FUEL_SLOTS = ['b', 'l', 'n', 's'];
-const FUEL_EXTRAS_MAX = 12;   // a day takes at most 12 extras on screen; a restored backup keeps up to 100
 function cleanMeal(v) {
   if (!Array.isArray(v)) return null;
   const out = [0, 1, 2, 3].map(i => { const n = v[i]; if (n === '' || n == null || typeof n === 'object' || typeof n === 'boolean') return null; const k = i ? 'macro' : 'cal'; return isFinite(+n) && +n >= 0 && inRange(+n, k) ? roundFood(+n, k) : null; });

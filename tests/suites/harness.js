@@ -90,9 +90,9 @@ export async function boot({ idb = new IDBFactory(), ls = {}, early = null } = {
     /** Visit every screen and return the rendered HTML of each, plus any errors raised while rendering. */
     async visitAll(extra = []) {
       const out = {};
-      const ids = w.eval('({ r: S.routines.map(r => r.id), s: Object.keys(SESS).slice(0, 6), d: [...new Set(S.fuel.map(f => f.date))].slice(0, 3) })');
-      const routes = ['#train', '#food', '#food/history', '#food/body', '#combine', '#tests', '#progress', '#more', '#settings', '#my', '#glossary', '#flows', '#ex', '#info/tests', '#info/nutrition', '#info/subs',
-        ...ids.r.flatMap(r => [`#my/run/${encodeURIComponent(r)}`, `#my/edit/${encodeURIComponent(r)}`]), ...ids.s.map(s => `#s/${s}`), ...ids.d.map(d => `#food/${d}`), ...extra];
+      const ids = w.eval('({ r: S.routines.map(r => r.id), s: Object.keys(SESS).slice(0, 6) })');
+      const routes = ['#train', '#body', '#combine', '#tests', '#progress', '#more', '#settings', '#my', '#glossary', '#flows', '#ex', '#info/tests', '#info/nutrition', '#info/subs',
+        ...ids.r.flatMap(r => [`#my/run/${encodeURIComponent(r)}`, `#my/edit/${encodeURIComponent(r)}`]), ...ids.s.map(s => `#s/${s}`), ...extra];
       for (const r of routes) {
         w.location.hash = r; await sleep(5);
         try { w.eval('render()'); out[r] = w.document.querySelector('#view').innerHTML; } catch (e) { out[r] = new Error(`${r}: ${e.message}`); }
@@ -104,11 +104,13 @@ export async function boot({ idb = new IDBFactory(), ls = {}, early = null } = {
   return app;
 }
 
-/** A realistic populated state, built by the app itself (the built-in sample plus one of every other kind). */
+/** A realistic populated state, built by the app itself (the built-in sample plus one of every other kind,
+ *  and meals from before v1.30.0, which stay in the data). */
 export async function populated(opts) {
   const app = await boot(opts);
   app.get(`loadSample(); S.notes['entry-0-0'] = 'note'; S.extra.push({ id: uid(), date: today(), name: 'Extra lift', notes: 'n', sets: [{ w: '100', r: '5' }] });
-    S.goals = { squat: '300', dead: '390', hex: '400', bench: '225' }; S.settings.maint = '2800'; save();`);
+    S.goals = { squat: '300', dead: '390', hex: '400', bench: '225' }; S.settings.maint = '2800';
+    S.fuel.push({ id: uid(), date: addDays(today(), -1), b: [650, 45, 70, 18], l: [800, 55, 85, 25] }, { id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] }); save();`);
   await app.flush();
   return app;
 }

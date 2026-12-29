@@ -8,7 +8,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8765/');await p.waitForTimeout(2600);
 ok('First open shows the welcome setup', (await p.textContent('#view')).includes('Set up in 20 seconds'));
 await p.click('[data-start=entry]');await p.waitForTimeout(400);ok('Welcome → Entry Week session', (await p.textContent('h1')).includes('Phantoms Combine'));
-for(const h of ['#food','#tests','#combine','#more','#ex']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);}
+for(const h of ['#body','#tests','#combine','#more','#ex']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);}
 ok('Empty screens render with no errors', errs.length===0, errs.join(';'));
 await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(500);
 // ---- OFFLINE: boot and log a whole workout
@@ -59,15 +59,15 @@ ok('Broken JSON import is refused, data kept', (await p.textContent('#toast')).i
 fs.writeFileSync('/tmp/claude-0/-home-claude/185d1f00-8c33-5aa2-9720-4c144993f879/scratchpad/odd.json','{"data": {"done": {"c1-0-0":"2026-12-01"}, "tests": [{"type":"squat","value":"abc"},{"type":"nope","value":3},null,{"type":"bench","value":225,"date":"2026-12-01","id":"x"}], "logs": [1,2], "settings": "x", "timer": {"end": "soon"}}}');
 await p.setInputFiles('#impFile','/tmp/claude-0/-home-claude/185d1f00-8c33-5aa2-9720-4c144993f879/scratchpad/odd.json');await p.waitForTimeout(500);
 const st=await p.evaluate(()=>({tests:S.tests.length,logs:typeof S.logs,set:typeof S.settings.bracket,timer:S.timer}));
-for(const h of ['#train','#tests','#s/c1-0-0','#food','#combine']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);}
+for(const h of ['#train','#tests','#s/c1-0-0','#body','#combine']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);}
 ok('Odd-typed backup is cleaned up and every screen still works', st.tests===1 && st.logs==='object' && st.set==='string' && st.timer===null && errs.length===0, JSON.stringify(st)+' '+errs.join(';'));
 // ---- ergonomics: number pads + tap targets
 await p.evaluate(()=>location.hash='#s/c3-0-0');await p.waitForTimeout(300);
 const im=await p.evaluate(()=>[...document.querySelectorAll('.set input')].every(i=>['decimal','numeric'].includes(i.inputMode)));
 ok('Every set box opens the number pad', im);
-const small=await p.evaluate(()=>{const out=[];for(const h of ['#train','#s/c3-0-0','#food','#combine','#tests','#more','#ex','#settings']){}return out});
+const small=await p.evaluate(()=>{const out=[];for(const h of ['#train','#s/c3-0-0','#body','#combine','#tests','#more','#ex','#settings']){}return out});
 const targets=[];
-for(const h of ['#train','#s/c3-0-0','#food','#combine','#tests','#more','#ex','#settings','#lib/gut/0/0']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(220);
+for(const h of ['#train','#s/c3-0-0','#body','#combine','#tests','#more','#ex','#settings','#lib/gut/0/0']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(220);
  targets.push(...await p.evaluate(h=>[...document.querySelectorAll('main button, main a.btn, main a.li, main input, main select, .tabbar a, #restBar button, header button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&(r.height<36||r.width<36)&&!e.closest('.md')}).map(e=>h+' '+(e.className||e.tagName)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)),h));}
 ok('Tap targets 36px+ (primary controls 44px+)', targets.length===0, targets.slice(0,8).join(' | '));
 const reach=await p.evaluate(()=>{const t=document.querySelector('.tabbar').getBoundingClientRect();return t.top>innerHeight*0.85});

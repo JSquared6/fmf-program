@@ -7,7 +7,7 @@ const RUNS = scale(100_000);
 let app, f;
 beforeAll(async () => {
   app = await fuzzApp();
-  f = app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, sumMeals, whtr, jumpTarget, cleanMeal, roundLoad, fmtLoad, restParse: Rest.parse, TESTS, KG,
+  f = app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, whtr, jumpTarget, cleanMeal, roundLoad, fmtLoad, restParse: Rest.parse, TESTS, KG,
     setUnits: u => { S.settings.units = u; } })`);
 });
 const anyText = fc.oneof(advString, fc.string({ maxLength: 40 }), fc.stringMatching(/^\d{1,6}([:.]\d{1,3})?$/), fc.stringMatching(/^-?\d{0,4}(\.\d{0,3})?(e[+-]?\d{1,3})?$/));
@@ -122,11 +122,10 @@ describe('scoring and totals', () => {
       return ok(o.w, 2000) && ok(o.r, 1000) && ok(o.t, 14400);
     }), opts);
   });
-  test('sumMeals: totals are null or finite and ≥ 0 for meals that passed the import checks (v1.8.0)', () => {
+  test('cleanMeal: a kept meal is four numbers, each null or finite and ≥ 0 (v1.8.0)', () => {
     const any = fc.oneof(fc.double(), fc.constant(null), fc.string(), fc.constant(Infinity), fc.integer());
     fc.assert(fc.property(fc.array(fc.array(any, { maxLength: 6 }), { maxLength: 40 }), rows => {
-      const t = f.sumMeals(rows.map(f.cleanMeal).filter(Boolean));
-      return t.length === 4 && t.every(x => x === null || (Number.isFinite(x) && x >= 0));
+      return rows.map(f.cleanMeal).filter(Boolean).every(t => t.length === 4 && t.every(x => x === null || (Number.isFinite(x) && x >= 0)));
     }), opts);
   });
   test('whtr and jumpTarget: never NaN, a ratio cut to 2 decimals, a jump target a half inch at most above the standard', () => {

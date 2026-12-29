@@ -3,6 +3,16 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.30.0 (2026-12-29): Food Has Its Own App
+
+No change to the saved data layout (still schema 6). Meals logged before stay in the saved data and in every backup; no screen shows them.
+
+- **Fuel is gone.** Meals, calorie and protein targets, the fuel reminder and the food charts, tiles and insights are removed. Use the FMF Calorie Counter instead: **More → Get the FMF Calorie Counter**, as before. The tab bar is now Train, ＋, Progress, More.
+- **Body moved to Progress.** Weight, waist, height and their trends open from the first row of the Progress menu (`#body`). Old `#food/body` links go there; other `#food` links open Train.
+- **Calories burned stay.** The estimate for workouts, runs and rucks is unchanged.
+- **Week notes** that said to record weight and waist "on the Fuel tab" now say to log them with the ＋ button (fixed at load in `js/model.js`; `data.js` is untouched).
+- `js/fuel.js` is deleted; `js/body.js` holds the Body screen. The welcome page's two app pictures are retaken.
+
 ## v1.29.0 (2026-12-29): Manuals Beside the Book
 
 No change to the saved data layout (still schema 6).

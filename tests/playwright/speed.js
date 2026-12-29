@@ -25,7 +25,7 @@ const R = []; const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}$
   const splash = await p.evaluate(() => !!document.querySelector('#splash'));
   ok('later launch opens to Train under 1 s, no opening animation', later < 1000 && !splash, `${later} ms`);
   // screen changes (hash route to rendered screen)
-  for (const h of ['#food', '#tests', '#combine', '#more', '#s/c1-0-0', '#settings', '#info/new', '#train']) {
+  for (const h of ['#body', '#tests', '#combine', '#more', '#s/c1-0-0', '#settings', '#info/new', '#train']) {
     const ms = await p.evaluate(h => new Promise(res => { const t0 = performance.now(); location.hash = h; requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); }), h);
     ok(`screen change to ${h} under 1 s`, ms < 1000, `${ms} ms`);
   }
@@ -34,7 +34,7 @@ const R = []; const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}$
   await p.waitForSelector('.set .chk', { state: 'attached' });
   const tap = await p.evaluate(() => new Promise(res => { const b = document.querySelector('.set .chk'); const t0 = performance.now(); b.click(); requestAnimationFrame(() => res({ ms: Math.round(performance.now() - t0), on: b.isConnected ? b.classList.contains('on') : document.querySelector('.set .chk').classList.contains('on') })); }));
   ok('tap a set\'s check: visible response under 100 ms', tap.ms < 100 && tap.on, `${tap.ms} ms`);
-  const tab = await p.evaluate(() => new Promise(res => { const a = document.querySelector('.tabbar a[data-tab="food"]'); const t0 = performance.now(); a.click(); requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); }));
+  const tab = await p.evaluate(() => new Promise(res => { const a = document.querySelector('.tabbar a[data-tab="progress"]'); const t0 = performance.now(); a.click(); requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); }));
   ok('tap a tab: new screen under 100 ms', tab < 100, `${tab} ms`);
   const sv = await p.evaluate(async () => { const t0 = performance.now(); for (let i = 0; i < 10; i++) { S.notes['speed'] = 'x' + i; await flush(); } return Math.round((performance.now() - t0) / 10); });
   ok('a save with a year of data under 100 ms', sv < 100, `${sv} ms average`);

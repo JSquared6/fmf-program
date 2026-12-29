@@ -30,13 +30,13 @@ let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'ok   ' :
   await tap('#view .back'); await tap('#view .back'); await is('two ← taps reach More', '#more');
   await back(); await is('then phone back reaches Train', '#train');
 
-  await tab('food'); await tab('progress'); await tap('a[href="#combine"]'); await tap('#view .back'); await is('Combine has a ← button', '#progress');
-  await tab('food'); await is('tab', '#food'); await back(); await is('Fuel again, then back: Train', '#train');
+  await tab('more'); await tab('progress'); await tap('a[href="#combine"]'); await tap('#view .back'); await is('Combine has a ← button', '#progress');
+  await tab('more'); await is('tab', '#more'); await back(); await is('More, then back: Train', '#train');
 
   await tap('#quickBtn'); await tap('[data-ql="combine"]'); await is('＋ opens the Combine', '#combine'); ok('named Train', /Train/.test(await label()), await label());
   await tap('#view .back'); await is('and ← returns to Train', '#train');
 
-  await tab('food'); await tap('[data-dd="-1"]'); await tap('[data-dd="-1"]'); ok('two days back', /^#food\/\d/.test(await at())); await back(); await is('days do not pile up behind Back', '#train');
+  await tab('progress'); await tap('.prog-menu a[href="#body"]'); await is('Body opens from Progress', '#body'); await tap('#view .back'); await is('and ← returns there', '#progress'); await back(); await is('then Train', '#train');
 
   await tab('progress'); await tap('a[href="#progress/tests"]'); await p.reload(); await p.waitForTimeout(500);
   await tap('#view .back'); await is('a reload keeps the trail', '#progress'); await back(); await is('to the bottom', '#train');
@@ -55,7 +55,7 @@ let bad = 0; const ok = (n, c, x) => { if (!c) bad++; console.log((c ? 'ok   ' :
   await p.evaluate(() => { const x = document.querySelector('#view .back'); x.click(); x.click(); }); await w(); await w(); await is('a double tap on ← goes back once', '#more/learn');
 
   // every screen reached through random taps: Back always ends at Train, and never loops
-  const hs = ['#map', '#food', '#progress', '#more', '#settings', '#my', '#lib/wod', '#lib/wod/0/0', '#ex', '#flows', '#combine', '#progress/runs', '#s/c1-0-0', '#s/c1-0-1', '#glossary'];
+  const hs = ['#map', '#body', '#progress', '#more', '#settings', '#my', '#lib/wod', '#lib/wod/0/0', '#ex', '#flows', '#combine', '#progress/runs', '#s/c1-0-0', '#s/c1-0-1', '#glossary'];
   for (let r = 0; r < 12; r++) { for (let i = 0; i < 9; i++) { await p.evaluate(h => go(h), hs[(r * 7 + i * i * 5 + i) % hs.length]); await p.waitForTimeout(25); } let n = 0; while ((await at()) !== '#train' && n++ < 12) await back(); if ((await at()) !== '#train' || n > 10) ok('random walk ' + r, false, n); }
   ok('random walks all lead back to Train', (await at()) === '#train');
   ok('no script errors', !errs.length, errs);

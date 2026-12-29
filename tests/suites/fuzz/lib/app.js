@@ -246,6 +246,7 @@ export function makeBase(app, units = 'lb') {
   app.reset();
   return app.get(`(() => {
     loadSample(); S.settings.units = ${JSON.stringify(units)}; S.settings.maint = '2800';
+    S.fuel.push({ id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] });
     S.goals = { squat: '300', hex: '405', bench: '225' };
     S.notes['entry-0-0'] = 'Felt strong';
     S.extra.push({ id: uid(), name: 'Front Squat', date: today(), sets: [{ w: '185', r: '5' }, { w: '195', r: '3' }] });

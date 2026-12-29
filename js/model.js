@@ -7,6 +7,7 @@
 const BOOK_TEXT = [
   [/\bEstimate (your|each) 1RM on the Results tab and record (?:it|them) on the Results tab/g, 'Estimate $1 1RM and record it on the Progress tab'],
   [/\bResults tab\b/g, 'Progress tab'],
+  [/\brecord both on the Fuel tab\b/g, 'log both with the ＋ button'],   // v1.30.0: the Fuel tab is gone
   [/\bon the Combine tab\b/g, 'on the Combine screen'],
   [/\bEach movement is\. /g, 'Tap a movement to see how to do it. '],
   [/ Standards and test days are\.(?=\s|$)/g, ''],

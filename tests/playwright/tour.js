@@ -26,7 +26,7 @@ S._saved=Date.now()+1e9;
 const rows=await p.$$('.logwrap:not([hidden]) .set');await (await rows[0].$('[data-f=w]')).fill('8');await (await rows[0].$('[data-f=r]')).fill('2');await (await rows[0].$('.chk')).click();await p.waitForTimeout(1200);await shot('05-logging-rest-timer');
  await nav('#s/c1-1-3');await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await p.click('[data-rest=skip]').catch(()=>{});await p.click('#early');await p.click('#finishNow');await shot('06-session-done');
  await p.keyboard.press('Escape');await nav('#train');await p.evaluate(()=>window.scrollTo(0,560));await shot('07-checkmarks');
- await nav('#food');await shot('08-fuel');
+ await nav('#body');await shot('08-body');
  await nav('#combine');await p.fill('[data-cb=r1]','3:18');await p.fill('[data-cb=r2]','3:31');await p.fill('[data-cb=dl]','24');await p.click('#clkStart');await p.waitForTimeout(1500);await shot('09-combine');
  await nav('#tests');await shot('10-results');
  await p.evaluate(()=>{const e=[...document.querySelectorAll('.sec-h h2')].find(h=>h.textContent.includes('Lift PRs'));e.scrollIntoView()});await p.click('[data-prog="Bench Press"]');await shot('11-progress-chart');

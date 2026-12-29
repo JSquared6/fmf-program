@@ -30,7 +30,7 @@ const SW='/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
  ok('Decimal weights: weight PR at 32.5', /New PR/.test(r.c||''), r.c);
  ok('e1RM is 0 for 0 reps or 0 weight', r.d===0&&r.e===0);
  // bad links
- for(const h of ['#s/nope','#my/run/zzz','#lib/gut/9/9','#info/xyz','#food/notadate']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);}
+ for(const h of ['#s/nope','#my/run/zzz','#lib/gut/9/9','#info/xyz','#body/x']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);}
  ok('Bad links fall back to Train with no errors', errs.length===0 && await p.evaluate(()=>location.hash==='#train' && S.runs.length===0));
  // sheet closes when you navigate
  await p.evaluate(()=>location.hash='#s/c1-0-0');await p.waitForTimeout(300);await p.click('.ex-link[data-ex]');await p.waitForTimeout(200);await p.goBack();await p.waitForTimeout(300);
@@ -47,7 +47,7 @@ const SW='/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
  ok('iPhone browser shows the Add to Home Screen tip', (await p.textContent('#view')).includes('Add to Home Screen'));
  await p.click('#instBanner [data-dismiss]');await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(2600);
  ok('Dismissed tip stays hidden', !(await p.$('#instBanner')));
- const small=[];for(const h of ['#s/c1-0-0','#food','#combine','#tests','#settings','#my/edit/new','#ex']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);await p.$$eval('.logbtn',bs=>bs.forEach(b=>b.click()));
+ const small=[];for(const h of ['#s/c1-0-0','#body','#combine','#tests','#settings','#my/edit/new','#ex']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);await p.$$eval('.logbtn',bs=>bs.forEach(b=>b.click()));
    small.push(...await p.$$eval('input:not([type=checkbox]):not([type=file]):not([type=hidden]),select,textarea',els=>els.filter(e=>e.offsetParent&&parseFloat(getComputedStyle(e).fontSize)<16).map(e=>e.id||e.dataset.f||e.className)));}
  ok('Every input is 16px+ (no iOS zoom)', small.length===0, small.slice(0,5).join(','));
  await p.evaluate(()=>location.hash='#s/c1-0-0');await p.waitForTimeout(300);await p.click('.logbtn');const inp=await p.$('.logwrap:not([hidden]) [data-f=w]');await inp.focus();await p.waitForTimeout(600);

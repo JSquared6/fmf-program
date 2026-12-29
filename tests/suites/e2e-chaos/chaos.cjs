@@ -47,7 +47,7 @@ function serve() {
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const XSS = ['<img src=x onerror="window.__xss=1">', '"><svg onload=window.__xss=1>', "'-alert(1)-'", '<script>window.__xss=1</script>', 'javascript:window.__xss=1', '{{constructor.constructor("window.__xss=1")()}}', '${window.__xss=1}'];
 const TEXT = ['', ' ', '0', '-1', '-0', '1e309', '1e-320', 'NaN', 'Infinity', '999999999999', '3.14159', '0.5', '225', '5', '12:30', '99:99', 'abc', '١٢٣', '२२५', '🏋️‍♀️💪', 'Ünïcödé 体力', 'a'.repeat(300), '__proto__', 'constructor', 'toString', '‮evil', '\u0000', ...XSS];
-const HASHES = ['#train', '#map', '#progress/chart/bw', '#progress/chart/cal', '#progress/edit', '#progress/insights', '#food', '#food/history', '#food/body', '#combine', '#tests', '#progress', '#more', '#more/manuals', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
+const HASHES = ['#train', '#map', '#progress/chart/bw', '#progress/chart/burn', '#progress/edit', '#progress/insights', '#body', '#combine', '#tests', '#progress', '#more', '#more/manuals', '#more/workouts', '#more/learn', '#more/info', '#settings', '#settings/profile', '#my', '#my/edit/new', '#ex', '#flows', '#glossary',
   '#info/tests', '#info/nutrition', '#info/subs', '#lib/gut', '#lib/hotel', '#lib/wod', '#lib/gut/1', '#guide', '#guide/3', '#welcome', '#welcome/6', '#s/entry-0-0', '#s/c1-0-0', '#s/onramp-0-0', '#s/c4-2-3',
   '#s/__proto__', '#s/constructor', '#lib/__proto__', '#lib/gut/99/99', '#my/run/nope', '#food/2026-02-31', '#food/<img>', '#%E0%A4%A', '#' + encodeURIComponent('<svg onload=window.__xss=1>'), '#guide/9', '#welcome/-1', '#nope', '#'];
 const BROKEN = /\bNaN\b|\bundefined\b|\bInfinity\b|\[object Object\]/;
@@ -191,7 +191,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     await page.reload(); await page.waitForTimeout(900);
     const ok = await page.evaluate(() => ({ v: typeof APP_VERSION === 'string' && APP_VERSION, view: document.querySelector('#view').children.length, css: getComputedStyle(document.body).backgroundColor }));
     if (!ok.v || !ok.view || ok.css === 'rgba(0, 0, 0, 0)') fail('offline', 'app did not load offline: ' + JSON.stringify(ok));
-    for (const h of ['#food', '#tests', '#more', '#s/c1-0-0', '#settings']) { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(150); }
+    for (const h of ['#body', '#tests', '#more', '#s/c1-0-0', '#settings']) { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(150); }
     await ctx.setOffline(false);
   } catch (e) { fail('offline', e.message); await ctx.setOffline(false).catch(() => { }); }
 
@@ -199,9 +199,9 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
   current = ['quota']; chainNo = 'quota';
   try {
     await page.evaluate(() => { const real = Storage.prototype.setItem; window.__realSet = real; Storage.prototype.setItem = function () { const e = new DOMException('full', 'QuotaExceededError'); throw e; }; });
-    for (const h of ['#food', '#tests', '#train']) {
+    for (const h of ['#body', '#tests', '#train']) {
       await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(150);
-      await page.evaluate(() => { try { { const r = fuelDayMake(today()); (r.x = r.x || []).push({ id: uid(), name: 'quota', v: [500, 30, null, null] }); } save(); flush(); } catch (e) { console.error('quota crash ' + e.message); } });
+      await page.evaluate(() => { try { S.extra.push({ id: uid(), name: 'quota', date: today(), sets: [{ w: '95', r: '5' }] }); save(); flush(); } catch (e) { console.error('quota crash ' + e.message); } });
     }
     await page.evaluate(() => { Storage.prototype.setItem = window.__realSet; });
   } catch (e) { fail('quota', e.message); }

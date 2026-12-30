@@ -17,6 +17,12 @@ const WEIGHTED_LOAD =
   /\d|bell|sandbag|dumbbell|kettlebell|barbell|plate|vest|bag|pack|bar\b|choice|rpe|heavier|lighter/;
 const TIMED_REPS =
   /^\d+(?:\.\d+)?(?:[–-]\d+)?\s*(?:s|sec|seconds|min)\b|^\d+:\d{2}|s of continuous|\d+ s each|, then \d+ s/;
+const FOR_TIME_NAME = /for time/i;
+const TOTAL_REPS = /^\d+ total\b/; // "100 total": as fast as you can
+const FIXED_LOAD = /combine bracket|sandbag/; // the same weight every time, so there is nothing to type
+const ROUNDS_OF_MOVES = /round(?! up)|squats, \d+ lunges|\bcomplex\b/;
+const COMPLEX_NAME = /leg blaster|complex/i;
+const TEST_WORDS = /combine pull-up max|push-up score|sit-up score|test max/;
 const DISTANCE_REPS = /\d+\s*(?:yd|m)\b|suicide|trips|lengths|\d+ ?(?:mile|miles)\b/;
 
 /** An exercise's words in the form the rules below read: name as written, reps and load in lower case. */
@@ -67,23 +73,27 @@ export function logKind(exercise) {
   return NO_LOAD_TO_TRACK.test(name) || /\b20 in\b/.test(load) ? 'done' : 'wr';
 }
 
+/** The kind when the way the reps are written settles it, or null. The order matters: the first match wins. */
+function kindOfRepsWording({ name, reps, load }, isWeighted) {
+  const pick = (weighted, unweighted) => (isWeighted ? weighted : unweighted);
+  if (FOR_TIME_NAME.test(name) || TOTAL_REPS.test(reps))
+    return FIXED_LOAD.test(load) ? 't' : pick('wt', 't');
+  if (TIMED_REPS.test(reps)) return pick('wt', 't');
+  if (DISTANCE_REPS.test(reps)) return pick('w', 't');
+  if (/\bvest\b/.test(load)) return 'wr'; // bodyweight, or a vest once you're strong enough
+  if (ROUNDS_OF_MOVES.test(reps) || COMPLEX_NAME.test(name)) return pick('w', 'done');
+  return null;
+}
+
 /** What an exercise is by its wording alone, before the rule about what Progress tracks. Same kinds as logKind(). */
 export function moveKind(exercise) {
   const { name, reps, load } = wordsOf(exercise, exercise.kindLoad || exercise.load);
   const isBodyweight = !load || /^bodyweight|^no added|^none/.test(load);
   const isWeighted = !isBodyweight && WEIGHTED_LOAD.test(load);
 
-  if (/for time/i.test(name) || /^\d+ total\b/.test(reps))
-    return isWeighted && !/combine bracket|sandbag/.test(load) ? 'wt' : 't';
-  if (TIMED_REPS.test(reps)) return isWeighted ? 'wt' : 't';
-  if (DISTANCE_REPS.test(reps)) return isWeighted ? 'w' : 't';
-  if (/\bvest\b/.test(load)) return 'wr'; // bodyweight, or a vest once you're strong enough
-  if (/round(?! up)|squats, \d+ lunges|\bcomplex\b/.test(reps) || /leg blaster|complex/i.test(name))
-    return isWeighted ? 'w' : 'done';
-  const isTestReps = /combine pull-up max|push-up score|sit-up score|test max/.test(
-    load + ' ' + reps,
-  );
-  if (isBodyweight || isTestReps) return 'r';
+  const kind = kindOfRepsWording({ name, reps, load }, isWeighted);
+  if (kind) return kind;
+  if (isBodyweight || TEST_WORDS.test(`${load} ${reps}`)) return 'r';
   return COMBINE_REPS.test(reps) ? 'r' : 'wr'; // the Combine's load is fixed; reps are the score
 }
 

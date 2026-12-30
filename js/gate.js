@@ -1,56 +1,71 @@
-/* FMF Program · First visit in a browser (v1.26.0): opens the welcome page (welcome/) before the app.
-   Loads first, so a new visitor doesn't wait for the program data. Everyone else goes straight to the app: the home screen
-   app, anyone with saved data, a link into a screen (#s/…), and "?app", which is how the welcome page opens the app.
-   It never touches saved data. When it can't tell whether there is saved data, start() in js/main.js decides after reading it. */
+/* The first visit in a browser opens the welcome page (welcome/) before the app. This runs before everything else, as a plain
+   script, so a new visitor doesn't wait for the program data. Everyone else goes straight to the app: the home screen app,
+   anyone with saved data, a link to one of its screens (#s/...), and "?app", which is how the welcome page opens the app.
+   It never changes saved data. When it can't tell whether there is any, start() in js/app/start.js decides after reading it. */
 'use strict';
+
+/** Remembers, for this tab, that the welcome page had its turn. */
+const GATE_KEY = 'fmf-gate';
+
+const isHomeScreenApp = () =>
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+const isInFrame = () => window.top !== window.self;
+
+const isOnlineSite = () => /^https?:$/.test(location.protocol) && navigator.onLine;
+
+const wantsApp = () => new URLSearchParams(location.search).has('app');
+
+const isAtFirstScreen = () => ['', '#', '#train'].includes(location.hash);
+
 const Gate = {
-  // Could this visit get the welcome page? Says nothing about saved data.
+  /** Could this visit get the welcome page? Says nothing about saved data. */
   visitor() {
     try {
-      if (
-        matchMedia('(display-mode: standalone)').matches ||
-        navigator.standalone === true ||
-        window.top !== window.self
-      )
-        return false;
-      if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return false;
-      if (
-        !['', '#', '#train'].includes(location.hash) ||
-        new URLSearchParams(location.search).has('app')
-      )
-        return false;
-      // once per tab, so a missing page or a lost signal can never send someone back and forth. fmf-notip: automated tests only
-      return !sessionStorage.getItem('fmf-gate') && !localStorage.getItem('fmf-notip');
-    } catch (e) {
-      return false;
-    } // storage is blocked: open the app
+      if (isHomeScreenApp() || isInFrame() || !isOnlineSite()) return false;
+      if (wantsApp() || !isAtFirstScreen()) return false;
+      const isTest = localStorage.getItem('fmf-notip'); // set by the automated tests
+      // once per tab, so a missing page or a lost signal can never send someone back and forth
+      return !sessionStorage.getItem(GATE_KEY) && !isTest;
+    } catch {
+      return false; // storage is blocked: open the app
+    }
   },
+
+  /** Opens the welcome page. @returns {boolean} false when it can't remember that it did */
   go() {
     try {
-      sessionStorage.setItem('fmf-gate', '1');
-    } catch (e) {
+      sessionStorage.setItem(GATE_KEY, '1');
+    } catch {
       return false;
     }
     location.replace('welcome/');
     return true;
   },
-  // "?app": this person has seen the welcome page and chose the app. Stay there on a reload too, then tidy the address.
+
+  /** "?app": this person chose the app. A reload stays there too, and the address is tidied. */
   chose() {
-    if (!new URLSearchParams(location.search).has('app')) return;
+    if (!wantsApp()) return;
     try {
-      sessionStorage.setItem('fmf-gate', '1');
+      sessionStorage.setItem(GATE_KEY, '1');
       history.replaceState(history.state, '', location.pathname + location.hash);
-    } catch (e) {}
+    } catch {
+      // storage is blocked: the app is open all the same
+    }
   },
-  // Nothing saved in either store: go now.
+
+  /** Goes at once when nothing is saved in either store. */
   async early() {
     if (!this.visitor()) return;
     try {
-      if (!indexedDB.databases || (await indexedDB.databases()).some(d => d.name === 'fmf-program'))
-        return;
-      if (!Object.keys(localStorage).some(k => k.startsWith('fmf-')) && !window.fmfStarted)
-        this.go();
-    } catch (e) {}
+      const databases = await indexedDB.databases?.();
+      if (!databases || databases.some(({ name }) => name === 'fmf-program')) return;
+      const hasSaved = Object.keys(localStorage).some(key => key.startsWith('fmf-'));
+      if (!hasSaved && !window.fmfStarted) this.go();
+    } catch {
+      // start() decides
+    }
   },
 };
+
 Gate.early();

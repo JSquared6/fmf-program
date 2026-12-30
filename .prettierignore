@@ -1,6 +1,7 @@
 # Generated or not ours
 data.js
-welcome/program.js
+welcome/js/drawings.js
+welcome/js/program-copy.js
 vendor/
 docs/api/
 book/

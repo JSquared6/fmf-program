@@ -3,6 +3,13 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.32.1 (2026-12-30): The Next Set Stays in Sight
+
+No change to the saved data layout (still schema 6).
+
+- **A new block opened during a rest shows its first set.** The page stopped at the block's title, so the big button and the rest timer could cover that set, mostly on small phones. It now scrolls just far enough to show the set above them. With no rest running, a new block still opens at its title.
+- **A quick ✓ no longer scrolls the page back.** Typing a number and tapping ✓ right away moved on to the next set, and then the screen slid back to the box that was just left.
+
 ## v1.32.0 (2026-12-30): Three Audit Fixes
 
 No change to the saved data layout (still schema 6).

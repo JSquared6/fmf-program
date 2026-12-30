@@ -430,11 +430,11 @@ describe("What's new after an update", () => {
 
   test('an upgrade from 1.6.3 sees it once; a reload does not show it again', async () => {
     const app = keep(await bootLegacy(legacyState()));
-    expect(sheetText(app)).toMatch(/Updated to version 1\.32\.0/);
+    expect(sheetText(app)).toContain(`Updated to version ${app.get('APP_VERSION')}`);
     expect(sheetText(app)).toMatch(/Your logs, tests and settings are all still here\./);
-    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6); // 1.32.0, 1.31.0, 1.30.0, 1.29.0, 1.28.0, 1.27.0, 1.26.0, 1.25.0, 1.24.0, 1.23.1, 1.23.0, 1.21.0, 1.20.0, 1.19.0, 1.18.0, 1.17.0, 1.16.0, 1.15.0, 1.14.1, 1.14.0, 1.13.0, 1.9.2, 1.9.1, 1.9.0 and older together, capped at 6
+    expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6); // every version since, capped at 6
     expect(app.w.document.querySelector('#wnTour')).not.toBeNull(); // 1.9.0 moved controls: it offers the tour
-    expect(app.state.settings.lastSeenVersion).toBe('1.32.0');
+    expect(app.state.settings.lastSeenVersion).toBe(app.get('APP_VERSION'));
     await app.flush();
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
     expect(sheetText(again)).toBe('');
@@ -454,45 +454,18 @@ describe("What's new after an update", () => {
   test('several skipped versions are merged, newest first, capped at 6 items', async () => {
     const app = keep(await populated());
     app.get(
-      `WHATS_NEW.push({ v: '1.6.5', major: false, items: [1, 2, 3, 4].map(n => ({ i: 'plus', t: 'Old ' + n, d: 'x' })) }, { v: '1.6.4', major: false, items: [{ i: 'plus', t: 'Older', d: 'x' }] })`,
+      `WHATS_NEW.push({ version: '1.6.5', items: [1, 2, 3, 4].map(n => ({ icon: 'plus', title: 'Old ' + n, text: 'x' })) }, { version: '1.6.4', items: [{ icon: 'plus', title: 'Older', text: 'x' }] })`,
     );
-    expect(app.get('releases()').map(w => w.v)).toEqual([
-      '1.32.0',
-      '1.31.0',
-      '1.30.0',
-      '1.29.0',
-      '1.28.0',
-      '1.27.0',
-      '1.26.0',
-      '1.25.0',
-      '1.24.0',
-      '1.23.1',
-      '1.23.0',
-      '1.21.0',
-      '1.20.0',
-      '1.19.0',
-      '1.18.0',
-      '1.17.0',
-      '1.16.0',
-      '1.15.0',
-      '1.14.1',
-      '1.14.0',
-      '1.13.0',
-      '1.9.2',
-      '1.9.1',
-      '1.9.0',
-      '1.8.0',
-      '1.7.0',
-      '1.6.5',
-      '1.6.4',
-    ]);
+    const versions = app.get('releases()').map(release => release.version);
+    expect(versions[0]).toBe(app.get('APP_VERSION')); // every release has its notes
+    expect(versions.slice(-2)).toEqual(['1.6.5', '1.6.4']);
     app.get(`state.settings.lastSeenVersion = '1.6.3'; state.timer = null; maybeWhatsNew()`);
     const titles = [...app.w.document.querySelectorAll('#sheet .wn-list b')].map(
       b => b.textContent,
     );
     expect(titles).toHaveLength(6);
-    expect(titles[0]).toBe('Typed sets are not lost');
-    expect(titles[5]).toBe('Body moved to Progress');
+    const recent = app.get('WHATS_NEW').flatMap(release => release.items.map(item => item.title));
+    expect(titles).toEqual(recent.slice(0, 6));
     expect(
       app.get(`compareVersions('1.10.0', '1.9.9') > 0 && compareVersions('1.7.0', '1.7.0') === 0`),
     ).toBe(true);
@@ -500,7 +473,7 @@ describe("What's new after an update", () => {
 
   test('a major release offers the tour; it runs once, and targets not on screen are skipped without errors', async () => {
     const app = keep(await populated());
-    app.get(`WHATS_NEW.push({ v: '1.6.9', major: true, at: '#train', items: [{ i: 'move', t: 'Moved', d: 'x' }], tour: [{ sel: '.not-on-screen', t: 'A', d: 'a' }, { sel: '#nope', t: 'B', d: 'b' }] });
+    app.get(`WHATS_NEW.push({ version: '1.6.9', screen: '#train', items: [{ icon: 'move', title: 'Moved', text: 'x' }], tour: [{ target: '.not-on-screen', title: 'A', text: 'a' }, { target: '#nope', title: 'B', text: 'b' }] });
       state.settings.lastSeenVersion = '1.6.3'; state.timer = null;`);
     expect(app.get('maybeWhatsNew()')).toBe(true);
     expect(sheetText(app)).toMatch(/Show me around \(30 seconds\)/);
@@ -517,7 +490,7 @@ describe("What's new after an update", () => {
   test("More → Program Info → What's new lists every version, with Replay tour for major ones", async () => {
     const app = keep(await populated());
     app.get(
-      `WHATS_NEW.push({ v: '1.6.9', major: true, items: [{ i: 'move', t: 'Moved', d: 'x' }], tour: [{ sel: '.tabbar', t: 'A', d: 'a' }] })`,
+      `WHATS_NEW.push({ version: '1.6.9', items: [{ icon: 'move', title: 'Moved', text: 'x' }], tour: [{ target: '.tabbar', title: 'A', text: 'a' }] })`,
     );
     app.w.location.hash = '#more/info';
     await sleep(5);

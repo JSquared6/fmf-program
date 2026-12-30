@@ -50,24 +50,32 @@ function idFromContents(list, record, timesSeen) {
   return 'm' + hashStr(list + json).toString(BASE_36) + (count > 1 ? '-' + count : '');
 }
 
+const LISTS_IN_V3 = ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines'];
+
+/** Someone who already used the app: they see What's new, and no opening animation. */
+function markAsOldUser(settings) {
+  if (!settings.welcomed && !settings.guideSeen) return;
+  settings.lastSeenVersion ||= '1.6.3';
+  settings.splashSeen = true;
+}
+
+function addIdsAndTimesTo(records, list, now) {
+  const timesSeen = new Map();
+  for (const record of records) {
+    record.id ||= idFromContents(list, record, timesSeen);
+    if (!isMoment(record.u)) record.u = isMoment(record.ts) ? record.ts : now;
+  }
+}
+
 /** 3 → 4 (app 1.7.0): every record gets a permanent id and a last-changed time `u`. */
 function addIdsAndTimes(data) {
   if (!isObj(data.settings)) data.settings = {};
-  if (data.settings.welcomed || data.settings.guideSeen) {
-    if (!data.settings.lastSeenVersion) data.settings.lastSeenVersion = '1.6.3';
-    data.settings.splashSeen = true;
-  }
+  markAsOldUser(data.settings);
   const now = Date.now();
-  for (const list of ['food', 'body', 'extra', 'runs', 'tests', 'combine', 'routines']) {
-    if (!Array.isArray(data[list])) continue;
-    const timesSeen = new Map();
-    for (const record of data[list].filter(isObj)) {
-      if (!record.id) record.id = idFromContents(list, record, timesSeen);
-      if (!isMoment(record.u)) record.u = isMoment(record.ts) ? record.ts : now;
-    }
-  }
-  if (!isObj(data.logs)) return;
-  for (const log of Object.values(data.logs)) if (isObj(log) && !isMoment(log._u)) log._u = now;
+  for (const list of LISTS_IN_V3)
+    if (Array.isArray(data[list])) addIdsAndTimesTo(data[list].filter(isObj), list, now);
+  const logs = isObj(data.logs) ? Object.values(data.logs).filter(isObj) : [];
+  for (const log of logs) if (!isMoment(log._u)) log._u = now;
 }
 
 const LONGEST_FOOD_NAME = 30;

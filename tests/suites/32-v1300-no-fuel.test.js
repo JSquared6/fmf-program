@@ -132,8 +132,8 @@ describe('Body under Progress', () => {
   test('the tour for this version points at things on screen', async () => {
     const app = keep(await populated());
     await show(app, '#progress');
-    for (const s of app.get(`WHATS_NEW.find(w => w.v === '1.30.0').tour`))
-      expect($(app, s.sel), s.sel).not.toBeNull();
-    for (const w of app.get('WHATS_NEW')) expect(w.at || '', w.v).not.toMatch(/food/);
+    for (const s of app.get(`WHATS_NEW.find(w => w.version === '1.30.0').tour`))
+      expect($(app, s.target), s.target).not.toBeNull();
+    for (const w of app.get('WHATS_NEW')) expect(w.screen || '', w.version).not.toMatch(/food/);
   });
 });

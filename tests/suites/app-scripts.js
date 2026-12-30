@@ -91,7 +91,7 @@ function asScript({ file, src, ast, own }, taken) {
 }
 
 /** Every module as a plain script: [file name, code]. */
-function modulesAsScripts(root, entry) {
+export function modulesAsScripts(root, entry) {
   const modules = modulesInOrder(root, entry).map(m => ({ ...m, ...topLevelNames(m.ast) }));
   const taken = new Set(modules.flatMap(m => m.exported.map(v => v.name)));
   return modules.map(m => [m.file, asScript(m, taken)]);

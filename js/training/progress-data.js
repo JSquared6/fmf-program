@@ -60,20 +60,24 @@ function workoutDays() {
   return [...byDay].flatMap(([day, ids]) => [...ids].map(id => [day, id]));
 }
 
-/** Goes through everything logged, once per screen. @returns {Dashboard} */
-export function dashData() {
-  const dashboard = { done: new Map(), train: new Map(), body: new Map(), first: null };
-  const seen = day => {
-    if (!dashboard.first || day < dashboard.first) dashboard.first = day;
-  };
-  const addDone = day => {
-    if (!isPastDay(day)) return;
-    dashboard.done.set(day, (dashboard.done.get(day) || 0) + 1);
-    seen(day);
-  };
-  const addTraining = (day, seconds, burn) => {
-    const total = getOrAdd(dashboard.train, day, () => ({ sec: 0, kcal: 0, n: 0, need: false }));
-    seen(day);
+/** How many workouts were finished on each day. */
+function finishedByDay() {
+  const days = [
+    ...Object.keys(state.done)
+      .filter(id => own(SESS, id))
+      .map(id => state.done[id]),
+    ...state.runs.filter(run => run.done).map(run => run.date),
+  ];
+  const byDay = new Map();
+  for (const day of days.filter(isPastDay)) byDay.set(day, (byDay.get(day) || 0) + 1);
+  return byDay;
+}
+
+/** Training time and calories of each day, from workouts, runs and rucks. */
+function trainingByDay() {
+  const byDay = new Map();
+  const add = (day, seconds, burn) => {
+    const total = getOrAdd(byDay, day, () => ({ sec: 0, kcal: 0, n: 0, need: false }));
     total.sec += safeNum(seconds) || 0;
     if (burn.need) {
       total.need = true;
@@ -82,23 +86,33 @@ export function dashData() {
     total.kcal += safeNum(burn.kcal) || 0;
     total.n++;
   };
-
-  for (const id of Object.keys(state.done)) if (own(SESS, id)) addDone(state.done[id]);
-  for (const run of state.runs) if (run.done) addDone(run.date);
   for (const [day, id] of workoutDays()) {
     const burn = workoutBurn(id, day);
-    if (burn) addTraining(day, burn.sec, burn);
+    if (burn) add(day, burn.sec, burn);
   }
-  for (const run of state.cardio)
-    if (isPastDay(run.date)) addTraining(run.date, run.sec, cardioBurn(run));
+  for (const run of state.cardio) if (isPastDay(run.date)) add(run.date, run.sec, cardioBurn(run));
+  return byDay;
+}
+
+/** Every weigh-in and waist measurement of each day. */
+function bodyByDay() {
+  const byDay = new Map();
   for (const entry of state.body.filter(other => isPastDay(other.date))) {
-    const day = getOrAdd(dashboard.body, entry.date, () => ({ bw: [], waist: [] }));
+    const day = getOrAdd(byDay, entry.date, () => ({ bw: [], waist: [] }));
     if (safeNum(entry.bw)) day.bw.push(+entry.bw);
     if (safeNum(entry.waist)) day.waist.push(+entry.waist);
-    seen(entry.date);
   }
-  for (const { date } of [...state.tests, ...state.extra]) if (isPastDay(date)) seen(date);
-  return dashboard;
+  return byDay;
+}
+
+/** Goes through everything logged, once per screen. @returns {Dashboard} */
+export function dashData() {
+  const done = finishedByDay();
+  const train = trainingByDay();
+  const body = bodyByDay();
+  const otherDays = [...state.tests, ...state.extra].map(({ date }) => date).filter(isPastDay);
+  const days = [...done.keys(), ...train.keys(), ...body.keys(), ...otherDays].sort();
+  return { done, train, body, first: days[0] ?? null };
 }
 
 const averageOf = (dashboard, day, measure) => mean(dashboard.body.get(day)?.[measure] ?? []);

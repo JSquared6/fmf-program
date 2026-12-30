@@ -4,10 +4,12 @@ import { JSDOM } from 'jsdom';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { modulesAsScripts } from './app-scripts.js';
 import { APP, boot, populated } from './harness.js';
 
 const read = f => fs.readFileSync(path.join(APP, f), 'utf8');
 const html = read('welcome/index.html');
+const welcomeScripts = modulesAsScripts(APP, 'welcome/js/welcome.js');
 let app, page;
 const text = (sel, root = page.document) =>
   [...root.querySelectorAll(sel)].map(e => e.textContent.trim());
@@ -24,8 +26,8 @@ beforeAll(async () => {
   page.ResizeObserver = class {
     observe() {}
   };
-  for (const f of ['program.js', 'welcome.js'])
-    new vm.Script(read('welcome/' + f), { filename: f }).runInContext(dom.getInternalVMContext());
+  for (const [file, code] of welcomeScripts)
+    new vm.Script(code, { filename: file }).runInContext(dom.getInternalVMContext());
 });
 afterAll(() => {
   app.close();
@@ -158,16 +160,16 @@ describe('the page itself', () => {
   test('strict CSP, the same as the app, with nothing inline', () => {
     const csp = s => s.match(/Content-Security-Policy" content="([^"]+)"/)[1];
     expect(csp(html)).toBe(csp(read('index.html')));
-    for (const f of ['index.html', 'welcome.js', 'program.js']) {
-      const s = read('welcome/' + f);
+    for (const f of ['welcome/index.html', ...welcomeScripts.map(([file]) => file)]) {
+      const s = read(f);
       expect(s.match(/\sstyle\s*=\s*["'`$]/g), f).toBeNull();
       expect(s, f).not.toMatch(/<style[\s>]|\son(click|load|error|input)\s*=\s*["']/i);
     }
     expect(html.match(/<script(?![^>]*src=)/)).toBeNull();
   });
   test('built from elements, never from markup strings', () => {
-    for (const f of ['welcome.js', 'program.js'])
-      expect(read('welcome/' + f), f).not.toMatch(
+    for (const [f] of welcomeScripts)
+      expect(read(f), f).not.toMatch(
         /innerHTML|outerHTML|insertAdjacentHTML|document\.write|createContextualFragment|DOMParser/,
       );
   });
@@ -204,9 +206,8 @@ describe('the page itself', () => {
 });
 
 describe('its copies match the app', () => {
-  const data = () => page.eval('FMF_WELCOME');
   test('Week 1 of every cycle: every day, block, exercise and round', () => {
-    data().WK.forEach((week, c) =>
+    page.eval('WEEKS').forEach((week, c) =>
       week.forEach(([, session, rows], d) => {
         const day = app.get(`SESS['c${c + 1}-0-${d}'].day`),
           at = `cycle ${c + 1}, day ${d + 1}`;
@@ -228,7 +229,7 @@ describe('its copies match the app', () => {
     );
   });
   test('all the Gut Checks, by name', () => {
-    expect(data().GC.map(g => g[1])).toEqual(
+    expect(page.eval('GUT_CHECKS').map(g => g[1])).toEqual(
       app.get('TY.gut.groups.flatMap(g => g.items.map(i => i.title))').map(t => t.trim()),
     );
   });

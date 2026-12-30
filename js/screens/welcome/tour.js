@@ -28,7 +28,7 @@ const TOP_BAR = 80; // room for the bar when a target scrolls to the top
 const isShown = element =>
   element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
 
-const findTarget = step => [...document.querySelectorAll(step.sel)].find(isShown);
+const findTarget = step => [...document.querySelectorAll(step.target)].find(isShown);
 
 const isFixed = element => getComputedStyle(element).position === 'fixed';
 
@@ -152,8 +152,8 @@ function showStep() {
     return;
   }
   $('#coachN').textContent = `Tip ${tour.index + 1} of ${tour.steps.length}`;
-  $('#coachT').textContent = textOf(step.t);
-  $('#coachD').innerHTML = textOf(step.d);
+  $('#coachT').textContent = textOf(step.title);
+  $('#coachD').innerHTML = textOf(step.text);
   $('#coachNext').textContent = isLastStep() ? 'Got it' : 'Next';
   $('#coachSkip').hidden = isLastStep();
   scrollToTarget(target);

@@ -1,9 +1,11 @@
-/* Service worker: pre-caches every file so the app runs with no signal after the first open.
-   Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.32.0';
-const BOOK = 'fmf-book-v3'; // the PDF and EPUB live in their own cache, so app updates don't download the book again
-// The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed.
-const MANUALS = 'fmf-manuals-v2'; // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
+/* The service worker: saves the app's files on the phone, so it opens and works with no signal after the first visit.
+   Raise VERSION together with APP_VERSION (js/config.js) whenever any file changes, or phones keep the old copy.
+   The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed. */
+const VERSION = 'fmf-v1.33.0';
+/* The book and the gym manuals have caches of their own, so an update of the app doesn't download them again. Raise the number
+   when one of the files changes. js/screens/more/manuals.js saves the manuals, and has the same name in MANUAL_CACHE. */
+const BOOK = 'fmf-book-v3';
+const MANUALS = 'fmf-manuals-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -88,6 +90,7 @@ const ASSETS = [
   'js/screens/more/manuals.js',
   'js/screens/more/more.js',
   'js/screens/more/reference.js',
+  'js/screens/more/release-notes-older.js',
   'js/screens/more/release-notes.js',
   'js/screens/more/share.js',
   'js/screens/more/whats-new.js',
@@ -229,100 +232,108 @@ const ASSETS = [
   '404.html',
 ];
 
-self.addEventListener('install', e => {
-  // A new version downloads in the background and waits. The app shows "New version available" and switches only when the user taps.
-  // cache: 'reload' skips the browser's HTTP cache, so a new version never gets stuck with an old file.
-  e.waitUntil(
-    caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))),
-  );
-});
+const OWN_CACHES = [VERSION, BOOK, MANUALS];
 
-self.addEventListener('message', e => {
-  if (e.data === 'SKIP_WAITING') self.skipWaiting();
-});
+/* ---------- Installing and updating ---------- */
 
-self.addEventListener('activate', e => {
-  // Only this app's old caches (fmf-…) are removed: other apps on jsquared6.github.io keep theirs.
-  e.waitUntil(
-    caches
-      .keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(k => k.startsWith('fmf-') && k !== VERSION && k !== BOOK && k !== MANUALS)
-            .map(k => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
-});
-
-// Look only in this app's own caches, never in another app's on the same site.
-const fromCache = req =>
-  caches
-    .open(VERSION)
-    .then(c => c.match(req, { ignoreSearch: true }))
-    .then(hit => hit || caches.open(BOOK).then(c => c.match(req, { ignoreSearch: true })))
-    .then(hit => hit || caches.open(MANUALS).then(c => c.match(req, { ignoreSearch: true })));
-// Offline and the book was never opened: a short page that says so, instead of the browser's network error.
-const BOOK_OFFLINE =
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../icons/icon-192-v2.png">' +
-  "<title>FMF Program: the book is not saved yet</title><h1>The book isn't on this phone yet</h1>" +
-  '<p>It saves to your phone the first time you open it with a signal. Open it once while connected, and it works offline after that.</p>' +
-  '<p><a href="../">Back to the app</a></p></html>';
-const MANUAL_OFFLINE = BOOK_OFFLINE.replace(
-  'the book is not saved yet',
-  'this manual is not saved yet',
-)
-  .replace("The book isn't on this phone yet", "This manual isn't on this phone yet")
-  .replace(
-    'you open it with a signal. Open it once',
-    'you download it with a signal. Download it once',
-  );
-// Offline page requests, and online ones the host answers with 404. The app's own address gets the app shell. Any other address inside the app
-// (an old link, a typo) is sent to the app's address: index.html loads its files by relative paths, so it only works there.
-function offlinePage(req, isBook, isManual) {
-  if (isBook || isManual)
-    return new Response(isManual ? MANUAL_OFFLINE : BOOK_OFFLINE, {
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-    });
-  const home = new URL(self.registration.scope),
-    path = new URL(req.url).pathname;
-  if (path !== home.pathname && path !== home.pathname + 'index.html')
-    return Response.redirect(home.href, 302);
-  return caches
-    .open(VERSION)
-    .then(c => c.match('index.html'))
-    .then(r => r || Response.error());
+/** Downloads every file. `reload` skips the browser's own cache, so a new version never gets stuck with an old file. */
+async function saveAssets() {
+  const cache = await caches.open(VERSION);
+  await cache.addAll(ASSETS.map(address => new Request(address, { cache: 'reload' })));
 }
-// Cache first. Pages fall back to the app shell, so a deep link still opens offline.
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isBook = new URL(req.url).pathname.includes('/book/'),
-    isManual = new URL(req.url).pathname.includes('/manuals/');
-  e.respondWith(
-    fromCache(req).then(
-      hit =>
-        hit ||
-        fetch(req)
-          .then(res => {
-            // an address inside the app that doesn't exist (an old link, a typo): open the app, not the host's 404 page
-            if (res.status === 404 && req.mode === 'navigate' && !isBook && !isManual)
-              return offlinePage(req, false);
-            // only whole files are saved (a 206 partial response can't be cached). js/manuals.js saves the manuals itself
-            if (res.status === 200 && !isManual) {
-              const copy = res.clone();
-              caches
-                .open(isBook ? BOOK : VERSION)
-                .then(c => c.put(req, copy))
-                .catch(() => {});
-            }
-            return res;
-          })
-          .catch(() =>
-            req.mode === 'navigate' ? offlinePage(req, isBook, isManual) : Response.error(),
-          ),
-    ),
+
+/** Removes the caches of older versions. Other apps on the same site keep theirs: only names with "fmf-" are this app's. */
+async function removeOldCaches() {
+  const names = await caches.keys();
+  const old = names.filter(name => name.startsWith('fmf-') && !OWN_CACHES.includes(name));
+  await Promise.all(old.map(name => caches.delete(name)));
+  await self.clients.claim();
+}
+
+// A new version downloads in the background and then waits. The app shows "New version available" (js/app/updates.js) and sends
+// SKIP_WAITING when the user taps it.
+self.addEventListener('install', event => event.waitUntil(saveAssets()));
+self.addEventListener('activate', event => event.waitUntil(removeOldCaches()));
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+/* ---------- Pages for when there is no signal ---------- */
+
+/** A short page that says why a file isn't there, instead of the browser's network error. */
+const notSavedPage = (what, how) =>
+  new Response(
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../icons/icon-192-v2.png">' +
+      `<title>FMF Program: ${what} is not saved yet</title><h1>${what[0].toUpperCase()}${what.slice(1)} isn't on this phone yet</h1>` +
+      `<p>It saves to your phone the first time you ${how} it with a signal. ${how[0].toUpperCase()}${how.slice(1)} it once while connected, and it works offline after that.</p>` +
+      '<p><a href="../">Back to the app</a></p></html>',
+    { headers: { 'content-type': 'text/html; charset=utf-8' } },
   );
+
+/**
+ * Stands in for a page that can't be had: offline, or not on the server. The app's own address gets the app. Any other address
+ * inside it (an old link, a typo) is sent to the app's address, because index.html finds its files from there only.
+ */
+async function appPage(request) {
+  const home = new URL(self.registration.scope);
+  const { pathname } = new URL(request.url);
+  const isHome = pathname === home.pathname || pathname === `${home.pathname}index.html`;
+  if (!isHome) return Response.redirect(home.href);
+  const cache = await caches.open(VERSION);
+  return (await cache.match('index.html')) || Response.error();
+}
+
+/* ---------- Answering requests: the saved copy first, then the network ---------- */
+
+const isBook = request => new URL(request.url).pathname.includes('/book/');
+const isManual = request => new URL(request.url).pathname.includes('/manuals/');
+const isPage = request => request.mode === 'navigate';
+
+/** Looks only in this app's caches, never in another app's on the same site. */
+async function findSaved(request) {
+  for (const name of OWN_CACHES) {
+    const cache = await caches.open(name);
+    const saved = await cache.match(request, { ignoreSearch: true });
+    if (saved) return saved;
+  }
+  return undefined;
+}
+
+/** Keeps a copy, without holding up the answer. A full phone is no reason to fail. */
+function saveCopy(request, response) {
+  const copy = response.clone();
+  caches
+    .open(isBook(request) ? BOOK : VERSION)
+    .then(cache => cache.put(request, copy))
+    .catch(() => {});
+}
+
+function offlineAnswer(request) {
+  if (!isPage(request)) return Response.error();
+  if (isManual(request)) return notSavedPage('this manual', 'download');
+  return isBook(request) ? notSavedPage('the book', 'open') : appPage(request);
+}
+
+const HTTP_OK = 200; // a whole file: part of one (206) can't be saved
+const HTTP_NOT_FOUND = 404;
+
+async function answer(request) {
+  const saved = await findSaved(request);
+  if (saved) return saved;
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    return offlineAnswer(request);
+  }
+  const isMissing = response.status === HTTP_NOT_FOUND && isPage(request);
+  if (isMissing && !isBook(request) && !isManual(request)) return appPage(request);
+  if (response.status === HTTP_OK && !isManual(request)) saveCopy(request, response);
+  return response;
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  const isOurs = new URL(request.url).origin === location.origin;
+  if (request.method === 'GET' && isOurs) event.respondWith(answer(request));
 });

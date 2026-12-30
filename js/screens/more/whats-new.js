@@ -33,7 +33,7 @@ const newsIcon = name =>
 const newsItems = items =>
   items
     .map(
-      ({ i: icon, t: title, d: text }) =>
+      ({ icon, title, text }) =>
         `<li>${newsIcon(icon)}<div><b>${esc(title)}</b><span>${esc(text)}</span></div></li>`,
     )
     .join('');
@@ -54,11 +54,11 @@ function compareVersions(one, other) {
 
 /** Every version up to the one that runs, newest first. */
 const releases = () =>
-  WHATS_NEW.filter(({ v: version }) => compareVersions(version, APP_VERSION) <= 0).sort((a, b) =>
-    compareVersions(b.v, a.v),
+  WHATS_NEW.filter(({ version }) => compareVersions(version, APP_VERSION) <= 0).sort((a, b) =>
+    compareVersions(b.version, a.version),
   );
 
-const hasTour = ({ major, tour }) => major && !!tour?.length;
+const hasTour = ({ tour }) => !!tour?.length;
 
 /** Called once at each launch, after the opening animation. @returns {boolean} true when the sheet is showing */
 export function maybeWhatsNew() {
@@ -77,7 +77,7 @@ export function maybeWhatsNew() {
   if (compareVersions(APP_VERSION, lastSeen) <= 0) return false;
   if (workoutActive()) return false; // it waits for the next quiet launch
   rememberVersion();
-  const unseen = releases().filter(({ v: version }) => compareVersions(version, lastSeen) > 0);
+  const unseen = releases().filter(({ version }) => compareVersions(version, lastSeen) > 0);
   if (!unseen.some(release => release.items.length)) return false;
   whatsNewSheet(unseen);
   return true;
@@ -86,7 +86,7 @@ export function maybeWhatsNew() {
 function whatsNewSheet(unseen) {
   const items = unseen.flatMap(release => release.items).slice(0, ITEMS_SHOWN);
   const withTour = unseen.filter(
-    release => hasTour(release) && !state.settings.toursSeen[release.v],
+    release => hasTour(release) && !state.settings.toursSeen[release.version],
   );
   const buttons = withTour.length
     ? '<button class="btn primary wide" id="wnTour">Show me around (30 seconds)</button><button class="btn wide" data-close>Got it</button>'
@@ -107,9 +107,9 @@ function whatsNewSheet(unseen) {
  */
 function runNewsTour(versions) {
   const steps = versions.flatMap(release => release.tour).slice(0, TOUR_STEPS);
-  const address = versions[0].at || '#train';
+  const address = versions[0].screen || '#train';
   const markSeen = () => {
-    for (const { v: version } of versions) state.settings.toursSeen[version] = true;
+    for (const { version } of versions) state.settings.toursSeen[version] = true;
     save();
   };
   const begin = () => {
@@ -123,8 +123,8 @@ function runNewsTour(versions) {
 }
 
 const releaseCard = release =>
-  `<div class="card stack mt10"><b>Version ${esc(release.v)}</b><ul class="wn-list">${newsItems(release.items)}</ul>
-      ${hasTour(release) ? `<button class="linkbtn" data-replay="${esc(release.v)}">Replay tour</button>` : ''}</div>`;
+  `<div class="card stack mt10"><b>Version ${esc(release.version)}</b><ul class="wn-list">${newsItems(release.items)}</ul>
+      ${hasTour(release) ? `<button class="linkbtn" data-replay="${esc(release.version)}">Replay tour</button>` : ''}</div>`;
 
 /** #info/new: every update. */
 export const viewWhatsNew = () =>
@@ -134,6 +134,6 @@ export const viewWhatsNew = () =>
 export function wireWhatsNew() {
   $('#view').addEventListener('click', event => {
     const version = event.target.closest('[data-replay]')?.dataset.replay;
-    if (version) runNewsTour([WHATS_NEW.find(release => release.v === version)]);
+    if (version) runNewsTour([WHATS_NEW.find(release => release.version === version)]);
   });
 }

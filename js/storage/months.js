@@ -22,9 +22,12 @@ export const monthOf = day => (looksLikeDay(day) ? 'm-' + day.slice(0, MONTH_LEN
 function dayOfEntry(state, part, id) {
   const entry = state[part][id];
   if (part === 'done') return entry;
-  if (part === 'logs' && entry && entry._date) return entry._date;
+  if (part === 'logs' && entry?._date) return entry._date;
   return dayOfSession(state, id);
 }
+
+/** The keys of a saved object, without the ones that could tamper with every object. */
+const safeKeys = object => Object.keys(object || {}).filter(key => !badKey(key));
 
 /**
  * Splits a state into what is stored: `meta`, and one chunk per month. Records without a day stay in `meta`.
@@ -45,33 +48,34 @@ export function splitState(state) {
     if (!ALL_LISTS.includes(part) && !BY_SESSION.includes(part)) meta[part] = state[part];
   for (const list of DATED_LISTS) {
     meta[list] = [];
-    for (const record of state[list] || []) placeFor(list, record && record.date, []).push(record);
+    for (const record of state[list] || []) placeFor(list, record?.date, []).push(record);
   }
   for (const part of BY_SESSION) {
     meta[part] = {};
-    for (const id of Object.keys(state[part] || {}))
-      if (!badKey(id)) placeFor(part, dayOfEntry(state, part, id), {})[id] = state[part][id];
+    for (const id of safeKeys(state[part]))
+      placeFor(part, dayOfEntry(state, part, id), {})[id] = state[part][id];
   }
   meta.tombs = [];
-  for (const tomb of state.tombs || []) placeFor('tombs', tomb && tomb.d, []).push(tomb);
+  for (const tomb of state.tombs || []) placeFor('tombs', tomb?.d, []).push(tomb);
   meta.months = Object.keys(chunks).sort();
   return { meta, chunks };
+}
+
+/** One object with everything in several; the last one wins. */
+function joinObjects(objects) {
+  const joined = {};
+  for (const object of objects.filter(isObj))
+    for (const key of safeKeys(object)) joined[key] = object[key];
+  return joined;
 }
 
 /** Puts `meta` and its months back into one state. The result still goes through hydrate(). */
 export function joinState(meta, chunks) {
   const joined = {};
-  for (const part of Object.keys(meta))
-    if (!badKey(part) && part !== 'months') joined[part] = meta[part];
-  for (const list of ALL_LISTS) joined[list] = [];
-  for (const part of BY_SESSION) joined[part] = {};
-
-  for (const source of [meta, ...chunks].filter(isObj)) {
-    for (const list of ALL_LISTS)
-      if (Array.isArray(source[list])) joined[list].push(...source[list]);
-    for (const part of BY_SESSION.filter(name => isObj(source[name])))
-      for (const id of Object.keys(source[part]))
-        if (!badKey(id)) joined[part][id] = source[part][id];
-  }
+  for (const part of safeKeys(meta)) if (part !== 'months') joined[part] = meta[part];
+  const sources = [meta, ...chunks].filter(isObj);
+  for (const list of ALL_LISTS)
+    joined[list] = sources.flatMap(source => (Array.isArray(source[list]) ? source[list] : []));
+  for (const part of BY_SESSION) joined[part] = joinObjects(sources.map(source => source[part]));
   return joined;
 }

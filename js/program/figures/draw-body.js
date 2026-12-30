@@ -1,4 +1,4 @@
-/* Draws the person of a pose (poses.js) as SVG. The class names are styled in css/figures.css. */
+/* Draws the person of a pose (poses.js) as SVG. The class names are styled in styles.css. */
 
 /* Lengths of the body, in the units of a pose */
 const UPPER_ARM = 12; // the forearm too

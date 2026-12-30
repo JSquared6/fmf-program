@@ -1,16 +1,17 @@
 # Handoff: app status and the Hypertrophy cycle (updated 2026-12-29)
 
 ## Where the app stands
-- **Live: v1.31.0** (`main` is the live site). Saved data is still schema 6. Every release branch up to v1.31 is merged.
+- **Live: v1.32.1** (`main` is the live site). Saved data is still schema 6. Every release branch up to v1.32.1 is merged.
 - Released 2026-12-29, details in `CHANGELOG.md`:
   - v1.27.0: the new Hypertrophy cycle
   - v1.28.0: the book (502 pages) and all eight gym manuals rebuilt to match it
   - v1.29.0: the manuals sit beside the book at the bottom of More
   - v1.30.0: Fuel removed, because food logging has its own app, the FMF Calorie Counter; Body is under Progress
   - v1.31.0: a plain Log tab and a simpler Log pop-up
+- Released 2026-12-30: v1.32.0 (typed sets are asked about, the big button stays during rest, the Combine clock is pinned) and v1.32.1 (the next set stays above the big button during rest)
 
 ## What is left
-- Try v1.27.0 to v1.31.0 on a real phone (`PHONE-TEST-PLAN.md`). No real-phone check of these releases is on record.
+- Try v1.27.0 to v1.32.1 on a real phone (`PHONE-TEST-PLAN.md`). No real-phone check of these releases is on record.
 - Rebuild `data.js` from the updated book, as its own release with tests. Then `js/program.js` and `js/hypertrophy.js` can go. Never edit `data.js` by hand.
 
 ## The Hypertrophy cycle

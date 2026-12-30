@@ -298,6 +298,10 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **O2. Body.** Tap **Progress**, then **Body**. Your weigh-ins are all there. ← returns to Progress.
 - [ ] **O3. Food.** **More → Get the FMF Calorie Counter** still opens the other app.
 
+## New in v1.32.1
+
+- [ ] **R1. Next set in sight.** Check off the last set of a block, then tap **Next block** while the rest timer runs. The first set of the new block, with the cyan edge, is above the big button. Best tried on the smallest phone you have.
+
 ## New in v1.32.0
 
 - [ ] **Q1. Typed sets.** Type weights in two sets, don't tap ✓, then tap **Next block**. It asks "Count these 2 sets?". Yes counts them.

@@ -302,12 +302,13 @@ function drawNow(id, st) {
   return row;
 }
 // Brings the next set between the strip and the bars at the bottom, with its exercise name when it is another exercise.
+// from: what was just checked off. Without it, a new block was opened: its title stays on top, unless a rest is running and its bars would cover the set.
 function toNext(from) {
   setTimeout(() => {
-    const row = $('#view .now'), st = $('.s-strip'); if (!row || !st || document.body.classList.contains('typing')) return;
+    const row = $('#view .now'), st = $('.s-strip'); if (!row || !st || document.body.classList.contains('typing') || (!from && !S.timer)) return;
     const ex = row.closest('.ex'), top = st.getBoundingClientRect().bottom + 8, k = cssScale();
     const low = Math.min(...['.complete-bar', '#restBar', '.tabbar'].map(s => $(s)).filter(x => x && !x.hidden && x.offsetHeight && x.getBoundingClientRect().top > top).map(x => x.getBoundingClientRect().top), window.innerHeight) - 12;
-    const r = row.getBoundingClientRect(), e = ex && ex !== from.closest('.ex') ? ex.getBoundingClientRect() : r, a = r.bottom - e.top <= low - top ? e : r;
+    const r = row.getBoundingClientRect(), e = ex && !(from && ex.contains(from)) ? ex.getBoundingClientRect() : r, a = r.bottom - e.top <= low - top ? e : r;
     const d = a.top < top ? a.top - top : r.bottom > low ? Math.min(r.bottom - low, a.top - top) : 0;
     if (Math.abs(d) > 1) window.scrollBy({ top: d / k, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, 80);
@@ -479,10 +480,11 @@ function drawBar(id, st) {
   drawNow(id, st);
 }
 const curBlk = () => $('#view .blocks > .blk.cur');
-// Puts a block's title right under the strip.
+// Puts a block's title right under the strip, or its first set in sight when a rest is running.
 function toBlk(sec) {
   const st = $('.s-strip'); if (!sec || !st) return; const k = cssScale();
   window.scrollTo(0, Math.max(0, (window.scrollY || 0) + (sec.getBoundingClientRect().top / k) - (st.offsetHeight + ($('header.top') ? $('header.top').offsetHeight : 0)) - 8));
+  toNext();
 }
 function blkHit(sec) { flash(sec.querySelector('.blk-tick')); flash($$('#view .sbar-seg i')[+sec.dataset.bi]); }
 function tickBlk(id, sec) {
@@ -840,7 +842,8 @@ function keepInView(e) {
   if (!e.target.matches('input, textarea')) return;
   document.body.classList.add('typing');
   const el = e.target.closest('.set, .tres') || e.target;
-  setTimeout(() => { if (typeof el.scrollIntoView !== 'function' || !el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { el.scrollIntoView(); } catch (y) { } } }, 300);
+  // not when the box was left by then: a quick ✓ has already moved on to the next set
+  setTimeout(() => { if (typeof el.scrollIntoView !== 'function' || !el.isConnected || document.activeElement !== e.target) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { el.scrollIntoView(); } catch (y) { } } }, 300);
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea, select')) document.body.classList.remove('typing'); }, 50));
 

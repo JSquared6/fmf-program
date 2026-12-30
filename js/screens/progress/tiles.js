@@ -1,7 +1,7 @@
-import { sparkBars, sparkLine } from '../../lib/charts.js';
 import { eachDay } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
+import { sparkBars, sparkLine } from '../../lib/small-charts.js';
 import { DASH_RANGES } from '../../store/defaults.js';
 import { state } from '../../store/state.js';
 import { fmtW, lengthUnit, weightUnit } from '../../store/units.js';

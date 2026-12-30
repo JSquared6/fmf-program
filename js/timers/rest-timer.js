@@ -2,95 +2,121 @@ import { Haptic, Sfx } from '../device/sound.js';
 import { Awake } from '../device/wake-lock.js';
 import { $ } from '../lib/dom.js';
 import { toast } from '../lib/feedback.js';
-import { mmss } from '../lib/time.js';
+import { SECONDS_PER_HOUR, SECONDS_PER_MINUTE, SECOND_MS, mmss } from '../lib/time.js';
 import { save } from '../storage/save.js';
 import { state } from '../store/state.js';
 
+/* The rest between sets: a countdown in a bar at the bottom of the screen. state.timer holds when it ends, not how much is
+   left, so a locked phone or a reload can't slow it down. */
+
+const SHORTEST_SECONDS = 5;
+const LONGEST_SECONDS = 4 * SECONDS_PER_HOUR; // more isn't a rest but a typo, like "60000 s" in a custom workout
+const REDRAW_MS = 250;
+const PERCENT = 100;
+const NO_NAME = 'Rest'; // the label when the bar doesn't name the next set
+
+/** Shows or hides the rest bar. */
+function showBar(isResting) {
+  const bar = $('#restBar');
+  if (bar) bar.hidden = !isResting;
+  document.body.classList.toggle('resting', isResting);
+}
+
 export const Rest = {
+  /** The interval that redraws the bar. */
   tick: null,
-  by: null, // the set whose check-off started this rest (not saved): unchecking it cancels the rest
-  // "2 min", "90 s", "60–90 s", "2–3 min", "about 60–90 s", "1:30" → seconds (first number of a range)
-  parse(txt) {
-    const s = String(txt || '').toLowerCase();
-    // anything over 4 hours isn't a rest (a typo like "60000 s" in a custom workout): no timer rather than a broken one
-    const cap = n => (isFinite(n) && n >= 0 && n <= 4 * 3600 ? n : null);
-    let m = s.match(/(\d+):(\d{2})/);
-    if (m) return cap(+m[1] * 60 + +m[2]);
-    m = s.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*\d+(?:\.\d+)?\s*)?(min|s\b|sec)/);
-    if (!m) return null;
-    return cap(Math.round(m[2] === 'min' ? +m[1] * 60 : +m[1]));
+  /** The set whose ✓ started this rest, { set, end }: unchecking it cancels the rest. Not saved. */
+  by: null,
+
+  /**
+   * A written rest in seconds: "2 min", "90 s", "1:30", or the first number of "60–90 s". Null when there is none.
+   * @param {string} text
+   */
+  parse(text) {
+    const written = String(text || '').toLowerCase();
+    const clock = written.match(/(\d+):(\d{2})/);
+    const spoken = written.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*\d+(?:\.\d+)?\s*)?(min|s\b|sec)/);
+    let seconds = null;
+    if (clock) seconds = +clock[1] * SECONDS_PER_MINUTE + +clock[2];
+    else if (spoken)
+      seconds = Math.round(+spoken[1] * (spoken[2] === 'min' ? SECONDS_PER_MINUTE : 1));
+    return seconds != null && seconds <= LONGEST_SECONDS ? seconds : null;
   },
-  start(sec, label) {
+
+  /** Starts a rest. @param {number|null} seconds @param {string} [label] what comes after it */
+  start(seconds, label) {
     Rest.by = null;
-    if (!sec || sec < 5) return;
-    state.timer = { end: Date.now() + sec * 1000, total: sec, label: label || 'Rest' };
+    if (!seconds || seconds < SHORTEST_SECONDS) return;
+    state.timer = {
+      end: Date.now() + seconds * SECOND_MS,
+      total: seconds,
+      label: label || NO_NAME,
+    };
     save();
     Rest.ensure();
     Rest.draw();
   },
-  add(d) {
+
+  /** Makes the rest longer, or shorter with a negative number of seconds. */
+  add(seconds) {
     if (!state.timer) return;
-    state.timer.end += d * 1000;
-    state.timer.total = Math.max(5, state.timer.total + d);
+    state.timer.end += seconds * SECOND_MS;
+    state.timer.total = Math.max(SHORTEST_SECONDS, state.timer.total + seconds);
     save();
     Rest.draw();
   },
-  stop(silent) {
+
+  /** Stops the rest. @param {boolean} [isSilent] without a message */
+  stop(isSilent) {
     state.timer = null;
     save();
     clearInterval(Rest.tick);
     Rest.tick = null;
-    const el = $('#restBar');
-    if (el) el.hidden = true;
-    document.body.classList.remove('resting');
-    if (!silent) toast('Rest skipped');
+    showBar(false);
+    if (!isSilent) toast('Rest skipped');
   },
+
+  /** Makes sure the bar is being redrawn. */
   ensure() {
-    if (!Rest.tick) Rest.tick = setInterval(Rest.draw, 250);
+    if (!Rest.tick) Rest.tick = setInterval(Rest.draw, REDRAW_MS);
   },
+
+  /** Redraws the bar, and ends the rest when its time is over. */
   draw() {
-    const el = $('#restBar');
-    if (!el) return;
-    if (!state.timer) {
-      el.hidden = true;
-      document.body.classList.remove('resting');
+    if (!$('#restBar')) return;
+    const { timer } = state;
+    if (!timer) {
+      showBar(false);
       return;
     }
-    const left = (state.timer.end - Date.now()) / 1000;
+    const left = (timer.end - Date.now()) / SECOND_MS;
     if (left <= 0) {
-      el.hidden = true;
-      document.body.classList.remove('resting');
-      const lbl = state.timer.label;
-      state.timer = null;
-      save();
-      clearInterval(Rest.tick);
-      Rest.tick = null;
+      Rest.stop(true);
       Sfx.chime();
       Haptic.alert();
-      toast(`Rest over. ${lbl === 'Rest' ? 'Next set.' : lbl}`);
+      toast(`Rest over. ${timer.label === NO_NAME ? 'Next set.' : timer.label}`);
       return;
     }
-    el.hidden = false;
-    document.body.classList.add('resting');
+    showBar(true);
     $('#restTime').textContent = mmss(Math.ceil(left));
-    $('#restLbl').textContent = state.timer.label;
-    $('#restFill').style.width = Math.max(0, Math.min(100, (left / state.timer.total) * 100)) + '%';
+    $('#restLbl').textContent = timer.label;
+    const share = Math.min(1, left / timer.total);
+    $('#restFill').style.width = `${share * PERCENT}%`;
   },
 };
 
-$('#restBar').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
+$('#restBar').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
   Sfx.click();
   Haptic.tap();
-  if (b.dataset.rest === 'skip') Rest.stop();
-  else Rest.add(+b.dataset.rest);
+  if (button.dataset.rest === 'skip') Rest.stop();
+  else Rest.add(+button.dataset.rest);
 });
 
-// A locked phone pauses timers; the end time is stored, so the bar catches up the moment the screen comes back.
+/* A locked phone pauses timers: the bar catches up the moment the screen comes back. */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    Rest.draw();
-    Awake.reacquire();
-  }
+  if (document.hidden) return;
+  Rest.draw();
+  Awake.reacquire();
 });

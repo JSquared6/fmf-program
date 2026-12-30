@@ -17,7 +17,7 @@ function selectAll(input) {
 document.addEventListener('focusin', event => {
   const input = event.target;
   if (!input.matches('input[inputmode="decimal"], input[inputmode="numeric"]')) return;
-  input.dataset.was = input.value; // what the box held before, for typed-sets.js
+  input.dataset.was = input.value; // what the box held before, for goBack() in check-set.js
   if (!input.value) return;
   selectAll(input);
   input.addEventListener('click', () => selectAll(input), { once: true });

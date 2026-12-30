@@ -1,36 +1,41 @@
 import { Haptic, Sfx } from '../../device/sound.js';
 import { $ } from '../../lib/dom.js';
 
-// A new record: a banner over the top bar for 4 seconds. It never waits for an answer, and a tap puts it away.
+const SHOWN_MS = 4000;
+
+/** An element with text in it. */
+function textElement(tag, text, className = '') {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+/** A new record: a banner over the top bar for four seconds. It never waits for an answer, and a tap puts it away. */
 export const Record = {
-  t: null,
-  show(name, big, sub) {
-    const el = $('#record');
-    if (!el) return;
-    el.replaceChildren(
-      ...[
-        ['span', 'New record', 'pr-tag'],
-        ['b', big],
-        ['span', name],
-        ['small', sub],
-      ].map(([tag, text, cls]) => {
-        const x = document.createElement(tag);
-        x.textContent = text;
-        if (cls) x.className = cls;
-        return x;
-      }),
+  hideTimer: null,
+
+  /** @param {string} name the lift or test @param {string} result @param {string} detail such as the last best */
+  show(name, result, detail) {
+    const banner = $('#record');
+    if (!banner) return;
+    banner.replaceChildren(
+      textElement('span', 'New record', 'pr-tag'),
+      textElement('b', result),
+      textElement('span', name),
+      textElement('small', detail),
     );
     $('#toast').classList.remove('on');
-    el.classList.add('on');
+    banner.classList.add('on');
     Sfx.triad();
     Haptic.win();
-    clearTimeout(Record.t);
-    Record.t = setTimeout(Record.hide, 4000);
+    clearTimeout(Record.hideTimer);
+    Record.hideTimer = setTimeout(Record.hide, SHOWN_MS);
   },
+
   hide() {
-    clearTimeout(Record.t);
-    const el = $('#record');
-    if (el) el.classList.remove('on');
+    clearTimeout(Record.hideTimer);
+    $('#record')?.classList.remove('on');
   },
 };
 

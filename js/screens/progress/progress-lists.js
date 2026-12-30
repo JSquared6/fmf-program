@@ -1,4 +1,4 @@
-import { lineChart } from '../../lib/charts.js';
+import { historyChart } from '../../lib/charts.js';
 import { fmtDate, shortDay } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { TESTS } from '../../program/standards.js';
@@ -40,7 +40,7 @@ export function viewTestDetail(type) {
   return `<button class="back" data-back="#progress">← Progress</button><div class="cyc-head"><h2>${esc(t.label)}</h2></div>
     <div class="card stack mt10"><div class="row"><div class="grow"><span class="eyebrow">Latest</span><div class="big-v">${l ? fmtVal(type, l.value) : '—'}</div><span class="muted fs13">${l ? esc(fmtDate(l.date)) : 'Not tested yet'}</span></div><button class="btn primary small" data-logtest="${type}">+ Log</button></div>
     ${t.tiers ? `<p class="m0 fs14 ${tr != null && tr >= 0 ? 'c-ok' : ''}">${esc(tierText(type, br, l ? l.value : null))}</p>` : ''}</div>
-    <h3 class="mt14">Over time (${unit}${t.lower ? ', lower is better' : ''})</h3>${lineChart(pts, unit)}
+    <h3 class="mt14">Over time (${unit}${t.lower ? ', lower is better' : ''})</h3>${historyChart(pts, unit)}
     <div class="sec-h"><h2>History</h2></div><div class="list">${list.map(testRow).join('') || '<p class="empty">No results yet. Tap + Log to add one.</p>'}</div>`;
 }
 

@@ -285,8 +285,8 @@ const srv = http
       window.__noReload = 1;
     });
     swv = '1.6.0-next';
-    await p.evaluate(() => swReg.update());
-    await p.waitForFunction(() => swReg && swReg.waiting, null, { timeout: 15000 });
+    await p.evaluate(() => registration.update());
+    await p.waitForFunction(() => registration && registration.waiting, null, { timeout: 15000 });
     await p.waitForTimeout(2500);
     ok(
       'new version waiting during a session: banner hidden, page not reloaded',
@@ -309,7 +309,7 @@ const srv = http
     await p.waitForTimeout(2500);
     ok('✕ dismisses it for this launch', !(await vis('#updBanner')));
     await p.evaluate(() => {
-      updLater = false;
+      isPutOff = false;
       updSync();
     });
     await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]);

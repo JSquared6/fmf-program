@@ -1,4 +1,4 @@
-import { lineChart2 } from '../../lib/charts.js';
+import { trendChart } from '../../lib/charts.js';
 import { addDays, eachDay, fmtDate, formDay, shortDay, today } from '../../lib/dates.js';
 import { $, esc } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
@@ -62,7 +62,7 @@ function bodyChart(k, r, D) {
     const p = at.get(d);
     return { v: p ? p.t : null, raw: p ? [p.v] : [], label: shortDay(d) };
   });
-  return lineChart2(pts, {
+  return trendChart(pts, {
     dp: 1,
     unit: ' ' + (k === 'bw' ? weightUnit() : lengthUnit()),
     plain: true,

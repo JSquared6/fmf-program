@@ -3,9 +3,10 @@ import { mmss } from '../lib/time.js';
 import { cfgSummary } from '../program/timer-config.js';
 import { state } from '../store/state.js';
 
+/** The timer's sheet. clock-face.js fills in the numbers. */
 export function clockSheetHTML() {
-  const b = state.bt;
-  return `<div class="sheet-h"><h2>${esc(b.label)}</h2><button class="btn small" data-close>Hide</button></div>
+  const { label, cfg } = state.bt;
+  return `<div class="sheet-h"><h2>${esc(label)}</h2><button class="btn small" data-close>Hide</button></div>
   <div class="bt" id="btSheetBox" data-k="work">
     <div class="eyebrow" id="btSeg">Ready</div>
     <div class="bt-big" id="btBig" aria-live="off">0:00</div>
@@ -14,30 +15,34 @@ export function clockSheetHTML() {
   </div>
   <div class="bt-btns"><button class="btn primary" id="btPlay">Start</button><button class="btn" id="btLap" hidden>Finish rep</button></div>
   <div class="bt-btns"><button class="btn small" id="btSkip">Skip segment</button><button class="btn small" id="btReset">Reset</button><button class="btn small" id="btEnd">Close timer</button></div>
-  <p class="muted m0 fs13">${esc(cfgSummary(b.cfg))} Keeps running if you lock the phone or leave this screen. Tap the bar at the top to come back.</p>
+  <p class="muted m0 fs13">${esc(cfgSummary(cfg))} Keeps running if you lock the phone or leave this screen. Tap the bar at the top to come back.</p>
   <ol class="bt-laps" id="btLaps"></ol>
-  <details class="card"><summary><b>Change the timer</b></summary>${timerEditor(b.cfg)}</details>`;
+  <details class="card"><summary><b>Change the timer</b></summary>${timerEditor(cfg)}</details>`;
 }
 
-function timerEditor(c) {
-  const v = (k, d) =>
-    esc(c && c[k] != null ? (/(secs|every|work|rest|cap|between)/.test(k) ? mmss(c[k]) : c[k]) : d);
+const TIMER_TYPES = {
+  up: 'Stopwatch',
+  down: 'Countdown',
+  every: 'Every X',
+  int: 'Work/Rest',
+};
+
+/** Which field of a setup the Time box holds, by mode. */
+const TIME_FIELD = { every: 'every', int: 'work', up: 'cap' };
+
+function timerEditor(cfg) {
+  const seconds = (field, otherwise) => esc(cfg[field] != null ? mmss(cfg[field]) : otherwise);
+  const buttons = Object.entries(TIMER_TYPES).map(
+    ([mode, name]) =>
+      `<button type="button" data-m="${mode}" aria-pressed="${cfg.mode === mode}">${name}</button>`,
+  );
+  const rounds = (cfg.mode === 'laps' ? cfg.reps : cfg.rounds) ?? 1;
   return `<div class="stack mt8" id="btEdit">
-    <div class="seg4" role="group" aria-label="Timer type">${[
-      ['up', 'Stopwatch'],
-      ['down', 'Countdown'],
-      ['every', 'Every X'],
-      ['int', 'Work/Rest'],
-    ]
-      .map(
-        ([k, l]) =>
-          `<button type="button" data-m="${k}" aria-pressed="${c && c.mode === k}">${l}</button>`,
-      )
-      .join('')}</div>
+    <div class="seg4" role="group" aria-label="Timer type">${buttons.join('')}</div>
     <div class="grid3">
-      <label class="f">Time (m:ss)<input data-e="time" inputmode="numeric" value="${v(c && c.mode === 'every' ? 'every' : c && c.mode === 'int' ? 'work' : c && c.mode === 'up' ? 'cap' : 'secs', '1:00')}" placeholder="1:00"></label>
-      <label class="f">Rest (m:ss)<input data-e="rest" inputmode="numeric" value="${v('rest', '0:00')}" placeholder="0:00"></label>
-      <label class="f">Rounds<input data-e="rounds" type="number" min="1" max="99" inputmode="numeric" value="${v(c && c.mode === 'laps' ? 'reps' : 'rounds', '1')}"></label>
+      <label class="f">Time (m:ss)<input data-e="time" inputmode="numeric" value="${seconds(TIME_FIELD[cfg.mode] || 'secs', '1:00')}" placeholder="1:00"></label>
+      <label class="f">Rest (m:ss)<input data-e="rest" inputmode="numeric" value="${seconds('rest', '0:00')}" placeholder="0:00"></label>
+      <label class="f">Rounds<input data-e="rounds" type="number" min="1" max="99" inputmode="numeric" value="${esc(rounds)}"></label>
     </div>
     <button type="button" class="btn wide" id="btApply">Use this timer</button>
   </div>`;

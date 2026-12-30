@@ -1,4 +1,4 @@
-import { lineChart2 } from '../../lib/charts.js';
+import { trendChart } from '../../lib/charts.js';
 import { addDays, dayGap, fmtDate, today } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum, mean } from '../../lib/numbers.js';
@@ -43,7 +43,7 @@ export function insightList(D) {
       Object.assign(it, {
         head: w.head,
         line: w.line,
-        body: `<p class="eyebrow m0 mt8">Bodyweight (${weightUnit()})</p>${lineChart2(wpts, { unit: ' ' + weightUnit(), dp: 1 })}<p class="eyebrow m0 mt8">Waist (${lengthUnit()})</p>${lineChart2(apts, { unit: ' ' + lengthUnit(), dp: 1 })}
+        body: `<p class="eyebrow m0 mt8">Bodyweight (${weightUnit()})</p>${trendChart(wpts, { unit: ' ' + weightUnit(), dp: 1 })}<p class="eyebrow m0 mt8">Waist (${lengthUnit()})</p>${trendChart(apts, { unit: ' ' + lengthUnit(), dp: 1 })}
         <div class="rc-chips">${Object.entries(RECOMP)
           .map(
             ([k, l]) => `<span class="rc" aria-current="${k === w.key}">${l[0]}<br>${l[1]}</span>`,

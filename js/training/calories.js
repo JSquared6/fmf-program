@@ -55,7 +55,10 @@ const PLAN_STEP_SECONDS = 5 * SECONDS_PER_MINUTE;
 const METERS_PER_MILE = 1609.344;
 const JOULES_PER_KCAL = 4184;
 
-const runMet = milesPerHour => RUN_MET.findLast(([speed]) => milesPerHour >= speed)?.[1] ?? 6.0;
+const SLOWEST_RUN_MET = 6.0;
+const FASTEST_FIRST = [...RUN_MET].reverse();
+const runMet = milesPerHour =>
+  FASTEST_FIRST.find(([speed]) => milesPerHour >= speed)?.[1] ?? SLOWEST_RUN_MET;
 
 const burnKcal = (met, pounds, seconds) => (met * pounds * KG_PER_LB * seconds) / SECONDS_PER_HOUR;
 

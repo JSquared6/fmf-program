@@ -2,21 +2,18 @@ import { DB } from '../storage/database.js';
 import { hydrate } from '../storage/hydrate.js';
 import { entryCount, hasData } from '../storage/persist.js';
 
-// After start() has read the data: has this person saved anything of their own? Opening the app once doesn't count.
-// Without the database (blocked, or too slow to open) there may be records we can't see, so that counts as yes.
-export function hasStarted(s) {
-  if (
-    !DB.db ||
-    s.settings.welcomed ||
-    hasData() ||
-    entryCount() ||
-    s.routines.length ||
-    s.runs.length
-  )
-    return true;
-  if ([s.libDone, s.notes].some(o => Object.keys(o).length)) return true;
-  const own = x =>
-    JSON.stringify({ ...x.settings, splashSeen: true, lastSeenVersion: '' }) +
-    JSON.stringify([x.goals, x.profile]);
-  return own(s) !== own(hydrate(null));
+/** The settings, goals and profile as text, without what opening the app once changes by itself. */
+const choicesOf = ({ settings, goals, profile }) =>
+  JSON.stringify([{ ...settings, splashSeen: true, lastSeenVersion: '' }, goals, profile]);
+
+/**
+ * True when this person has saved anything of their own; opening the app once doesn't count. Asked after the data was read.
+ * Without the database (blocked, or too slow to open) there may be records we can't see, so that counts as yes.
+ * @param {import('../store/state.js').State} saved
+ */
+export function hasStarted(saved) {
+  if (!DB.db || saved.settings.welcomed || hasData() || entryCount()) return true;
+  if (saved.routines.length || saved.runs.length) return true;
+  if ([saved.libDone, saved.notes].some(records => Object.keys(records).length)) return true;
+  return choicesOf(saved) !== choicesOf(hydrate(null));
 }

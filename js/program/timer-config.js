@@ -1,3 +1,4 @@
+import { own } from '../lib/objects.js';
 import { SECONDS_PER_HOUR, SECONDS_PER_MINUTE, mmss } from '../lib/time.js';
 
 /**
@@ -134,4 +135,4 @@ const SUMMARY_BY_MODE = {
 
 /** One line that says what a timer will do. @param {TimerConfig} cfg */
 export const cfgSummary = cfg =>
-  Object.hasOwn(SUMMARY_BY_MODE, cfg.mode) ? SUMMARY_BY_MODE[cfg.mode](cfg) : '';
+  own(SUMMARY_BY_MODE, cfg.mode) ? SUMMARY_BY_MODE[cfg.mode](cfg) : '';

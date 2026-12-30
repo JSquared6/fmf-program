@@ -1,30 +1,32 @@
 import { $, paint } from '../lib/dom.js';
 import { sheetGuard } from './nav-trail.js';
 
+/* The sheet: one <dialog> that slides up over the screen, for questions, forms and details. */
+
+/** Opens the sheet with this content, or replaces what's in it. An element with data-close closes it. */
 export function sheet(html) {
-  const d = $('#sheet');
-  $('#sheetBody').innerHTML = html;
-  paint($('#sheetBody'));
-  if (!d.open) {
+  const dialog = $('#sheet');
+  const body = $('#sheetBody');
+  body.innerHTML = html;
+  paint(body);
+  if (!dialog.open) {
     try {
-      d.showModal();
-    } catch (e) {
-      d.setAttribute('open', '');
+      dialog.showModal();
+    } catch {
+      dialog.setAttribute('open', ''); // an older browser: it shows, but doesn't hold the focus
     }
     sheetGuard();
   }
-  $('#sheetBody').scrollTop = 0;
+  body.scrollTop = 0;
 }
 
+/** Closes the sheet. */
 export function closeSheet() {
-  const d = $('#sheet');
-  if (d.open) d.close();
+  const dialog = $('#sheet');
+  if (dialog.open) dialog.close();
 }
 
-$('#sheet').addEventListener('click', e => {
-  if (e.target.id === 'sheet') return closeSheet();
-  const c = e.target.closest('[data-close]');
-  if (c) {
-    closeSheet();
-  }
+/* A tap beside the sheet lands on the dialog itself. */
+$('#sheet').addEventListener('click', event => {
+  if (event.target.id === 'sheet' || event.target.closest('[data-close]')) closeSheet();
 });

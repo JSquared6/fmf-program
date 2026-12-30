@@ -1,186 +1,225 @@
 import { esc } from './dom.js';
 import { fmtNum, safeNum } from './numbers.js';
 
-// Axis ticks: round numbers between 0 (or the low end) and the top.
-function niceMax(v) {
-  if (!(v > 0)) return 1;
-  const p = 10 ** Math.floor(Math.log10(v)),
-    m = v / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+/* The big charts, as SVG text: bars, a line, and one exercise's history. Colors and line styles come from the style sheet, by
+   class name. Sizes are in the SVG's own units; the chart scales to the width of the screen. */
+
+const NOTHING_LOGGED = '<p class="empty p0">Nothing logged in this range yet.</p>';
+const LABEL_GAP = 6; // between the bottom edge and the text
+const TICK_GAP = 5; // between a tick's text and its line
+const TICK_DROP = 4; // moves a tick's text down, so its middle is on the line
+const NAME_LIFT = 3; // the name of a reference line stands this much above it
+const VALUE_LIFT = 9; // the newest value stands this much above its point
+
+const FRAME = { width: 320, height: 176, left: 40, right: 10, top: 14, bottom: 26 };
+const PLOT_WIDTH = FRAME.width - FRAME.left - FRAME.right;
+const PLOT_HEIGHT = FRAME.height - FRAME.top - FRAME.bottom;
+const RIGHT_EDGE = FRAME.width - FRAME.right;
+
+const WIDEST_BAR = 26;
+const THINNEST_BAR = 1.5;
+const BAR_SHARE = 0.7; // of the room each bar has
+const HEADROOM = 1.08; // so the highest bar doesn't touch the top
+const PADDING = 0.15; // above and below a line, as a share of its height
+const FLAT_LINE_PADDING = 0.02; // for a line without any height, as a share of its value
+const LEAST_PADDING = 0.5;
+const CLOSE_TOGETHER = 4; // a range this small needs a decimal on its ticks
+
+/** A coordinate as text, short enough to keep the SVG small. */
+const at = number => number.toFixed(1);
+
+/** The steps an axis may end on, times a power of ten. */
+const ROUND_STEPS = [1, 2, 2.5, 5, 10];
+
+/** The first round number at or above `value`, for the top of an axis. */
+function roundTop(value) {
+  if (!(value > 0)) return 1;
+  const power = 10 ** Math.floor(Math.log10(value));
+  const step = ROUND_STEPS.find(candidate => value / power <= candidate);
+  return (step ?? ROUND_STEPS[ROUND_STEPS.length - 1]) * power;
 }
 
-const tickTxt = v =>
-  v >= 10000
-    ? `${Math.round(v / 1000)}k`
-    : v >= 100
-      ? Math.round(v).toLocaleString('en-US')
-      : String(+v.toFixed(2));
+const THOUSAND = 1000;
+const SHORTEN_FROM = 10 * THOUSAND;
+const NO_DECIMALS_FROM = 100;
 
-const CHW = 320,
-  CHH = 176,
-  CHL = 40,
-  CHR = 10,
-  CHT = 14,
-  CHB = 26;
-
-// pts: [{ v: number | null, label }]. opts: { ref: number, refLabel, unit, dp, what }
-export function barChart(pts, opts = {}) {
-  const vals = pts.map(p => safeNum(p.v)).filter(v => v != null);
-  if (!vals.length) return `<p class="empty p0">Nothing logged in this range yet.</p>`;
-  const top = niceMax(Math.max(...vals, opts.ref || 0) * 1.08);
-  const n = pts.length,
-    iw = (CHW - CHL - CHR) / n,
-    bw = Math.max(1.5, Math.min(26, iw * 0.7));
-  const Y = v => CHT + (1 - v / top) * (CHH - CHT - CHB),
-    X = i => CHL + iw * i + iw / 2;
-  let g = [0, top / 2, top]
-    .map(
-      t =>
-        `<line x1="${CHL}" x2="${CHW - CHR}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="grid"/><text x="${CHL - 5}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${tickTxt(t)}</text>`,
-    )
-    .join('');
-  if (opts.ref != null)
-    g += `<line x1="${CHL}" x2="${CHW - CHR}" y1="${Y(opts.ref).toFixed(1)}" y2="${Y(opts.ref).toFixed(1)}" class="ref"/>${opts.refLabel ? `<text x="${CHW - CHR}" y="${(Y(opts.ref) - 3).toFixed(1)}" text-anchor="end" class="band-t">${esc(opts.refLabel)}</text>` : ''}`;
-  g += pts
-    .map((p, i) => {
-      const v = safeNum(p.v);
-      if (v == null) return '';
-      const h = Math.max(v > 0 ? 1.5 : 0, Y(0) - Y(v));
-      return `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2, bw / 4).toFixed(1)}" class="br${p.hi ? ' hi' : ''}"><title>${esc(p.label)}: ${esc(fmtNum(v, opts.dp || 0))}${esc(opts.unit || '')}</title></rect>`;
-    })
-    .join('');
-  return chartFig(g, pts, X, `${vals.length} of ${n} ${opts.what || 'bars'} with data`);
+/** A tick of a bar chart: "12k", "1,250" or "2.5". */
+function tickText(value) {
+  if (value >= SHORTEN_FROM) return `${Math.round(value / THOUSAND)}k`;
+  if (value >= NO_DECIMALS_FROM) return Math.round(value).toLocaleString('en-US');
+  return String(+value.toFixed(2));
 }
 
-// pts: [{ v, label, raw: [numbers] }]. Points with no value are skipped: the line joins the ones on each side.
-export function lineChart2(pts, opts = {}) {
-  const have = pts.map((p, i) => ({ i, v: safeNum(p.v) })).filter(p => p.v != null);
-  if (!have.length) return `<p class="empty p0">Nothing logged in this range yet.</p>`;
-  const raws = pts.flatMap(p => (p.raw || []).map(safeNum).filter(v => v != null));
-  const all = [...have.map(p => p.v), ...raws, ...(opts.ref != null ? [opts.ref] : [])];
-  let lo = Math.min(...all),
-    hi = Math.max(...all);
-  const pad = (hi - lo) * 0.15 || Math.max(0.5, Math.abs(hi) * 0.02);
-  lo -= pad;
-  hi += pad;
-  const n = pts.length,
-    X = i => (n === 1 ? (CHL + CHW - CHR) / 2 : CHL + (i * (CHW - CHL - CHR)) / (n - 1)),
-    Y = v => CHT + (1 - (v - lo) / (hi - lo)) * (CHH - CHT - CHB);
-  const dp = opts.dp || 0;
-  let g = [lo, (lo + hi) / 2, hi]
-    .map(
-      t =>
-        `<line x1="${CHL}" x2="${CHW - CHR}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="grid"/><text x="${CHL - 5}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${esc(fmtNum(t, hi - lo < 4 ? dp || 1 : 0))}</text>`,
-    )
-    .join('');
-  if (opts.ref != null)
-    g += `<line x1="${CHL}" x2="${CHW - CHR}" y1="${Y(opts.ref).toFixed(1)}" y2="${Y(opts.ref).toFixed(1)}" class="ref"/><text x="${CHW - CHR}" y="${(Y(opts.ref) - 3).toFixed(1)}" text-anchor="end" class="band-t">${esc(opts.refLabel || '')}</text>`;
-  pts.forEach((p, i) =>
-    (p.raw || []).forEach(r => {
-      r = safeNum(r);
-      if (r != null)
-        g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(r).toFixed(1)}" r="2.2" class="faint"/>`;
-    }),
-  );
-  if (have.length > 1)
-    g += `<path d="${have.map((p, k) => `${k ? 'L' : 'M'}${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('')}" class="ln"/>`;
-  if (!opts.plain || have.length === 1)
-    have.forEach((p, k) => {
-      if (have.length === 1 || k === have.length - 1)
-        g += `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" class="pt"><title>${esc(pts[p.i].label)}: ${esc(fmtNum(p.v, dp))}${esc(opts.unit || '')}</title></circle>`;
-    });
-  const last = have[have.length - 1];
-  if (!opts.plain)
-    g += `<text x="${Math.min(CHW - CHR, X(last.i)).toFixed(1)}" y="${(Y(last.v) - 9).toFixed(1)}" text-anchor="end" class="lab">${esc(fmtNum(last.v, dp))}</text>`;
-  return chartFig(
-    g,
-    pts,
-    X,
-    `${have.length} points, latest ${fmtNum(last.v, dp)}${opts.unit || ''}`,
+/** One line across the chart with its value on the left. */
+const gridLine = (y, text) =>
+  `<line x1="${FRAME.left}" x2="${RIGHT_EDGE}" y1="${at(y)}" y2="${at(y)}" class="grid"/><text x="${FRAME.left - TICK_GAP}" y="${at(y + TICK_DROP)}" text-anchor="end">${text}</text>`;
+
+/** A dashed line at a goal or a limit. */
+const referenceLine = y =>
+  `<line x1="${FRAME.left}" x2="${RIGHT_EDGE}" y1="${at(y)}" y2="${at(y)}" class="ref"/>`;
+
+const referenceName = (y, name) =>
+  `<text x="${RIGHT_EDGE}" y="${at(y - NAME_LIFT)}" text-anchor="end" class="band-t">${esc(name)}</text>`;
+
+/** The first, middle and last labels under a chart. */
+function bottomLabels(points, xOf) {
+  const last = points.length - 1;
+  const y = FRAME.height - LABEL_GAP;
+  const label = (index, x, anchor) =>
+    `<text x="${at(x)}" y="${y}" text-anchor="${anchor}">${esc(points[index].label)}</text>`;
+  if (last === 0) return label(0, xOf(0), 'middle');
+  const middle = Math.floor(last / 2);
+  return (
+    label(0, FRAME.left, 'start') +
+    (last > 1 ? label(middle, xOf(middle), 'middle') : '') +
+    label(last, RIGHT_EDGE, 'end')
   );
 }
 
-// First, middle and last labels under the chart.
-function chartFig(g, pts, X, aria) {
-  const n = pts.length,
-    at = n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : n === 2 ? [0, 1] : [0];
-  const anchor = (k, i) =>
-    n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
-  g += at
-    .map(
-      (i, k) =>
-        `<text x="${(n === 1 ? X(0) : i === 0 ? CHL : i === n - 1 ? CHW - CHR : X(i)).toFixed(1)}" y="${CHH - 6}" text-anchor="${anchor(k, i)}">${esc(pts[i].label)}</text>`,
-    )
-    .join('');
-  return `<figure class="chart"><svg viewBox="0 0 ${CHW} ${CHH}" role="img" aria-label="${esc(aria)}">${g}</svg></figure>`;
+const chartFigure = (content, description) =>
+  `<figure class="chart"><svg viewBox="0 0 ${FRAME.width} ${FRAME.height}" role="img" aria-label="${esc(description)}">${content}</svg></figure>`;
+
+/** An SVG path through points. @param {{ x: number, y: number }[]} points */
+export const pathThrough = points =>
+  points.map(({ x, y }, i) => `${i ? 'L' : 'M'}${at(x)},${at(y)}`).join('');
+
+/**
+ * @typedef {object} ChartOptions
+ * @property {number} [ref] a goal or limit, drawn as a dashed line
+ * @property {string} [refLabel]
+ * @property {string} [unit] with a space in front
+ * @property {number} [dp] decimals
+ * @property {string} [what] what the bars are, "weeks", for screen readers
+ * @property {boolean} [plain] no marks on the line
+ */
+
+/**
+ * A bar chart. The axis starts at 0.
+ * @param {{ v: number|null, label: string, hi?: boolean }[]} points v: null for no bar; hi: drawn brighter
+ * @param {ChartOptions} [options]
+ */
+export function barChart(points, options = {}) {
+  const { ref, refLabel, unit = '', dp: decimals = 0, what = 'bars' } = options;
+  const values = points.map(point => safeNum(point.v)).filter(value => value != null);
+  if (!values.length) return NOTHING_LOGGED;
+  const top = roundTop(Math.max(...values, ref || 0) * HEADROOM);
+  const room = PLOT_WIDTH / points.length;
+  const width = Math.max(THINNEST_BAR, Math.min(WIDEST_BAR, room * BAR_SHARE));
+  const yOf = value => FRAME.top + (1 - value / top) * PLOT_HEIGHT;
+  const xOf = index => FRAME.left + room * index + room / 2;
+
+  const bars = points.map(({ v, label, hi: isBright }, i) => {
+    const value = safeNum(v);
+    if (value == null) return '';
+    const height = Math.max(value > 0 ? THINNEST_BAR : 0, yOf(0) - yOf(value));
+    const corner = Math.min(2, width / 4);
+    return `<rect x="${at(xOf(i) - width / 2)}" y="${at(yOf(0) - height)}" width="${at(width)}" height="${at(height)}" rx="${at(corner)}" class="br${isBright ? ' hi' : ''}"><title>${esc(label)}: ${esc(fmtNum(value, decimals))}${esc(unit)}</title></rect>`;
+  });
+  const grid = [0, top / 2, top].map(value => gridLine(yOf(value), tickText(value)));
+  const reference =
+    ref == null
+      ? ''
+      : referenceLine(yOf(ref)) + (refLabel ? referenceName(yOf(ref), refLabel) : '');
+  return chartFigure(
+    grid.join('') + reference + bars.join('') + bottomLabels(points, xOf),
+    `${values.length} of ${points.length} ${what} with data`,
+  );
 }
 
-// Small charts for the focus tiles: no axes, no labels.
-export function sparkLine(vals) {
-  const have = vals.map((v, i) => ({ i, v: safeNum(v) })).filter(p => p.v != null);
-  if (!have.length) return '';
-  const W = 120,
-    H = 44,
-    n = vals.length,
-    lo = Math.min(...have.map(p => p.v)),
-    hi = Math.max(...have.map(p => p.v)),
-    span = hi - lo || 1;
-  const X = i => (n === 1 ? W / 2 : 4 + (i * (W - 8)) / (n - 1)),
-    Y = v => 6 + (1 - (v - lo) / span) * (H - 12);
-  const last = have[have.length - 1];
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${have.length > 1 ? `<path d="${have.map((p, k) => `${k ? 'L' : 'M'}${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('')}" class="ln"/>` : ''}<circle cx="${X(last.i).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="3.5" class="pt"/></svg>`;
+/** The lowest and highest value a line chart shows, with some room around the values. */
+function paddedRange(values) {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const padding =
+    (high - low) * PADDING || Math.max(LEAST_PADDING, Math.abs(high) * FLAT_LINE_PADDING);
+  return { low: low - padding, high: high + padding };
 }
 
-export function sparkBars(vals) {
-  const ok = vals.map(safeNum),
-    have = ok.filter(v => v != null);
-  if (!have.length) return '';
-  const W = 120,
-    H = 44,
-    n = vals.length,
-    top = Math.max(...have) || 1,
-    iw = W / n,
-    bw = Math.max(1.5, iw * 0.66);
-  const Y = v => H - (v / top) * (H - 4);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ok.map((v, i) => (v == null ? '' : `<rect x="${(iw * i + (iw - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" class="br"/>`)).join('')}</svg>`;
+/**
+ * A line chart. A point without a value is skipped: the line joins the ones on each side.
+ * @param {{ v: number|null, label: string, raw?: number[] }[]} points raw: single measurements, drawn as faint dots
+ * @param {ChartOptions} [options]
+ */
+export function trendChart(points, options = {}) {
+  const { ref, refLabel = '', unit = '', dp: decimals = 0, plain: isPlain } = options;
+  const known = points
+    .map(({ v, label }, index) => ({ index, label, value: safeNum(v) }))
+    .filter(({ value }) => value != null);
+  if (!known.length) return NOTHING_LOGGED;
+  const dots = points.flatMap(({ raw = [] }, index) =>
+    raw.filter(value => safeNum(value) != null).map(value => ({ index, value })),
+  );
+  const shown = [...known, ...dots].map(({ value }) => value);
+  const { low, high } = paddedRange(ref == null ? shown : [...shown, ref]);
+  const lastIndex = points.length - 1;
+  const xOf = index =>
+    lastIndex === 0 ? (FRAME.left + RIGHT_EDGE) / 2 : FRAME.left + (index * PLOT_WIDTH) / lastIndex;
+  const yOf = value => FRAME.top + (1 - (value - low) / (high - low)) * PLOT_HEIGHT;
+
+  const tickDecimals = high - low < CLOSE_TOGETHER ? decimals || 1 : 0;
+  const parts = [low, (low + high) / 2, high].map(value =>
+    gridLine(yOf(value), esc(fmtNum(value, tickDecimals))),
+  );
+  if (ref != null) parts.push(referenceLine(yOf(ref)), referenceName(yOf(ref), refLabel));
+  for (const { index, value } of dots)
+    parts.push(`<circle cx="${at(xOf(index))}" cy="${at(yOf(value))}" r="2.2" class="faint"/>`);
+  if (known.length > 1) {
+    const path = pathThrough(known.map(({ index, value }) => ({ x: xOf(index), y: yOf(value) })));
+    parts.push(`<path d="${path}" class="ln"/>`);
+  }
+  const last = known[known.length - 1];
+  const lastText = fmtNum(last.value, decimals);
+  const lastX = xOf(last.index);
+  const lastY = yOf(last.value);
+  if (!isPlain || known.length === 1)
+    parts.push(
+      `<circle cx="${at(lastX)}" cy="${at(lastY)}" r="4" class="pt"><title>${esc(last.label)}: ${esc(lastText)}${esc(unit)}</title></circle>`,
+    );
+  if (!isPlain)
+    parts.push(
+      `<text x="${at(Math.min(RIGHT_EDGE, lastX))}" y="${at(lastY - VALUE_LIFT)}" text-anchor="end" class="lab">${esc(lastText)}</text>`,
+    );
+  parts.push(bottomLabels(points, xOf));
+  return chartFigure(parts.join(''), `${known.length} points, latest ${lastText}${unit}`);
 }
 
-// A ring for "% done": 0 to 100.
-export function ring(pct, label) {
-  const p = Math.max(0, Math.min(100, safeNum(pct) || 0)),
-    r = 26,
-    c = 2 * Math.PI * r;
-  return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${esc(label)}"><circle cx="32" cy="32" r="${r}" class="rg-bg"/><circle cx="32" cy="32" r="${r}" class="rg" stroke-dasharray="${((c * p) / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle">${Math.round(p)}%</text></svg>`;
-}
+const HISTORY = { width: 320, height: 160, left: 40, right: 12, top: 12, bottom: 26 };
+const HISTORY_PADDING = 5; // for a history without any change
+const LAST_DOT = 5;
+const DOT = 4;
 
-// Small dependency-free SVG line chart. One series, so no legend; the heading above names it.
-export function lineChart(pts, unit) {
-  if (pts.length < 2) return `<p class="empty">Log this on two different days to see a trend.</p>`;
-  const W = 320,
-    H = 160,
-    L = 40,
-    R = 12,
-    T = 12,
-    B = 26;
-  const ys = pts.map(p => p.y),
-    lo = Math.min(...ys),
-    hi = Math.max(...ys),
-    pad = (hi - lo) * 0.15 || 5;
-  const y0 = Math.max(0, lo - pad),
-    y1 = hi + pad;
-  const X = i => L + (i * (W - L - R)) / (pts.length - 1),
-    Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
-  const ticks = [y0, (y0 + y1) / 2, y1].map(v => Math.round(v));
-  const path = pts
-    .map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`)
-    .join('');
-  const first = pts[0],
-    last = pts[pts.length - 1];
-  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pts.length} days, from ${first.y} to ${last.y} ${unit}">
-    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="grid"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
-    <path d="${path}" class="ln"/>
-    ${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.y)}" r="${i === pts.length - 1 ? 5 : 4}" class="pt"><title>${esc(p.label)}: ${p.y} ${unit}</title></circle>`).join('')}
-    <text x="${X(pts.length - 1)}" y="${Y(last.y) - 9}" text-anchor="end" class="lab">${last.y}</text>
-    <text x="${L}" y="${H - 6}">${esc(first.label)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(last.label)}</text>
+/**
+ * One exercise's history: a dot for every day it was logged. The heading above the chart names it.
+ * @param {{ y: number, label: string }[]} points
+ * @param {string} unit
+ */
+export function historyChart(points, unit) {
+  if (points.length < 2)
+    return `<p class="empty">Log this on two different days to see a trend.</p>`;
+  const { width, height, left, right, top, bottom } = HISTORY;
+  const values = points.map(({ y }) => y);
+  const lowest = Math.min(...values);
+  const highest = Math.max(...values);
+  const padding = (highest - lowest) * PADDING || HISTORY_PADDING;
+  const low = Math.max(0, lowest - padding);
+  const high = highest + padding;
+  const lastIndex = points.length - 1;
+  const [first, last] = [points[0], points[lastIndex]];
+  const xOf = index => left + (index * (width - left - right)) / lastIndex;
+  const yOf = value => top + (1 - (value - low) / (high - low)) * (height - top - bottom);
+  const grid = [low, (low + high) / 2, high].map(value => {
+    const tick = Math.round(value);
+    return `<line x1="${left}" x2="${width - right}" y1="${yOf(tick)}" y2="${yOf(tick)}" class="grid"/><text x="${left - LABEL_GAP}" y="${yOf(tick) + TICK_DROP}" text-anchor="end">${tick}</text>`;
+  });
+  const dots = points.map(
+    ({ y, label }, i) =>
+      `<circle cx="${xOf(i)}" cy="${yOf(y)}" r="${i === lastIndex ? LAST_DOT : DOT}" class="pt"><title>${esc(label)}: ${y} ${unit}</title></circle>`,
+  );
+  return `<figure class="chart"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${points.length} days, from ${first.y} to ${last.y} ${unit}">
+    ${grid.join('')}
+    <path d="${pathThrough(points.map(({ y }, i) => ({ x: xOf(i), y: yOf(y) })))}" class="ln"/>
+    ${dots.join('')}
+    <text x="${xOf(lastIndex)}" y="${yOf(last.y) - VALUE_LIFT}" text-anchor="end" class="lab">${last.y}</text>
+    <text x="${left}" y="${height - LABEL_GAP}">${esc(first.label)}</text><text x="${width - right}" y="${height - LABEL_GAP}" text-anchor="end">${esc(last.label)}</text>
   </svg></figure>`;
 }

@@ -1,4 +1,4 @@
-import { lineChart } from '../../lib/charts.js';
+import { historyChart } from '../../lib/charts.js';
 import { fmtDate } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { weightUnit, fmtW, showW } from '../../store/units.js';
@@ -28,7 +28,7 @@ export function showProgress(name) {
     </div>`
         : '<p class="empty">Nothing logged for this exercise yet.</p>'
     }
-    <h3>${weighted ? `Estimated 1RM (${weightUnit()})` : 'Best set (reps)'}</h3>${lineChart(main, weighted ? weightUnit() : 'reps')}
-    ${weighted ? `<h3>Session volume (${weightUnit()})</h3>${lineChart(vol, weightUnit())}` : ''}
+    <h3>${weighted ? `Estimated 1RM (${weightUnit()})` : 'Best set (reps)'}</h3>${historyChart(main, weighted ? weightUnit() : 'reps')}
+    ${weighted ? `<h3>Session volume (${weightUnit()})</h3>${historyChart(vol, weightUnit())}` : ''}
     <p class="muted fs12 m0">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's a tracking guide, not a test. Your real 1RMs come from testing days.</p>`);
 }

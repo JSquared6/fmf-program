@@ -1,72 +1,92 @@
 import { $ } from '../lib/dom.js';
 import { toast } from '../lib/feedback.js';
+import { MINUTE_MS, SECOND_MS } from '../lib/time.js';
 import { workoutActive } from '../screens/shared/workout-active.js';
 import { flush } from '../storage/save.js';
 
-/* ---------- updates: a new version waits, and never interrupts a workout ---------- */
-// The banner only shows between workouts: not while a session or custom workout is open, and not while the rest timer,
-// stopwatch or Combine clock is running. Tapping it applies the update; ✕ leaves it for the next full restart of the app.
-let swReg = null,
-  updateRequested = false,
-  updPending = false,
-  updLater = false,
-  updTick = null;
+/* App updates. The service worker (sw.js) fetches a new version in the background, and then a banner offers it. The banner
+   never shows during a workout: not while one is open, and not while the rest timer, the stopwatch or the Combine clock runs.
+   A tap applies the update; ✕ leaves it for the next full restart of the app. */
 
+const LOOK_AGAIN_MS = 2 * SECOND_MS; // to catch the moment a workout ends
+const CHECK_EVERY_MS = 30 * MINUTE_MS;
+
+/** @type {ServiceWorkerRegistration|null} */
+let registration = null;
+let isRequested = false;
+let isWaiting = false;
+let isPutOff = false;
+let bannerTimer = null;
+
+/** Shows or hides the update banner. The warning about saving goes first. */
 export function updSync() {
-  const b = $('#updBanner');
-  if (!b) return;
-  const warn = $('#saveWarn');
-  b.hidden = !(updPending && !updLater && !workoutActive() && !(warn && !warn.hidden));
+  const banner = $('#updBanner');
+  if (!banner) return;
+  const saveWarning = $('#saveWarn');
+  const isWarning = saveWarning && !saveWarning.hidden;
+  banner.hidden = !isWaiting || isPutOff || workoutActive() || isWarning;
 }
 
-function showUpdate() {
-  updPending = true;
+function offerUpdate() {
+  isWaiting = true;
   updSync();
-  if (!updTick) updTick = setInterval(updSync, 2000); // picks the moment a workout ends
+  if (!bannerTimer) bannerTimer = setInterval(updSync, LOOK_AGAIN_MS);
 }
 
+/** Offers a version once it is fetched. On the very first visit nothing controls the page yet: that isn't an update. */
+function watchForUpdate() {
+  const { serviceWorker } = navigator;
+  if (registration.waiting && serviceWorker.controller) offerUpdate();
+  registration.addEventListener('updatefound', () => {
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && serviceWorker.controller) offerUpdate();
+    });
+  });
+}
+
+/** Looks for a new version when the app comes back to the front, at most every 30 minutes. */
+function checkWhenBack() {
+  let lastCheck = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - lastCheck <= CHECK_EVERY_MS) return;
+    lastCheck = Date.now();
+    registration.update().catch(() => {});
+  });
+}
+
+/** Starts the service worker, which makes the app work without a signal. */
 export async function registerSW() {
   if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
   try {
-    swReg = await navigator.serviceWorker.register('sw.js');
-    const watch = w =>
-      w &&
-      w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
-      });
-    if (swReg.waiting && navigator.serviceWorker.controller) showUpdate();
-    swReg.addEventListener('updatefound', () => watch(swReg.installing));
-    // look for a new version when the app comes back to the front, at most every 30 minutes
-    let lastCheck = Date.now();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && Date.now() - lastCheck > 30 * 60e3) {
-        lastCheck = Date.now();
-        swReg.update().catch(() => {});
-      }
-    });
-    // The first install also fires controllerchange. Only reload when the user asked for the update.
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!updateRequested) return;
-      updateRequested = false;
-      flush();
-      location.reload();
-    });
-  } catch (e) {}
+    registration = await navigator.serviceWorker.register('sw.js');
+  } catch {
+    return; // private mode, or no space: the app works while there's a signal
+  }
+  watchForUpdate();
+  checkWhenBack();
+  // the first install fires this too, so it reloads only when the user asked for the update
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!isRequested) return;
+    isRequested = false;
+    flush();
+    location.reload();
+  });
 }
 
 $('#updGo').addEventListener('click', () => {
   if (workoutActive()) {
-    updSync();
+    updSync(); // a workout started since the banner appeared: it waits for its end
     return;
-  } // a workout started since the banner appeared: wait for it to end
+  }
   flush();
-  updateRequested = true;
-  if (swReg && swReg.waiting) swReg.waiting.postMessage('SKIP_WAITING');
+  isRequested = true;
+  if (registration?.waiting) registration.waiting.postMessage('SKIP_WAITING');
   else location.reload();
 });
 
 $('#updX').addEventListener('click', () => {
-  updLater = true;
+  isPutOff = true;
   updSync();
   toast('The update installs the next time the app is fully closed and reopened.');
 });

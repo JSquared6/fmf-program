@@ -1,67 +1,83 @@
-/* Keep the screen on during a workout. Each thing that needs it holds its own reason:
-   'page' (a session or a custom workout is open), 'stopwatch' (running), 'combine' (the test clock is running).
-   One real lock is held while any reason remains, so pausing the stopwatch mid-session never lets the screen sleep,
-   and calling on() on every render never piles up extra locks. */
+/* Keeps the screen on during a workout. Each thing that needs it holds its own reason: 'page' (a workout is open),
+   'stopwatch' (the timer runs), 'combine' (the Combine clock runs). One real lock is held while any reason is left, so
+   pausing the stopwatch in a workout never lets the screen sleep, and asking on every redraw doesn't pile up locks. */
+
+/** Gives a lock back. Some browsers refuse when the page is on its way out. */
+function release(lock) {
+  try {
+    lock?.release().catch(() => {});
+  } catch {
+    // it's gone already
+  }
+}
+
 export const Awake = {
+  /** The lock we hold. @type {WakeLockSentinel|null} */
   lock: null,
+  /** The answer we're waiting for. @type {Promise<boolean>|null} */
   pending: null,
+  /** @type {Set<string>} */
   why: new Set(),
+
   get wanted() {
     return Awake.why.size > 0;
   },
-  supported: () => !!(navigator.wakeLock && typeof navigator.wakeLock.request === 'function'),
-  on(why = 'page') {
-    Awake.why.add(why);
+
+  /** False on phones where a web app can't hold the screen on. */
+  supported: () => typeof navigator.wakeLock?.request === 'function',
+
+  /** Adds a reason to keep the screen on. @returns {Promise<boolean>} true when it is held on */
+  on(reason = 'page') {
+    Awake.why.add(reason);
     return Awake.sync();
   },
-  off(why) {
-    if (why) Awake.why.delete(why);
+
+  /** Takes one reason away, or all of them. */
+  off(reason) {
+    if (reason) Awake.why.delete(reason);
     else Awake.why.clear();
     return Awake.sync();
   },
+
+  /** Makes the real lock match the reasons. @returns {Promise<boolean>} true when the screen is held on */
   sync() {
     if (!Awake.wanted) {
-      const l = Awake.lock;
+      const { lock } = Awake;
       Awake.lock = null;
-      try {
-        l && l.release().catch(() => {});
-      } catch (e) {}
+      release(lock);
       return Promise.resolve(false);
     }
     if (!Awake.supported()) return Promise.resolve(false);
     if (Awake.lock && !Awake.lock.released) return Promise.resolve(true);
     if (Awake.pending) return Awake.pending;
-    if (document.visibilityState === 'hidden') return Promise.resolve(false); // browsers refuse while hidden; coming back asks again
-    try {
-      Awake.pending = navigator.wakeLock.request('screen').then(
-        l => {
-          Awake.pending = null;
-          // the workout ended while the phone was answering: give it straight back
-          if (!Awake.wanted) {
-            try {
-              l.release().catch(() => {});
-            } catch (e) {}
-            return false;
-          }
-          Awake.lock = l;
-          l.addEventListener('release', () => {
-            if (Awake.lock === l) Awake.lock = null;
-          });
-          return true;
-        },
-        () => {
-          Awake.pending = null;
-          return false;
-        },
-      ); // low battery mode or not allowed: the workout carries on, the screen may dim
-    } catch (e) {
-      Awake.pending = null;
-      return Promise.resolve(false);
-    }
+    // browsers refuse while the app is hidden; reacquire() asks again
+    if (document.visibilityState === 'hidden') return Promise.resolve(false);
+    Awake.pending = Awake.request();
     return Awake.pending;
   },
-  // Switching apps or locking the phone releases the lock; ask again the moment the app is back.
+
+  /** Asks the phone for a lock. Low battery mode refuses: the workout carries on, and the screen may dim. */
+  async request() {
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!Awake.wanted) {
+        release(lock); // the workout ended while the phone was answering
+        return false;
+      }
+      Awake.lock = lock;
+      lock.addEventListener('release', () => {
+        if (Awake.lock === lock) Awake.lock = null;
+      });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      Awake.pending = null;
+    }
+  },
+
+  /** Asks again when the app is back: switching apps or locking the phone takes the lock away. */
   reacquire() {
-    if (Awake.wanted && !(Awake.lock && !Awake.lock.released)) Awake.sync();
+    if (Awake.wanted && (!Awake.lock || Awake.lock.released)) Awake.sync();
   },
 };

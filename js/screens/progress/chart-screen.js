@@ -1,7 +1,8 @@
-import { barChart, lineChart2, ring } from '../../lib/charts.js';
+import { barChart, trendChart } from '../../lib/charts.js';
 import { eachDay, fmtDate } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
+import { ring } from '../../lib/small-charts.js';
 import { state } from '../../store/state.js';
 import { fmtW, lengthUnit, weightUnit } from '../../store/units.js';
 import {
@@ -51,7 +52,7 @@ export function viewChart(id) {
       what: g === 'd' ? 'days' : g === 'w' ? 'weeks' : 'months',
     });
   else
-    h += lineChart2(pts, {
+    h += trendChart(pts, {
       unit:
         id === 'bw' ? ' ' + weightUnit() : id === 'waist' && heightIn() ? '' : ' ' + lengthUnit(),
       dp: id === 'waist' && heightIn() ? 2 : 1,

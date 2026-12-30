@@ -3,32 +3,34 @@ import { DB } from '../storage/database.js';
 import { hydrate } from '../storage/hydrate.js';
 import { loadAll, rememberStored } from '../storage/load.js';
 import { stampBase } from '../storage/stamps.js';
-import { state, setState } from '../store/state.js';
+import { setState, state } from '../store/state.js';
 import { render } from '../ui/router.js';
 
-// Another tab or window of the app saved: pick up its data instead of overwriting it later.
-function onOtherTab() {
-  loadAll()
-    .then(r => {
-      if (!r || !(r.data._saved > (state._saved || 0))) return;
-      setState(hydrate(r.data));
-      rememberStored(r);
-      stampBase(state);
-      applyTheme();
-      if (!document.activeElement || !document.activeElement.matches('input, textarea, select'))
-        render();
-    })
-    .catch(() => {});
+/* The app open in two tabs or windows: when one saves, the others pick up its data, so they don't overwrite it later. */
+
+async function takeOverSavedData() {
+  const stored = await loadAll();
+  const isNewer = stored && stored.data._saved > (state._saved || 0);
+  if (!isNewer) return;
+  setState(hydrate(stored.data));
+  rememberStored(stored);
+  stampBase(state);
+  applyTheme();
+  const isTyping = document.activeElement?.matches('input, textarea, select');
+  if (!isTyping) render();
 }
 
-try {
-  const bc = new BroadcastChannel('fmf-program');
-  bc.onmessage = e => {
-    if (e.data === 'saved') onOtherTab();
-  };
-  DB.bc = bc;
-} catch (e) {}
+const onOtherTabSaved = () => takeOverSavedData().catch(() => {}); // it's read again after the next save
 
-addEventListener('storage', e => {
-  if (e.key === 'fmf-meta' && !DB.bc) onOtherTab();
+try {
+  DB.bc = new BroadcastChannel('fmf-program');
+  DB.bc.onmessage = ({ data }) => {
+    if (data === 'saved') onOtherTabSaved();
+  };
+} catch {
+  // an older browser: the storage event below does it
+}
+
+addEventListener('storage', ({ key }) => {
+  if (key === 'fmf-meta' && !DB.bc) onOtherTabSaved();
 });

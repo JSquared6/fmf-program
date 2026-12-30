@@ -1,8 +1,7 @@
 import { $ } from '../lib/dom.js';
 
-// Where a sticky bar stops: right under the top bar.
-export function underTopBar(el) {
-  const hd = $('header.top');
-  if (hd && el && hd.offsetHeight)
-    el.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px');
+/** Makes a sticky bar stop right under the top bar, whatever that one's height is (notch, text size). */
+export function underTopBar(bar) {
+  const height = $('header.top')?.offsetHeight;
+  if (height) bar?.style.setProperty('top', `${Math.max(0, height - 1)}px`);
 }

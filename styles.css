@@ -4780,7 +4780,7 @@ details.card[open] > summary {
 }
 #clkCard.pinned {
   position: sticky;
-  top: 52px;
+  top: calc(52px + var(--safe-t));
   z-index: 5;
 }
 /* small while pinned, so the score boxes keep the room. Only the event may take a second line */

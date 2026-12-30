@@ -76,6 +76,17 @@ describe('typed but not checked off', () => {
     $('#early').click();
     expect(asked()).toBe('Count this set?');
   });
+  it('a reset, of the session or of everything, asks again about sets and weights', async () => {
+    const keep =
+        "leftOut.add('c1-0-0|A|0'); leftOut.add('c1-0-1|A|0'); weightAsked.add('c1-0-0|A'); weightAsked.add('c1-0-1|A')",
+      left = () => app.get('[...leftOut, ...weightAsked].join()');
+    app.get(keep);
+    app.get("clearProgress('c1-0-0')");
+    expect(left()).toBe('c1-0-1|A|0,c1-0-1|A');
+    app.get(keep);
+    app.get('clearAllDone()');
+    expect(left()).toBe('');
+  });
   it('closing the question goes nowhere', async () => {
     const rows = await lift();
     type(rows[0].querySelector('[data-f=w]'), '135');

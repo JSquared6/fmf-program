@@ -7,6 +7,9 @@ import { S } from '../store/state.js';
    leftOut: the sets they said not to count, so they aren't asked about twice. Typing in one again takes it off the list. */
 export const leftOut = new Set();
 
+/** The barbell lifts already asked for a weight: each is asked once, and a second tap checks the set without one (v1.32.0). */
+export const weightAsked = new Set();
+
 // Earliest checked set in this session: when the workout started.
 export function sessStart(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
@@ -54,15 +57,19 @@ export function clearProgress(id) {
     delete o._bd;
     if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id];
   }
-  leftOut.forEach(k => {
-    if (k.startsWith(id + '|')) leftOut.delete(k);
-  });
+  // a fresh start asks again
+  for (const asked of [leftOut, weightAsked])
+    asked.forEach(key => {
+      if (key.startsWith(id + '|')) asked.delete(key);
+    });
   letGo(x => x === id);
   delete S.settings.feel[id];
   if (sessUi(id)) delete S.settings.ui.sess;
 }
 
 export const clearAllDone = () => {
+  leftOut.clear();
+  weightAsked.clear();
   const u = S.settings.ui.sess;
   new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress);
   letGo(() => true);

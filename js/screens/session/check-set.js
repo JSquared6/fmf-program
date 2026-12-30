@@ -17,15 +17,12 @@ import { Clock } from '../../timers/clock.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { exIndex } from '../../training/exercises.js';
 import { findPR } from '../../training/records.js';
-import { isOptional, leftOut } from '../../training/workout-state.js';
+import { isOptional, leftOut, weightAsked } from '../../training/workout-state.js';
 
 export const setKey = row => {
   const box = row.closest('.sets');
   return `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
 };
-
-// A barbell set with no weight, typed or suggested, asks for one: once per lift, and a second tap checks the set without it (v1.32.0).
-const weightAsked = new Set();
 
 const isBarbell = name => {
   const i = exIndex(name),

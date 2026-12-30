@@ -816,7 +816,6 @@ span.ex-link::after{content:none}
 .fold-blk:not(.open) .blk-h h3{font-size:15px;text-transform:none;font-family:inherit;font-weight:600}
 .fold-blk.cur{border-color:var(--accent)}
 .fold-blk.open .blk-pr{display:none}
-body.resting .complete-bar{display:none}
 .sum-card{text-align:center;display:grid;gap:6px}
 .sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .sum-stat{display:grid;gap:4px}

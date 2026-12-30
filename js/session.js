@@ -530,6 +530,7 @@ function mainStep(id, st, a, sec) {
   if (a.act === 'next' && sec) { tickBlk(id, sec); if (sec.querySelector('.tres')) redrawBlocks(id, sec); }   // a result fills in numbers further down
   if (a.act === 'next' && sec) blkHit(sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
+  if (S.timer && to) { const n = nextSet(to); S.timer.label = n ? setName(n) : 'Rest'; save(); Rest.draw(); }   // a rest still running names the set in the new block
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
   secs.forEach(x => delete x.dataset.touched);
   if (to) openOnly(to);
@@ -713,12 +714,19 @@ function markSet(row, on) {
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) flash(b);
   storeSet(row);
 }
-// One tap: check the set, then the rest timer starts.
+// Every set in this block is checked, and nothing but an optional block is left in the workout.
+function lastSet(b) {
+  const sid = b.closest('.sets').dataset.sid, open = root => [...root.querySelectorAll('.chk')].some(c => !c.classList.contains('on'));
+  if (open(b.closest('.blk'))) return false;
+  return own(SESS, sid) ? blockStates(sid).every((done, i) => done || isOptional(SESS[sid].day.blocks[i])) : !open($('#view'));
+}
+// One tap: check the set, then the rest timer starts, unless that was the last set of the workout.
 function checkSet(b) {
   const row = b.closest('.set'), on = !b.classList.contains('on');
   Sfx.click(); Haptic.tap(); markSet(row, on);
   const box = row.closest('.sets'), me = setKey(row);
-  if (on && S.settings.autoRest && box.dataset.rest) { Rest.start(Rest.parse(box.dataset.rest), box.dataset.name); if (S.timer) Rest.by = { set: me, end: S.timer.end }; }
+  if (on && lastSet(b)) { if (S.timer) Rest.stop(true); }
+  else if (on && S.settings.autoRest && box.dataset.rest) { Rest.start(Rest.parse(box.dataset.rest), box.dataset.name); if (S.timer) Rest.by = { set: me, end: S.timer.end }; }
   // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
   else if (!on && Rest.by && Rest.by.set === me && S.timer && S.timer.end === Rest.by.end) Rest.stop(true);
 }

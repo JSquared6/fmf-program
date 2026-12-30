@@ -62,7 +62,9 @@ describe('PRs', () => {
     expect(app.get('prEvents().length')).toBe(0);
     app.get(`state.logs['c1-1-0'] = ${log('2026-12-28', [165, 225, 255])}`);
     expect(app.get(`findPR('Back Squat', 225, 3, 'c1-1-0', 'D', 1)?.msg ?? null`)).toBe(null);
-    expect(app.get(`findPR('Back Squat', 255, 3, 'c1-1-0', 'D', 2)?.msg ?? null`)).toMatch(/New PR/);
+    expect(app.get(`findPR('Back Squat', 255, 3, 'c1-1-0', 'D', 2)?.msg ?? null`)).toMatch(
+      /New PR/,
+    );
     expect(app.get('prEvents().map(e => e.w)')).toEqual([255]);
   });
 });

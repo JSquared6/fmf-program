@@ -1,3 +1,4 @@
+import { roundTo5 } from '../lib/numbers.js';
 import { own } from '../lib/objects.js';
 import { parseTime } from '../lib/time.js';
 import { trackOf } from '../program/sessions.js';
@@ -130,3 +131,8 @@ export function ruckPace() {
   if (!test) return null;
   return Math.max(FASTEST_RUCK_PACE, test.value / RUCK_TEST_MILES - RUCK_INTERVAL_FASTER);
 }
+
+const SET_OF_3_SHARE = 0.93; // a hard set of 3 is about 93% of the most for one rep
+
+/** The one-rep max a hard set of 3 stands for, in pounds. */
+export const maxFromThree = pounds => roundTo5(pounds / SET_OF_3_SHARE);

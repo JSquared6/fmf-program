@@ -90,7 +90,7 @@ describe('the big button', () => {
     fresh('entry');
     await go('#s/c1-0-0');
     const b = () => {
-      app.get('mainAt = 0');
+      app.get('mainTapAt = 0');
       return $('#mainAct');
     };
     expect(b().textContent).toBe('Start workout');
@@ -133,7 +133,7 @@ describe('the big button', () => {
     app.get('state = hydrate(JSON.parse(JSON.stringify(state)))');
     await go('#s/c1-0-0');
     expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['D']);
-    app.get('mainAt = 0');
+    app.get('mainTapAt = 0');
     $('#mainAct').click(); // finishes D, the open block, not A
     expect(app.get("state.logs['c1-0-0']._bd")).toEqual({ D: true });
     expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['E']);
@@ -148,7 +148,7 @@ describe('the big button', () => {
     $('#mainAct').click();
     $('#mainAct').click();
     expect(app.get("own(state.logs, 'c1-0-0')")).toBe(false);
-    app.get('mainAt = 0');
+    app.get('mainTapAt = 0');
     $('#mainAct').click();
     $('#early').click();
     $('#finishNow').click();
@@ -162,7 +162,7 @@ describe('the big button', () => {
     fresh('onramp');
     await go('#s/onramp-0-0');
     const tap = () => {
-      app.get('mainAt = 0');
+      app.get('mainTapAt = 0');
       $('#mainAct').click();
     };
     for (let i = 0; i < 3; i++) tap(); // Start, then on to C, the tests
@@ -190,7 +190,7 @@ describe('the big button', () => {
     $('#mainAct').click();
     $('[data-bk=A] .blk-tick').click();
     expect($('#mainAct').textContent).toMatch(/^Next block: B/);
-    app.get('mainAt = 0');
+    app.get('mainTapAt = 0');
     $('#mainAct').click();
     expect(app.get("state.logs['c1-0-0']._bd")).toEqual({ A: true });
     expect($('#mainAct').textContent).toMatch(/^Next block: C/);

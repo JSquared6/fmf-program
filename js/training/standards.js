@@ -48,7 +48,7 @@ export function tierOf(type, value, bracket) {
     if (!test.lower) return +value >= line;
     return test.under && tier === TOP_TIER ? +value < line : +value <= line;
   };
-  return lines.findLastIndex(reaches);
+  return lines.map(reaches).lastIndexOf(true);
 }
 
 /** One tier's line as text: the book's wording, or the number in the test's unit. */

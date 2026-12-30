@@ -6,37 +6,49 @@ import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { sheet } from '../../ui/sheet.js';
 
-// ⋯: screen on, auto rest, and moving to the previous or next session.
+const AWAKE_LABEL = 'Screen stays on';
+const AUTO_REST_LABEL = 'Auto rest timer';
+
+const onOff = isOn => (isOn ? 'On' : 'Off');
+
+const toggleHTML = (id, label, isOn) =>
+  `<button class="btn wide tgl" id="${id}" aria-pressed="${!!isOn}">${label}: ${onOff(isOn)}</button>`;
+
+/** Makes a button switch a setting on and off. */
+function wireToggle(id, label, setting, afterwards) {
+  const button = $(`#sheetBody #${id}`);
+  button.addEventListener('click', () => {
+    const isOn = !state.settings[setting];
+    state.settings[setting] = isOn;
+    save();
+    afterwards?.(isOn);
+    button.setAttribute('aria-pressed', isOn);
+    button.textContent = `${label}: ${onOff(isOn)}`;
+  });
+}
+
+async function keepScreenOn(isOn) {
+  if (!isOn) {
+    Awake.off('page');
+    return;
+  }
+  const isHeld = await Awake.on('page');
+  if (!isHeld && !Awake.supported())
+    toast(
+      "This phone can't hold the screen on from a web app. Set Auto-Lock to Never while you train.",
+    );
+}
+
+/** The ⋯ menu of a workout: screen on, auto rest, and the previous or next session. */
 export function sessionMenu(id) {
-  const seq = seqOf(id),
-    pos = seq.indexOf(id),
-    pv = seq[pos - 1],
-    nx = seq[pos + 1];
+  const sequence = seqOf(id);
+  const place = sequence.indexOf(id);
+  const previous = sequence[place - 1];
+  const next = sequence[place + 1];
   sheet(`<div class="sheet-h"><h2>Session options</h2><button class="btn small" data-close>Close</button></div>
-    <div class="stack"><button class="btn wide tgl" id="awake" aria-pressed="${!!state.settings.keepAwake}">Screen stays on: ${state.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="btn wide tgl" id="autorest" aria-pressed="${!!state.settings.autoRest}">Auto rest timer: ${state.settings.autoRest ? 'On' : 'Off'}</button>
-    <div class="grid2">${pv ? `<a class="btn" href="#s/${pv}" data-close>← Previous</a>` : '<span></span>'}${nx ? `<a class="btn" href="#s/${nx}" data-close>Skip to next →</a>` : ''}</div></div>`);
-  const sb = $('#sheetBody');
-  const aw = sb.querySelector('#awake'),
-    ar = sb.querySelector('#autorest');
-  aw.addEventListener('click', () => {
-    state.settings.keepAwake = !state.settings.keepAwake;
-    save();
-    if (state.settings.keepAwake)
-      Awake.on('page').then(ok => {
-        if (!ok && !Awake.supported())
-          toast(
-            "This phone can't hold the screen on from a web app. Set Auto-Lock to Never while you train.",
-          );
-      });
-    else Awake.off('page');
-    aw.setAttribute('aria-pressed', state.settings.keepAwake);
-    aw.textContent = `Screen stays on: ${state.settings.keepAwake ? 'On' : 'Off'}`;
-  });
-  ar.addEventListener('click', () => {
-    state.settings.autoRest = !state.settings.autoRest;
-    save();
-    ar.setAttribute('aria-pressed', state.settings.autoRest);
-    ar.textContent = `Auto rest timer: ${state.settings.autoRest ? 'On' : 'Off'}`;
-  });
+    <div class="stack">${toggleHTML('awake', AWAKE_LABEL, state.settings.keepAwake)}
+    ${toggleHTML('autorest', AUTO_REST_LABEL, state.settings.autoRest)}
+    <div class="grid2">${previous ? `<a class="btn" href="#s/${previous}" data-close>← Previous</a>` : '<span></span>'}${next ? `<a class="btn" href="#s/${next}" data-close>Skip to next →</a>` : ''}</div></div>`);
+  wireToggle('awake', AWAKE_LABEL, 'keepAwake', keepScreenOn);
+  wireToggle('autorest', AUTO_REST_LABEL, 'autoRest');
 }

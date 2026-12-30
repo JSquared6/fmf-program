@@ -3,183 +3,192 @@ import { today } from '../../lib/dates.js';
 import { $, flash } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { own } from '../../lib/objects.js';
-import { mmss, parseTime } from '../../lib/time.js';
+import { parseTime } from '../../lib/time.js';
 import { SESS } from '../../program/sessions.js';
-import { blockStates } from './block-states.js';
-import { firstRecord } from './first-record.js';
-import { carrySets } from './set-rows.js';
-import { Record } from '../shared/record-banner.js';
 import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
-import { weightUnit, fromW, inRange, showW } from '../../store/units.js';
-import { Clock } from '../../timers/clock.js';
+import { LIMITS, fromW, inRange, showW, weightUnit } from '../../store/units.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { exIndex } from '../../training/exercises.js';
 import { findPR } from '../../training/records.js';
 import { isOptional, leftOut, weightAsked } from '../../training/workout-state.js';
+import { Record } from '../shared/record-banner.js';
+import { blockStates } from './block-states.js';
+import { firstRecord } from './first-record.js';
+import { carrySets } from './set-rows.js';
 
-export const setKey = row => {
-  const box = row.closest('.sets');
-  return `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
-};
+/* Checking off a set and saving what was typed in it. A "row" is the element of one set (.set); the "box" around the rows of
+   one exercise (.sets) says in its data attributes which session and exercise they belong to, see set-rows.js. */
 
-const isBarbell = name => {
-  const i = exIndex(name),
-    eq = (i != null && TY.exercises[i].eq) || [];
-  return eq.length === 1 && eq[0] === 'Barbell';
-}; // a barbell and nothing else: pull-ups and cable work can go without a weight
+/** The records set in this visit, for the finish summary: session id to exercise name to its best set. */
+export const sessPRs = new Map();
 
-export function askWeight(b) {
-  const row = b.closest('.set'),
-    box = b.closest('.sets'),
-    w = row.querySelector('[data-f=w]'),
-    key = `${box.dataset.sid}|${box.dataset.key}`;
-  if (
-    !w ||
-    w.value ||
-    w.dataset.ph ||
-    b.classList.contains('on') ||
-    weightAsked.has(key) ||
-    !isBarbell(box.dataset.name)
-  )
-    return false;
-  weightAsked.add(key);
+/** One set as a key for leftOut: "session|exercise|set". */
+export function setKey(row) {
+  const { sid, key } = row.closest('.sets').dataset;
+  return `${sid}|${key}|${row.dataset.k}`;
+}
+
+const isChecked = row => row.querySelector('.chk').classList.contains('on');
+
+/** A barbell and nothing else: pull-ups and cable work can go without a weight. */
+function isBarbell(name) {
+  const index = exIndex(name);
+  const equipment = (index != null && TY.exercises[index].eq) || [];
+  return equipment.length === 1 && equipment[0] === 'Barbell';
+}
+
+/** Asks for the weight of a barbell set that is checked without one. Once per exercise: a second tap checks it anyway. */
+export function askWeight(button) {
+  const row = button.closest('.set');
+  const { sid, key, name } = row.closest('.sets').dataset;
+  const input = row.querySelector('[data-f=w]');
+  const needsWeight = input && !input.value && !input.dataset.ph && !isChecked(row);
+  const exercise = `${sid}|${key}`;
+  if (!needsWeight || weightAsked.has(exercise) || !isBarbell(name)) return false;
+  weightAsked.add(exercise);
   toast('What weight did you use? Or tap ✓ again to skip it.');
-  w.focus();
+  input.focus();
   return true;
 }
 
-// Checks a set or clears its check. Checking fills empty boxes with the suggested numbers.
-export function markSet(row, on) {
-  const b = row.querySelector('.chk');
-  if (on)
-    row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => {
-      if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph;
+/** Checks a set or clears its check. Checking fills empty boxes with the suggested numbers. */
+export function markSet(row, isOn) {
+  const button = row.querySelector('.chk');
+  if (isOn)
+    row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(input => {
+      const suggestion = input.dataset.ph;
+      if (!input.value && suggestion && /^\d+([.:]\d+)?$/.test(suggestion))
+        input.value = suggestion;
     });
-  b.classList.toggle('on', on);
-  b.setAttribute('aria-pressed', on);
-  if (on) flash(b);
+  button.classList.toggle('on', isOn);
+  button.setAttribute('aria-pressed', isOn);
+  if (isOn) flash(button);
   storeSet(row);
 }
 
-// Every set in this block is checked, and nothing but an optional block is left in the workout.
-function lastSet(b) {
-  const sid = b.closest('.sets').dataset.sid,
-    open = root => [...root.querySelectorAll('.chk')].some(c => !c.classList.contains('on'));
-  if (open(b.closest('.blk'))) return false;
-  return own(SESS, sid)
-    ? blockStates(sid).every((done, i) => done || isOptional(SESS[sid].day.blocks[i]))
-    : !open($('#view'));
+/** True when every set in this block is checked, and nothing but an optional block is left in the workout. */
+function isLastSet(row) {
+  const { sid } = row.closest('.sets').dataset;
+  const hasOpenSets = root =>
+    [...root.querySelectorAll('.chk')].some(check => !check.classList.contains('on'));
+  if (hasOpenSets(row.closest('.blk'))) return false;
+  if (!own(SESS, sid)) return !hasOpenSets($('#view'));
+  return blockStates(sid).every((isDone, i) => isDone || isOptional(SESS[sid].day.blocks[i]));
 }
 
-// One tap: check the set, then the rest timer starts, unless that was the last set of the workout.
-export function checkSet(b) {
-  const row = b.closest('.set'),
-    on = !b.classList.contains('on');
+/** Starts the rest after a set, and remembers which set it belongs to. */
+function startRest(row) {
+  const { rest, name } = row.closest('.sets').dataset;
+  if (!state.settings.autoRest || !rest) return;
+  Rest.start(Rest.parse(rest), name);
+  if (state.timer) Rest.by = { set: setKey(row), end: state.timer.end };
+}
+
+/** Unchecking a set (a double tap, or a slip) also stops the rest it started, unless that was adjusted since. */
+function stopItsRest(row) {
+  const isItsRest = Rest.by && Rest.by.set === setKey(row);
+  if (isItsRest && state.timer && state.timer.end === Rest.by.end) Rest.stop(true);
+}
+
+/** One tap on ✓: checks the set and starts the rest timer, unless that was the last set of the workout. */
+export function checkSet(button) {
+  const row = button.closest('.set');
+  const isOn = !button.classList.contains('on');
   Sfx.click();
   Haptic.tap();
-  markSet(row, on);
-  const box = row.closest('.sets'),
-    me = setKey(row);
-  if (on && lastSet(b)) {
-    if (state.timer) Rest.stop(true);
-  } else if (on && state.settings.autoRest && box.dataset.rest) {
-    Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
-    if (state.timer) Rest.by = { set: me, end: state.timer.end };
-  }
-  // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
-  else if (!on && Rest.by && Rest.by.set === me && state.timer && state.timer.end === Rest.by.end)
-    Rest.stop(true);
+  markSet(row, isOn);
+  if (!isOn) stopItsRest(row);
+  else if (!isLastSet(row)) startRest(row);
+  else if (state.timer) Rest.stop(true);
 }
 
-// typing: still in the box. A number past the limit waits there until they leave it, then the old one comes back (v1.20.0).
-export function storeSet(row, typing) {
-  const box = row.closest('.sets'),
-    sid = box.dataset.sid,
-    key = box.dataset.key,
-    k = +row.dataset.k;
-  if (typing) leftOut.delete(setKey(row));
-  const get = f => row.querySelector(`[data-f=${f}]`);
-  const val = f => (get(f) ? get(f).value.trim() : '');
-  let w = val('w'),
-    r = val('r'),
-    tv = val('t'),
-    t = tv ? parseTime(tv, true) : '';
-  const logged =
-    (own(state.logs, sid) && Array.isArray(state.logs[sid][key]) && state.logs[sid][key][k]) || {};
-  const back = (f, old, msg) => {
-    const i = get(f),
-      v = i.dataset.was ?? old ?? '';
-    if (!typing) {
-      i.value = v;
-      toast(`${msg}.${v ? ` Back to ${v}.` : ''}`);
-    }
-    return v;
+/**
+ * Reads the boxes of a set. A number past its limit goes back to the one before, with a message, once the box is left.
+ * @returns {{ w: string, r: string, t: string|number }} weight in the unit on screen, reps, seconds; blank for none
+ */
+function readRow(row, logged, isTyping) {
+  const input = field => row.querySelector(`[data-f=${field}]`);
+  const typed = field => input(field)?.value.trim() ?? '';
+  const goBack = (field, old, message) => {
+    const value = input(field).dataset.was ?? old ?? '';
+    if (isTyping) return value;
+    input(field).value = value;
+    toast(`${message}.${value ? ` Back to ${value}.` : ''}`);
+    return value;
   };
-  if (w && (!isFinite(+w) || !inRange(+fromW(w), 'weight')))
-    w = back('w', showW(logged.w ?? ''), `Weight must be 0–${showW(2000)} ${weightUnit()}`);
-  if (r && (isNaN(+r) || !inRange(+r, 'reps'))) r = back('r', logged.r, 'Reps must be 0–1000');
-  if (r) r = String(Math.round(+r) || 0); // reps are whole numbers: "8.0", "0x8" or "1e1" never land in the log as typed
-  if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = ''; // half-typed times wait until they read like 0:45
-  state.logs[sid] = state.logs[sid] || {};
-  state.logs[sid]._names = state.logs[sid]._names || {};
-  state.logs[sid]._date = state.logs[sid]._date || today();
-  state.logs[sid]._names[key] = box.dataset.name;
-  if (w || r || t || row.querySelector('.chk').classList.contains('on')) askPersist(); // the first real set: a good moment to ask the browser to keep the data
-  const arr = (state.logs[sid][key] = state.logs[sid][key] || []);
-  for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; // no gaps when set 3 is logged before set 2
-  const ok = row.querySelector('.chk').classList.contains('on');
-  const before = arr[k] || {};
-  // a box this movement no longer shows keeps what was typed in it before (v1.9.2)
-  const kept = (f, v) => (get(f) ? v : (before[f] ?? ''));
-  arr[k] = {
-    w: kept('w', fromW(w)),
-    r: kept('r', r),
-    t: kept('t', t),
+
+  let weight = typed('w');
+  if (weight && (!isFinite(+weight) || !inRange(+fromW(weight), 'weight')))
+    weight = goBack(
+      'w',
+      showW(logged.w ?? ''),
+      `Weight must be 0–${showW(LIMITS.weight[1])} ${weightUnit()}`,
+    );
+  let reps = typed('r');
+  if (reps && (isNaN(+reps) || !inRange(+reps, 'reps')))
+    reps = goBack('r', logged.r, `Reps must be 0–${LIMITS.reps[1]}`);
+  if (reps) reps = String(Math.round(+reps) || 0); // never "8.0", "0x8" or "1e1" in the log
+  const seconds = typed('t') && parseTime(typed('t'), true);
+  const isTime = seconds != null && !isNaN(seconds) && inRange(seconds, 'time');
+  return { w: weight, r: reps, t: isTime ? seconds : '' }; // a half-typed time waits until it reads like 0:45
+}
+
+/** The logged sets of an exercise, up to and including set `index`: no gaps when set 3 is logged before set 2. */
+function openSets({ sid, key, name }, index) {
+  const log = (state.logs[sid] = state.logs[sid] || {});
+  log._names = log._names || {};
+  log._date = log._date || today();
+  log._names[key] = name;
+  const sets = (log[key] = log[key] || []);
+  for (let i = 0; i < index; i++) if (!sets[i]) sets[i] = {};
+  return sets;
+}
+
+/** Marks a set that beats every earlier one. The first record of a lift in a workout gets a banner; later ones the mark. */
+function announceRecord(row, set) {
+  const { sid, key, name } = row.closest('.sets').dataset;
+  const record = findPR(name, +set.w, +set.r, sid, key, +row.dataset.k);
+  if (!record) return;
+  row.classList.add('pr');
+  if (firstRecord(sid, name)) Record.show(name, record.big, record.sub);
+  if (!sessPRs.has(sid)) sessPRs.set(sid, new Map());
+  sessPRs.get(sid).set(name, { w: +set.w || 0, r: +set.r });
+}
+
+/**
+ * Saves what is in the boxes of a set.
+ * @param {Element} row
+ * @param {boolean} [isTyping] the box still has the focus: a number past the limit waits there until it's left
+ */
+export function storeSet(row, isTyping) {
+  const box = row.closest('.sets');
+  const { sid, key } = box.dataset;
+  const index = +row.dataset.k;
+  if (isTyping) leftOut.delete(setKey(row));
+  const loggedSets = own(state.logs, sid) && state.logs[sid][key];
+  const logged = (Array.isArray(loggedSets) && loggedSets[index]) || {};
+  const typed = readRow(row, logged, isTyping);
+  const ok = isChecked(row);
+  if (typed.w || typed.r || typed.t || ok) askPersist(); // the first real set: a good moment to ask
+
+  const sets = openSets(box.dataset, index);
+  const before = sets[index] || {};
+  // a box this movement no longer shows keeps what was typed in it before
+  const valueOf = (field, value) =>
+    row.querySelector(`[data-f=${field}]`) ? value : (before[field] ?? '');
+  const set = {
+    w: valueOf('w', fromW(typed.w)),
+    r: valueOf('r', typed.r),
+    t: valueOf('t', typed.t),
     ok,
     at: ok ? before.at || Date.now() : '',
   };
+  sets[index] = set;
   save();
   carrySets(box);
-  // only announce a PR when the set is checked off, so typing doesn't fire alerts on every keystroke
-  if (ok && (!before.ok || before.w !== arr[k].w || before.r !== r)) {
-    const pr = findPR(box.dataset.name, +arr[k].w, +r, sid, key, k);
-    if (pr) {
-      row.classList.add('pr');
-      const m = sessPRs.get(sid) || new Map();
-      if (firstRecord(sid, box.dataset.name)) Record.show(box.dataset.name, pr.big, pr.sub);
-      /* the first record of a lift gets the banner; later sets only the PR mark */ m.set(
-        box.dataset.name,
-        { w: +arr[k].w || 0, r: +r },
-      );
-      sessPRs.set(sid, m);
-    }
-  }
-}
-
-export const sessPRs = new Map();
-
-// The ⏱ on a timed set: counts down the target (both sides when the work says "each side"), then fills in that set.
-export function holdTimer(b) {
-  const box = b.closest('.sets'),
-    k = +b.dataset.hold,
-    row = b.closest('.set');
-  const ph = (row.querySelector('[data-f=t]') || {}).dataset?.ph || '';
-  const secs = parseTime(ph || b.dataset.secs, true);
-  if (!secs) return;
-  const each = /each side|each leg|each hand/i.test(
-    box.closest('.ex')?.querySelector('.ex-sub')?.textContent || '',
-  );
-  const cfg = each
-    ? { mode: 'int', work: secs, rest: 5, rounds: 2, label: `${mmss(secs)} each side` }
-    : { mode: 'down', secs, label: `${mmss(secs)} hold` };
-  Clock.start(cfg, `${box.dataset.name} · set ${k + 1}`, {
-    sid: box.dataset.sid,
-    key: box.dataset.key,
-    k,
-    name: box.dataset.name,
-    ...(row.querySelector('[data-f=t]') ? {} : { chk: true }),
-  }); // chk: only check the set, log no time
-  Clock.play();
+  // only when the set is checked off, so typing doesn't set off an alert on every keystroke
+  const isNews = !before.ok || before.w !== set.w || before.r !== typed.r;
+  if (ok && isNews) announceRecord(row, { w: set.w, r: typed.r });
 }

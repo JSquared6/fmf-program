@@ -8,54 +8,67 @@ import { feelOf, lighterDay, setFeel } from '../../training/readiness.js';
 import { sessStarted } from '../../training/workout-state.js';
 import { render } from '../../ui/router.js';
 
-const FEEL_SAY = {
+/* "How do you feel today?" One optional question before a workout; Start works without an answer. What an answer changes in
+   the workout is in training/readiness.js and training/lighter-block.js. */
+
+/** What an answer means, under the question. */
+const ANSWER_TEXT = {
   worn: 'Lighter today: same weights, about a third less work.',
   sick: "Fever, or sick in your chest or stomach? Rest until you've had a full day with no fever. Only a head cold? Train easy. The workout is about a third shorter, and you skip hard runs.",
 };
 
-// What stays on screen once the workout is under way.
-const FEEL_ON = {
-  worn: FEEL_SAY.worn,
+/** What stays on screen once the workout is under way. */
+const UNDER_WAY_TEXT = {
+  worn: ANSWER_TEXT.worn,
   sick: 'Sick today: a shorter workout, done easy. Skip hard runs. If you have a fever, stop and rest.',
 };
 
-// Before the first tap: one optional question. Start workout works without an answer. After that: one line, and Undo.
+const DONE_TEXT = 'Lighter day: about a third less work.';
+
+const isPastTheQuestion = id => isDone(id) || sessStarted(id);
+
+/** The one line that is left of the question, with a way back to the full workout until it's finished. */
+function answerLine(id, answer) {
+  if (!own(ANSWER_TEXT, answer)) return '';
+  const undo = isDone(id)
+    ? ''
+    : '<button class="linkbtn" data-feel="">Do the full workout</button>';
+  const text = isDone(id) ? DONE_TEXT : UNDER_WAY_TEXT[answer];
+  return `<p class="feel-on" id="feel"><span>${text}</span>${undo}</p>`;
+}
+
+/** The question, or the line about its answer. Nothing for a workout that has no lighter version. */
 export function feelHTML(id) {
   if (!lighterDay(id)) return '';
-  const v = feelOf(id);
-  if (isDone(id) || sessStarted(id))
-    return own(FEEL_SAY, v)
-      ? `<p class="feel-on" id="feel"><span>${isDone(id) ? 'Lighter day: about a third less work.' : FEEL_ON[v]}</span>${isDone(id) ? '' : '<button class="linkbtn" data-feel="">Do the full workout</button>'}</p>`
-      : '';
-  return `<section class="feel" id="feel"><h2 id="feelQ">How do you feel today?</h2><div class="seg seg3" role="group" aria-labelledby="feelQ">${Object.keys(
-    FEELS,
-  )
-    .map(
-      k => `<button type="button" data-feel="${k}" aria-pressed="${k === v}">${FEELS[k]}</button>`,
-    )
-    .join('')}</div><p role="status">${own(FEEL_SAY, v) ? FEEL_SAY[v] : ''}</p></section>`;
+  const answer = feelOf(id);
+  if (isPastTheQuestion(id)) return answerLine(id, answer);
+  const buttons = Object.entries(FEELS).map(
+    ([feel, label]) =>
+      `<button type="button" data-feel="${feel}" aria-pressed="${feel === answer}">${label}</button>`,
+  );
+  return `<section class="feel" id="feel"><h2 id="feelQ">How do you feel today?</h2><div class="seg seg3" role="group" aria-labelledby="feelQ">${buttons.join('')}</div><p role="status">${own(ANSWER_TEXT, answer) ? ANSWER_TEXT[answer] : ''}</p></section>`;
 }
 
-// Once the workout starts, the question folds into its one line without moving what is under the thumb.
+/** Once the workout starts, folds the question into its one line without moving what is under the thumb. */
 export function foldFeel(id) {
-  const q = $('#view section.feel'),
-    box = $('#view .blocks');
-  if (!q || !box || !(isDone(id) || sessStarted(id))) return;
-  const was = box.getBoundingClientRect().top,
-    t = document.createElement('template');
-  t.innerHTML = feelHTML(id);
-  q.replaceWith(t.content);
-  const d = (box.getBoundingClientRect().top - was) / cssScale();
-  if (d) window.scrollBy(0, d);
+  const question = $('#view section.feel');
+  const blocks = $('#view .blocks');
+  if (!question || !blocks || !isPastTheQuestion(id)) return;
+  const topBefore = blocks.getBoundingClientRect().top;
+  const template = document.createElement('template');
+  template.innerHTML = feelHTML(id);
+  question.replaceWith(template.content);
+  const moved = (blocks.getBoundingClientRect().top - topBefore) / cssScale();
+  if (moved) window.scrollBy(0, moved);
 }
 
-export function tapFeel(id, v) {
-  const y = window.scrollY;
-  setFeel(id, v && v === feelOf(id) ? '' : v);
+/** Saves an answer; a second tap on the same one takes it back. An empty answer means the full workout. */
+export function tapFeel(id, answer) {
+  const scrolled = window.scrollY;
+  setFeel(id, answer && answer === feelOf(id) ? '' : answer);
   Haptic.tap();
   render();
-  window.scrollTo(0, y);
-  const b = v && $(`#feel [data-feel="${v}"]`);
-  if (b) b.focus({ preventScroll: true });
-  else if (!v) toast('Back to the full workout');
+  window.scrollTo(0, scrolled);
+  if (!answer) toast('Back to the full workout');
+  else $(`#feel [data-feel="${answer}"]`)?.focus({ preventScroll: true });
 }

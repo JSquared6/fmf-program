@@ -2,20 +2,26 @@ import { isDone } from '../../program/sessions.js';
 import { save } from '../../storage/save.js';
 import { sessMark, sessUi } from '../../training/workout-state.js';
 
-// One banner per lift or test per workout. Kept with the workout under way (settings.ui.sess), so a reload doesn't show it twice.
-const recSeen = new Set();
+/** The records shown for workouts that aren't in progress any more, as "session|lift". */
+const shownRecords = new Set();
 
-export function firstRecord(sid, key) {
+/**
+ * True the first time a lift or test sets a record in a workout: one banner each. It's kept with the workout in progress
+ * (settings.ui.sess.rec), so a reload doesn't show it twice.
+ * @param {string} sid
+ * @param {string} what the exercise, or "test:…"
+ */
+export function firstRecord(sid, what) {
   if (!sessUi(sid) && !isDone(sid)) sessMark(sid);
-  const u = sessUi(sid),
-    k = `${sid}|${key}`;
-  if (!u) {
-    if (recSeen.has(k)) return false;
-    recSeen.add(k);
-    return true;
+  const open = sessUi(sid);
+  if (!open) {
+    const key = `${sid}|${what}`;
+    const isFirst = !shownRecords.has(key);
+    shownRecords.add(key);
+    return isFirst;
   }
-  if ((u.rec || []).includes(key)) return false;
-  u.rec = [...(u.rec || []), key];
+  if (open.rec?.includes(what)) return false;
+  open.rec = [...(open.rec || []), what];
   save();
   return true;
 }

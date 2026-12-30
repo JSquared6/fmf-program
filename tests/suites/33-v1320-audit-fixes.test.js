@@ -12,7 +12,7 @@ const go = async h => {
   await sleep(15);
 };
 const main = () => {
-  app.get('mainAt = 0');
+  app.get('mainTapAt = 0');
   $('#mainAct').click();
 };
 const type = (el, v) => {

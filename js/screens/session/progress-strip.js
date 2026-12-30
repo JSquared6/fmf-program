@@ -1,140 +1,143 @@
 import { today } from '../../lib/dates.js';
 import { $, $$, cssScale, flash } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
-import { mmss } from '../../lib/time.js';
+import { HOUR_MS, SECOND_MS, mmss } from '../../lib/time.js';
 import { SESS, isDone } from '../../program/sessions.js';
-import { atBlk, blockStates } from './block-states.js';
-import { blockKey, blockName } from './block.js';
-import { foldFeel } from './feeling.js';
-import { drawNow } from './next-set.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { isCombineBlk } from '../../training/block-tests.js';
 import { isOptional, sessStart, sessStarted } from '../../training/workout-state.js';
 import { route } from '../../ui/router.js';
+import { blockKey, blockName } from './block-names.js';
+import { atBlk, blockSections, blockStates } from './block-states.js';
+import { foldFeel } from './feeling.js';
+import { drawNow, toNext } from './next-set.js';
 
-// Folds and ticks the blocks and redraws the strip, without a full render (so a half-typed set keeps its focus).
-export function refreshBlocks(id) {
-  const v = $('#view');
-  if (!v || route.name !== 's') return;
-  const secs = [...v.querySelectorAll('.blocks > .blk')];
-  if (!secs.length) return;
-  foldFeel(id);
-  const st = blockStates(id),
-    cur = st.indexOf(false),
-    done = isDone(id);
-  secs.forEach((sec, i) => {
-    const d = st[i],
-      c = !done && i === cur;
-    sec.classList.toggle('done', d);
-    sec.classList.toggle('cur', c);
-    sec.classList.toggle('later', !d && !c);
-    if (c && !sec.dataset.touched) sec.classList.add('open');
-    else if (!sec.dataset.touched) sec.classList.remove('open');
-    const t = sec.querySelector('.blk-tick');
-    if (t) t.setAttribute('aria-pressed', d);
-  });
-  const n = st.filter(Boolean).length,
-    lbl = $('#sBlk');
-  if (lbl)
-    lbl.textContent = done
-      ? `All ${secs.length} blocks`
-      : `Block ${Math.min(secs.length, cur < 0 ? secs.length : cur + 1)} of ${secs.length}`;
-  v.querySelectorAll('.sbar-seg i').forEach((x, i) => {
-    x.classList.toggle('ok', st[i]);
-    x.classList.toggle('cur', !st[i] && i === cur && !done);
-  });
-  drawBar(id, st);
-  return n;
+/* What shows how far a workout is: the strip at the top, the folded and ticked blocks, and the one big button. All of it is
+   redrawn in place, without a full render, so a half-typed set keeps its focus. */
+
+/** Folds, ticks and marks one block. A block the user opened or closed (data-touched) stays how they left it. */
+function drawBlock(section, isFinished, isCurrent) {
+  section.classList.toggle('done', isFinished);
+  section.classList.toggle('cur', isCurrent);
+  section.classList.toggle('later', !isFinished && !isCurrent);
+  if (!section.dataset.touched) section.classList.toggle('open', isCurrent);
+  section.querySelector('.blk-tick')?.setAttribute('aria-pressed', isFinished);
 }
 
+/** Redraws the blocks, the strip and the big button after something changed. */
+export function refreshBlocks(id) {
+  const sections = $('#view') && route.name === 's' ? blockSections() : [];
+  if (!sections.length) return;
+  foldFeel(id);
+  const states = blockStates(id);
+  const isWorkoutDone = isDone(id);
+  const current = states.indexOf(false);
+  const isCurrent = index => !isWorkoutDone && index === current;
+  sections.forEach((section, i) => drawBlock(section, states[i], isCurrent(i)));
+
+  const count = sections.length;
+  const label = $('#sBlk');
+  if (label)
+    label.textContent = isWorkoutDone
+      ? `All ${count} blocks`
+      : `Block ${current < 0 ? count : current + 1} of ${count}`;
+  $$('#view .sbar-seg i').forEach((segment, i) => {
+    segment.classList.toggle('ok', states[i]);
+    segment.classList.toggle('cur', isCurrent(i));
+  });
+  drawBar(id, states);
+}
+
+const LONGEST_WORKOUT_SECONDS = (6 * HOUR_MS) / SECOND_MS; // longer than this was another visit
+
+/** Redraws the time since the workout started. */
 export function drawElapsed(id) {
-  const el = $('#sElapsed');
-  if (!el) return;
-  const t0 = sessStart(id);
-  if (!t0) {
-    el.textContent = 'not started';
+  const label = $('#sElapsed');
+  if (!label) return;
+  const start = sessStart(id);
+  if (!start) {
+    label.textContent = 'not started';
     return;
   }
-  const sec = Math.max(0, Math.round((Date.now() - t0) / 1000));
-  el.textContent = sec > 6 * 3600 ? 'started earlier' : `${mmss(sec)} elapsed`;
+  const seconds = Math.max(0, Math.round((Date.now() - start) / SECOND_MS));
+  label.textContent =
+    seconds > LONGEST_WORKOUT_SECONDS ? 'started earlier' : `${mmss(seconds)} elapsed`;
 }
 
-export function nextAct(id, st) {
+/**
+ * What the big button does next. From the current block it goes on to the next open one, then back to any left open, and the
+ * last block's tap finishes the workout. An optional block never holds the finish back: opened, it counts.
+ * @returns {{ act: 'start'|'combine'|'next'|'finish', label: string, next?: number }} next: the place of the block it opens
+ */
+export function nextAct(id, states) {
   if (!sessStarted(id)) return { act: 'start', label: 'Start workout' };
-  const at = SESS[id].day.blocks[atBlk(id, st)];
-  if (at && isCombineBlk(at)) return { act: 'combine', label: 'Open the Combine clock' }; // saving the score there finishes the workout
-  // on from there, then back to any block left open; the last block's tap finishes the workout
-  // An optional block never holds the finish back: open it to do it, and it counts then (v1.27.0)
-  const cur = atBlk(id, st),
-    todo = st.map((x, i) => x || isOptional(SESS[id].day.blocks[i]));
-  let nx = todo.indexOf(false, cur + 1);
-  if (nx < 0) {
-    nx = todo.indexOf(false);
-    if (nx === cur) nx = -1;
+  const { blocks } = SESS[id].day;
+  const current = atBlk(id, states);
+  // saving the score there finishes the workout
+  if (blocks[current] && isCombineBlk(blocks[current]))
+    return { act: 'combine', label: 'Open the Combine clock' };
+  const settled = states.map((isFinished, i) => isFinished || isOptional(blocks[i]));
+  let next = settled.indexOf(false, current + 1);
+  if (next < 0) next = settled.indexOf(false);
+  if (next < 0 || next === current) return { act: 'finish', label: 'Finish workout' };
+  const label = `Next block: ${blockKey(blocks[next], next)} · ${blockName(blocks[next])}`;
+  return { act: 'next', next, label };
+}
+
+/** Redraws the big button and the next set. */
+export function drawBar(id, states) {
+  const button = $('#mainAct');
+  if (!button) return;
+  const { act, label } = nextAct(id, states);
+  button.textContent = label;
+  button.dataset.act = act;
+  button.className = `btn wide ${act === 'finish' ? 'ok' : 'primary'}`;
+  const early = $('#early');
+  if (early) {
+    early.hidden = act === 'finish';
+    early.textContent = act === 'start' ? 'Already did it? Mark it done' : 'Finish early';
   }
-  return nx < 0
-    ? { act: 'finish', label: 'Finish workout' }
-    : {
-        act: 'next',
-        nx,
-        label: `Next block: ${blockKey(SESS[id].day.blocks[nx], nx)} · ${blockName(SESS[id].day.blocks[nx])}`,
-      };
+  drawNow(id, states);
 }
 
-export function drawBar(id, st) {
-  const b = $('#mainAct');
-  if (!b) return;
-  const a = nextAct(id, st);
-  b.textContent = a.label;
-  b.dataset.act = a.act;
-  b.className = `btn wide ${a.act === 'finish' ? 'ok' : 'primary'}`;
-  const e = $('#early');
-  if (e) {
-    e.hidden = a.act === 'finish';
-    e.textContent = a.act === 'start' ? 'Already did it? Mark it done' : 'Finish early';
-  }
-  drawNow(id, st);
+const GAP_UNDER_STRIP_PX = 8;
+
+/** Puts a block's title right under the strip, or its first set in sight when a rest is running. */
+export function toBlk(section) {
+  const strip = $('.s-strip');
+  if (!section || !strip) return;
+  const top = window.scrollY + section.getBoundingClientRect().top / cssScale();
+  const covered = strip.offsetHeight + ($('header.top')?.offsetHeight ?? 0);
+  window.scrollTo(0, Math.max(0, top - covered - GAP_UNDER_STRIP_PX));
+  toNext();
 }
 
-// Puts a block's title right under the strip.
-export function toBlk(sec) {
-  const st = $('.s-strip');
-  if (!sec || !st) return;
-  const k = cssScale();
-  window.scrollTo(
-    0,
-    Math.max(
-      0,
-      (window.scrollY || 0) +
-        sec.getBoundingClientRect().top / k -
-        (st.offsetHeight + ($('header.top') ? $('header.top').offsetHeight : 0)) -
-        8,
-    ),
-  );
+/** A short flash on a block that was just finished. */
+export function blkHit(section) {
+  flash(section.querySelector('.blk-tick'));
+  flash($$('#view .sbar-seg i')[+section.dataset.bi]);
 }
 
-export function blkHit(sec) {
-  flash(sec.querySelector('.blk-tick'));
-  flash($$('#view .sbar-seg i')[+sec.dataset.bi]);
-}
-
-export function tickBlk(id, sec) {
-  const o = (state.logs[id] = own(state.logs, id) ? state.logs[id] : {});
-  o._date = o._date || today();
-  o._bd = o._bd || {};
-  o._bd[sec.dataset.bk] = true;
-  delete sec.dataset.touched;
+/** Ticks a block off. */
+export function tickBlk(id, section) {
+  const log = (state.logs[id] = own(state.logs, id) ? state.logs[id] : {});
+  log._date = log._date || today();
+  log._bd = log._bd || {};
+  log._bd[section.dataset.bk] = true;
+  delete section.dataset.touched;
   save();
 }
 
-// Opens one block and folds the first unfinished one, when that is another.
-export function openOnly(sec) {
-  const c = $$('#view .blocks > .blk').find(x => x !== sec && x.classList.contains('cur'));
-  if (c) {
-    c.dataset.touched = '1';
-    c.classList.remove('open');
+/** Opens one block, and folds the current one when that is another. */
+export function openOnly(section) {
+  const other = blockSections().find(
+    candidate => candidate !== section && candidate.classList.contains('cur'),
+  );
+  if (other) {
+    other.dataset.touched = '1';
+    other.classList.remove('open');
   }
-  sec.dataset.touched = '1';
-  sec.classList.add('open');
+  section.dataset.touched = '1';
+  section.classList.add('open');
 }

@@ -129,10 +129,10 @@ describe('no blanks', () => {
 describe('no false finishes', () => {
   const toEnd = () => {
     for (let i = 0; i < 20 && $('#mainAct').textContent !== 'Finish workout'; i++) {
-      app.get('mainAt = 0');
+      app.get('mainTapAt = 0');
       $('#mainAct').click();
     }
-    app.get('mainAt = 0');
+    app.get('mainTapAt = 0');
   };
   it('nothing checked off: it asks, and Keep going changes nothing', async () => {
     fresh('entry');
@@ -147,7 +147,7 @@ describe('no false finishes', () => {
     expect($$('.blk.done').length).toBe(ticks);
     expect($('.blk.open').classList.contains('done')).toBe(false);
     type($('.sets[data-kind="wr"] [data-f=w]'), 95);
-    app.get('mainAt = 0');
+    app.get('mainTapAt = 0');
     $('#mainAct').click();
     expect($('#sheetBody').textContent).toMatch(/Count this set\?/);
     $('#typedNo').click();

@@ -186,10 +186,10 @@ describe('moments', () => {
   });
   test('a better test result is a record; a slower run is not', () => {
     app.get(
-      `state.tests.push({ id: uid(), ts: 1, type: 'two', date: '2026-01-05', value: 900 }, { id: uid(), ts: 2, type: 'two', date: today(), value: 930, sid: 'c1-7-0' }); testRecord('c1-7-0', 'two')`,
+      `state.tests.push({ id: uid(), ts: 1, type: 'two', date: '2026-01-05', value: 900 }, { id: uid(), ts: 2, type: 'two', date: today(), value: 930, sid: 'c1-7-0' }); announceBest('c1-7-0', 'two')`,
     );
     expect(rec()).toBe('');
-    app.get(`testOf('c1-7-0', 'two').value = 870; testRecord('c1-7-0', 'two')`);
+    app.get(`testOf('c1-7-0', 'two').value = 870; announceBest('c1-7-0', 'two')`);
     expect(rec()).toMatch(/14:30.*Last best: 15:00/);
   });
   test('a check flashes on the tap, not on a redraw', async () => {

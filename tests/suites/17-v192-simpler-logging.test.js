@@ -100,7 +100,9 @@ describe('results already logged', () => {
     app.get(
       `state.logs['c1-0-0'] = { _names: { X: 'Farmer Carry' }, _date: today(), X: [{ w: 55, r: '', t: 60, ok: true }] }`,
     );
-    const html = app.get(`setRows('c1-0-1', 'A', 'Farmer Carry', 1, ['60 s'], null, '', 'w')`);
+    const html = app.get(
+      `setRows({ sid: 'c1-0-1', key: 'A', name: 'Farmer Carry', count: 1, reps: ['60 s'], loads: null, kind: 'w' })`,
+    );
     expect(html).toMatch(/Last time[^<]*: 55 lb</);
     expect(html).not.toMatch(/Last time[^<]*1:00/);
   });

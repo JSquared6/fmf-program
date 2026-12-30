@@ -1,32 +1,45 @@
 import { dayFor, feelOf } from '../../training/readiness.js';
 
-export const sessCtx = s => ({
-  light: dayFor(s.id) !== s.day,
-  sick: feelOf(s.id) === 'sick',
+/**
+ * A fresh context for one drawing of a session. The blocks add to it which numbers they needed and asked for.
+ * @returns {import('../../training/loads.js').LoadContext & { light: boolean, sick: boolean }} light: a lighter day
+ */
+export const sessCtx = session => ({
+  light: dayFor(session.id) !== session.day,
+  sick: feelOf(session.id) === 'sick',
   missing: new Set(),
   askedAny: new Set(),
   asked: new Set(),
-  wi: s.wi,
+  wi: session.wi,
   lift: null,
 });
 
+/** The hint above a workout: the numbers it needs that no block asks for itself. */
 export function sessHint(ctx) {
-  ctx.askedAny.forEach(k => ctx.missing.delete(k)); // the block asks for these itself
+  ctx.askedAny.forEach(number => ctx.missing.delete(number));
   return ctx.missing.size
     ? `<p class="hint">${missingText(ctx.missing)} <a href="#progress">Add them</a></p>`
     : '';
 }
 
-export function missingText(m) {
-  const w = [];
-  if (m.has('1rm')) w.push('your one-rep maxes');
-  if (m.has('goal')) w.push('your Strength Ladder goals');
-  if (m.has('two')) w.push('a 2-mile time');
-  if (m.has('pull')) w.push('a pull-up max');
-  if (m.has('pt')) w.push('push-up and sit-up scores');
-  if (m.has('combine')) w.push('a Combine result');
-  if (m.has('bw')) w.push('your bodyweight');
-  if (m.has('ruck')) w.push('a ruck test');
-  if (m.has('ort')) w.push('your On-Ramp Week 1 tests');
-  return `Log ${w.join(', ').replace(/, ([^,]*)$/, ' and $1')} and the app fills in the numbers for this workout.`;
+/** What each missing number is called, in the order they are listed. */
+const MISSING_NAMES = {
+  '1rm': 'your one-rep maxes',
+  goal: 'your Strength Ladder goals',
+  two: 'a 2-mile time',
+  pull: 'a pull-up max',
+  pt: 'push-up and sit-up scores',
+  combine: 'a Combine result',
+  bw: 'your bodyweight',
+  ruck: 'a ruck test',
+  ort: 'your On-Ramp Week 1 tests',
+};
+
+/** "Log your bodyweight and a ruck test and the app fills in…" @param {Set<string>} missing keys of MISSING_NAMES */
+export function missingText(missing) {
+  const names = Object.entries(MISSING_NAMES)
+    .filter(([number]) => missing.has(number))
+    .map(([, name]) => name);
+  const list = names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  return `Log ${list} and the app fills in the numbers for this workout.`;
 }

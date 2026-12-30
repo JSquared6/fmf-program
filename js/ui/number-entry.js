@@ -1,48 +1,56 @@
-// Tapping a number selects all of it, so the next digits replace it (v1.20.0). The tap itself puts the cursor back in, so it selects once more
-// after the click. A second tap in the same box places the cursor as usual.
-document.addEventListener('focusin', e => {
-  const i = e.target;
-  if (!i.matches('input[inputmode="decimal"], input[inputmode="numeric"]')) return;
-  i.dataset.was = i.value;
-  if (!i.value) return;
+/* Typing numbers with a thumb: a tap selects the old number, and the set stays in sight above the number pad. */
+
+const PAD_OPENS_MS = 300; // how long a phone takes to slide the number pad in
+const FOCUS_SETTLES_MS = 50; // between leaving one box and being in the next
+
+/** Selects what's in a box; some browsers refuse that for a few types of box. */
+function selectAll(input) {
   try {
-    i.select();
-  } catch (x) {}
-  i.addEventListener(
-    'click',
-    () => {
-      try {
-        i.select();
-      } catch (x) {}
-    },
-    { once: true },
-  );
+    input.select();
+  } catch {
+    // the cursor just stays where the tap put it
+  }
+}
+
+/* The next digits replace the number. The tap itself puts the cursor back in, so the text is selected once more after the
+   click. A second tap in the same box places the cursor as usual. */
+document.addEventListener('focusin', event => {
+  const input = event.target;
+  if (!input.matches('input[inputmode="decimal"], input[inputmode="numeric"]')) return;
+  input.dataset.was = input.value; // what the box held before, for typed-sets.js
+  if (!input.value) return;
+  selectAll(input);
+  input.addEventListener('click', () => selectAll(input), { once: true });
 });
 
-document.addEventListener('focusout', e => {
-  if (e.target.dataset) delete e.target.dataset.was;
+document.addEventListener('focusout', event => {
+  if (event.target.dataset) delete event.target.dataset.was;
 });
 
-// When the number pad opens, scroll the active set row to the middle of what's left of the screen.
-export function keepInView(e) {
-  if (!e.target.matches('input, textarea')) return;
+function scrollToMiddle(element) {
+  try {
+    element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch {
+    element.scrollIntoView(); // older browsers take no options
+  }
+}
+
+/** When the number pad opens, scrolls the set being typed in to the middle of what's left of the screen. */
+export function keepInView(event) {
+  const box = event.target;
+  if (!box.matches('input, textarea')) return;
   document.body.classList.add('typing');
-  const el = e.target.closest('.set, .tres') || e.target;
+  const row = box.closest('.set, .tres') || box;
   setTimeout(() => {
-    if (typeof el.scrollIntoView !== 'function' || !el.isConnected) return;
-    try {
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    } catch (x) {
-      try {
-        el.scrollIntoView();
-      } catch (y) {}
-    }
-  }, 300);
+    // not when the box was left by then: a quick ✓ has already moved on to the next set
+    const isStillTyping = row.isConnected && document.activeElement === box;
+    if (isStillTyping && typeof row.scrollIntoView === 'function') scrollToMiddle(row);
+  }, PAD_OPENS_MS);
 }
 
 document.addEventListener('focusout', () =>
   setTimeout(() => {
-    if (!document.activeElement || !document.activeElement.matches('input, textarea, select'))
-      document.body.classList.remove('typing');
-  }, 50),
+    const isTyping = document.activeElement?.matches('input, textarea, select');
+    if (!isTyping) document.body.classList.remove('typing');
+  }, FOCUS_SETTLES_MS),
 );

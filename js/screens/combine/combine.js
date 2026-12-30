@@ -16,7 +16,7 @@ import {
   clockStop,
   clockToggle,
 } from './combine-clock.js';
-import { finishSession } from '../session/session.js';
+import { finishSession } from '../session/finish.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { isCombineDay } from '../../training/block-tests.js';

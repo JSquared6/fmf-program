@@ -18,7 +18,7 @@ const go = async h => {
 };
 const fire = (el, n) => el.dispatchEvent(new app.w.Event(n, { bubbles: true }));
 const main = () => {
-  app.get('mainAt = 0');
+  app.get('mainTapAt = 0');
   $('#mainAct').click();
 };
 const box = t => $(`.tres[data-type=${t}]`);

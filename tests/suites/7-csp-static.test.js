@@ -4,7 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { APP } from './harness.js';
 
-const files = ['index.html', ...fs.readdirSync(path.join(APP, 'js')).map(f => `js/${f}`)];
+const files = [
+  'index.html',
+  ...fs
+    .readdirSync(path.join(APP, 'js'), { recursive: true })
+    .filter(f => f.endsWith('.js'))
+    .map(f => `js/${f}`),
+];
 const read = f => fs.readFileSync(path.join(APP, f), 'utf8');
 
 test('CSP: style-src and script-src are self only', () => {

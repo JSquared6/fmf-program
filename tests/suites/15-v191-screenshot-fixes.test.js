@@ -3,9 +3,17 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { boot, sleep } from './harness.js';
 
 let apps = [];
-afterEach(() => { apps.forEach(a => a.close()); apps = []; });
+afterEach(() => {
+  apps.forEach(a => a.close());
+  apps = [];
+});
 const keep = a => (apps.push(a), a);
-const go = async (app, hash) => { app.w.location.hash = hash; await sleep(20); app.get('render()'); await sleep(5); };
+const go = async (app, hash) => {
+  app.w.location.hash = hash;
+  await sleep(20);
+  app.get('render()');
+  await sleep(5);
+};
 const $ = (app, s) => app.w.document.querySelector(s);
 const $$ = (app, s) => [...app.w.document.querySelectorAll(s)];
 const click = (app, el) => el.dispatchEvent(new app.w.MouseEvent('click', { bubbles: true }));
@@ -14,17 +22,27 @@ describe('session blocks', () => {
   test('two blocks with the same name are told apart by their exercises', async () => {
     const app = keep(await boot());
     await go(app, '#s/c1-3-3');
-    const rows = $$(app, '.fold-blk').filter(b => b.querySelector('h3').textContent === 'Triceps & Biceps');
-    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual(['EZ-Bar Skull Crusher + Behind-the-Head Cable Curl', 'Rope Pushdown + Cable Curl (Rope)', 'Single-Arm Cable Extension + Smith Machine Curl (Dumbbells)']);
+    const rows = $$(app, '.fold-blk').filter(
+      b => b.querySelector('h3').textContent === 'Triceps & Biceps',
+    );
+    expect(rows.map(b => b.querySelector('.blk-ex').textContent)).toEqual([
+      'EZ-Bar Skull Crusher + Behind-the-Head Cable Curl',
+      'Rope Pushdown + Cable Curl (Rope)',
+      'Single-Arm Cable Extension + Smith Machine Curl (Dumbbells)',
+    ]);
   });
 
   test('every rest in the program reads on its own', async () => {
     const app = keep(await boot());
-    const rests = app.get(`[...new Set(Object.values(SESS).flatMap(s => s.day.blocks.map(b => b.rest)).filter(Boolean))].map(restText)`);
+    const rests = app.get(
+      `[...new Set(Object.values(SESS).flatMap(s => s.day.blocks.map(b => b.rest)).filter(Boolean))].map(restText)`,
+    );
     expect(rests.length).toBeGreaterThan(20);
     rests.forEach(r => expect(r).toMatch(/^(Rest (\d|only|for)|Walk back|Start (a|one)|No rest)/));
     await go(app, '#s/c1-1-0');
-    expect($$(app, '.blk-pr').map(e => e.textContent)).toContain('4 rounds · Walk back to the start');
+    expect($$(app, '.blk-pr').map(e => e.textContent)).toContain(
+      '4 rounds · Walk back to the start',
+    );
   });
 
   test('the Cool-Down says what to do', async () => {
@@ -35,7 +53,8 @@ describe('session blocks', () => {
 });
 
 describe('PRs', () => {
-  const log = (d, w) => `{ _date: '${d}', _names: { D: 'Back Squat' }, D: [${w.map(x => `{ w: '${x}', r: '3', ok: true }`).join(',')}] }`;
+  const log = (d, w) =>
+    `{ _date: '${d}', _names: { D: 'Back Squat' }, D: [${w.map(x => `{ w: '${x}', r: '3', ok: true }`).join(',')}] }`;
   test('the ramp of the first workout is not a PR; beating an earlier workout is', async () => {
     const app = keep(await boot());
     app.get(`S.logs = { 'c1-0-0': ${log('2026-12-21', [160, 220, 250])} }`);
@@ -63,11 +82,13 @@ describe('book text and links', () => {
     await go(app, '#lib/hotel/0/0');
     const a = $$(app, '.card .ex-link').find(e => e.textContent === 'Dumbbell Thruster');
     expect(a.tagName).toBe('SPAN');
-    click(app, a); await sleep(5);
+    click(app, a);
+    await sleep(5);
     expect($(app, '#sheetBody h2').textContent).toBe('Thruster');
     await go(app, '#s/entry-0-1');
     const l = $$(app, 'ul.lines .ex-link').find(e => /^Kneeling T-Spine/.test(e.textContent));
-    l.dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await sleep(5);
+    l.dispatchEvent(new app.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(5);
     expect($(app, '#sheetBody h2').textContent).toMatch(/T-Spine/);
   });
 });

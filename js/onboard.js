@@ -4,17 +4,40 @@
 'use strict';
 
 const OB_STEPS = ['hello', 'where'];
-const GUIDE_STEPS = ['start', 'entry', 'cycles', 'tests', 'beyond'];   // More → How the program works: the guide alone, no setup
-const OB_TITLES = { hello: 'Welcome', start: 'Where to start', entry: 'The Entry Week', cycles: 'Cycles and Transition Weeks', tests: 'When you test', beyond: 'Beyond the 52 weeks', where: 'Where you are' };
+const GUIDE_STEPS = ['start', 'entry', 'cycles', 'tests', 'beyond']; // More → How the program works: the guide alone, no setup
+const OB_TITLES = {
+  hello: 'Welcome',
+  start: 'Where to start',
+  entry: 'The Entry Week',
+  cycles: 'Cycles and Transition Weeks',
+  tests: 'When you test',
+  beyond: 'Beyond the 52 weeks',
+  where: 'Where you are',
+};
 
 // The testing calendar, read from the book's own table so the guide never drifts from it.
 function obCalendar() {
-  const rows = String(TY.tests.calendar || '').split('\n').filter(l => l.startsWith('|') && !/^\|\s*-/.test(l));
-  const head = rows.shift(); if (!head) return [];
-  const days = head.split('|').slice(2, -1).map(s => s.trim());
+  const rows = String(TY.tests.calendar || '')
+    .split('\n')
+    .filter(l => l.startsWith('|') && !/^\|\s*-/.test(l));
+  const head = rows.shift();
+  if (!head) return [];
+  const days = head
+    .split('|')
+    .slice(2, -1)
+    .map(s => s.trim());
   return rows.map(r => {
-    const c = r.split('|').slice(1, -1).map(s => s.trim().replace(/\*\*/g, ''));
-    return { when: c[0], tests: c.slice(1).map((t, i) => t && t !== '—' ? `<b>${esc(days[i])}</b> ${esc(t)}` : '').filter(Boolean) };
+    const c = r
+      .split('|')
+      .slice(1, -1)
+      .map(s => s.trim().replace(/\*\*/g, ''));
+    return {
+      when: c[0],
+      tests: c
+        .slice(1)
+        .map((t, i) => (t && t !== '—' ? `<b>${esc(days[i])}</b> ${esc(t)}` : ''))
+        .filter(Boolean),
+    };
   });
 }
 const obDot = (k, i) => `<span class="ob-dot" aria-hidden="true" data-on="${i <= k}"></span>`;
@@ -23,7 +46,8 @@ function obScreen(step) {
   const st = S.settings;
   const cyc = TRACKS.filter(t => /^c\d/.test(t.key));
   switch (step) {
-    case 'hello': return `
+    case 'hello':
+      return `
       <div class="ob-hero">
         <h1>Every day is interview day.</h1></div>
       <h2>Can you do all three today?</h2>
@@ -34,13 +58,20 @@ function obScreen(step) {
         <button class="btn wide ob-ans" data-start="onramp"><b>Not yet, build me up first</b><span>8 weeks that get you ready for all three.</span></button>
       </div>
       <div class="ob-more"><button class="linkbtn" id="obWhere">I'm partway through</button><button class="linkbtn" id="obSkip">Just look around</button></div>`;
-    case 'where': return `
+    case 'where':
+      return `
       <h2>Which week are you in?</h2>
       <p class="muted">Tap your cycle, then your week. Train opens on that week.</p>
-      <div class="list" id="obWeeks">${cyc.map(t => t.weeks.length === 1 ? `<button class="li ob-pick" data-from="${t.weeks[0].ids[0]}"><div class="t"><b>${esc(t.name)}</b><span>${esc(t.short)}</span></div><span class="chev">›</span></button>`
-        : `<details class="card fold-card ob-pick"><summary>${esc(t.name)}</summary><div class="ob-wks">${t.weeks.map(w => `<button class="btn" data-from="${w.ids[0]}">${esc(w.label.replace(/ of \d+$/, ''))}</button>`).join('')}</div></details>`).join('')}</div>
+      <div class="list" id="obWeeks">${cyc
+        .map(t =>
+          t.weeks.length === 1
+            ? `<button class="li ob-pick" data-from="${t.weeks[0].ids[0]}"><div class="t"><b>${esc(t.name)}</b><span>${esc(t.short)}</span></div><span class="chev">›</span></button>`
+            : `<details class="card fold-card ob-pick"><summary>${esc(t.name)}</summary><div class="ob-wks">${t.weeks.map(w => `<button class="btn" data-from="${w.ids[0]}">${esc(w.label.replace(/ of \d+$/, ''))}</button>`).join('')}</div></details>`,
+        )
+        .join('')}</div>
       <p class="muted ob-small">Still in the Entry Week or On-Ramp? Go back and pick that one.</p>`;
-    case 'start': return `
+    case 'start':
+      return `
       <h2>On-Ramp or Entry Week?</h2>
       <p>The Entry Week assumes you can already do all three:</p>
       <div class="card ob-check"><ul class="ob-list ticks"><li>Run <b>2 miles</b> without stopping</li><li>Do a few <b>strict pull-ups</b> (the On-Ramp's standard is 4)</li><li>Move a <b>loaded bar</b>: squat, deadlift, press</li></ul></div>
@@ -59,20 +90,33 @@ function obScreen(step) {
       <div class="card"><div class="eyebrow mb8">Entry Week</div><div class="ob-days">${(ew ? ew.tests : []).map(t => `<div>${t}</div>`).join('')}</div></div>
       <p class="hint">Do the tests honestly, even the bad ones. A low number now means a bigger PR later, and loads that fit you.</p>`;
     }
-    case 'cycles': return `
+    case 'cycles':
+      return `
       <h2>Seven cycles, each ending in a Transition Week</h2>
       <p>After the Entry Week come seven training cycles. Each one builds on the last.</p>
-      <div class="ob-line">${cyc.map(t => { const n = t.weeks.filter(w => w.type !== 'transition_week').length, tw = t.weeks.some(w => w.type === 'transition_week');
-        return `<div class="ob-cyc"><b>${esc(t.name)}</b><span>${n} week${n === 1 ? '' : 's'}${tw ? ' <i>+ Transition Week</i>' : ''}</span></div>`; }).join('')}</div>
+      <div class="ob-line">${cyc
+        .map(t => {
+          const n = t.weeks.filter(w => w.type !== 'transition_week').length,
+            tw = t.weeks.some(w => w.type === 'transition_week');
+          return `<div class="ob-cyc"><b>${esc(t.name)}</b><span>${n} week${n === 1 ? '' : 's'}${tw ? ' <i>+ Transition Week</i>' : ''}</span></div>`;
+        })
+        .join('')}</div>
       <div class="card stack ob-tight bl-accent"><b>What a Transition Week is for</b>
         <p class="m0">It closes the cycle you finished: you <b>test</b> what it built, take that cycle's <b>Gut Check</b>, then <b>recover</b> before the next cycle starts on Monday.</p>
         <div class="ob-days"><div><b>Mon</b> Phantoms Combine</div><div><b>Tue</b> Push-ups, sit-ups, 2-mile</div><div><b>Wed</b> Gut Check</div><div><b>Thu–Fri</b> Recover (Friday Strength Check after the first two cycles)</div></div></div>`;
-    case 'tests': return `
+    case 'tests':
+      return `
       <h2>When you test</h2>
       <p>The <b>Phantoms Combine</b> opens the program, closes every cycle, and closes the program. A few lifts and sprints are tested inside the cycles where they matter. The app puts every test on the right day, and your results feed the worked-out weights.</p>
-      <div class="ob-cal">${obCalendar().map(r => `<div class="card ob-calrow"><b class="ob-when">${esc(r.when)}</b><div class="ob-days">${r.tests.map(t => `<div>${t}</div>`).join('')}</div></div>`).join('')}</div>
+      <div class="ob-cal">${obCalendar()
+        .map(
+          r =>
+            `<div class="card ob-calrow"><b class="ob-when">${esc(r.when)}</b><div class="ob-days">${r.tests.map(t => `<div>${t}</div>`).join('')}</div></div>`,
+        )
+        .join('')}</div>
       <p class="muted ob-small">You can log a test any time under <b>Progress</b>, for example if you already know your 1RM.</p>`;
-    case 'beyond': return `
+    case 'beyond':
+      return `
       <h2>Beyond the 52 weeks</h2>
       <p>Three libraries sit outside the program. None of them replace a program session.</p>
       <div class="stack">
@@ -89,36 +133,64 @@ function obScreen(step) {
   return '';
 }
 function obAge(b) {
-  if (!isDay(b)) return null; const [y, m, d] = b.split('-').map(Number), t = new Date();
-  let a = t.getFullYear() - y; if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a--;
+  if (!isDay(b)) return null;
+  const [y, m, d] = b.split('-').map(Number),
+    t = new Date();
+  let a = t.getFullYear() - y;
+  if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a--;
   return a >= 0 && a < 130 ? a : null;
 }
 function viewWelcome(n) {
-  const k = +n === 1 ? 1 : 0, step = OB_STEPS[k];
+  const k = +n === 1 ? 1 : 0,
+    step = OB_STEPS[k];
   return `<section class="ob" data-step="${step}">${k ? '<div class="ob-top"><button class="back m0" id="obBack">← Back</button></div>' : ''}
     <div class="ob-body" id="obBody">${obScreen(step)}</div></section>`;
 }
 // from: the first session of the week they are in, for someone partway through.
 function obFinish(where, from) {
-  Object.assign(S.settings, { welcomed: true, guideSeen: true, start: where, from: from || '' }); save();
+  Object.assign(S.settings, { welcomed: true, guideSeen: true, start: where, from: from || '' });
+  save();
   trainTrack = from ? SESS[from].track : where === 'onramp' || where === 'entry' ? where : null;
-  tipDue = true;   // how to save the app, after the choice and before the first set
+  tipDue = true; // how to save the app, after the choice and before the first set
   go(where === 'entry' ? '#s/entry-0-0' : where === 'onramp' ? '#s/onramp-0-0' : '#train');
 }
 AFTER.welcome = () => {
-  const on = (id, fn) => { const x = $(id); if (x) x.addEventListener('click', fn); };
-  on('#obPick', e => { const b = e.target.closest('[data-start]'); if (b) obFinish(b.dataset.start); });
-  on('#obWeeks', e => { const b = e.target.closest('[data-from]'); if (b) obFinish('pick', b.dataset.from); });
+  const on = (id, fn) => {
+    const x = $(id);
+    if (x) x.addEventListener('click', fn);
+  };
+  on('#obPick', e => {
+    const b = e.target.closest('[data-start]');
+    if (b) obFinish(b.dataset.start);
+  });
+  on('#obWeeks', e => {
+    const b = e.target.closest('[data-from]');
+    if (b) obFinish('pick', b.dataset.from);
+  });
   on('#obSkip', () => obFinish('free'));
   on('#obWhere', () => go('#welcome/1'));
   on('#obBack', () => go('#welcome'));
-  on('#obG', e => { const b = e.target.closest('button'); if (!b) return; S.settings.bracket = S.profile.gender = b.dataset.v; save(); $$('#obG button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  on('#obU', e => { const b = e.target.closest('button'); if (!b) return; S.settings.units = b.dataset.v; save(); $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('#obG', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    S.settings.bracket = S.profile.gender = b.dataset.v;
+    save();
+    $$('#obG button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  on('#obU', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    S.settings.units = b.dataset.v;
+    save();
+    $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
 };
 
 // More → How the program works: the same explanation, any time, without the setup screens.
 function viewGuide(n) {
-  const k = Math.max(0, Math.min(GUIDE_STEPS.length - 1, +n || 0)), step = GUIDE_STEPS[k], last = k === GUIDE_STEPS.length - 1;
+  const k = Math.max(0, Math.min(GUIDE_STEPS.length - 1, +n || 0)),
+    step = GUIDE_STEPS[k],
+    last = k === GUIDE_STEPS.length - 1;
   return `<section class="ob ob-guide" data-step="${step}">
     <div class="ob-top"><div class="ob-dots" role="progressbar" aria-valuemin="1" aria-valuemax="${GUIDE_STEPS.length}" aria-valuenow="${k + 1}" aria-label="Page ${k + 1} of ${GUIDE_STEPS.length}: ${OB_TITLES[step]}">${GUIDE_STEPS.map((_, i) => obDot(k, i)).join('')}</div>
       <button class="ob-skip" id="obSkip">Close</button></div>
@@ -127,11 +199,27 @@ function viewGuide(n) {
   </section>`;
 }
 AFTER.guide = n => {
-  const k = Math.max(0, Math.min(GUIDE_STEPS.length - 1, +n || 0)), last = k === GUIDE_STEPS.length - 1;
+  const k = Math.max(0, Math.min(GUIDE_STEPS.length - 1, +n || 0)),
+    last = k === GUIDE_STEPS.length - 1;
   $('#obSkip').addEventListener('click', () => go('#more'));
   $('#obNext').addEventListener('click', () => go(last ? '#more' : `#guide/${k + 1}`));
-  const bk = $('#obBack'); if (bk) bk.addEventListener('click', () => go(`#guide/${k - 1}`));
-  let x0 = null; const body = $('#obBody');
-  body.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  body.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) < 60) return; if (dx < 0 && !last) go(`#guide/${k + 1}`); else if (dx > 0 && k) go(`#guide/${k - 1}`); });
+  const bk = $('#obBack');
+  if (bk) bk.addEventListener('click', () => go(`#guide/${k - 1}`));
+  let x0 = null;
+  const body = $('#obBody');
+  body.addEventListener(
+    'touchstart',
+    e => {
+      x0 = e.touches[0].clientX;
+    },
+    { passive: true },
+  );
+  body.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) < 60) return;
+    if (dx < 0 && !last) go(`#guide/${k + 1}`);
+    else if (dx > 0 && k) go(`#guide/${k - 1}`);
+  });
 };

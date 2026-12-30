@@ -10,9 +10,13 @@ const heap = Math.max(512, Number(process.env.FUZZ_HEAP_MB) || 2048);
 export default defineConfig({
   test: {
     include: ['suites/fuzz/**/*.fuzz.test.js'],
-    testTimeout: 60 * 60_000, hookTimeout: 120_000,
+    testTimeout: 60 * 60_000,
+    hookTimeout: 120_000,
     pool: 'forks',
-    poolOptions: { forks: { minForks: 1, maxForks: workers, execArgv: [`--max-old-space-size=${heap}`] } },
-    fileParallelism: true, reporters: ['default'],
+    poolOptions: {
+      forks: { minForks: 1, maxForks: workers, execArgv: [`--max-old-space-size=${heap}`] },
+    },
+    fileParallelism: true,
+    reporters: ['default'],
   },
 });

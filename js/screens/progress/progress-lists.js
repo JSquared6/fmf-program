@@ -4,16 +4,16 @@ import { esc } from '../../lib/dom.js';
 import { TESTS } from '../../program/standards.js';
 import { cardioList } from './cardio-sheets.js';
 import { prRow, testRow } from './rows.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, isKg, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, isKg, showW } from '../../store/units.js';
 import { prTable } from '../../training/records.js';
 import { bw, byDate, latest } from '../../training/results.js';
 import { fmtVal, tierOf, tierText } from '../../training/standards.js';
 
 export function viewTestDetail(type) {
   const t = TESTS[type],
-    br = S.settings.bracket,
-    list = S.tests.filter(x => x.type === type).sort(byDate),
+    br = state.settings.bracket,
+    list = state.tests.filter(x => x.type === type).sort(byDate),
     l = list[0];
   const tr = l ? tierOf(type, l.value, br) : null;
   const pts = [...list].reverse().map(x => ({
@@ -31,7 +31,7 @@ export function viewTestDetail(type) {
     t.unit === 'time'
       ? 'min'
       : t.unit === 'lb'
-        ? U()
+        ? weightUnit()
         : t.unit === 'in'
           ? isKg()
             ? 'cm'
@@ -45,8 +45,8 @@ export function viewTestDetail(type) {
 }
 
 export function viewTestHistory() {
-  const hist = [...S.tests].sort(byDate),
-    br = S.settings.bracket,
+  const hist = [...state.tests].sort(byDate),
+    br = state.settings.bracket,
     b = bw();
   return `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Tests</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
     <div class="stat-grid">${Object.entries(TESTS)
@@ -61,7 +61,7 @@ export function viewTestHistory() {
     <div class="sec-h"><h2>Test History</h2></div>
     <div class="list mt10">${hist.map(testRow).join('') || '<p class="empty">No tests logged yet. The Entry Week sets your first numbers.</p>'}</div>
     <div class="sec-h"><h2>Combine History</h2></div><div class="list">${
-      [...S.combine]
+      [...state.combine]
         .sort(byDate)
         .map(
           c =>

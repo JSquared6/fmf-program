@@ -2,8 +2,8 @@ import { fmtDate } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { trimN } from '../../lib/numbers.js';
 import { mmss } from '../../lib/time.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, isKg, roundLoad, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, isKg, roundLoad, showW } from '../../store/units.js';
 import { onrampTest } from '../../training/results.js';
 import { lastTime } from '../../training/workout-state.js';
 
@@ -43,7 +43,7 @@ export function carrySets(box) {
     box.querySelectorAll(`[data-f=${f}]`).forEach(i => {
       const s = next(i.dataset.base, i.value.trim());
       i.dataset.ph = s;
-      i.placeholder = s || (f === 'w' ? U() : 'reps');
+      i.placeholder = s || (f === 'w' ? weightUnit() : 'reps');
     });
   }
 }
@@ -51,7 +51,7 @@ export function carrySets(box) {
 export function setRows(sid, key, name, n, reps, loads, rest, kind, test) {
   kind = kind || 'wr';
   const F = KIND_FIELDS[kind];
-  const L = (S.logs[sid] && S.logs[sid][key]) || [];
+  const L = (state.logs[sid] && state.logs[sid][key]) || [];
   if (kind === 'done') return checkRow(sid, key, name, n, reps, rest, L);
   const prev = test ? null : lastTime(name, sid, F),
     tp = test && onrampTest(name, sid, true);
@@ -79,7 +79,7 @@ export function setRows(sid, key, name, n, reps, loads, rest, kind, test) {
       rr = kind === 'wr' ? cr(br, x.r ?? '') : br;
     const tt = timeTarget(tr) || (pv && pv.t ? mmss(pv.t) : '');
     const cells = {
-      w: `<input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || U())}" data-ph="${esc(tl)}" data-base="${esc(bl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">`,
+      w: `<input type="number" min="0" step="any" inputmode="decimal" placeholder="${esc(tl || weightUnit())}" data-ph="${esc(tl)}" data-base="${esc(bl)}" value="${esc(showW(x.w ?? ''))}" data-f="w" aria-label="Set ${k + 1} weight in ${isKg() ? 'kilograms' : 'pounds'}">`,
       r: `<input type="number" min="0" step="1" inputmode="numeric" placeholder="${esc(rr || 'reps')}" data-ph="${esc(rr)}" data-base="${esc(br)}" value="${esc(x.r ?? '')}" data-f="r" aria-label="Set ${k + 1} reps">`,
       t: `<input type="text" inputmode="numeric" placeholder="${esc(tt || 'm:ss')}" data-ph="${esc(tt)}" value="${esc(x.t ? mmss(x.t) : '')}" data-f="t" aria-label="Set ${k + 1} time, minutes and seconds" autocomplete="off">`,
     };
@@ -89,7 +89,7 @@ export function setRows(sid, key, name, n, reps, loads, rest, kind, test) {
         : '';
     h += `<div class="set ${hold ? 'has-hold' : ''}" data-k="${k}"><span class="sn">${k + 1}</span>${F.map(f => cells[f]).join('')}${hold}<button class="chk ${x.ok ? 'on' : ''}" data-f="ok" aria-label="Set ${k + 1} done" aria-pressed="${!!x.ok}">✓</button></div>`;
   }
-  const lab = { w: U(), r: 'reps', t: 'time' },
+  const lab = { w: weightUnit(), r: 'reps', t: 'time' },
     cols = F.length,
     hasHold =
       kind !== 'wr' && kind !== 'r' && timeTarget(String(reps[0] || '').replace(/ reps?$/, ''));

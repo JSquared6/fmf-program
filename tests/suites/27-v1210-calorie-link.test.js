@@ -4,7 +4,7 @@ import { boot, sleep } from './harness.js';
 
 it('More opens the FMF Calorie Counter in a new window and stays where it is', async () => {
   const app = await boot();
-  app.get('S.settings.welcomed = S.settings.guideSeen = true; render()');
+  app.get('state.settings.welcomed = state.settings.guideSeen = true; render()');
   app.w.location.hash = '#more';
   await sleep(15);
   const a = app.w.document.querySelector('#mCalories');

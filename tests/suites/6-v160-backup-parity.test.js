@@ -44,7 +44,7 @@ describe('v1.6.0 fields in backups', () => {
   test('export carries profile + reminder settings, and import restores them exactly', async () => {
     const src = keep(await populated());
     src.get(
-      `S.profile = ${JSON.stringify(PROFILE)}; Object.assign(S.settings, ${JSON.stringify(REMIND)}); save();`,
+      `state.profile = ${JSON.stringify(PROFILE)}; Object.assign(state.settings, ${JSON.stringify(REMIND)}); save();`,
     );
     await src.flush();
     await src.get('exportData()');
@@ -56,9 +56,9 @@ describe('v1.6.0 fields in backups', () => {
     const dst = keep(await boot());
     const r = await dst.importText(JSON.stringify(j));
     expect(r.toast).toBe('Backup restored');
-    expect(dst.S.profile).toEqual(PROFILE);
-    expect(dst.S.settings).toMatchObject(REMIND);
-    expect(dst.S.schemaVersion).toBe(dst.get('SCHEMA_VERSION'));
+    expect(dst.state.profile).toEqual(PROFILE);
+    expect(dst.state.settings).toMatchObject(REMIND);
+    expect(dst.state.schemaVersion).toBe(dst.get('SCHEMA_VERSION'));
   });
 
   test('a v1.5.x backup (schema 2, no profile/reminders) imports with safe defaults', async () => {
@@ -72,9 +72,9 @@ describe('v1.6.0 fields in backups', () => {
     const app = keep(await boot());
     const r = await app.importText(backup(old));
     expect(r.toast).toBe('Backup restored');
-    const S = app.S;
-    expect(S.schemaVersion).toBe(app.get('SCHEMA_VERSION')); // upgraded all the way (3 in v1.6, 4 from v1.7.0)
-    expect(S.profile).toEqual({
+    const state = app.state;
+    expect(state.schemaVersion).toBe(app.get('SCHEMA_VERSION')); // upgraded all the way (3 in v1.6, 4 from v1.7.0)
+    expect(state.profile).toEqual({
       preferred: '',
       first: '',
       middle: '',
@@ -83,7 +83,7 @@ describe('v1.6.0 fields in backups', () => {
       gender: '',
       height: '',
     });
-    expect(S.settings).toMatchObject({
+    expect(state.settings).toMatchObject({
       units: 'kg',
       welcomed: true,
       guideSeen: true,
@@ -98,9 +98,9 @@ describe('v1.6.0 fields in backups', () => {
       sound: true,
       tipShown: false,
     });
-    expect(S.settings.tipsSeen).toEqual({});
-    expect(S.settings.nudged).toEqual({});
-    expect(S.done['entry-0-0']).toBe('2026-11-01'); // nothing lost
+    expect(state.settings.tipsSeen).toEqual({});
+    expect(state.settings.nudged).toEqual({});
+    expect(state.done['entry-0-0']).toBe('2026-11-01'); // nothing lost
     expect(app.errors).toEqual([]);
   });
 
@@ -129,18 +129,18 @@ describe('v1.6.0 fields in backups', () => {
     };
     const r = await app.importText(backup(bad, { schemaVersion: 3 }));
     expect(r.toast).toBe('Backup restored');
-    const S = app.S;
-    expect(typeof S.profile.preferred).toBe('string');
-    expect(S.profile.first.length).toBeLessThanOrEqual(40);
-    expect(S.profile.birthday).toBe('');
-    expect(S.profile.gender).toBe('');
-    expect(S.settings.remindFuelHour).toBe(19);
-    expect(S.settings.remindWeighDays).toBe(7);
-    expect(S.settings.tips).toBe(true);
-    expect(S.settings.sound).toBe(true);
-    expect(S.settings.start).toBe('');
-    expect(S.settings.tipsSeen).toEqual({});
-    expect(S.settings.nudged).toEqual({});
+    const state = app.state;
+    expect(typeof state.profile.preferred).toBe('string');
+    expect(state.profile.first.length).toBeLessThanOrEqual(40);
+    expect(state.profile.birthday).toBe('');
+    expect(state.profile.gender).toBe('');
+    expect(state.settings.remindFuelHour).toBe(19);
+    expect(state.settings.remindWeighDays).toBe(7);
+    expect(state.settings.tips).toBe(true);
+    expect(state.settings.sound).toBe(true);
+    expect(state.settings.start).toBe('');
+    expect(state.settings.tipsSeen).toEqual({});
+    expect(state.settings.nudged).toEqual({});
   });
 
   test('the IndexedDB database version is still 1 (no silent bump)', async () => {
@@ -178,9 +178,9 @@ describe('upgrading a phone from v1.5.3', () => {
     const app = keep(await boot({ ls: { 'fmf-state': JSON.stringify(old) } }));
     expect(app.get('APP_VERSION')).toMatch(/^1\.([6-9]|\d\d)\.\d+$/); // any v1.6.x to v1.8.x opens old data the same way
     expect(app.get('route.name')).toBe('train');
-    const S = app.S;
-    expect(S.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
-    expect(S.settings).toMatchObject({
+    const state = app.state;
+    expect(state.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
+    expect(state.settings).toMatchObject({
       welcomed: true,
       guideSeen: true,
       start: 'free',
@@ -188,10 +188,10 @@ describe('upgrading a phone from v1.5.3', () => {
       theme: 'dark',
       tips: true,
     });
-    expect(S.done).toEqual(old.done);
-    expect(S.logs['entry-0-0'].B[0]).toMatchObject({ w: '225', r: '5', ok: true });
-    expect(S.fuel).toHaveLength(1); // v1.8.0: the food list moved into Fuel, one record per day
-    expect(S.fuel[0].x[0].v).toEqual([2500, 180, null, null]);
+    expect(state.done).toEqual(old.done);
+    expect(state.logs['entry-0-0'].B[0]).toMatchObject({ w: '225', r: '5', ok: true });
+    expect(state.fuel).toHaveLength(1); // v1.8.0: the food list moved into Fuel, one record per day
+    expect(state.fuel[0].x[0].v).toEqual([2500, 180, null, null]);
     expect(app.errors).toEqual([]);
   });
 });

@@ -21,8 +21,8 @@ const ok = (n, c, x) => {
   await p.waitForTimeout(500);
   await p.evaluate(() => {
     loadSample();
-    S.settings.tips = false;
-    S.settings.splashSeen = true;
+    state.settings.tips = false;
+    state.settings.splashSeen = true;
     save();
     return flush();
   });

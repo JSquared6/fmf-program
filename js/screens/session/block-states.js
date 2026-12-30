@@ -1,6 +1,6 @@
 import { $, $$ } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { sessUi } from '../../training/workout-state.js';
 
 export const curBlk = () => $('#view .blocks > .blk.cur');
@@ -15,7 +15,7 @@ export function atBlk(id, st) {
 // Each block: done (ticked, or every set checked), or not. The current block is the first one not done.
 export function blockStates(id) {
   const v = $('#view'),
-    bd = (own(S.logs, id) && S.logs[id]._bd) || {};
+    bd = (own(state.logs, id) && state.logs[id]._bd) || {};
   return [...v.querySelectorAll('.blocks > .blk')].map(sec => {
     const chk = [...sec.querySelectorAll('.chk')];
     return !!bd[sec.dataset.bk] || (chk.length > 0 && chk.every(c => c.classList.contains('on')));

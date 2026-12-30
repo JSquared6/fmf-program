@@ -4,7 +4,7 @@ import { hydrate } from '../../storage/hydrate.js';
 import { save } from '../../storage/save.js';
 import { setTrainTrack } from '../../store/cycle-tab.js';
 import { BLANK } from '../../store/defaults.js';
-import { S, setState } from '../../store/state.js';
+import { state, setState } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 
 /* ---------- first-run guide: js/onboard.js ---------- */
@@ -17,7 +17,7 @@ export function loadSample() {
 }
 
 function buildSample() {
-  const keep = { ...S.settings };
+  const keep = { ...state.settings };
   const d = BLANK();
   d.settings = { ...keep, welcomed: true, sample: true };
   const t = today(),
@@ -113,9 +113,9 @@ function buildSample() {
 }
 
 export function clearSample() {
-  const keep = { ...S.settings, sample: false, welcomed: false, maint: '' };
+  const keep = { ...state.settings, sample: false, welcomed: false, maint: '' };
   setState(BLANK());
-  Object.assign(S.settings, keep);
+  Object.assign(state.settings, keep);
   save();
   setTrainTrack(null);
   toast('Sample removed');

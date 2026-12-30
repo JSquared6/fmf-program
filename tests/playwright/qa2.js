@@ -11,7 +11,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   await p.goto('http://localhost:8765/#my');
   await p.waitForTimeout(2600);
   await p.evaluate(() => {
-    S.settings.welcomed = true;
+    state.settings.welcomed = true;
     save();
   });
   ok('My Workouts empty state', (await p.textContent('#view')).includes('Build my first workout'));
@@ -51,20 +51,20 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   await p.reload();
   await p.waitForTimeout(2600);
   ok('Run survives refresh', (await p.$$('.set .chk.on')).length === 3);
-  console.log('after reload', await p.evaluate(() => Object.keys(S.logs)));
+  console.log('after reload', await p.evaluate(() => Object.keys(state.logs)));
   await p.click('#runDone');
   await p.waitForTimeout(300);
-  console.log('after done', await p.evaluate(() => Object.keys(S.logs)));
+  console.log('after done', await p.evaluate(() => Object.keys(state.logs)));
   ok('Finish workout records it', (await p.textContent('#view')).includes('1× done'));
   await p.click('a:has-text("Start")');
   await p.waitForTimeout(400);
   console.log(
     await p.evaluate(() => [
-      JSON.stringify(S.logs),
+      JSON.stringify(state.logs),
       document.querySelector('.blk').innerText.slice(0, 300),
       location.hash,
-      JSON.stringify(S.runs),
-      Object.keys(S.logs),
+      JSON.stringify(state.runs),
+      Object.keys(state.logs),
       document.querySelectorAll('.set').length,
     ]),
   );
@@ -79,12 +79,12 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   await p.waitForTimeout(300);
   ok('Progress sheet opens', await p.isVisible('#sheet'));
   await p.keyboard.press('Escape');
-  await p.evaluate(() => (location.hash = '#my/edit/' + S.routines[0].id));
+  await p.evaluate(() => (location.hash = '#my/edit/' + state.routines[0].id));
   await p.waitForTimeout(300);
   await p.click('#rDel');
   await p.click('#rDel');
   await p.waitForTimeout(300);
-  ok('Delete workout', await p.evaluate(() => S.routines.length === 0));
+  ok('Delete workout', await p.evaluate(() => state.routines.length === 0));
   ok('No script errors', errs.length === 0, errs.join(';'));
   console.log(R.join('\n'));
   await b.close();

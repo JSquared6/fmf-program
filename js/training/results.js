@@ -1,30 +1,30 @@
 import { own } from '../lib/objects.js';
 import { parseTime } from '../lib/time.js';
 import { trackOf } from '../program/sessions.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 export const byDate = (a, b) =>
   (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0);
 
 export const latest = type =>
-  S.tests
+  state.tests
     .filter(t => t.type === type)
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts)[0];
 
 export const bw = () => {
-  const b = [...S.body].filter(x => x.bw).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const b = [...state.body].filter(x => x.bw).sort((a, b) => b.date.localeCompare(a.date))[0];
   return b ? +b.bw : null;
 };
 
 // Bodyweight (lb) from the latest weigh-in on or before a day, or null.
 export function bwOn(day) {
   let best = null;
-  for (const x of S.body) if (x.bw && x.date <= day && (!best || x.date > best.date)) best = x;
+  for (const x of state.body) if (x.bw && x.date <= day && (!best || x.date > best.date)) best = x;
   return best ? +best.bw : null;
 }
 
 export const lastCombine = () =>
-  [...S.combine].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+  [...state.combine].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
 
 export function oneRM(lift) {
   const t = latest(lift);
@@ -32,7 +32,8 @@ export function oneRM(lift) {
 }
 
 // v1.17.0: what loads are worked out from. A tested 1RM, or until there is one, an estimate from a weight they can lift for 5 reps.
-const estMax = lift => (own(S.settings.est, lift) ? S.settings.est[lift] * (1 + 5 / 30) : null);
+const estMax = lift =>
+  own(state.settings.est, lift) ? state.settings.est[lift] * (1 + 5 / 30) : null;
 
 export const maxFor = lift => oneRM(lift) || estMax(lift);
 
@@ -48,9 +49,10 @@ export function onrampTest(name, sid, before) {
   for (const id of [...ONRAMP_TESTS].reverse()) {
     const i = ids.indexOf(id);
     if (at >= 0 && (before ? i >= at : i > at)) continue;
-    const x = own(S.logs, id) && Array.isArray(S.logs[id][`C:${k}`]) && S.logs[id][`C:${k}`][0];
+    const x =
+      own(state.logs, id) && Array.isArray(state.logs[id][`C:${k}`]) && state.logs[id][`C:${k}`][0];
     if (x && x.r !== '' && x.r != null && +x.r >= 0)
-      return { v: +x.r, date: S.logs[id]._date || '' };
+      return { v: +x.r, date: state.logs[id]._date || '' };
   }
   return null;
 }

@@ -102,25 +102,25 @@ describe('food → Fuel (schema 4 → 5)', () => {
   test('every day keeps exactly the same totals; bad entries are skipped, never the whole list', async () => {
     const app = keep(await boot());
     const old = v17State();
-    const S = app.get(`S = hydrate(${JSON.stringify(old)}); S`);
-    expect(S.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
-    expect(S.food).toBeUndefined();
+    const state = app.get(`state = hydrate(${JSON.stringify(old)}); state`);
+    expect(state.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
+    expect(state.food).toBeUndefined();
     const want = oldTotals(old.food);
-    expect(S.fuel.map(f => f.date).sort()).toEqual(Object.keys(want).sort());
+    expect(state.fuel.map(f => f.date).sort()).toEqual(Object.keys(want).sort());
     for (const [d, t] of Object.entries(want)) {
-      const day = S.fuel.find(f => f.date === d);
+      const day = state.fuel.find(f => f.date === d);
       ['cal', 'p', 'c', 'f'].forEach((k, i) =>
         expect(day.x.reduce((a, e) => a + (e.v[i] || 0), 0)).toBe(t[k]),
       );
     }
     // each old entry is a named extra; a blank label becomes "Entry"; the day's id comes from its date
-    const d3 = S.fuel.find(f => f.date === day(3));
+    const d3 = state.fuel.find(f => f.date === day(3));
     expect(d3.id).toBe('fd' + day(3).replace(/-/g, ''));
     expect(d3.x.map(e => e.name)).toEqual(['Breakfast', 'Lunch', 'Entry']);
     expect(d3.x.map(e => e.id)).toEqual(['a1', 'a2', 'a3']);
     expect(d3.u).toBe(300);
     // a day with more than 12 old entries keeps them all (the 12 cap is for adding new ones on screen)
-    expect(S.fuel.find(f => f.date === day(5)).x).toHaveLength(15);
+    expect(state.fuel.find(f => f.date === day(5)).x).toHaveLength(15);
     expect(app.errors).toEqual([]);
   });
 
@@ -128,20 +128,20 @@ describe('food → Fuel (schema 4 → 5)', () => {
     const app = keep(await boot());
     const old = v17State();
     await app.importText(backup(old, { schemaVersion: 4, appVersion: '1.7.0' }));
-    const first = app.S.fuel.length;
+    const first = app.state.fuel.length;
     app.get(
       `importData({ target: { files: [new File([${JSON.stringify(backup(old, { schemaVersion: 4 }))}], 'b.json', { type: 'application/json' })], value: '' } }, 'merge')`,
     );
     for (let i = 0; i < 100 && app.toast() !== 'Backup merged'; i++) await sleep(10);
     await sleep(250);
-    expect(app.S.fuel).toHaveLength(first);
-    expect(new Set(app.S.fuel.map(f => f.date)).size).toBe(first);
+    expect(app.state.fuel).toHaveLength(first);
+    expect(new Set(app.state.fuel.map(f => f.date)).size).toBe(first);
   });
 
   test('the plank moved every block from D on down one letter on the 8 test days; old logs move with them', async () => {
     const app = keep(await boot());
-    const S = app.get(`hydrate(${JSON.stringify(v17State())})`);
-    const o = S.logs['entry-0-1'];
+    const state = app.get(`hydrate(${JSON.stringify(v17State())})`);
+    const o = state.logs['entry-0-1'];
     expect(
       Object.keys(o)
         .filter(k => !k.startsWith('_'))
@@ -149,7 +149,7 @@ describe('food → Fuel (schema 4 → 5)', () => {
     ).toEqual(['C', 'E', 'F:1']);
     expect(o.E).toEqual([expect.objectContaining({ t: 900, ok: true })]);
     expect(o._names).toEqual({ C: 'Sit-Ups', E: 'Two-Mile', F: 'Cool' });
-    expect(S.logs['c1-0-0'].D).toEqual([expect.objectContaining({ w: '225', r: '5' })]); // not a plank day: untouched
+    expect(state.logs['c1-0-0'].D).toEqual([expect.objectContaining({ w: '225', r: '5' })]); // not a plank day: untouched
     for (const id of app.get('PLANK_DAYS'))
       expect(
         app.get(`SESS[${JSON.stringify(id)}].day.blocks.find(b => b.id === 'D').title`),
@@ -161,12 +161,12 @@ describe('calories burned (estimated)', () => {
   // c1-0-0: A Quick Hip Flow (5 min) and B Sprint Warm-Up (6 min) count by their planned minutes; D Back Squat (rest 2 min, as it was logged before v1.16.0) by its sets.
   const logSquat = (app, at0) =>
     app.get(
-      `S.done['c1-0-0'] = today(); S.logs['c1-0-0'] = { _date: today(), _names: { D: 'Back Squat' }, D: [{ w: '225', r: '5', ok: true, at: ${at0} }, { w: '225', r: '5', ok: true, at: ${at0 + 600000} }] }`,
+      `state.done['c1-0-0'] = today(); state.logs['c1-0-0'] = { _date: today(), _names: { D: 'Back Squat' }, D: [{ w: '225', r: '5', ok: true, at: ${at0} }, { w: '225', r: '5', ok: true, at: ${at0 + 600000} }] }`,
     );
 
   test('hidden without a weigh-in: the hint shows instead, never NaN', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true`);
+    app.get(`state.settings.welcomed = true`);
     logSquat(app, Date.now() - 700000);
     expect(app.get(`workoutBurn('c1-0-0')`)).toMatchObject({ need: 'bw' });
     expect(app.get(`burnLine(workoutBurn('c1-0-0'))`)).toBe(
@@ -186,7 +186,7 @@ describe('calories burned (estimated)', () => {
 
   test('MET × kg × hours, rounded to 10, from the logged sets plus the planned warm-ups', async () => {
     const app = keep(await boot());
-    app.get(`S.body = [{ id: 'b', date: today(), bw: 200, waist: null }]`);
+    app.get(`state.body = [{ id: 'b', date: today(), bw: 200, waist: null }]`);
     logSquat(app, Date.now() - 700000);
     const kg = 200 * 0.45359237,
       h = s => s / 3600;
@@ -200,29 +200,29 @@ describe('calories burned (estimated)', () => {
 
   test('two workouts on one day add up, and a logged run counts too', async () => {
     const app = keep(await boot());
-    app.get(`S.body = [{ id: 'b', date: today(), bw: 180, waist: null }]`);
+    app.get(`state.body = [{ id: 'b', date: today(), bw: 180, waist: null }]`);
     logSquat(app, Date.now() - 700000);
-    app.get(`S.done['c1-0-1'] = today(); S.logs['c1-0-1'] = { _date: today() }`);
+    app.get(`state.done['c1-0-1'] = today(); state.logs['c1-0-1'] = { _date: today() }`);
     const a = app.get(`workoutBurn('c1-0-0').kcal`),
       b = app.get(`workoutBurn('c1-0-1').kcal`);
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(0);
     expect(app.get(`dayVal('burn', today(), dashData())`)).toBe(a + b);
-    app.get(`S.cardio.push({ id: 'r1', date: today(), kind: 'run', mi: 3, sec: 1800 })`); // 6 mph: 9.3 MET
+    app.get(`state.cardio.push({ id: 'r1', date: today(), kind: 'run', mi: 3, sec: 1800 })`); // 6 mph: 9.3 MET
     const run = Math.round((9.3 * 180 * 0.45359237 * 0.5) / 10) * 10;
-    expect(app.get(`cardioBurn(S.cardio[0]).kcal`)).toBe(run);
+    expect(app.get(`cardioBurn(state.cardio[0]).kcal`)).toBe(run);
     expect(app.get(`dayVal('burn', today(), dashData())`)).toBe(a + b + run);
   });
 
   test('kilograms show the same estimate as pounds', async () => {
     const app = keep(await boot());
     app.get(
-      `S.body = [{ id: 'b', date: today(), bw: 185, waist: null }]; S.cardio.push({ id: 'k', date: today(), kind: 'ruck', mi: 4, sec: 3300, pack: 45 })`,
+      `state.body = [{ id: 'b', date: today(), bw: 185, waist: null }]; state.cardio.push({ id: 'k', date: today(), kind: 'ruck', mi: 4, sec: 3300, pack: 45 })`,
     );
     logSquat(app, Date.now() - 700000);
-    const lb = app.get('JSON.stringify([workoutBurn(today()), cardioBurn(S.cardio[0])])');
-    app.get(`S.settings.units = 'kg'`);
-    expect(app.get('JSON.stringify([workoutBurn(today()), cardioBurn(S.cardio[0])])')).toBe(lb);
+    const lb = app.get('JSON.stringify([workoutBurn(today()), cardioBurn(state.cardio[0])])');
+    app.get(`state.settings.units = 'kg'`);
+    expect(app.get('JSON.stringify([workoutBurn(today()), cardioBurn(state.cardio[0])])')).toBe(lb);
   });
 
   test('a ruck stays inside the loaded-marching range (4 to 8 MET)', async () => {
@@ -280,13 +280,13 @@ describe('waist-to-height ratio', () => {
   test('Body shows the ratio once there is a height', async () => {
     const app = keep(await boot());
     app.get(
-      `S.settings.welcomed = true; S.body = [{ id: 'b', date: today(), bw: 180, waist: 34 }]`,
+      `state.settings.welcomed = true; state.body = [{ id: 'b', date: today(), bw: 180, waist: 34 }]`,
     );
     app.w.location.hash = '#body';
     await sleep(5);
     app.get('render()');
     expect(app.w.document.querySelector('.bd-f').textContent).not.toMatch(/0\.48/);
-    app.get(`S.profile.height = '70'; render()`);
+    app.get(`state.profile.height = '70'; render()`);
     expect(app.w.document.querySelector('.bd-f').textContent).toMatch(/0\.48 under 0\.50/);
   });
 });
@@ -294,7 +294,9 @@ describe('waist-to-height ratio', () => {
 describe('three tiers, the plank, and the broad jump scaled to height', () => {
   test('every test lands in the right tier exactly on each line, for both genders', async () => {
     const app = keep(await boot());
-    app.get(`S.body = [{ id: 'b', date: today(), bw: 200, waist: null }]; S.profile.height = '70'`);
+    app.get(
+      `state.body = [{ id: 'b', date: today(), bw: 200, waist: null }]; state.profile.height = '70'`,
+    );
     const tests = app.get('Object.keys(TESTS).filter(k => TESTS[k].tiers)');
     expect(tests).toContain('plank');
     for (const br of ['M', 'F'])
@@ -317,7 +319,7 @@ describe('three tiers, the plank, and the broad jump scaled to height', () => {
   test('lifts need a bodyweight and the jump needs a height: the hint shows, never NaN', async () => {
     const app = keep(await boot());
     app.get(
-      `S.settings.welcomed = true; S.tests.push({ id: 't', ts: 1, type: 'broad', date: today(), value: 100 }, { id: 'u', ts: 2, type: 'squat', date: today(), value: 300 })`,
+      `state.settings.welcomed = true; state.tests.push({ id: 't', ts: 1, type: 'broad', date: today(), value: 100 }, { id: 'u', ts: 2, type: 'squat', date: today(), value: 300 })`,
     );
     expect(app.get(`tierText('broad', 'M', 100)`)).toBe('Proven 1.4× height · add your height');
     expect(app.get(`tierText('squat', 'M', 300)`)).toBe('Proven 1.75× bodyweight · log a weigh-in');
@@ -344,12 +346,12 @@ describe('three tiers, the plank, and the broad jump scaled to height', () => {
 
   test('a plank logs as a time where longer is better; a bare number is seconds', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; S.profile.gender = 'M'; testForm('plank')`);
+    app.get(`state.settings.welcomed = true; state.profile.gender = 'M'; testForm('plank')`);
     app.w.document.querySelector('#tVal').value = '150';
     app.w.document
       .querySelector('#tForm')
       .dispatchEvent(new app.w.Event('submit', { cancelable: true }));
-    expect(app.S.tests.at(-1)).toMatchObject({ type: 'plank', value: 150 });
+    expect(app.state.tests.at(-1)).toMatchObject({ type: 'plank', value: 150 });
     expect(app.get(`tierText('plank', 'M', 150)`)).toBe('Proven ✓ · next Force Multiplier 3:40');
   });
 });
@@ -391,7 +393,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
         expect(app.w.document.querySelector('#tType').value).toBe('two');
       },
     ],
-    ['watch', app => expect(app.S.bt).toMatchObject({ label: 'Stopwatch' })],
+    ['watch', app => expect(app.state.bt).toMatchObject({ label: 'Stopwatch' })],
     ['combine', app => expect(app.w.location.hash).toBe('#combine')],
   ];
   for (const [k, check] of targets)
@@ -409,13 +411,13 @@ describe('tab bar, old links and ＋ Quick log', () => {
 
   test('a run logged from ＋ shows under Progress with its pace, and deletes on a second tap', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; S.cardio = []; cardioSheet('run')`);
+    app.get(`state.settings.welcomed = true; state.cardio = []; cardioSheet('run')`);
     app.w.document.querySelector('#cDist').value = '3.1';
     app.w.document.querySelector('#cTime').value = '24:48';
     app.w.document
       .querySelector('#cForm')
       .dispatchEvent(new app.w.Event('submit', { cancelable: true }));
-    expect(app.S.cardio).toEqual([
+    expect(app.state.cardio).toEqual([
       expect.objectContaining({ kind: 'run', mi: 3.1, sec: 1488, date: app.get('today()') }),
     ]);
     app.w.location.hash = '#progress/runs';
@@ -428,9 +430,9 @@ describe('tab bar, old links and ＋ Quick log', () => {
     await sleep(5);
     const del = app.w.document.querySelector('#sheetBody [data-delc]');
     del.click();
-    expect(app.S.cardio).toHaveLength(1);
+    expect(app.state.cardio).toHaveLength(1);
     app.w.document.querySelector('#sheetBody [data-delc]').click();
-    expect(app.S.cardio).toHaveLength(0);
+    expect(app.state.cardio).toHaveLength(0);
   });
 
   test('silly runs are refused with a plain message', async () => {
@@ -448,7 +450,7 @@ describe('tab bar, old links and ＋ Quick log', () => {
         .dispatchEvent(new app.w.Event('submit', { cancelable: true }));
       expect(app.toast()).toMatch(msg);
     }
-    expect(app.S.cardio).toEqual([]);
+    expect(app.state.cardio).toEqual([]);
   });
 });
 

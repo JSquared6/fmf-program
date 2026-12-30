@@ -2,7 +2,7 @@ import { own } from '../lib/objects.js';
 import { proneStart } from './book.js';
 import { programFlows } from './day-flows.js';
 import { REAR_DELT } from './flow-list.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 export const TRACKS = [];
 
@@ -84,7 +84,7 @@ export const dayVersions = d => {
 
 // The version of the day this session was logged with: the one that has the logged movements in their places. The newest wins a tie.
 function loggedDay(id, d) {
-  const o = own(S.logs, id) ? S.logs[id] : null;
+  const o = own(state.logs, id) ? state.logs[id] : null;
   if (!o || !o._names) return d;
   const keys = Object.keys(o).filter(
     k =>
@@ -116,11 +116,11 @@ export const blockExName = b =>
 
 export const trackOf = k => TRACKS.find(t => t.key === k);
 
-export const isDone = id => !!S.done[id];
+export const isDone = id => !!state.done[id];
 
 // Someone who joined partway through starts at the week they picked (settings.from, v1.19.0): the weeks before it are left out.
 export const mainIds = () => {
-  const i = MAIN.indexOf(S.settings.from);
+  const i = MAIN.indexOf(state.settings.from);
   return i > 0 ? MAIN.slice(i) : MAIN;
 };
 
@@ -135,11 +135,11 @@ export function pickup() {
   // On-Ramp was picked at the start, or is under way (v1.17.0: it no longer waits for the first finished day)
   const on =
     orDone ||
-    S.settings.start === 'onramp' ||
-    (S.settings.start !== 'entry' &&
-      or.ids.some(id => own(S.logs, id)) &&
-      !MAIN.some(id => own(S.logs, id)));
-  if (on && !S.settings.from && orDone < or.ids.length && !mainDone)
+    state.settings.start === 'onramp' ||
+    (state.settings.start !== 'entry' &&
+      or.ids.some(id => own(state.logs, id)) &&
+      !MAIN.some(id => own(state.logs, id)));
+  if (on && !state.settings.from && orDone < or.ids.length && !mainDone)
     return or.ids.find(id => !isDone(id));
   return nextMain();
 }

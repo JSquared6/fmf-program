@@ -60,7 +60,7 @@ const srv = http
     await p.reload();
     await p.waitForFunction(() => !!navigator.serviceWorker.controller);
     await p.evaluate(() => {
-      S.settings.welcomed = true;
+      state.settings.welcomed = true;
       loadSample();
     });
     await p.waitForTimeout(400);

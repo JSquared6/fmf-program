@@ -32,7 +32,9 @@ async function train({ android, standalone, online = true }) {
     removeListener() {},
   });
   Object.defineProperty(app.w.navigator, 'onLine', { get: () => online, configurable: true });
-  app.get(`S.settings.welcomed = true; window.__went = []; openURL = u => window.__went.push(u)`);
+  app.get(
+    `state.settings.welcomed = true; window.__went = []; openURL = u => window.__went.push(u)`,
+  );
   app.w.open = (...args) => {
     app.w.__opened = args;
   };

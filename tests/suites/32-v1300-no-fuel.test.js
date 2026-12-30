@@ -20,14 +20,14 @@ const day = n => {
   x.setDate(x.getDate() - n);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 };
-const MEALS = `S.settings.welcomed = true; S.settings.maint = '2900'; S.settings.fuelTotal = true;
-  S.fuel = [{ id: 'fdb', date: '${day(40)}', t: [2900, 205, null, null] }, { id: 'fda', date: '${day(1)}', b: [650, 45, 70, 18], x: [{ id: 'x1', name: 'Shake', v: [160, 30, 6, 3] }] }]; save()`;
+const MEALS = `state.settings.welcomed = true; state.settings.maint = '2900'; state.settings.fuelTotal = true;
+  state.fuel = [{ id: 'fdb', date: '${day(40)}', t: [2900, 205, null, null] }, { id: 'fda', date: '${day(1)}', b: [650, 45, 70, 18], x: [{ id: 'x1', name: 'Shake', v: [160, 30, 6, 3] }] }]; save()`;
 
 describe('Fuel is gone', () => {
   test('no screen offers meals, food targets or a fuel reminder', async () => {
     const app = keep(await populated());
     app.get(MEALS);
-    app.get('S.settings.remindFuel = true; S.settings.remindFuelHour = 5');
+    app.get('state.settings.remindFuel = true; state.settings.remindFuelHour = 5');
     for (const h of [
       '#train',
       '#map',
@@ -79,11 +79,11 @@ describe('what was logged before is kept', () => {
     const app = keep(await boot());
     app.get(MEALS);
     await app.flush();
-    const want = JSON.parse(JSON.stringify(app.S.fuel));
+    const want = JSON.parse(JSON.stringify(app.state.fuel));
     expect(want).toHaveLength(2);
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(JSON.parse(JSON.stringify(again.S.fuel))).toEqual(want);
-    expect(again.S.settings).toMatchObject({ maint: '2900', fuelTotal: true });
+    expect(JSON.parse(JSON.stringify(again.state.fuel))).toEqual(want);
+    expect(again.state.settings).toMatchObject({ maint: '2900', fuelTotal: true });
     const other = keep(await boot());
     await other.importText(
       JSON.stringify({
@@ -93,7 +93,7 @@ describe('what was logged before is kept', () => {
         data: again.snapshot(),
       }),
     );
-    expect(JSON.parse(JSON.stringify(other.S.fuel))).toEqual(want);
+    expect(JSON.parse(JSON.stringify(other.state.fuel))).toEqual(want);
   });
   test('starred food tiles drop out of Progress and the rest keep their order', async () => {
     const app = keep(await boot());

@@ -2,7 +2,7 @@ import { today } from '../lib/dates.js';
 import { own } from '../lib/objects.js';
 import { SESS, isDone } from '../program/sessions.js';
 import { save } from '../storage/save.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { blockTests, isCombineBlk } from './block-tests.js';
 import { sessStarted } from './workout-state.js';
 
@@ -136,7 +136,7 @@ export function lighterDay(id) {
 
 // The answer for a session. One given on another day counts only once that workout was started.
 export function feelOf(id) {
-  const f = own(S.settings.feel, id) ? S.settings.feel[id] : null;
+  const f = own(state.settings.feel, id) ? state.settings.feel[id] : null;
   return f && (f.d === today() || isDone(id) || sessStarted(id)) && lighterDay(id) ? f.v : '';
 }
 
@@ -144,7 +144,7 @@ export function feelOf(id) {
 export const dayFor = id => (['worn', 'sick'].includes(feelOf(id)) ? lighterDay(id) : SESS[id].day);
 
 export function setFeel(id, v) {
-  if (v) S.settings.feel[id] = { v, d: today() };
-  else delete S.settings.feel[id];
+  if (v) state.settings.feel[id] = { v, d: today() };
+  else delete state.settings.feel[id];
   save();
 }

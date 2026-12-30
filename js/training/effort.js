@@ -1,4 +1,4 @@
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { moveKind } from './logging-kinds.js';
 
 /* ---------- plain words for effort (v1.17.0) ----------
@@ -83,7 +83,7 @@ export const plainMax = t =>
   t
     .replace(
       /(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F/g,
-      (m, a, b) => `${S.settings.bracket === 'F' ? b : a}% of your bodyweight`,
+      (m, a, b) => `${state.settings.bracket === 'F' ? b : a}% of your bodyweight`,
     )
     .replace(/% BW\b(?! [MF]\b)/g, '% of your bodyweight')
     .replace(/% of (?:your )?1RM/g, '% of your max')

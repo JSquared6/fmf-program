@@ -12,7 +12,7 @@ import { applyTheme } from '../shared/theme.js';
 import { hasData, storageStatus } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
 import { BLANK } from '../../store/defaults.js';
-import { S, setState } from '../../store/state.js';
+import { state, setState } from '../../store/state.js';
 import { clearAllDone } from '../../training/workout-state.js';
 import { go, render } from '../../ui/router.js';
 
@@ -24,10 +24,10 @@ let impMode = 'replace';
 
 export function viewSettings(sub) {
   if (sub === 'profile') return viewProfile();
-  const st = S.settings;
+  const st = state.settings;
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Settings</h2></div>
   <div class="stack mt10">
-    <a class="li" href="#settings/profile"><div class="t"><b>Your profile</b><span>${S.profile.preferred ? esc(S.profile.preferred) + ' · ' : ''}Name, birthday, gender, height</span></div><span class="chev">›</span></a>
+    <a class="li" href="#settings/profile"><div class="t"><b>Your profile</b><span>${state.profile.preferred ? esc(state.profile.preferred) + ' · ' : ''}Name, birthday, gender, height</span></div><span class="chev">›</span></a>
     <div class="card stack"><b>Units</b><div class="seg" id="setU"><button data-v="lb" aria-pressed="${st.units === 'lb'}">Pounds (lb)</button><button data-v="kg" aria-pressed="${st.units === 'kg'}">Kilograms (kg)</button></div><p class="muted m0 fs13">Switching converts how everything shows. Nothing you logged changes.</p></div>
     <div class="card stack"><b>Gender</b><div class="seg" id="setBr"><button data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div><p class="muted note">Sets your Combine bracket: loads, scoring, and target standards.</p></div>
     <div class="card stack"><b>Reminders</b><p class="muted note">Shown on the Train screen when you open the app. They can't alert you while the app is closed.</p>
@@ -79,25 +79,25 @@ function wireSettings() {
     })
     .catch(() => {});
   $('#rWeigh').addEventListener('change', e => {
-    S.settings.remindWeigh = e.target.checked;
+    state.settings.remindWeigh = e.target.checked;
     save();
   });
   $('#rWeighD').addEventListener('change', e => {
-    S.settings.remindWeighDays = +e.target.value;
+    state.settings.remindWeighDays = +e.target.value;
     save();
   });
   $('#tipsOn').addEventListener('change', e => {
-    S.settings.tips = e.target.checked;
+    state.settings.tips = e.target.checked;
     save();
   });
   $('#sfxOn').addEventListener('change', e => {
-    S.settings.sound = e.target.checked;
+    state.settings.sound = e.target.checked;
     save();
     Sfx.click();
   });
   $('#tipsAgain').addEventListener('click', () => {
-    S.settings.tipsSeen = {};
-    S.settings.tips = true;
+    state.settings.tipsSeen = {};
+    state.settings.tips = true;
     save();
     toast('Tips will show again');
     go('#train');
@@ -109,7 +109,7 @@ function wireSettings() {
   $('#setU').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.units = b.dataset.v;
+    state.settings.units = b.dataset.v;
     save();
     render();
   });
@@ -126,14 +126,14 @@ function wireSettings() {
   $('#setBr').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.bracket = S.profile.gender = b.dataset.v;
+    state.settings.bracket = state.profile.gender = b.dataset.v;
     save();
     render();
   });
   $('#setTheme').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.theme = b.dataset.v;
+    state.settings.theme = b.dataset.v;
     applyTheme();
     save();
     render();

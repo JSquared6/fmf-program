@@ -4,8 +4,8 @@ import { $, $$, esc } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { uid } from '../../lib/objects.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, fromW, inRange } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, fromW, inRange } from '../../store/units.js';
 import { allSets } from '../../training/records.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
@@ -15,13 +15,13 @@ export function liftForm() {
   sheet(`<div class="sheet-h"><h2>Log a Lift</h2><button class="btn small" data-close>Close</button></div>
   <form class="stack" id="xForm" autocomplete="off"><label class="f">Exercise<input id="xName" list="exNames" placeholder="Start typing"></label><datalist id="exNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
   <label class="f">Date<input type="date" id="xDate" value="${today()}"></label>
-  <div id="xSets" class="sets">${[0, 1, 2].map(k => `<div class="set" data-k="${k}"><span class="sn">${k + 1}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}" data-f="w"><input type="number" min="0" inputmode="numeric" placeholder="reps" data-f="r"><span></span><span></span></div>`).join('')}</div>
+  <div id="xSets" class="sets">${[0, 1, 2].map(k => `<div class="set" data-k="${k}"><span class="sn">${k + 1}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="${weightUnit()}" data-f="w"><input type="number" min="0" inputmode="numeric" placeholder="reps" data-f="r"><span></span><span></span></div>`).join('')}</div>
   <button type="button" class="btn small" id="xMore">+ Add a set</button><button class="btn primary wide">Save</button></form>`);
   $('#xMore').addEventListener('click', () => {
     const n = $$('#xSets .set').length;
     $('#xSets').insertAdjacentHTML(
       'beforeend',
-      `<div class="set" data-k="${n}"><span class="sn">${n + 1}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="${U()}" data-f="w"><input type="number" min="0" inputmode="numeric" placeholder="reps" data-f="r"><span></span><span></span></div>`,
+      `<div class="set" data-k="${n}"><span class="sn">${n + 1}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="${weightUnit()}" data-f="w"><input type="number" min="0" inputmode="numeric" placeholder="reps" data-f="r"><span></span><span></span></div>`,
     );
   });
   $('#xForm').addEventListener('submit', e => {
@@ -50,7 +50,7 @@ export function liftForm() {
     );
     const date = formDay($('#xDate').value);
     if (!date) return toast('Check the date');
-    S.extra.push({ id: uid(), name, date, sets });
+    state.extra.push({ id: uid(), name, date, sets });
     save();
     closeSheet();
     render();

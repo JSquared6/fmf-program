@@ -1,10 +1,11 @@
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 export const Sfx = {
   ctx: null,
   noise: null,
   // Settings → Sound effects. Off silences every sound in the app; vibration is separate and still works.
-  on: () => !(typeof S === 'object' && S && S.settings && S.settings.sound === false),
+  on: () =>
+    !(typeof state === 'object' && state && state.settings && state.settings.sound === false),
 
   // Called from a tap. Creates the shared context the first time, and wakes it after the phone suspended it
   // (screen lock, a call, switching apps). A one-sample silent buffer completes the unlock on older iPhones.

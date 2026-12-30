@@ -193,7 +193,7 @@ describe('timers survive a locked screen', () => {
     scr.lock();
     t.jump(90);
     scr.unlock();
-    expect(app.get('S.timer')).toBe(null);
+    expect(app.get('state.timer')).toBe(null);
     expect($(app, '#restBar').hidden).toBe(true);
     expect(app.toast()).toMatch(/Rest over/);
   });
@@ -209,7 +209,7 @@ describe('timers survive a locked screen', () => {
     t.jump(65);
     scr.unlock();
     // work 30 + rest 15 = 45, so 65 s is 20 s into work round 2
-    expect(app.get('S.bt.i')).toBe(2);
+    expect(app.get('state.bt.i')).toBe(2);
     expect(Math.round(app.get('Clock.segElapsed()'))).toBe(20);
     expect(app.errors).toEqual([]);
   });
@@ -230,7 +230,7 @@ describe('timers survive a locked screen', () => {
   test('going to the background saves at once (no 150 ms wait a frozen tab might never get)', async () => {
     const app = keep(await populated());
     const scr = screen(app);
-    app.get("S.notes['c1-0-0'] = 'saved on lock'; save()");
+    app.get("state.notes['c1-0-0'] = 'saved on lock'; save()");
     scr.lock();
     const { ls } = await app.stored();
     expect(JSON.parse(ls).notes['c1-0-0']).toBe('saved on lock');
@@ -248,19 +248,19 @@ describe('rapid double taps', () => {
     const box = b.closest('.sets'),
       k = +b.closest('.set').dataset.k;
     b.click();
-    expect(app.get('S.timer')).not.toBe(null);
+    expect(app.get('state.timer')).not.toBe(null);
     b.click();
     expect(b.classList.contains('on')).toBe(false);
-    expect(app.get('S.timer')).toBe(null);
+    expect(app.get('state.timer')).toBe(null);
     const row = app.get(
-      `(S.logs[${JSON.stringify(box.dataset.sid)}] || {})[${JSON.stringify(box.dataset.key)}]`,
+      `(state.logs[${JSON.stringify(box.dataset.sid)}] || {})[${JSON.stringify(box.dataset.key)}]`,
     );
     expect(!!(row && row[k] && row[k].ok)).toBe(false);
     b.click(); // a third tap: checked and logged again
     expect(b.classList.contains('on')).toBe(true);
     expect(
       app.get(
-        `S.logs[${JSON.stringify(box.dataset.sid)}][${JSON.stringify(box.dataset.key)}][${k}].ok`,
+        `state.logs[${JSON.stringify(box.dataset.sid)}][${JSON.stringify(box.dataset.key)}][${k}].ok`,
       ),
     ).toBe(true);
     expect(app.errors).toEqual([]);
@@ -273,7 +273,7 @@ describe('rapid double taps', () => {
     b.click();
     app.get('Rest.add(15)');
     b.click();
-    expect(app.get('S.timer')).not.toBe(null);
+    expect(app.get('state.timer')).not.toBe(null);
     app.get('Rest.stop(true)');
   });
 
@@ -286,25 +286,25 @@ describe('rapid double taps', () => {
     for (let i = 1; i <= 20; i++) {
       b.click();
       const logged = app.get(
-        `!!((S.logs[${JSON.stringify(box.dataset.sid)}] || {})[${JSON.stringify(box.dataset.key)}] || [])[${k}]?.ok`,
+        `!!((state.logs[${JSON.stringify(box.dataset.sid)}] || {})[${JSON.stringify(box.dataset.key)}] || [])[${k}]?.ok`,
       );
       expect(logged).toBe(b.classList.contains('on'));
     }
     expect(b.classList.contains('on')).toBe(false);
-    expect(app.get('S.timer')).toBe(null);
+    expect(app.get('state.timer')).toBe(null);
     expect(app.errors).toEqual([]);
   });
 
   test('Finish twice records one completion', async () => {
     const app = keep(await populated());
     const id = await sessionWith(app, '#mainAct'),
-      n = app.get('Object.keys(S.done).length');
+      n = app.get('Object.keys(state.done).length');
     $(app, '#early').click();
     const c = $(app, '#finishNow');
     c.click();
     c.click();
-    expect(app.get(`S.done[${JSON.stringify(id)}]`)).toBeTruthy();
-    expect(app.get('Object.keys(S.done).length')).toBe(n + 1);
+    expect(app.get(`state.done[${JSON.stringify(id)}]`)).toBeTruthy();
+    expect(app.get('Object.keys(state.done).length')).toBe(n + 1);
     expect(app.errors).toEqual([]);
   });
 });
@@ -314,14 +314,14 @@ describe('storage edge cases', () => {
     const idb = new IDBFactory();
     const a = keep(await boot({ idb }));
     a.get(
-      "Object.assign(S.settings, { sound: false, theme: 'dark', units: 'kg', keepAwake: false, autoRest: false, bracket: 'F' }); save()",
+      "Object.assign(state.settings, { sound: false, theme: 'dark', units: 'kg', keepAwake: false, autoRest: false, bracket: 'F' }); save()",
     );
     await a.flush();
     const ls = a.lsDump();
     a.close();
     apps = apps.filter(x => x !== a);
     const b = keep(await boot({ idb, ls }));
-    expect(b.get('({ ...S.settings })')).toMatchObject({
+    expect(b.get('({ ...state.settings })')).toMatchObject({
       sound: false,
       theme: 'dark',
       units: 'kg',
@@ -333,10 +333,10 @@ describe('storage edge cases', () => {
 
   test('a corrupted or truncated backup is refused and nothing changes', async () => {
     const app = keep(await populated());
-    app.get('S.settings.tipShown = true; closeSheet()'); // the first-open tip fires on a timer; keep it out of the comparison
+    app.get('state.settings.tipShown = true; closeSheet()'); // the first-open tip fires on a timer; keep it out of the comparison
     const before = app.snapshot();
     const good = app.get(
-      "JSON.stringify({ app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: S })",
+      "JSON.stringify({ app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: state })",
     );
     for (const bad of [
       good.slice(0, good.length / 2),
@@ -354,7 +354,7 @@ describe('storage edge cases', () => {
 
   test('v1.6.0 export → import round trip is exact, settings and in-progress timers included', async () => {
     const app = keep(await populated());
-    app.get("S.settings.sound = false; Rest.start(90, 'Rest'); save()");
+    app.get("state.settings.sound = false; Rest.start(90, 'Rest'); save()");
     await app.flush();
     const before = app.snapshot(); // what the file holds (exporting then stamps lastBackup on this phone)
     app.get('exportData()');
@@ -391,7 +391,7 @@ describe('storage edge cases', () => {
     app.get(
       "DB.db.close(); DB.db = { transaction() { throw new DOMException('full', 'QuotaExceededError'); } }",
     );
-    app.get("S.notes['c1-0-0'] = 'x'; save()");
+    app.get("state.notes['c1-0-0'] = 'x'; save()");
     await sleep(250);
     expect($(app, '#saveWarn').hidden).toBe(false);
     expect($(app, '#saveWarnT').textContent).toMatch(/full|space/i);
@@ -461,7 +461,7 @@ describe('audio and vibration that are missing, asleep or broken', () => {
     t.jump(31);
     app.get('Rest.draw()');
     expect(made).toBe(0);
-    expect(app.get('S.timer')).toBe(null);
+    expect(app.get('state.timer')).toBe(null);
     expect(app.toast()).toMatch(/Rest over/);
   });
 

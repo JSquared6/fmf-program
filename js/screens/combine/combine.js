@@ -18,7 +18,7 @@ import {
 } from './combine-clock.js';
 import { finishSession } from '../session/session.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { isCombineDay } from '../../training/block-tests.js';
 import { md } from '../../ui/markdown.js';
 import { go, render } from '../../ui/router.js';
@@ -26,16 +26,16 @@ import { underTopBar } from '../../ui/top-bar.js';
 
 // The Combine workout this score belongs to: the one under way, when it is a Combine day (v1.20.0). Saving the score finishes it.
 const cbSession = () => {
-  const u = S.settings.ui.sess;
+  const u = state.settings.ui.sess;
   return u && isCombineDay(u.id) && !isDone(u.id) ? u.id : null;
 };
 
 let cbSaveAt = 0; // a double tap on Save can't store the same result twice
 
 export function viewCombine() {
-  const br = S.settings.bracket,
+  const br = state.settings.bracket,
     L = cbLoads(br);
-  S.cbDraft = S.cbDraft || {
+  state.cbDraft = state.cbDraft || {
     date: today(),
     r1: '',
     r2: '',
@@ -45,7 +45,7 @@ export function viewCombine() {
     gu: '',
     pu: '',
   };
-  const f = S.cbDraft;
+  const f = state.cbDraft;
   const ev = (k, n, title, inputs, foot) =>
     `<div class="ev"><div class="ev-h"><span class="eyebrow">${n}</span><b>${title}</b><span class="pts" id="pt-${k}">–</span></div><div class="grid2">${inputs}</div><div class="ev-f">${foot}</div></div>`;
   const inp = (id, label, ph, num) =>
@@ -85,8 +85,8 @@ export function viewCombine() {
 }
 
 function cbUpdate() {
-  const br = S.settings.bracket,
-    { p, tot } = cbScore(S.cbDraft, br);
+  const br = state.settings.bracket,
+    { p, tot } = cbScore(state.cbDraft, br);
   for (const k in CB.TYPES) {
     const el = $('#pt-' + k);
     if (!el) continue;
@@ -105,7 +105,7 @@ export const wireCombine = () => {
   const v = $('#view');
   underTopBar($('#clkCard'));
   cbUpdate();
-  if (S.clock.start !== null) {
+  if (state.clock.start !== null) {
     clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len);
     clockRun();
     Awake.on('combine');
@@ -114,7 +114,7 @@ export const wireCombine = () => {
   v.addEventListener('input', e => {
     const k = e.target.dataset.cb;
     if (k) {
-      S.cbDraft[k] = e.target.value;
+      state.cbDraft[k] = e.target.value;
       save();
       cbUpdate();
     }
@@ -125,7 +125,7 @@ export const wireCombine = () => {
     const t = parseTime(e.target.value);
     if (t > 0) {
       e.target.value = mmss(t);
-      S.cbDraft[e.target.dataset.cb] = e.target.value;
+      state.cbDraft[e.target.dataset.cb] = e.target.value;
       save();
       cbUpdate();
     }
@@ -135,21 +135,21 @@ export const wireCombine = () => {
     if (!b) return;
     if (b.dataset.back) return go(b.dataset.back);
     if (b.dataset.br) {
-      S.settings.bracket = b.dataset.br;
+      state.settings.bracket = b.dataset.br;
       save();
       render();
     }
     if (b.id === 'cbSave') {
       if (Date.now() - (cbSaveAt || 0) < 3000) return;
       const sid = cbSession(),
-        { tot, vals } = cbScore(S.cbDraft, S.settings.bracket);
+        { tot, vals } = cbScore(state.cbDraft, state.settings.bracket);
       const put = () => {
         cbSaveAt = Date.now();
-        S.combine.push({
+        state.combine.push({
           id: uid(),
-          date: S.cbDraft.date || today(),
-          br: S.settings.bracket,
-          fields: { ...S.cbDraft },
+          date: state.cbDraft.date || today(),
+          br: state.settings.bracket,
+          fields: { ...state.cbDraft },
           tot,
           ...(sid ? { sid } : {}),
         });
@@ -157,7 +157,7 @@ export const wireCombine = () => {
         toast(`Combine saved: ${tot}/36. It's in Progress.`);
         if (sid) {
           clockStop();
-          S.cbDraft = null;
+          state.cbDraft = null;
           finishSession(sid);
         } // the next Combine day starts with empty boxes
         else {
@@ -172,7 +172,7 @@ export const wireCombine = () => {
     }
     if (b.id === 'cbClear')
       confirmTap(b, 'Tap again', () => {
-        S.cbDraft = null;
+        state.cbDraft = null;
         save();
         render();
       });

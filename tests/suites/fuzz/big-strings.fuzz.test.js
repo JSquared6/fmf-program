@@ -29,8 +29,8 @@ test('10 MB values import safely, get capped, and every screen still renders', a
     const t0 = Date.now();
     const r = await app.importText(JSON.stringify(b));
     expect(r.toast, name).toBe('Backup restored');
-    expect([...badValues(app, app.S), ...schemaViolations(app, app.S)], name).toEqual([]);
-    expect(JSON.stringify(app.S).length, name).toBeLessThan(2_000_000);
+    expect([...badValues(app, app.state), ...schemaViolations(app, app.state)], name).toEqual([]);
+    expect(JSON.stringify(app.state).length, name).toBeLessThan(2_000_000);
     for (const h of [
       '#train',
       '#tests',
@@ -55,7 +55,7 @@ test('10 MB values import safely, get capped, and every screen still renders', a
     const before = app.lsState();
     const r = await app.importText(text);
     if (r.toast === 'Backup restored')
-      expect([...badValues(app, app.S), ...schemaViolations(app, app.S)]).toEqual([]);
+      expect([...badValues(app, app.state), ...schemaViolations(app, app.state)]).toEqual([]);
     else expect(app.lsState()).toBe(before);
   }
   app.close();

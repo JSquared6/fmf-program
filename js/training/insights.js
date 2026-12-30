@@ -1,5 +1,5 @@
 import { fmtNum } from '../lib/numbers.js';
-import { LEN, U, showLen, showW } from '../store/units.js';
+import { lengthUnit, weightUnit, showLen, showW } from '../store/units.js';
 
 const LB_STEADY = 1.0,
   IN_STEADY = 0.25; // changes smaller than this count as steady (lb, inches)
@@ -14,8 +14,8 @@ export const RECOMP = {
 export function recompWords(dw, dwa) {
   const w = Math.abs(dw) < LB_STEADY ? 's' : dw < 0 ? 'd' : 'u',
     a = Math.abs(dwa) < IN_STEADY ? 's' : dwa < 0 ? 'd' : 'u';
-  const W = `${fmtNum(Math.abs(+showW(Math.abs(dw))), 1)} ${U()}`,
-    A = `${fmtNum(+showLen(Math.abs(dwa)), 1)} ${LEN()}`;
+  const W = `${fmtNum(Math.abs(+showW(Math.abs(dw))), 1)} ${weightUnit()}`,
+    A = `${fmtNum(+showLen(Math.abs(dwa)), 1)} ${lengthUnit()}`;
   const say = {
     dd: [`Weight down ${W}, waist down ${A}.`, "You're losing fat."],
     sd: [`Weight steady, waist down ${A}.`, 'Likely losing fat and keeping muscle.'],

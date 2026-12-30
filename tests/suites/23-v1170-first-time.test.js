@@ -15,7 +15,7 @@ const type = (el, v) => {
 };
 const fresh = start =>
   app.get(
-    `S.settings.welcomed = S.settings.guideSeen = true; S.settings.tips = false; S.settings.start = '${start}'; render()`,
+    `state.settings.welcomed = state.settings.guideSeen = true; state.settings.tips = false; state.settings.start = '${start}'; render()`,
   );
 beforeEach(async () => {
   app = await boot();
@@ -30,14 +30,14 @@ describe('the starting choice', () => {
     fresh('onramp');
     expect(app.get('pickup()')).toBe('onramp-0-0');
     expect($('#startBtn').getAttribute('href')).toBe('#s/onramp-0-0');
-    app.get("trackOf('onramp').ids.forEach(id => S.done[id] = today())");
+    app.get("trackOf('onramp').ids.forEach(id => state.done[id] = today())");
     expect(app.get('pickup()')).toBe(app.get('MAIN[0]'));
   });
   it('leaves Entry Week starters and people already in the program alone', () => {
     fresh('entry');
     expect(app.get('pickup()')).toBe(app.get('MAIN[0]'));
     fresh('onramp');
-    app.get('S.done[MAIN[0]] = today()');
+    app.get('state.done[MAIN[0]] = today()');
     expect(app.get('pickup()')).toBe(app.get('MAIN[1]'));
   });
 });
@@ -130,12 +130,12 @@ describe('the big button', () => {
     expect($('#mainAct').textContent).toMatch(/^Next block: E/);
     await go('#body');
     expect(app.get("sessStarted('c1-0-0')")).toBe(true);
-    app.get('S = hydrate(JSON.parse(JSON.stringify(S)))');
+    app.get('state = hydrate(JSON.parse(JSON.stringify(state)))');
     await go('#s/c1-0-0');
     expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['D']);
     app.get('mainAt = 0');
     $('#mainAct').click(); // finishes D, the open block, not A
-    expect(app.get("S.logs['c1-0-0']._bd")).toEqual({ D: true });
+    expect(app.get("state.logs['c1-0-0']._bd")).toEqual({ D: true });
     expect($$('.blk.open').map(x => x.dataset.bk)).toEqual(['E']);
     $('[data-bk=E] .blk-tick').click();
     await go('#body');
@@ -147,7 +147,7 @@ describe('the big button', () => {
     await go('#s/c1-0-0');
     $('#mainAct').click();
     $('#mainAct').click();
-    expect(app.get("own(S.logs, 'c1-0-0')")).toBe(false);
+    expect(app.get("own(state.logs, 'c1-0-0')")).toBe(false);
     app.get('mainAt = 0');
     $('#mainAct').click();
     $('#early').click();
@@ -192,7 +192,7 @@ describe('the big button', () => {
     expect($('#mainAct').textContent).toMatch(/^Next block: B/);
     app.get('mainAt = 0');
     $('#mainAct').click();
-    expect(app.get("S.logs['c1-0-0']._bd")).toEqual({ A: true });
+    expect(app.get("state.logs['c1-0-0']._bd")).toEqual({ A: true });
     expect($('#mainAct').textContent).toMatch(/^Next block: C/);
   });
   it('merging a backup keeps 5-rep weights from both', () => {
@@ -225,13 +225,13 @@ describe('weights without a test', () => {
     box.querySelector('[data-askok]').click();
     expect(ph()).toEqual(['80', '110', '125', '135']);
     expect($('[data-ask=squat]').hidden).toBe(true);
-    app.get("S.tests.push({ id: uid(), type: 'squat', date: today(), value: 200 }); render()");
+    app.get("state.tests.push({ id: uid(), type: 'squat', date: today(), value: 200 }); render()");
     expect(ph()).toEqual(['100', '140', '160', '170']);
     expect($('[data-reask=squat]')).toBeNull();
   });
   it('Change opens the question again', async () => {
     fresh('entry');
-    app.get('S.settings.est.squat = 135');
+    app.get('state.settings.est.squat = 135');
     await go('#s/c1-0-0');
     expect($('[data-ask=squat]').hidden).toBe(true);
     $('[data-reask=squat]').click();
@@ -241,7 +241,7 @@ describe('weights without a test', () => {
   it('your own workouts open with loads that need a max or a bodyweight', async () => {
     fresh('entry');
     app.get(
-      "S.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: 'Back Squat', sets: '3', reps: '5', rest: '', load: '70% of 1RM' }, { name: 'Goblet Squat', sets: '3', reps: '5', rest: '', load: '20% BW M / 15% BW F' }] })",
+      "state.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: 'Back Squat', sets: '3', reps: '5', rest: '', load: '70% of 1RM' }, { name: 'Goblet Squat', sets: '3', reps: '5', rest: '', load: '20% BW M / 15% BW F' }] })",
     );
     await go('#my/run/r1');
     expect($('.crash')).toBeNull();
@@ -251,7 +251,7 @@ describe('weights without a test', () => {
     fresh('onramp');
     const x = '<img src=x onerror=alert(1)>';
     app.get(
-      `S.logs['onramp-0-0'] = { _date: '${x}', 'C:0': [{ r: '${x}' }], 'D:L1': [{ w: '${x}', r: '${x}' }] }; S.settings.est = { squat: '${x}' }`,
+      `state.logs['onramp-0-0'] = { _date: '${x}', 'C:0': [{ r: '${x}' }], 'D:L1': [{ w: '${x}', r: '${x}' }] }; state.settings.est = { squat: '${x}' }`,
     );
     await go('#s/onramp-0-0');
     app.get("redrawBlocks('onramp-0-0')");

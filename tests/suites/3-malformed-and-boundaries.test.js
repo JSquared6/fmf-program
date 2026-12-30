@@ -54,13 +54,13 @@ describe('wrong field types and boundary values', () => {
     });
     const r = await app.importText(backup(s));
     expect(r.toast).toBe('Backup restored');
-    expect(app.S.routines).toEqual([]);
-    expect(app.S.fuel).toEqual([]); // v1.8.0: food became fuel
-    expect(app.S.cardio).toEqual([]);
-    expect(app.S.food).toBeUndefined();
-    expect(app.S.logs).toEqual({});
-    expect(app.S.settings.units).toBe('lb');
-    expect(app.S.workouts).toBeUndefined();
+    expect(app.state.routines).toEqual([]);
+    expect(app.state.fuel).toEqual([]); // v1.8.0: food became fuel
+    expect(app.state.cardio).toEqual([]);
+    expect(app.state.food).toBeUndefined();
+    expect(app.state.logs).toEqual({});
+    expect(app.state.settings.units).toBe('lb');
+    expect(app.state.workouts).toBeUndefined();
     expect(renderErrors(await app.visitAll())).toEqual([]);
   });
 
@@ -93,12 +93,12 @@ describe('wrong field types and boundary values', () => {
       { id: 'b2', date: '2026-01-03', bw: 180, waist: 'NaN' },
     ];
     await app.importText(backup(s));
-    const fuel = Object.fromEntries(app.S.fuel.map(f => [f.date, f]));
+    const fuel = Object.fromEntries(app.state.fuel.map(f => [f.date, f]));
     expect(fuel['2026-01-02']).toBeUndefined(); // nothing usable left in that entry
     expect(fuel['2026-01-03'].x[0].v).toEqual([500, null, null, 20]); // AUDIT-2 #7: "Infinity" macros
     expect(fuel['2026-01-04'].b).toEqual([null, null, null, 100]);
     expect(fuel['2026-01-04'].l).toBeUndefined();
-    expect(app.S.body.map(({ u, ...r }) => r)).toEqual([
+    expect(app.state.body.map(({ u, ...r }) => r)).toEqual([
       { id: 'b2', date: '2026-01-03', bw: 180, waist: null },
     ]); // u: last changed (v1.7.0)
   });
@@ -115,7 +115,7 @@ describe('wrong field types and boundary values', () => {
       { id: 'n4', type: 'constructor', value: 1, date: '2026-01-02' },
     ];
     await app.importText(backup(s));
-    expect(app.S.tests.map(t => t.id)).toEqual(['ok']); // AUDIT-2 #6: inherited names
+    expect(app.state.tests.map(t => t.id)).toEqual(['ok']); // AUDIT-2 #6: inherited names
     expect(renderErrors(await app.visitAll())).toEqual([]);
   });
 
@@ -137,7 +137,7 @@ describe('wrong field types and boundary values', () => {
     s.settings.theme = 'neon';
     await app.importText(backup(s));
     expect(renderErrors(await app.visitAll())).toEqual([]); // AUDIT-2 #5: #combine and #tests crash
-    expect(['M', 'F']).toContain(app.S.settings.bracket);
+    expect(['M', 'F']).toContain(app.state.settings.bracket);
   });
 
   test('a 100 KB+ string imports, renders escaped, and does not stall rendering', async () => {
@@ -160,7 +160,7 @@ describe('wrong field types and boundary values', () => {
     const s = app.snapshot();
     s.routines[0].name = 'A'.repeat(120_000);
     await app.importText(backup(s));
-    expect(app.S.routines[0].name.length).toBeLessThanOrEqual(2000); // AUDIT-2 #13
+    expect(app.state.routines[0].name.length).toBeLessThanOrEqual(2000); // AUDIT-2 #13
   });
 
   test('invalid and far-future dates are rejected', async () => {
@@ -178,9 +178,9 @@ describe('wrong field types and boundary values', () => {
       { id: 'k2', date: '2026-01-02', kind: 'run', mi: 3, sec: 1500 },
     ];
     await app.importText(backup(s));
-    expect(app.S.fuel.map(f => f.date)).toEqual(['2026-01-02']); // AUDIT-2 #8
-    expect(app.S.fuel[0].x.map(e => e.id)).toEqual(['d3']);
-    expect(app.S.cardio.map(c => c.id)).toEqual(['k2']);
+    expect(app.state.fuel.map(f => f.date)).toEqual(['2026-01-02']); // AUDIT-2 #8
+    expect(app.state.fuel[0].x.map(e => e.id)).toEqual(['d3']);
+    expect(app.state.cardio.map(c => c.id)).toEqual(['k2']);
   });
 });
 

@@ -6,8 +6,8 @@ import { uid } from '../../lib/objects.js';
 import { mmss, parseDur } from '../../lib/time.js';
 import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, fromW, isKg } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, fromW, isKg } from '../../store/units.js';
 import { cardioBurn, fmtKcal } from '../../training/calories.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
@@ -19,7 +19,7 @@ export function cardioSheet(kind) {
   sheet(`<div class="sheet-h"><h2>Log a Run or Ruck</h2><button class="btn small" data-close>Close</button></div>
     <form class="stack" id="cForm" autocomplete="off"><div class="seg" id="cKind"><button type="button" data-v="run" aria-pressed="${kind === 'run'}">Run</button><button type="button" data-v="ruck" aria-pressed="${kind === 'ruck'}">Ruck</button></div>
     <div class="grid2"><label class="f">Distance (${isKg() ? 'km' : 'miles'})<input id="cDist" type="text" inputmode="decimal" placeholder="${isKg() ? '5' : '3.1'}"></label><label class="f">Time<input id="cTime" type="text" inputmode="numeric" placeholder="28:30"></label></div>
-    <label class="f" id="cPackW" ${kind === 'ruck' ? '' : 'hidden'}>Pack weight (${U()})<input id="cPack" type="text" inputmode="decimal" placeholder="${isKg() ? '20' : '45'}"></label>
+    <label class="f" id="cPackW" ${kind === 'ruck' ? '' : 'hidden'}>Pack weight (${weightUnit()})<input id="cPack" type="text" inputmode="decimal" placeholder="${isKg() ? '20' : '45'}"></label>
     <label class="f">Date<input type="date" id="cDate" value="${today()}" max="${today()}"></label>
     <p class="muted fs12 m0">Time as minutes and seconds (28:30) or hours (1:05:00). Calories burned are estimated from it.</p>
     <button class="btn primary wide">Save</button></form>`);
@@ -47,7 +47,7 @@ export function cardioSheet(kind) {
     if (!date) return toast('Check the date');
     const c = { id: uid(), date, kind: k, mi: Math.round(mi * 100) / 100, sec: Math.round(sec) };
     if (k === 'ruck') c.pack = pack;
-    S.cardio.push(c);
+    state.cardio.push(c);
     save();
     askPersist();
     closeSheet();
@@ -60,7 +60,7 @@ export function cardioSheet(kind) {
 // Progress → Runs and rucks: the latest five (all, or just one for its detail sheet), newest first, each with its pace and estimate.
 // Rows open a detail sheet, where Delete lives (v1.9.0).
 export function cardioList(all, only) {
-  const list = [...S.cardio]
+  const list = [...state.cardio]
       .sort((a, b) => b.date.localeCompare(a.date))
       .filter(c => !only || c.id === only),
     shown = all ? list : list.slice(0, 5);
@@ -82,7 +82,7 @@ export function cardioList(all, only) {
 }
 
 export function runSheet(id) {
-  const c = S.cardio.find(x => x.id === id);
+  const c = state.cardio.find(x => x.id === id);
   if (!c) return;
   const w = cardioBurn(c);
   sheet(`<div class="sheet-h"><h2>${c.kind === 'ruck' ? 'Ruck' : 'Run'}</h2><button class="btn small" data-close>Close</button></div>
@@ -90,7 +90,7 @@ export function runSheet(id) {
     <button class="btn wide" id="cDel" data-delc="${esc(id)}">Delete this ${c.kind === 'ruck' ? 'ruck' : 'run'}</button>`);
   $('#cDel').addEventListener('click', e =>
     confirmTap(e.currentTarget, 'Tap again to delete', () => {
-      S.cardio = S.cardio.filter(x => x.id !== id);
+      state.cardio = state.cardio.filter(x => x.id !== id);
       save();
       closeSheet();
       render();

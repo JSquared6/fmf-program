@@ -3,14 +3,14 @@ import { $, esc } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
 import { markSet, setKey } from './check-set.js';
 import { redrawBlocks } from './redraw.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { leftOut } from '../../training/workout-state.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
 
 function typedRows(root) {
   return [...root.querySelectorAll('.sets .set')].filter(row => {
     const box = row.closest('.sets'),
-      log = own(S.logs, box.dataset.sid) ? S.logs[box.dataset.sid] : {},
+      log = own(state.logs, box.dataset.sid) ? state.logs[box.dataset.sid] : {},
       x = (log[box.dataset.key] || [])[row.dataset.k];
     return (
       x &&

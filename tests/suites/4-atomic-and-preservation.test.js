@@ -63,7 +63,7 @@ describe('failed imports leave existing data untouched', () => {
   test('replacing data keeps a recoverable copy of what was there', async () => {
     const app = keep(await populated());
     await app.importText(backup({ done: {}, tests: [] })); // a near-empty but valid-shaped file
-    expect(app.S.routines).toEqual([]);
+    expect(app.state.routines).toEqual([]);
     const copy = await app.get("DB.get('preimport')");
     expect(JSON.stringify(copy)).toContain('Upper Pump (sample)'); // AUDIT-2 #2
   });
@@ -72,7 +72,7 @@ describe('failed imports leave existing data untouched', () => {
     const app = keep(await populated());
     const before = app.snapshot();
     await app.importText(otherBackup());
-    expect(app.S.routines.map(r => r.name)).toEqual(['Imported Routine']);
+    expect(app.state.routines.map(r => r.name)).toEqual(['Imported Routine']);
     app.w.location.hash = '#settings';
     app.get('render()');
     const btn = app.w.document.querySelector('#undoImp');
@@ -122,7 +122,7 @@ describe('storage failures during import', () => {
     await app.importText(otherBackup());
     await sleep(100);
     const again = keep(await boot({ idb: app.idb, ls: lsBefore }));
-    expect(again.S.routines.map(r => r.name)).toEqual(['Imported Routine']);
+    expect(again.state.routines.map(r => r.name)).toEqual(['Imported Routine']);
   });
 
   test('IndexedDB transaction aborts mid-write: localStorage keeps the import and wins on reload', async () => {
@@ -132,7 +132,7 @@ describe('storage failures during import', () => {
     await app.importText(otherBackup());
     await sleep(100);
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(again.S.routines.map(r => r.name)).toEqual(['Imported Routine']);
+    expect(again.state.routines.map(r => r.name)).toEqual(['Imported Routine']);
     // and the IndexedDB copy is the old, complete one, never a partial write
     const st = await again.stored();
     expect(JSON.parse(st.idb).routines[0].name).toBe('Upper Pump (sample)');

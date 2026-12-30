@@ -317,7 +317,7 @@ async function oneRun(browser, seed) {
     units: async () =>
       p.evaluate(
         u => {
-          S.settings.units = u;
+          state.settings.units = u;
           save();
           render();
         },
@@ -342,7 +342,7 @@ async function oneRun(browser, seed) {
       await click('#rForm button.primary');
     },
     runWorkout: async () => {
-      const ids = await p.evaluate(() => S.routines.map(r => r.id));
+      const ids = await p.evaluate(() => state.routines.map(r => r.id));
       if (!ids.length) return;
       await nav('#my/run/' + pick(ids));
       await p.waitForTimeout(80);
@@ -360,7 +360,7 @@ async function oneRun(browser, seed) {
       }
     },
     deleteWorkout: async () => {
-      const ids = await p.evaluate(() => S.routines.map(r => r.id));
+      const ids = await p.evaluate(() => state.routines.map(r => r.id));
       if (!ids.length) return;
       await nav('#my/edit/' + pick(ids));
       await p.waitForTimeout(80);
@@ -457,22 +457,22 @@ async function oneRun(browser, seed) {
       const path = await dl.path();
       const before = await p.evaluate(() =>
         JSON.stringify([
-          Object.keys(S.done).length,
-          S.tests.length,
-          S.food.length,
-          S.body.length,
-          S.routines.length,
+          Object.keys(state.done).length,
+          state.tests.length,
+          state.food.length,
+          state.body.length,
+          state.routines.length,
         ]),
       );
       await p.setInputFiles('#impFile', path).catch(() => {});
       await p.waitForTimeout(250);
       const after = await p.evaluate(() =>
         JSON.stringify([
-          Object.keys(S.done).length,
-          S.tests.length,
-          S.food.length,
-          S.body.length,
-          S.routines.length,
+          Object.keys(state.done).length,
+          state.tests.length,
+          state.food.length,
+          state.body.length,
+          state.routines.length,
         ]),
       );
       if (before !== after)
@@ -501,8 +501,8 @@ async function oneRun(browser, seed) {
     timerFast: async () =>
       p.evaluate(
         s => {
-          if (S.bt && S.bt.segStart) {
-            S.bt.segStart -= s * 1000;
+          if (state.bt && state.bt.segStart) {
+            state.bt.segStart -= s * 1000;
           }
         },
         pick([5, 30, 90, 600, 3600]),
@@ -542,15 +542,15 @@ async function oneRun(browser, seed) {
         p.evaluate(() => {
           flush();
           return JSON.stringify({
-            d: S.done,
-            l: S.logs,
-            t: S.tests.length,
-            f: S.food.length,
-            b: S.body.length,
-            r: S.routines.length,
-            u: S.settings.units,
-            c: S.combine.length,
-            timer: S.timer && S.timer.end,
+            d: state.done,
+            l: state.logs,
+            t: state.tests.length,
+            f: state.food.length,
+            b: state.body.length,
+            r: state.routines.length,
+            u: state.settings.units,
+            c: state.combine.length,
+            timer: state.timer && state.timer.end,
           });
         });
       const before = await snap();
@@ -559,15 +559,15 @@ async function oneRun(browser, seed) {
       const after = await p
         .evaluate(() =>
           JSON.stringify({
-            d: S.done,
-            l: S.logs,
-            t: S.tests.length,
-            f: S.food.length,
-            b: S.body.length,
-            r: S.routines.length,
-            u: S.settings.units,
-            c: S.combine.length,
-            timer: S.timer && S.timer.end,
+            d: state.done,
+            l: state.logs,
+            t: state.tests.length,
+            f: state.food.length,
+            b: state.body.length,
+            r: state.routines.length,
+            u: state.settings.units,
+            c: state.combine.length,
+            timer: state.timer && state.timer.end,
           }),
         )
         .catch(() => 'ERR');
@@ -686,12 +686,12 @@ async function oneRun(browser, seed) {
               out.push('Non-finite number in data at ' + path);
             else if (o && typeof o === 'object') for (const k in o) walk(o[k], path + '.' + k);
           };
-          walk(S, 'S');
+          walk(state, 'S');
           try {
-            const h = hydrate(JSON.parse(JSON.stringify(S)));
+            const h = hydrate(JSON.parse(JSON.stringify(state)));
             if (
-              Object.keys(h.done).length !== Object.keys(S.done).length ||
-              h.tests.length !== S.tests.length
+              Object.keys(h.done).length !== Object.keys(state.done).length ||
+              h.tests.length !== state.tests.length
             )
               out.push('Data does not survive a save/load round trip');
           } catch (e) {

@@ -1,17 +1,17 @@
 import { $, cssScale } from '../lib/dom.js';
 import { save } from '../storage/save.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 // The full animation plays on the first launch only. Later launches, and phones set to reduce motion, open straight to the app.
 export function splash() {
   const sp = $('#splash');
   if (!sp) return Promise.resolve();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || S.settings.splashSeen) {
+  if (reduce || state.settings.splashSeen) {
     sp.remove();
     return Promise.resolve();
   }
-  S.settings.splashSeen = true;
+  state.settings.splashSeen = true;
   save();
   return new Promise(res => {
     setTimeout(() => {

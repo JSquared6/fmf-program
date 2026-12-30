@@ -1,8 +1,8 @@
 import { $$ } from '../../lib/dom.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 
 export function applyTheme() {
-  const t = S.settings.theme;
+  const t = state.settings.theme;
   if (t === 'system') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.dataset.theme = t;
   // the status bar follows the theme chosen here, not only the phone's

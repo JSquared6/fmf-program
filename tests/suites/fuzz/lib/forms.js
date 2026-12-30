@@ -49,8 +49,8 @@ const freeText = hostile.filter(
 );
 
 function check(app, what) {
-  const S = app.S;
-  const p = [...badValues(app, S), ...schemaViolations(app, S)];
+  const state = app.state;
+  const p = [...badValues(app, state), ...schemaViolations(app, state)];
   if (p.length) throw new Error(`${what}: saved invalid data: ${p.slice(0, 5).join('; ')}`);
   if (app.errors.length) throw new Error(`${what}: uncaught ${app.errors[0]}`);
   const bad = brokenText(app);
@@ -80,8 +80,8 @@ export async function setRowsProperty(runs) {
       fc.boolean(),
       fc.constantFrom('lb', 'kg'),
       (si, bi, ri, wv, rv, tv, tap, rawMode, u) => {
-        if (Object.keys(app.S.logs).length > 40) app.reset();
-        w.eval(`S.settings.units = '${u}'`);
+        if (Object.keys(app.state.logs).length > 40) app.reset();
+        w.eval(`state.settings.units = '${u}'`);
         app.nav('#s/' + sids[si % sids.length]);
         const boxes = [...w.document.querySelectorAll('#view .sets')];
         if (!boxes.length) return true;
@@ -128,8 +128,8 @@ export async function bodyProperty(runs) {
       }),
       fc.constantFrom('lb', 'kg'),
       (bw, waist, height, date, cardio, u) => {
-        if (app.S.body.length + app.S.cardio.length > 60) app.reset();
-        w.eval(`S.settings.units = '${u}'`);
+        if (app.state.body.length + app.state.cardio.length > 60) app.reset();
+        w.eval(`state.settings.units = '${u}'`);
         app.nav('#body');
         w.eval('weighSheet()');
         $('#bW').value = bw;
@@ -183,8 +183,8 @@ export async function resultsProperty(runs) {
       fc.boolean(),
       fc.constantFrom('lb', 'kg'),
       (type, val, set3, note, date, sets, goal, rawMode, u) => {
-        if (app.S.tests.length + app.S.extra.length > 60) app.reset();
-        w.eval(`S.settings.units = '${u}'`);
+        if (app.state.tests.length + app.state.extra.length > 60) app.reset();
+        w.eval(`state.settings.units = '${u}'`);
         app.nav('#progress');
         w.eval('testForm')(type);
         $('#tVal').value = val;

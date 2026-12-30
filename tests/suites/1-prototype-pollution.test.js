@@ -44,7 +44,7 @@ describe('prototype pollution', () => {
       expect(
         app.get(`(() => { const bad = []; const walk = (o, p) => { if (!o || typeof o !== 'object') return;
         const proto = Object.getPrototypeOf(o); if (proto !== Object.prototype && proto !== Array.prototype) bad.push(p);
-        for (const k of Object.keys(o)) walk(o[k], p + '.' + k); }; walk(S, 'S'); return bad; })()`),
+        for (const k of Object.keys(o)) walk(o[k], p + '.' + k); }; walk(state, 'S'); return bad; })()`),
       ).toEqual([]);
       // the dangerous keys are gone from what was saved
       const saved = await app.stored();

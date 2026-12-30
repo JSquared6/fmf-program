@@ -3,12 +3,12 @@ import { $, $$, esc } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
 import { save } from '../../storage/save.js';
 import { DASH_FOCUS, DASH_FOCUS_MAX, DASH_IDS } from '../../store/defaults.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { METRIC } from '../../training/progress-data.js';
 import { render } from '../../ui/router.js';
 
 export function viewDashEdit() {
-  const d = S.settings.dash;
+  const d = state.settings.dash;
   return `<div class="sec-h page-h mt4"><h2>Edit Progress</h2><a class="btn small primary" href="#progress" id="dashDone">Done</a></div>
     <p class="muted m0">Star up to ${DASH_FOCUS_MAX} to show them large at the top. Drag ≡ or use the arrows to reorder.</p>
     <div class="list edit-list mt12" id="dashList">${d.order
@@ -25,7 +25,7 @@ export function viewDashEdit() {
 
 export function wireDashEdit() {
   const list = $('#dashList'),
-    d = S.settings.dash;
+    d = state.settings.dash;
   const commit = () => {
     d.order = $$('.ed-row', list).map(x => x.dataset.id);
     d.focus.sort((a, b) => d.order.indexOf(a) - d.order.indexOf(b));
@@ -62,7 +62,7 @@ export function wireDashEdit() {
   });
   $('#dashReset').addEventListener('click', e =>
     confirmTap(e.currentTarget, 'Tap again to reset', () => {
-      S.settings.dash = { focus: [...DASH_FOCUS], order: [...DASH_IDS] };
+      state.settings.dash = { focus: [...DASH_FOCUS], order: [...DASH_IDS] };
       save();
       render();
       toast('Progress reset to the default order');

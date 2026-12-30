@@ -135,9 +135,9 @@ export async function renderProperty(runs) {
         }
         const d = parsed && (parsed.data || parsed);
         w.S_tmp = d;
-        w.eval('S = hydrate(window.S_tmp); delete window.S_tmp;');
+        w.eval('state = hydrate(window.S_tmp); delete window.S_tmp;');
         const ids = app.get(
-          `({ r: S.routines.map(r => r.id), s: Object.keys(S.logs).filter(k => SESS[k]).slice(0, 2), names: prTable().map(p => p.name).slice(0, 3) })`,
+          `({ r: state.routines.map(r => r.id), s: Object.keys(state.logs).filter(k => SESS[k]).slice(0, 2), names: prTable().map(p => p.name).slice(0, 3) })`,
         );
         const routes = [
           '#train',
@@ -174,7 +174,7 @@ export async function renderProperty(runs) {
         }
         try {
           w.eval(
-            'Rest.draw(); if (S.bt) { Clock.open(); Clock.draw(); } clockDraw && clockDraw();',
+            'Rest.draw(); if (state.bt) { Clock.open(); Clock.draw(); } clockDraw && clockDraw();',
           );
         } catch (e) {
           throw new Error(`timers threw: ${e.message}`);
@@ -215,7 +215,7 @@ export async function importProperty(runs) {
   await fc.assert(
     fc.asyncProperty(garbage, async text => {
       app.reset();
-      app.get('loadSample(); S.settings.tipShown = true; flush();'); // the first-open tip is on its own timer; not part of import
+      app.get('loadSample(); state.settings.tipShown = true; flush();'); // the first-open tip is on its own timer; not part of import
       const noStamp = t => t && t.replace(/"_saved":\d+,?/, ''); // the save timestamp may tick; the data may not
       const before = app.lsState();
       app.errors.length = 0;
@@ -223,8 +223,8 @@ export async function importProperty(runs) {
       if (app.errors.length) throw new Error(`uncaught error during import: ${app.errors[0]}`);
       const after = app.lsState();
       if (r.toast === 'Backup restored') {
-        const S = app.S;
-        const problems = [...badValues(app, S), ...schemaViolations(app, S)];
+        const state = app.state;
+        const problems = [...badValues(app, state), ...schemaViolations(app, state)];
         if (problems.length)
           throw new Error(`imported state breaks the schema: ${problems.slice(0, 5).join('; ')}`);
         if (JSON.parse(after)._saved == null) throw new Error('imported data not saved');

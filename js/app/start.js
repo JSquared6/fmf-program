@@ -13,7 +13,7 @@ import { loadAll, rememberStored } from '../storage/load.js';
 import { mergeState } from '../storage/merge.js';
 import { allowSaving, moveToChunks } from '../storage/save.js';
 import { stampBase } from '../storage/stamps.js';
-import { S, setState } from '../store/state.js';
+import { state, setState } from '../store/state.js';
 import { Clock } from '../timers/clock.js';
 import { Rest } from '../timers/rest-timer.js';
 import { startTrail } from '../ui/nav-trail.js';
@@ -57,21 +57,21 @@ async function start() {
     if (legacy) moveToChunks().catch(() => {});
   }
   // a browser visitor who hasn't started yet: the welcome page first. Nothing has been saved at this point
-  if (!hasStarted(S) && Gate.visitor() && Gate.go()) return;
+  if (!hasStarted(state) && Gate.visitor() && Gate.go()) return;
   Gate.chose();
-  stampBase(S);
+  stampBase(state);
   applyTheme();
   startTrail();
   setUpScreens();
   render();
-  if (S.timer) Rest.ensure();
-  if (S.bt) {
+  if (state.timer) Rest.ensure();
+  if (state.bt) {
     Clock.ensure();
     Clock.draw();
     if (Clock.running()) Awake.on('stopwatch');
   }
   splash().then(() => {
-    if (!maybeWhatsNew() && S.settings.welcomed) firstTip();
+    if (!maybeWhatsNew() && state.settings.welcomed) firstTip();
   });
   registerSW();
 }

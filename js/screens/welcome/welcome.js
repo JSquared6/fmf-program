@@ -4,7 +4,7 @@ import { SESS, TRACKS } from '../../program/sessions.js';
 import { setTipDue } from '../shared/install.js';
 import { save } from '../../storage/save.js';
 import { setTrainTrack } from '../../store/cycle-tab.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 
 const OB_STEPS = ['hello', 'where'];
@@ -50,7 +50,7 @@ function obCalendar() {
 const obDot = (k, i) => `<span class="ob-dot" aria-hidden="true" data-on="${i <= k}"></span>`;
 
 function obScreen(step) {
-  const st = S.settings;
+  const st = state.settings;
   const cyc = TRACKS.filter(t => /^c\d/.test(t.key));
   switch (step) {
     case 'hello':
@@ -158,7 +158,12 @@ export function viewWelcome(n) {
 
 // from: the first session of the week they are in, for someone partway through.
 function obFinish(where, from) {
-  Object.assign(S.settings, { welcomed: true, guideSeen: true, start: where, from: from || '' });
+  Object.assign(state.settings, {
+    welcomed: true,
+    guideSeen: true,
+    start: where,
+    from: from || '',
+  });
   save();
   setTrainTrack(from ? SESS[from].track : where === 'onramp' || where === 'entry' ? where : null);
   setTipDue(true); // how to save the app, after the choice and before the first set
@@ -184,14 +189,14 @@ export const wireWelcome = () => {
   on('#obG', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.bracket = S.profile.gender = b.dataset.v;
+    state.settings.bracket = state.profile.gender = b.dataset.v;
     save();
     $$('#obG button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
   on('#obU', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.units = b.dataset.v;
+    state.settings.units = b.dataset.v;
     save();
     $$('#obU button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });

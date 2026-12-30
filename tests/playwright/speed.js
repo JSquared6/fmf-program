@@ -57,7 +57,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
           f: 20,
           label: 'Meal',
         });
-    S = hydrate(d);
+    state = hydrate(d);
     return flush();
   });
   t = Date.now();
@@ -131,7 +131,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   const sv = await p.evaluate(async () => {
     const t0 = performance.now();
     for (let i = 0; i < 10; i++) {
-      S.notes['speed'] = 'x' + i;
+      state.notes['speed'] = 'x' + i;
       await flush();
     }
     return Math.round((performance.now() - t0) / 10);

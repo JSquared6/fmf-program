@@ -10,7 +10,7 @@ import { missingText } from '../session/session-context.js';
 import { askTyped } from '../session/typed-sets.js';
 import { showExercise } from '../shared/how-to.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { customKindLoad } from '../../training/exercises.js';
 import { currentRun, routineById, runSummary, runsOf } from '../../training/routines.js';
@@ -35,8 +35,8 @@ export function viewMyRun(rid) {
   return `<button class="back" data-back="#my">← My Workouts</button>
     <header class="s-head"><div class="eyebrow">My Workout · ${fmtDate(run.date)}</div><h1>${esc(r.name)}</h1>
     ${r.notes ? `<p class="obj">${inline(r.notes)}</p>` : ''}
-    <div class="row wrap6"><button class="pill tgl" id="awake" aria-pressed="${!!S.settings.keepAwake}">Screen stays on: ${S.settings.keepAwake ? 'On' : 'Off'}</button>
-    <button class="pill tgl" id="autorest" aria-pressed="${!!S.settings.autoRest}">Auto rest timer: ${S.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl nodeco" href="#my/edit/${esc(rid)}">Edit workout</a></div></header>
+    <div class="row wrap6"><button class="pill tgl" id="awake" aria-pressed="${!!state.settings.keepAwake}">Screen stays on: ${state.settings.keepAwake ? 'On' : 'Off'}</button>
+    <button class="pill tgl" id="autorest" aria-pressed="${!!state.settings.autoRest}">Auto rest timer: ${state.settings.autoRest ? 'On' : 'Off'}</button><a class="pill tgl nodeco" href="#my/edit/${esc(rid)}">Edit workout</a></div></header>
     ${ctx.missing.size ? `<p class="hint">${missingText(ctx.missing)} <a href="#progress">Add numbers</a></p>` : ''}
     <div class="blocks">${blocks}</div>
     <section class="blk mt10"><h3>Notes</h3><textarea class="notes" id="runNotes" placeholder="How did it go?">${esc(run.notes || '')}</textarea></section>
@@ -47,7 +47,7 @@ export function viewMyRun(rid) {
 export function wireRun(rid) {
   const v = $('#view');
   const run = currentRun(rid);
-  if (S.settings.keepAwake) Awake.on('page');
+  if (state.settings.keepAwake) Awake.on('page');
   v.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -60,12 +60,12 @@ export function wireRun(rid) {
     else if (b.dataset.f === 'ok') {
       if (!askWeight(b)) checkSet(b);
     } else if (b.id === 'awake') {
-      S.settings.keepAwake = !S.settings.keepAwake;
+      state.settings.keepAwake = !state.settings.keepAwake;
       save();
-      S.settings.keepAwake ? Awake.on('page') : Awake.off('page');
+      state.settings.keepAwake ? Awake.on('page') : Awake.off('page');
       render();
     } else if (b.id === 'autorest') {
-      S.settings.autoRest = !S.settings.autoRest;
+      state.settings.autoRest = !state.settings.autoRest;
       save();
       render();
     } else if (b.id === 'runDone')

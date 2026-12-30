@@ -14,7 +14,7 @@ import { SESS, pickup, trackOf } from '../program/sessions.js';
 import { TESTS } from '../program/standards.js';
 import { dayOfSession } from '../storage/records.js';
 import { DASH_RANGES } from '../store/defaults.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { LIMITS, showLen, showW } from '../store/units.js';
 import { cardioBurn, workoutBurn } from './calories.js';
 import { allSets, isTracked } from './records.js';
@@ -53,7 +53,7 @@ export function rangeOf(k, D) {
     const id = pickup(),
       tr = trackOf(id ? SESS[id].track : 'c7');
     const ds = tr.ids
-      .map(x => S.done[x])
+      .map(x => state.done[x])
       .filter(x => typeof x === 'string' && isDay(x) && x <= t)
       .sort();
     if (ds.length) from = ds[0];
@@ -77,14 +77,14 @@ export function dashData() {
   };
   const ok = d => typeof d === 'string' && isDay(d) && d <= t;
   // sessions done: program sessions and custom workouts
-  for (const id of Object.keys(S.done)) {
-    const d = S.done[id];
+  for (const id of Object.keys(state.done)) {
+    const d = state.done[id];
     if (own(SESS, id) && ok(d)) {
       D.done.set(d, (D.done.get(d) || 0) + 1);
       seen(d);
     }
   }
-  for (const r of S.runs)
+  for (const r of state.runs)
     if (r.done && ok(r.date)) {
       D.done.set(r.date, (D.done.get(r.date) || 0) + 1);
       seen(r.date);
@@ -96,9 +96,9 @@ export function dashData() {
       if (!sids.has(d)) sids.set(d, new Set());
       sids.get(d).add(id);
     };
-  for (const id of Object.keys(S.done)) if (own(SESS, id)) addS(S.done[id], id);
-  for (const id of Object.keys(S.logs))
-    if (own(SESS, id) || id.startsWith('u-')) addS(dayOfSession(S, id), id);
+  for (const id of Object.keys(state.done)) if (own(SESS, id)) addS(state.done[id], id);
+  for (const id of Object.keys(state.logs))
+    if (own(SESS, id) || id.startsWith('u-')) addS(dayOfSession(state, id), id);
   const tr = d => {
     if (!D.train.has(d)) D.train.set(d, { sec: 0, kcal: 0, n: 0, need: false });
     seen(d);
@@ -116,7 +116,7 @@ export function dashData() {
         x.n++;
       }
     }
-  for (const c of S.cardio)
+  for (const c of state.cardio)
     if (ok(c.date)) {
       const w = cardioBurn(c),
         x = tr(c.date);
@@ -127,7 +127,7 @@ export function dashData() {
         x.n++;
       }
     }
-  for (const b of S.body)
+  for (const b of state.body)
     if (ok(b.date)) {
       if (!D.body.has(b.date)) D.body.set(b.date, { bw: [], waist: [] });
       const x = D.body.get(b.date);
@@ -135,8 +135,8 @@ export function dashData() {
       if (safeNum(b.waist)) x.waist.push(+b.waist);
       seen(b.date);
     }
-  for (const x of S.tests) if (ok(x.date)) seen(x.date);
-  for (const x of S.extra) if (ok(x.date)) seen(x.date);
+  for (const x of state.tests) if (ok(x.date)) seen(x.date);
+  for (const x of state.extra) if (ok(x.date)) seen(x.date);
   return D;
 }
 
@@ -187,7 +187,7 @@ export const METRIC = {
 
 // The grouping a chart uses, and a note when the app changed it by itself.
 export function grpFor(id, r) {
-  let g = S.settings.ui.grp[id] || METRIC[id].grp,
+  let g = state.settings.ui.grp[id] || METRIC[id].grp,
     note = '';
   if (r.k === 'wk' && g !== 'd') {
     g = 'd';
@@ -332,7 +332,7 @@ const STRENGTH_LIFTS = [
 
 export function strengthRows() {
   const b = bw(),
-    g = S.settings.bracket === 'F' ? 'F' : 'M';
+    g = state.settings.bracket === 'F' ? 'F' : 'M';
   if (!b) return [];
   return STRENGTH_LIFTS.map(([k, label]) => {
     const l = latest(k);

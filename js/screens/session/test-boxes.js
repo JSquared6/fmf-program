@@ -10,8 +10,8 @@ import { firstRecord } from './first-record.js';
 import { Record } from '../shared/record-banner.js';
 import { askPersist } from '../../storage/persist.js';
 import { flush, save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, fromW, isKg, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, fromW, isKg, showW } from '../../store/units.js';
 import { testOf } from '../../training/block-tests.js';
 import { byDate } from '../../training/results.js';
 import { fmtVal } from '../../training/standards.js';
@@ -39,7 +39,7 @@ const testParts = (type, x3) => {
         ? ['cm']
         : ['ft', 'in']
       : u === 'lb'
-        ? [U()]
+        ? [weightUnit()]
         : ['reps'];
 };
 
@@ -55,7 +55,7 @@ function testShown(t) {
 
 function testNote(sid, type, x3) {
   const now = testOf(sid, type),
-    was = S.tests.filter(t => t.type === type && t !== now).sort(byDate)[0],
+    was = state.tests.filter(t => t.type === type && t !== now).sort(byDate)[0],
     last = was ? `Last test: ${fmtVal(type, was.value)} (${fmtDate(was.date)})` : '';
   return [
     now
@@ -127,7 +127,7 @@ export function testSave(id, box) {
       if (now.linked) {
         delete now.sid;
         delete now.linked;
-      } else S.tests = S.tests.filter(x => x !== now);
+      } else state.tests = state.tests.filter(x => x !== now);
       save();
       show();
       toast('Result removed');
@@ -158,12 +158,12 @@ export function testSave(id, box) {
     note: x3 ? `Estimated from a set of 3 at ${fmtW(v)}` : '',
     ...(x3 ? { from3: v } : {}),
   };
-  const day = isDone(id) && isDay(S.done[id]) ? S.done[id] : today();
+  const day = isDone(id) && isDay(state.done[id]) ? state.done[id] : today();
   const same =
-    now || S.tests.find(x => x.type === type && x.date === day && !x.sid && +x.value === val); // the same result, already logged that day another way
+    now || state.tests.find(x => x.type === type && x.date === day && !x.sid && +x.value === val); // the same result, already logged that day another way
   if (same)
     Object.assign(same, now ? rec : { linked: true, ...(x3 ? { from3: v } : {}) }, { sid: id }); // linked: it was logged elsewhere, so emptying the box only lets go of it
-  else S.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
+  else state.tests.push({ id: uid(), ts: Date.now(), type, date: day, ...rec, sid: id });
   if (!sessStarted(id)) sessMark(id, box.closest('.blk').dataset.bk);
   save();
   askPersist();
@@ -177,7 +177,7 @@ export function testSave(id, box) {
 function testRecord(sid, type) {
   const now = testOf(sid, type),
     t = TESTS[type],
-    old = S.tests.filter(x => x.type === type && x !== now).map(x => +x.value);
+    old = state.tests.filter(x => x.type === type && x !== now).map(x => +x.value);
   if (!now || !old.length) return;
   const best = t.lower ? Math.min(...old) : Math.max(...old);
   if ((t.lower ? now.value < best : now.value > best) && firstRecord(sid, `test:${type}`))

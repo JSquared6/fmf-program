@@ -2,8 +2,8 @@ import { esc } from '../lib/dom.js';
 import { inline } from '../lib/inline-text.js';
 import { r5, trimN } from '../lib/numbers.js';
 import { mmss } from '../lib/time.js';
-import { S } from '../store/state.js';
-import { U, atLeast, fmtLoad, roundLoad } from '../store/units.js';
+import { state } from '../store/state.js';
+import { weightUnit, atLeast, fmtLoad, roundLoad } from '../store/units.js';
 import { plainMax, plainRpe } from './effort.js';
 import {
   ONRAMP_TEST_KEYS,
@@ -73,7 +73,7 @@ export function annotate(text, ctx) {
             .map(x => trimN(roundLoad((rm * parseFloat(x)) / 100)))
             .join(' / ') +
           ' ' +
-          U()
+          weightUnit()
         );
       },
     ],
@@ -81,7 +81,7 @@ export function annotate(text, ctx) {
       /((?:\d+(?:\.\d+)?\s*\/\s*)*\d+(?:\.\d+)?)%\s+of\s+(?:your\s+)?Ladder Max/gi,
       (m, p) => {
         const lift = ctx.lift,
-          g = lift && +S.goals[lift];
+          g = lift && +state.goals[lift];
         if (!g) return need(ctx, 'goal', 'goal', lift);
         const wk = Math.min(ctx.wi, 5);
         const lm = r5((g * LADDER[wk]) / 100);
@@ -89,7 +89,7 @@ export function annotate(text, ctx) {
           p
             .split('/')
             .map(x => trimN(roundLoad((lm * parseFloat(x)) / 100)))
-            .join(' / ') + ` ${U()} (Ladder Max ${fmtLoad(lm)})`
+            .join(' / ') + ` ${weightUnit()} (Ladder Max ${fmtLoad(lm)})`
         );
       },
     ],
@@ -97,7 +97,7 @@ export function annotate(text, ctx) {
       /\b(\d+)% of G\b/g,
       (m, p) => {
         const lift = ctx.lift,
-          g = lift && +S.goals[lift];
+          g = lift && +state.goals[lift];
         if (!g) return need(ctx, 'goal', 'goal', lift);
         return fmtLoad((g * p) / 100);
       },
@@ -146,7 +146,7 @@ export function annotate(text, ctx) {
           ctx.missing.add('bw');
           return null;
         }
-        return fmtLoad((b * (S.settings.bracket === 'F' ? pf : pm)) / 100);
+        return fmtLoad((b * (state.settings.bracket === 'F' ? pf : pm)) / 100);
       },
     ],
     [
@@ -223,7 +223,7 @@ export function loadsFor(rule, ctx) {
   );
   if (p) {
     const b = bw();
-    return b ? [Math.max(5, (b * (S.settings.bracket === 'F' ? p[2] : p[1])) / 100)] : null;
+    return b ? [Math.max(5, (b * (state.settings.bracket === 'F' ? p[2] : p[1])) / 100)] : null;
   }
   const l = /^at least (\d+)% of your bodyweight$/.exec(String(rule || ''));
   if (l) {
@@ -241,6 +241,7 @@ export function loadsFor(rule, ctx) {
   if (!m || !ctx.lift) return null;
   let base = null;
   if (m[2] === '1RM') base = maxFor(ctx.lift);
-  else if (+S.goals[ctx.lift]) base = r5((+S.goals[ctx.lift] * LADDER[Math.min(ctx.wi, 5)]) / 100);
+  else if (+state.goals[ctx.lift])
+    base = r5((+state.goals[ctx.lift] * LADDER[Math.min(ctx.wi, 5)]) / 100);
   return base ? m[1].split('/').map(x => r5((base * parseFloat(x)) / 100)) : null;
 }

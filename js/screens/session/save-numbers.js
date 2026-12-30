@@ -8,8 +8,8 @@ import { TESTS, testValue } from '../../program/standards.js';
 import { redrawBlocks } from './redraw.js';
 import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fromW, inRange, roundLoad, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fromW, inRange, roundLoad, showW } from '../../store/units.js';
 import { ONRAMP_TESTS, ONRAMP_TEST_KEYS, maxFor } from '../../training/results.js';
 import { go } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
@@ -23,16 +23,16 @@ export function askSave(box, id) {
       k === 'bw'
         ? 'Check your bodyweight'
         : v > 0
-          ? `Type a weight from ${showW(5)} to ${showW(1000)} ${U()}`
+          ? `Type a weight from ${showW(5)} to ${showW(1000)} ${weightUnit()}`
           : 'Type a weight first',
     );
     return i.focus();
   }
   if (k === 'bw') {
-    if (!S.profile.gender) S.profile.gender = S.settings.bracket;
-    S.body.push({ id: uid(), date: today(), bw: v, waist: null });
+    if (!state.profile.gender) state.profile.gender = state.settings.bracket;
+    state.body.push({ id: uid(), date: today(), bw: v, waist: null });
     askPersist();
-  } else S.settings.est[k] = v;
+  } else state.settings.est[k] = v;
   save();
   i.blur();
   document.body.classList.remove('typing');
@@ -65,7 +65,7 @@ export function numSheet(what, id) {
     ],
   }[k];
   sheet(`<div class="sheet-h"><h2>${esc(t)}</h2><button class="btn small" data-close>Close</button></div>
-    <form class="stack" id="numForm" autocomplete="off"><label class="f">${esc(q)}<input class="lg" id="numVal" inputmode="${w ? 'decimal' : 'numeric'}" placeholder="${time ? 'm:ss' : w ? (maxFor(arg) ? trimN(roundLoad(maxFor(arg) * 1.05)) : U()) : 'reps'}"></label>
+    <form class="stack" id="numForm" autocomplete="off"><label class="f">${esc(q)}<input class="lg" id="numVal" inputmode="${w ? 'decimal' : 'numeric'}" placeholder="${time ? 'm:ss' : w ? (maxFor(arg) ? trimN(roundLoad(maxFor(arg) * 1.05)) : weightUnit()) : 'reps'}"></label>
     <p class="muted fs13 m0">A guess is fine. ${w ? 'You can change it on Progress.' : 'Your next test replaces it.'}</p><button class="btn primary wide">Save</button></form>`);
   $('#numForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -74,11 +74,11 @@ export function numSheet(what, id) {
     if (w) {
       const v = +fromW(raw);
       if (!raw || !(v > 0) || !inRange(v, 'weight')) return toast('Check the weight');
-      S.goals[arg] = fromW(raw);
+      state.goals[arg] = fromW(raw);
     } else if (k === 'ort') {
       if (!/^\d{1,3}$/.test(raw)) return toast('Type a whole number');
       const sid = ONRAMP_TESTS[0],
-        o = (S.logs[sid] = own(S.logs, sid) ? S.logs[sid] : {}),
+        o = (state.logs[sid] = own(state.logs, sid) ? state.logs[sid] : {}),
         key = 'C:' + +arg;
       o._date = o._date || today();
       o._names = o._names || {};
@@ -87,7 +87,7 @@ export function numSheet(what, id) {
     } else {
       const v = raw && testValue(TESTS[type].unit, time ? parseTime(raw) : +raw);
       if (v == null || v === '') return toast('Check the number');
-      S.tests.push({
+      state.tests.push({
         id: uid(),
         ts: Date.now(),
         type,

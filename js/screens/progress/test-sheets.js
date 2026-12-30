@@ -6,23 +6,23 @@ import { uid } from '../../lib/objects.js';
 import { parseTime } from '../../lib/time.js';
 import { TESTS, testValue } from '../../program/standards.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, fromW, inRange, isKg } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, fromW, inRange, isKg } from '../../store/units.js';
 import { fmtVal, heightIn, tierText } from '../../training/standards.js';
 import { render } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
 
 // Detail sheets: what was logged, and Delete (tap twice).
 export function testSheet(id) {
-  const t = S.tests.find(x => x.id === id);
+  const t = state.tests.find(x => x.id === id);
   if (!t) return;
   sheet(`<div class="sheet-h"><h2>${esc(TESTS[t.type].label)}</h2><button class="btn small" data-close>Close</button></div>
     <p class="big-v m0">${fmtVal(t.type, t.value)}</p><p class="muted m0">${esc(fmtDate(t.date))}${t.note ? ' · ' + esc(t.note) : ''}</p>
-    ${TESTS[t.type].tiers ? `<p class="m0 fs14">${esc(tierText(t.type, S.settings.bracket, t.value))}</p>` : ''}
+    ${TESTS[t.type].tiers ? `<p class="m0 fs14">${esc(tierText(t.type, state.settings.bracket, t.value))}</p>` : ''}
     <button class="btn wide" id="tDel">Delete this result</button>`);
   $('#tDel').addEventListener('click', e =>
     confirmTap(e.currentTarget, 'Tap again to delete', () => {
-      S.tests = S.tests.filter(x => x.id !== id);
+      state.tests = state.tests.filter(x => x.id !== id);
       save();
       closeSheet();
       render();
@@ -42,7 +42,7 @@ export function testForm(type) {
   <div class="grid2"><label class="f">Date<input type="date" id="tDate" value="${today()}"></label><label class="f"><span id="tLbl">Result</span><input id="tVal" inputmode="decimal"></label></div>
   <label class="f" id="tSet3Wrap" hidden><span><input type="checkbox" id="tSet3" class="wauto"> I did a hard set of 3, estimate my 1RM</span></label>
   <p class="muted fs13 m0" id="tHelp"></p>
-  ${S.profile.gender ? '' : `<div class="f"><span>Gender</span><div class="seg" id="tG"><button type="button" data-v="M" aria-pressed="${S.settings.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${S.settings.bracket === 'F'}">Female</button></div><span class="muted fs12">Sets your tiers. Asked once.</span></div>`}
+  ${state.profile.gender ? '' : `<div class="f"><span>Gender</span><div class="seg" id="tG"><button type="button" data-v="M" aria-pressed="${state.settings.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${state.settings.bracket === 'F'}">Female</button></div><span class="muted fs12">Sets your tiers. Asked once.</span></div>`}
   <label class="f" id="tHtW" hidden>Height (${isKg() ? 'cm' : 'inches'})<input id="tHt" inputmode="decimal" placeholder="${isKg() ? '178' : '70'}"></label>
   <label class="f">Note (optional)<input id="tNote" placeholder="Treadmill, 1% incline"></label>
   <button class="btn primary wide">Save</button></form>`);
@@ -63,7 +63,7 @@ export function testForm(type) {
             ? 'Distance (cm)'
             : 'Distance (inches or 7-3)'
           : t.unit === 'lb'
-            ? `Weight (${U()})`
+            ? `Weight (${weightUnit()})`
             : 'Reps';
     $('#tVal').placeholder =
       t.unit === 'time'
@@ -114,11 +114,11 @@ export function testForm(type) {
     if (hv) {
       const ht = Math.round((isKg() ? +hv / 2.54 : +hv) * 10) / 10;
       if (!inRange(ht, 'height')) return toast('Check the height');
-      S.profile.height = String(ht);
+      state.profile.height = String(ht);
     }
     const gp = $('#tG [aria-pressed="true"]');
-    if (gp) S.settings.bracket = S.profile.gender = gp.dataset.v;
-    S.tests.push({ id: uid(), ts: Date.now(), type, date, value: v, note });
+    if (gp) state.settings.bracket = state.profile.gender = gp.dataset.v;
+    state.tests.push({ id: uid(), ts: Date.now(), type, date, value: v, note });
     save();
     closeSheet();
     render();

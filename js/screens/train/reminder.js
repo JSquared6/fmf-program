@@ -9,11 +9,11 @@ import { backupDue } from '../shared/backup-reminder.js';
 import { installBanner } from '../shared/install.js';
 import { entryCount } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { render } from '../../ui/router.js';
 
 function nudgeList() {
-  const st = S.settings,
+  const st = state.settings,
     out = [];
   if (!st.welcomed || st.sample) return out;
   const t = today(),
@@ -25,8 +25,8 @@ function nudgeList() {
     !st.assessDismissed &&
     !testing &&
     st.start !== 'onramp' &&
-    !S.tests.length &&
-    !S.combine.length
+    !state.tests.length &&
+    !state.combine.length
   )
     out.push({
       k: 'assess',
@@ -50,7 +50,7 @@ function nudgeList() {
       x: 'Hide until tomorrow',
     });
   }
-  const lastWeigh = S.body.reduce((m, x) => (x.date > m ? x.date : m), '');
+  const lastWeigh = state.body.reduce((m, x) => (x.date > m ? x.date : m), '');
   if (st.remindWeigh && shown('weigh') && daysSince(lastWeigh) >= st.remindWeighDays)
     out.push({
       k: 'weigh',
@@ -95,9 +95,9 @@ export function wireReminder() {
         localStorage.setItem('fmf-quiet', quietUntil);
       } catch (e) {}
       if (k === 'assess') {
-        S.settings.assessDismissed = true;
+        state.settings.assessDismissed = true;
         toast('Got it. Log tests any time with the ＋ button.');
-      } else S.settings.nudged[k] = today();
+      } else state.settings.nudged[k] = today();
       save();
       render();
       return;

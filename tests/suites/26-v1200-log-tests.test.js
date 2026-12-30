@@ -34,11 +34,11 @@ const leave = t =>
     .querySelector('input')
     .dispatchEvent(new app.w.FocusEvent('focusout', { bubbles: true }));
 const vals = t => [...box(t).querySelectorAll('input')].map(i => i.value);
-const T = () => app.S.tests.map(t => [t.type, t.value]);
+const T = () => app.state.tests.map(t => [t.type, t.value]);
 beforeEach(async () => {
   app = await boot();
   app.get(
-    "S.settings.welcomed = S.settings.guideSeen = true; S.settings.tips = false; S.settings.start = 'entry'; render()",
+    "state.settings.welcomed = state.settings.guideSeen = true; state.settings.tips = false; state.settings.start = 'entry'; render()",
   );
 });
 afterEach(() => {
@@ -112,7 +112,7 @@ describe('results in the workout', () => {
     leave('pushups');
     expect(T()).toEqual([['pushups', 51]]);
     leave('pushups');
-    expect(app.S.tests).toHaveLength(1);
+    expect(app.state.tests).toHaveLength(1);
     main();
     expect($('#sNow').textContent).toMatch(/Sit-Ups/);
   });
@@ -140,7 +140,7 @@ describe('results in the workout', () => {
     put('broad', '7', '3');
     ok('broad');
     expect(T()).toEqual([['broad', 87]]);
-    app.get("S.settings.units = 'kg'; render()");
+    app.get("state.settings.units = 'kg'; render()");
     expect(vals('broad')).toEqual(['221']);
     ok('broad');
     expect(T()).toEqual([['broad', 87]]);
@@ -149,7 +149,7 @@ describe('results in the workout', () => {
     await go('#s/entry-0-1');
     put('bench', '185');
     ok('bench');
-    const t = app.S.tests[0];
+    const t = app.state.tests[0];
     expect([t.type, t.value, t.note]).toEqual([
       'bench',
       200,
@@ -157,11 +157,11 @@ describe('results in the workout', () => {
     ]);
     expect(box('bench').textContent).toMatch(/one-rep max is about 200 lb/);
     expect(vals('bench')).toEqual(['185']);
-    app.get("S.settings.units = 'kg'; render()");
+    app.get("state.settings.units = 'kg'; render()");
     const kg = vals('bench')[0];
     ok('bench');
-    expect(app.S.tests).toHaveLength(1);
-    expect(app.S.tests[0].value).toBe(200);
+    expect(app.state.tests).toHaveLength(1);
+    expect(app.state.tests[0].value).toBe(200);
     expect(vals('bench')).toEqual([kg]);
     await go('#s/entry-0-4');
     expect($$('[data-bk=E] .tres').map(b => b.dataset.type)).toEqual(['squat', 'dead']);
@@ -171,24 +171,24 @@ describe('results in the workout', () => {
     for (const v of ['abc', '-5', '1e3', '9999']) {
       put('pushups', v);
       ok('pushups');
-      expect(app.S.tests).toEqual([]);
+      expect(app.state.tests).toEqual([]);
     }
   });
   it('a result logged from the Log button that day is not saved twice; a reset keeps the history and empties the box', async () => {
     app.get(
-      "S.tests.push({ id: uid(), ts: Date.now(), type: 'pushups', date: today(), value: 40, note: '' })",
+      "state.tests.push({ id: uid(), ts: Date.now(), type: 'pushups', date: today(), value: 40, note: '' })",
     );
     await go('#s/entry-0-1');
     expect(box('pushups').textContent).toMatch(/Last test: 40/);
     put('pushups', '40');
     ok('pushups');
-    expect(app.S.tests).toHaveLength(1);
+    expect(app.state.tests).toHaveLength(1);
     app.get("clearProgress('entry-0-1'); render()");
     expect(T()).toEqual([['pushups', 40]]);
     expect(vals('pushups')).toEqual(['']);
     put('pushups', '44');
     ok('pushups');
-    expect(app.S.tests).toHaveLength(2);
+    expect(app.state.tests).toHaveLength(2);
   });
   it('survives a real backup and restore', async () => {
     await go('#s/entry-0-1');
@@ -198,7 +198,7 @@ describe('results in the workout', () => {
     const text = await blobText(app.w, app.urls.created.get(app.urls.clicks[0].href));
     const dst = await boot();
     await dst.importText(text);
-    const t = dst.S.tests[0];
+    const t = dst.state.tests[0];
     expect([t.type, t.value, t.sid, +t.from3]).toEqual(['bench', 200, 'entry-0-1', 185]);
     dst.w.location.hash = '#s/entry-0-1';
     await sleep(15);
@@ -207,20 +207,20 @@ describe('results in the workout', () => {
   });
   it('emptying the box lets go of a result that was logged elsewhere, and a hard set of 3 shows the weight lifted', async () => {
     app.get(
-      "S.tests.push({ id: 'form1', ts: 1, type: 'pushups', date: today(), value: 40, note: 'mine' }, { id: 'form2', ts: 1, type: 'bench', date: today(), value: 200, note: 'mine' })",
+      "state.tests.push({ id: 'form1', ts: 1, type: 'pushups', date: today(), value: 40, note: 'mine' }, { id: 'form2', ts: 1, type: 'bench', date: today(), value: 200, note: 'mine' })",
     );
     await go('#s/entry-0-1');
     put('pushups', '40');
     ok('pushups');
     put('pushups', '');
     leave('pushups');
-    expect(app.S.tests.map(t => [t.id, t.note, t.sid])).toEqual([
+    expect(app.state.tests.map(t => [t.id, t.note, t.sid])).toEqual([
       ['form1', 'mine', undefined],
       ['form2', 'mine', undefined],
     ]);
     put('bench', '185');
     ok('bench');
-    expect(app.S.tests).toHaveLength(2);
+    expect(app.state.tests).toHaveLength(2);
     expect(vals('bench')).toEqual(['185']);
   });
   it('a result still in the box when the phone locks is written to storage at once', async () => {
@@ -232,7 +232,7 @@ describe('results in the workout', () => {
     await sleep(40);
     expect(T()).toEqual([['pushups', 0]]);
     const again = await boot({ idb: app.idb });
-    expect(again.S.tests).toHaveLength(1);
+    expect(again.state.tests).toHaveLength(1);
     again.dom.window.close();
   });
 });
@@ -248,7 +248,7 @@ describe('finishing', () => {
     expect(app.w.location.hash).toBe('#combine');
     expect($('#cbSave').textContent).toBe('Save and finish');
     $('#cbSave').click();
-    expect(app.S.combine).toEqual([]);
+    expect(app.state.combine).toEqual([]);
     expect(app.toast()).toMatch(/Type your scores first/);
     for (const [k, v] of Object.entries({
       r1: '3:20',
@@ -263,14 +263,14 @@ describe('finishing', () => {
       fire(i, 'input');
     }
     $('#cbSave').click();
-    expect(app.S.combine).toEqual([]);
+    expect(app.state.combine).toEqual([]);
     expect($('#cbSave').textContent).toMatch(/1 blank/);
     $('#cbSave').click();
-    expect(app.S.combine).toHaveLength(1);
+    expect(app.state.combine).toHaveLength(1);
     expect(app.get("isDone('entry-0-0')")).toBe(true);
     expect($('#sheetBody').textContent).toMatch(/Phantoms Combine\s*\d+ \/ 36/);
     expect(app.get('pickup()')).toBe('entry-0-1');
-    expect(app.S.combine[0].fields.dl).toBe('20');
+    expect(app.state.combine[0].fields.dl).toBe('20');
     expect($('[data-cb=dl]').value).toBe('');
   });
   it('a Combine from the Log menu finishes no workout', async () => {
@@ -280,8 +280,8 @@ describe('finishing', () => {
     i.value = '20';
     fire(i, 'input');
     $('#cbSave').click();
-    expect(app.S.combine).toHaveLength(1);
-    expect(app.S.done).toEqual({});
+    expect(app.state.combine).toHaveLength(1);
+    expect(app.state.done).toEqual({});
   });
   it('nothing to check off: it asks only if you did it', async () => {
     const id = app.get(
@@ -329,7 +329,7 @@ describe('retyping a number', () => {
     const r = await first(),
       w = r.querySelector('[data-f=w]'),
       box = r.closest('.sets'),
-      log = () => app.S.logs['c1-0-0'][box.dataset.key][0];
+      log = () => app.state.logs['c1-0-0'][box.dataset.key][0];
     w.focus();
     keys(w, '115');
     fire(w, 'change');
@@ -360,7 +360,7 @@ describe('retyping a number', () => {
 describe('the next set', () => {
   it('goes back and forth in a superset, and survives a reload', async () => {
     app.get(
-      "S.tests.push({ id: 't1', ts: 1, type: 'squat', date: today(), value: 300, note: '' }, { id: 't2', ts: 1, type: 'dead', date: today(), value: 400, note: '' })",
+      "state.tests.push({ id: 't1', ts: 1, type: 'squat', date: today(), value: 300, note: '' }, { id: 't2', ts: 1, type: 'dead', date: today(), value: 400, note: '' })",
     ); // with weights suggested, no lift asks for one
     await go('#s/c1-0-0');
     expect($('#sNow').hidden).toBe(true);
@@ -376,7 +376,7 @@ describe('the next set', () => {
     expect(say()).toBe(`Now: ${names[1]}, set 1`);
     tick();
     expect(say()).toBe(`Now: ${names[0]}, set 2`);
-    expect(app.S.timer.label).toBe(`${names[0]}, set 2`);
+    expect(app.state.timer.label).toBe(`${names[0]}, set 2`);
     expect($$('.now')).toHaveLength(1);
     app.get('render()');
     expect(say()).toBe(`Now: ${names[0]}, set 2`);

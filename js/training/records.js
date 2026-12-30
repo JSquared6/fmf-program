@@ -1,5 +1,5 @@
 import { SESS, blockExName, dayVersions } from '../program/sessions.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { LIMITS, fmtLoad, fmtW } from '../store/units.js';
 import { customKindLoad } from './exercises.js';
 import { lineEx, logKind } from './logging-kinds.js';
@@ -12,7 +12,7 @@ const e1rm = (w, r) =>
 // Every logged set, from sessions and from extra lifts.
 export function allSets() {
   const out = [];
-  Object.entries(S.logs).forEach(([sid, o]) => {
+  Object.entries(state.logs).forEach(([sid, o]) => {
     const names = o._names || {};
     Object.entries(o).forEach(([key, arr]) => {
       if (key.startsWith('_') || !Array.isArray(arr)) return;
@@ -30,7 +30,7 @@ export function allSets() {
       });
     });
   });
-  S.extra.forEach(e =>
+  state.extra.forEach(e =>
     (e.sets || []).forEach((x, k) => {
       if (x && +x.r > 0)
         out.push({
@@ -72,7 +72,7 @@ function progKinds() {
 }
 
 export function isTracked(name) {
-  if (S.extra.some(e => e.name === name)) return true;
+  if (state.extra.some(e => e.name === name)) return true;
   const k = progKinds().get(name);
   return k != null
     ? k

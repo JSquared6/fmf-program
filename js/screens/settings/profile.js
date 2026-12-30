@@ -4,13 +4,13 @@ import { toast } from '../../lib/feedback.js';
 import { trimN } from '../../lib/numbers.js';
 import { obAge } from '../welcome/welcome.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { inRange, isKg } from '../../store/units.js';
 import { go } from '../../ui/router.js';
 
 export function viewProfile() {
-  const P = S.profile,
-    st = S.settings,
+  const P = state.profile,
+    st = state.settings,
     age = obAge(P.birthday);
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Your Profile</h2><p>Optional. It stays on this phone and goes into your backups.</p></div>
   <form class="stack mt10" id="pForm" autocomplete="off">
@@ -36,7 +36,7 @@ export function wireProfile() {
   $('#pG').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.settings.bracket = S.profile.gender = b.dataset.v;
+    state.settings.bracket = state.profile.gender = b.dataset.v;
     save();
     $$('#pG button').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
@@ -52,7 +52,7 @@ export function wireProfile() {
       ht = hv ? Math.round((isKg() ? +hv / 2.54 : +hv) * 10) / 10 : '';
     if (hv && !inRange(ht, 'height'))
       return toast(isKg() ? 'Check the height, in cm' : 'Check the height, in inches');
-    Object.assign(S.profile, {
+    Object.assign(state.profile, {
       preferred: v('pPref'),
       first: v('pFirst'),
       middle: v('pMid'),

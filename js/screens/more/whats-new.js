@@ -5,7 +5,7 @@ import { WHATS_NEW } from './release-notes.js';
 import { workoutActive } from '../shared/workout-active.js';
 import { startTour } from '../welcome/tour.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
 
@@ -48,14 +48,14 @@ function whatsNewSince(from) {
     vs,
     items: vs.flatMap(w => w.items).slice(0, WN_MAX),
     major: vs.filter(
-      w => w.major && Array.isArray(w.tour) && w.tour.length && !S.settings.toursSeen[w.v],
+      w => w.major && Array.isArray(w.tour) && w.tour.length && !state.settings.toursSeen[w.v],
     ),
   };
 }
 
 // Called once per launch, after the opening animation. Returns true when the sheet is showing.
 export function maybeWhatsNew() {
-  const st = S.settings;
+  const st = state.settings;
   // a fresh install, or the walkthrough not done yet: nothing to explain, just remember this version
   if (!st.lastSeenVersion || !(st.welcomed || st.guideSeen)) {
     if (st.lastSeenVersion !== APP_VERSION) {
@@ -100,7 +100,7 @@ function runWhatsNewTour(majors) {
   const steps = majors.flatMap(w => w.tour).slice(0, WN_TOUR_MAX),
     at = majors[0].at || '#train';
   const done = () => {
-    for (const w of majors) S.settings.toursSeen[w.v] = true;
+    for (const w of majors) state.settings.toursSeen[w.v] = true;
     save();
   };
   const begin = () => {

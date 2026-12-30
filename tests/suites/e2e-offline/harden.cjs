@@ -83,14 +83,16 @@ const srv = http
       await p0.waitForURL(base, { timeout: 10000 }).catch(() => {});
       await p0
         .waitForFunction(
-          () => typeof S === 'object' && !!document.querySelector('#view').children.length,
+          () => typeof state === 'object' && !!document.querySelector('#view').children.length,
           null,
           { timeout: 10000 },
         )
         .catch(() => {});
       ok(
         'first visit to a wrong address: 404.html sends it to the app, which opens',
-        p0.url() === base && (await p0.evaluate(() => typeof S === 'object')) && e0.length === 0,
+        p0.url() === base &&
+          (await p0.evaluate(() => typeof state === 'object')) &&
+          e0.length === 0,
       );
       await c0.close();
     }
@@ -101,11 +103,11 @@ const srv = http
     await p.waitForFunction(
       () =>
         !!navigator.serviceWorker.controller &&
-        typeof S === 'object' &&
+        typeof state === 'object' &&
         !document.querySelector('#splash'),
     );
     await p.evaluate(() => {
-      S.settings.welcomed = true;
+      state.settings.welcomed = true;
       save();
     });
     await p.goto(base + '#train');
@@ -158,7 +160,7 @@ const srv = http
       );
     const saveNow = () =>
       p.evaluate(() => {
-        S.extra.push({
+        state.extra.push({
           id: uid(),
           name: 'Front Squat',
           date: today(),
@@ -213,13 +215,19 @@ const srv = http
     {
       const rsp = await p.goto(base + 'workouts/typo');
       await p
-        .waitForFunction(() => typeof S === 'object' && !document.querySelector('#splash'), null, {
-          timeout: 10000,
-        })
+        .waitForFunction(
+          () => typeof state === 'object' && !document.querySelector('#splash'),
+          null,
+          {
+            timeout: 10000,
+          },
+        )
         .catch(() => {});
       ok(
         'installed, online, wrong address: the app opens at its own address',
-        p.url() === base && rsp.status() !== 404 && (await p.evaluate(() => typeof S === 'object')),
+        p.url() === base &&
+          rsp.status() !== 404 &&
+          (await p.evaluate(() => typeof state === 'object')),
       );
     }
 
@@ -286,7 +294,7 @@ const srv = http
     );
     await p.goto(base + '#train');
     await p.evaluate(() => {
-      S.timer = { end: Date.now() + 60000, total: 60, label: 'Rest' };
+      state.timer = { end: Date.now() + 60000, total: 60, label: 'Rest' };
       Rest.ensure();
     });
     await p.waitForTimeout(2500);
@@ -305,11 +313,11 @@ const srv = http
       updSync();
     });
     await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]);
-    await p.waitForFunction(() => typeof S === 'object');
+    await p.waitForFunction(() => typeof state === 'object');
     const now = await p.evaluate(async () => (await caches.keys()).join(','));
     ok(
       'tap applies it: page reloads on the new version, data kept',
-      /fmf-v1\.6\.0-next/.test(now) && (await p.evaluate(() => S.extra.length > 0)),
+      /fmf-v1\.6\.0-next/.test(now) && (await p.evaluate(() => state.extra.length > 0)),
     );
     await p.goto(base + '#more/manuals');
     await p.waitForTimeout(300);
@@ -324,7 +332,7 @@ const srv = http
       const x = await b.newContext({ serviceWorkers: 'block' }),
         q = await x.newPage();
       await q.addInitScript(() => localStorage.setItem('fmf-notip', '1'));
-      const n = () => q.evaluate(() => [S.body.length, Object.keys(S.logs).length].join());
+      const n = () => q.evaluate(() => [state.body.length, Object.keys(state.logs).length].join());
       await q.goto(base);
       await q.waitForTimeout(500);
       await q.evaluate(() => {

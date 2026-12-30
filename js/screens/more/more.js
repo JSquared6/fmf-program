@@ -6,7 +6,7 @@ import { bookButtons } from './book.js';
 import { viewManuals } from './manuals.js';
 import { share } from './share.js';
 import { deferredInstall, firstTip, forgetInstall } from '../shared/install.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { go, render } from '../../ui/router.js';
 
 // More is a menu of sections, like a phone's Settings: tap a section to see what's in it.
@@ -113,12 +113,12 @@ export function viewMore(sec) {
           `<a class="li" href="${it.href}"><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`,
       )
       .join('')}</div>`;
-  const P = S.profile,
+  const P = state.profile,
     who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
   return `<div class="page-h"><h1>More</h1></div><div class="list mlist">
     <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
   <div class="list mlist grouped">
-    <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${S.routines.length ? `${S.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
+    <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${state.routines.length ? `${state.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
     ${Object.entries(MORE_SECTIONS)
       .filter(([, x]) => !x.view)
       .map(

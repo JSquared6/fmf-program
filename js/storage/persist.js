@@ -1,4 +1,4 @@
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 // Ask the browser to keep this app's data even when the phone runs low on space (otherwise iOS and Android may clear
 // a site's storage under pressure). Browsers grant it more readily, and Firefox only asks the user, after real use,
@@ -9,13 +9,13 @@ export let persistAsked = false;
 // Everything the user has entered, counted, so a busy month asks for a backup sooner than every 30 days.
 export function entryCount() {
   let n =
-    S.tests.length +
-    S.fuel.length +
-    S.cardio.length +
-    S.body.length +
-    S.extra.length +
-    S.combine.length;
-  for (const o of Object.values(S.logs))
+    state.tests.length +
+    state.fuel.length +
+    state.cardio.length +
+    state.body.length +
+    state.extra.length +
+    state.combine.length;
+  for (const o of Object.values(state.logs))
     for (const [k, a] of Object.entries(o))
       if (!k.startsWith('_') && Array.isArray(a)) n += a.length;
   return n;
@@ -24,17 +24,17 @@ export function entryCount() {
 /* ---------- backup reminder (once you have data, every 30 days) ---------- */
 export function hasData() {
   return (
-    Object.keys(S.done).length ||
-    S.tests.length ||
-    Object.keys(S.logs).length ||
-    S.fuel.length ||
-    S.body.length ||
-    S.cardio.length
+    Object.keys(state.done).length ||
+    state.tests.length ||
+    Object.keys(state.logs).length ||
+    state.fuel.length ||
+    state.body.length ||
+    state.cardio.length
   );
 }
 
 export const hasOwnWork = () =>
-  !S.settings.sample && (Object.keys(S.done).length > 0 || entryCount() > 0);
+  !state.settings.sample && (Object.keys(state.done).length > 0 || entryCount() > 0);
 
 export async function askPersist() {
   if (persistAsked) return;

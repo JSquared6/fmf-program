@@ -4,20 +4,20 @@ import { $, $$ } from '../../lib/dom.js';
 import { mmss } from '../../lib/time.js';
 import { CB } from '../../program/combine.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 
 // The clock stores its start time in state, so it keeps true time through a screen lock, a tab switch, or a refresh.
 export const clk = { timer: null, last: -1 };
 
 export const clkElapsed = () =>
-  (S.clock.acc || 0) + (S.clock.start ? (Date.now() - S.clock.start) / 1000 : 0);
+  (state.clock.acc || 0) + (state.clock.start ? (Date.now() - state.clock.start) / 1000 : 0);
 
 export function clockDraw() {
   if (!$('#clkTime')) return;
   const t = Math.min(clkElapsed(), 2700);
   $('#clkTime').textContent = mmss(t).padStart(5, '0');
   const bi = CB.BLOCKS.findIndex(b => t >= b.at && t < b.at + b.len);
-  const running = S.clock.start !== null || S.clock.acc > 0;
+  const running = state.clock.start !== null || state.clock.acc > 0;
   $('#clkCard').classList.toggle('pinned', running && t < 2700); // stays in sight above the score boxes while the test is on (v1.32.0)
   $$('#cbTimeline tr[data-b]').forEach(r =>
     r.classList.toggle('now', running && +r.dataset.b === bi),
@@ -50,7 +50,7 @@ export function clockDraw() {
   $('#clkLeft').textContent =
     `Closes in ${mmss(b.at + b.len - t)}${nx ? ' · Next: ' + nx.ev : ' · Final run must finish by 45:00'}`;
   $('#clkBar').style.width = ((t - b.at) / b.len) * 100 + '%';
-  $('#clkStart').textContent = S.clock.start !== null ? 'Pause' : 'Resume';
+  $('#clkStart').textContent = state.clock.start !== null ? 'Pause' : 'Resume';
   if (bi !== clk.last) {
     if (clk.last >= 0) beep();
     clk.last = bi;
@@ -58,16 +58,16 @@ export function clockDraw() {
 }
 
 export function clockToggle() {
-  if (S.clock.start !== null) {
+  if (state.clock.start !== null) {
     clockStop();
     clockDraw();
     return;
   }
   if (clkElapsed() >= 2700) {
-    S.clock = { start: null, acc: 0 };
+    state.clock = { start: null, acc: 0 };
     clk.last = -1;
   }
-  S.clock.start = Date.now();
+  state.clock.start = Date.now();
   save();
   clockRun();
   Awake.on('combine');
@@ -90,9 +90,9 @@ export function stopClockTicks() {
 }
 
 export function clockStop() {
-  if (S.clock.start !== null) {
-    S.clock.acc = clkElapsed();
-    S.clock.start = null;
+  if (state.clock.start !== null) {
+    state.clock.acc = clkElapsed();
+    state.clock.start = null;
     save();
   }
   clearInterval(clk.timer);
@@ -102,7 +102,7 @@ export function clockStop() {
 
 export function clockReset() {
   clockStop();
-  S.clock = { start: null, acc: 0 };
+  state.clock = { start: null, acc: 0 };
   clk.last = -1;
   save();
   clockDraw();

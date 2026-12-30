@@ -214,7 +214,7 @@ class LogSet extends Cmd {
     d.querySelector('#toast').textContent = '';
     if (this.tap) r.w.eval('checkSet')(btn);
     else r.w.eval('storeSet')(row);
-    const stored = r.app.S.logs[sid][key][k],
+    const stored = r.app.state.logs[sid][key][k],
       ok = btn.classList.contains('on');
     // weight the user didn't touch must stay exactly as saved (no drift from unit conversion)
     // a number that is refused (past the limit, not a number) goes back to what was saved before it (v1.20.0)
@@ -276,7 +276,7 @@ class LogSet extends Cmd {
 class ToggleUnits extends Cmd {
   run(m, r) {
     m.units = m.units === 'lb' ? 'kg' : 'lb';
-    r.w.eval(`S.settings.units = ${JSON.stringify(m.units)}; save(); render();`);
+    r.w.eval(`state.settings.units = ${JSON.stringify(m.units)}; save(); render();`);
   }
   toString() {
     return 'ToggleUnits';
@@ -347,8 +347,8 @@ class ClockCmd extends Cmd {
     if (this.op === 'start') {
       w.eval(`Clock.start(${JSON.stringify(this.cfg)}, ${JSON.stringify(this.cfg.label)})`);
       w.eval('closeSheet()');
-    } else if (this.op === 'close') w.eval('if (S.bt) Clock.close()');
-    else w.eval(`if (S.bt) Clock.${this.op}()`);
+    } else if (this.op === 'close') w.eval('if (state.bt) Clock.close()');
+    else w.eval(`if (state.bt) Clock.${this.op}()`);
   }
   toString() {
     return this.op === 'start' ? `ClockStart(${JSON.stringify(this.cfg)})` : `Clock.${this.op}()`;
@@ -362,7 +362,7 @@ class TimeJump extends Cmd {
   run(m, r) {
     r.w.__off += this.ms;
     r.w.document.dispatchEvent(new r.w.Event('visibilitychange'));
-    r.w.eval('Rest.draw(); if (S.bt) { Clock.advance(); Clock.draw(); }');
+    r.w.eval('Rest.draw(); if (state.bt) { Clock.advance(); Clock.draw(); }');
   }
   toString() {
     return `TimeJump(${this.ms > 0 ? '+' : ''}${Math.round(this.ms / 1000)} s)`;
@@ -387,7 +387,7 @@ class EraseAll extends Cmd {
     const b = () => r.w.document.querySelector('#wipe');
     b().click();
     b().click();
-    r.w.eval('S.settings.welcomed = true');
+    r.w.eval('state.settings.welcomed = true');
     m.slots.clear();
     m.done.clear();
     m.cur = null;
@@ -421,9 +421,11 @@ class Reload extends Cmd {
           .map(x => JSON.parse(x));
       return JSON.stringify(c);
     };
-    const before = canon(w.eval('S'));
-    w.eval(`S = hydrate(JSON.parse(${JSON.stringify(r.app.lsState())})); stampBase(S); render();`);
-    const after = canon(w.eval('S'));
+    const before = canon(w.eval('state'));
+    w.eval(
+      `state = hydrate(JSON.parse(${JSON.stringify(r.app.lsState())})); stampBase(state); render();`,
+    );
+    const after = canon(w.eval('state'));
     if (after !== before) {
       const a = JSON.parse(before),
         b = JSON.parse(after);
@@ -519,12 +521,12 @@ export const commandArbs = [
 /** Invariants checked after EVERY step. */
 function invariants(m, r, step) {
   const { app, w } = r;
-  const S = w.eval('S');
-  const problems = [...badValues(app, S), ...schemaViolations(app, S)];
+  const state = w.eval('state');
+  const problems = [...badValues(app, state), ...schemaViolations(app, state)];
   if (problems.length)
     throw new Error(`after ${step}: state invalid: ${problems.slice(0, 5).join('; ')}`);
   // every saved set either matches the model or is an empty placeholder
-  for (const [sid, o] of Object.entries(S.logs))
+  for (const [sid, o] of Object.entries(state.logs))
     for (const [key, arr] of Object.entries(o)) {
       if (key.startsWith('_') || !Array.isArray(arr)) continue;
       arr.forEach((x, k) => {
@@ -567,24 +569,24 @@ function invariants(m, r, step) {
     if (!exp[p.name])
       throw new Error(`after ${step}: PR table has ${p.name}, which has no logged sets`);
   // done flags
-  for (const id of Object.keys(S.done))
+  for (const id of Object.keys(state.done))
     if (!m.done.has(id)) throw new Error(`after ${step}: ${id} marked done without completing it`);
   for (const id of m.done)
-    if (!S.done[id]) throw new Error(`after ${step}: completed ${id} lost its done mark`);
+    if (!state.done[id]) throw new Error(`after ${step}: completed ${id} lost its done mark`);
   // timers: never negative, never stuck, UI shows them
   const tot = w.eval('Clock.total()'),
     segEl = w.eval('Clock.segElapsed()');
   if (!Number.isFinite(tot) || tot < 0 || !Number.isFinite(segEl) || segEl < 0)
     throw new Error(`after ${step}: workout clock total ${tot}, segment ${segEl}`);
-  if (S.bt && S.bt.done !== S.bt.i >= S.bt.segs.length)
+  if (state.bt && state.bt.done !== state.bt.i >= state.bt.segs.length)
     throw new Error(
-      `after ${step}: clock done=${S.bt.done} at segment ${S.bt.i}/${S.bt.segs.length}`,
+      `after ${step}: clock done=${state.bt.done} at segment ${state.bt.i}/${state.bt.segs.length}`,
     );
   w.eval('Rest.draw()');
   const bar = w.document.querySelector('#restBar');
-  if (!!S.timer === bar.hidden)
+  if (!!state.timer === bar.hidden)
     throw new Error(
-      `after ${step}: rest bar ${bar.hidden ? 'hidden' : 'shown'} but timer is ${S.timer ? 'running' : 'off'}`,
+      `after ${step}: rest bar ${bar.hidden ? 'hidden' : 'shown'} but timer is ${state.timer ? 'running' : 'off'}`,
     );
   // UI alive: the current screen has content and shows no broken values
   if (!w.document.querySelector('#view').children.length)

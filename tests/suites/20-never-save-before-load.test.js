@@ -11,7 +11,9 @@ afterEach(() => {
 });
 const keep = a => (apps.push(a), a);
 const counts = app =>
-  app.get('[S.fuel.length, S.body.length, Object.keys(S.logs).length, S.extra.length]');
+  app.get(
+    '[state.fuel.length, state.body.length, Object.keys(state.logs).length, state.extra.length]',
+  );
 
 describe('a launch that goes wrong never touches the saved data', () => {
   for (const [name, bad] of [
@@ -37,7 +39,7 @@ describe('a launch that goes wrong never touches the saved data', () => {
 
   test('a normal launch still saves', async () => {
     const app = keep(await boot());
-    app.get(`S.body.push({ id: uid(), date: today(), bw: 180 })`);
+    app.get(`state.body.push({ id: uid(), date: today(), bw: 180 })`);
     await app.flush();
     expect(counts(keep(await boot({ idb: app.idb, ls: app.lsDump() })))[1]).toBe(1);
   });

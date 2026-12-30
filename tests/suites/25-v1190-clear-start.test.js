@@ -15,7 +15,7 @@ const type = (el, v) => {
 };
 const fresh = start =>
   app.get(
-    `S.settings.welcomed = S.settings.guideSeen = true; S.settings.tips = false; S.settings.start = '${start}'; render()`,
+    `state.settings.welcomed = state.settings.guideSeen = true; state.settings.tips = false; state.settings.start = '${start}'; render()`,
   );
 beforeEach(async () => {
   app = await boot();
@@ -32,8 +32,8 @@ describe('first run', () => {
   ])('one tap on %s opens the first workout', async (start, id) => {
     $(`.ob-ans[data-start="${start}"]`).click();
     await sleep(40);
-    expect(app.S.settings.welcomed).toBe(true);
-    expect(app.S.settings.start).toBe(start);
+    expect(app.state.settings.welcomed).toBe(true);
+    expect(app.state.settings.start).toBe(start);
     expect(app.w.location.hash).toBe('#s/' + id);
     expect(app.get('route.name')).toBe('s');
     expect($('.ob')).toBeNull();
@@ -41,28 +41,28 @@ describe('first run', () => {
   });
   it('Female on the first screen sets the loads', async () => {
     $('#obG [data-v=F]').click();
-    expect(app.S.settings.bracket).toBe('F');
-    expect(app.S.profile.gender).toBe('F');
+    expect(app.state.settings.bracket).toBe('F');
+    expect(app.state.profile.gender).toBe('F');
   });
   it('partway through: Train opens on that week, and the weeks before it are not counted as done', async () => {
     $('#obWhere').click();
     await sleep(40);
     $('[data-from="c2-3-0"]').click();
     await sleep(40);
-    expect(app.S.settings.from).toBe('c2-3-0');
+    expect(app.state.settings.from).toBe('c2-3-0');
     expect(app.get('pickup()')).toBe('c2-3-0');
-    expect(Object.keys(app.S.done)).toEqual([]);
+    expect(Object.keys(app.state.done)).toEqual([]);
     expect($('#startBtn').getAttribute('href')).toBe('#s/c2-3-0');
     await app.flush();
     const again = await boot({ idb: app.idb });
     expect(again.get('pickup()')).toBe('c2-3-0');
     again.dom.window.close();
-    app.get("S.done['onramp-0-0'] = today()");
+    app.get("state.done['onramp-0-0'] = today()");
     expect(app.get('pickup()')).toBe('c2-3-0'); // an old half-done On-Ramp doesn't win
-    app.get('mainIds().forEach(i => S.done[i] = today()); render()');
+    app.get('mainIds().forEach(i => state.done[i] = today()); render()');
     expect($('.pickup').textContent).not.toMatch(/52 weeks/);
     app.get('clearAllDone()');
-    expect(app.S.settings.from).toBe('');
+    expect(app.state.settings.from).toBe('');
     expect(app.get('pickup()')).toBe(app.get('MAIN[0]'));
     expect(
       app.get("hydrate({ done: {}, tests: [], settings: { from: '__proto__' } }).settings.from"),
@@ -88,7 +88,7 @@ describe('no blanks', () => {
     expect(w[2].placeholder).toBe('105');
     box.querySelectorAll('.set')[2].querySelector('[data-f=ok]').click();
     expect(w[2].value).toBe('105');
-    const saved = app.S.logs['c1-0-0'][box.dataset.key][2];
+    const saved = app.state.logs['c1-0-0'][box.dataset.key][2];
     expect(+saved.w).toBe(105);
     expect(saved.ok).toBe(true); // the grey number is what gets saved
   });

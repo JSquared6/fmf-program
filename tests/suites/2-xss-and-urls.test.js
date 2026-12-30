@@ -63,7 +63,7 @@ describe('XSS in imported text fields', () => {
     test(`${name} payload renders as plain text on every screen`, async () => {
       app = await populated();
       await app.importText(backup(poisonText(app.snapshot(), p)));
-      expect(app.S.routines.length).toBe(1); // the poisoned data really was imported
+      expect(app.state.routines.length).toBe(1); // the poisoned data really was imported
       const pages = await app.visitAll();
       expect(renderErrors(pages)).toEqual([]);
       expect(dangerous(app.w, pages)).toEqual([]); // no <script>, no <img src=x>, no on* attributes
@@ -77,7 +77,7 @@ describe('XSS in imported text fields', () => {
     app = await populated();
     await app.importText(backup(poisonText(app.snapshot(), XSS.script)));
     const ids = app.get(
-      '[...S.routines, ...S.fuel, ...S.fuel.flatMap(f => f.x || []), ...S.cardio, ...S.body, ...S.tests].map(x => x.id)',
+      '[...state.routines, ...state.fuel, ...state.fuel.flatMap(f => f.x || []), ...state.cardio, ...state.body, ...state.tests].map(x => x.id)',
     );
     for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
   });
@@ -102,7 +102,7 @@ describe('dangerous URLs in imported data', () => {
       const pages = await app.visitAll();
       expect(renderErrors(pages)).toEqual([]);
       expect(dangerous(app.w, pages)).toEqual([]);
-      expect(app.S.links).toBeUndefined(); // unknown keys are dropped
+      expect(app.state.links).toBeUndefined(); // unknown keys are dropped
       // theme goes into a data- attribute on <html>, never into a URL
       expect(app.w.document.documentElement.outerHTML).not.toMatch(
         /(href|src)="\s*(javascript|data|vbscript):/i,

@@ -1,10 +1,10 @@
 import { esc } from '../lib/dom.js';
 import { mmss } from '../lib/time.js';
 import { cfgSummary } from '../program/timer-config.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 export function clockSheetHTML() {
-  const b = S.bt;
+  const b = state.bt;
   return `<div class="sheet-h"><h2>${esc(b.label)}</h2><button class="btn small" data-close>Hide</button></div>
   <div class="bt" id="btSheetBox" data-k="work">
     <div class="eyebrow" id="btSeg">Ready</div>

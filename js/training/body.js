@@ -1,13 +1,14 @@
 import { addDays, dayGap, dayNum, daysSince, today } from '../lib/dates.js';
 import { fmtNum, safeNum } from '../lib/numbers.js';
-import { S } from '../store/state.js';
-import { KG, U, isKg } from '../store/units.js';
+import { state } from '../store/state.js';
+import { KG_PER_LB, weightUnit, isKg } from '../store/units.js';
 import { weighIns } from './progress-data.js';
 
-export const lastBody = () => [...S.body].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+export const lastBody = () =>
+  [...state.body].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
 
 export const lastOf = k =>
-  [...S.body].filter(x => x[k]).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+  [...state.body].filter(x => x[k]).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
 
 const agoWords = d => {
   const n = daysSince(d);
@@ -25,8 +26,8 @@ export function weightRate(D) {
 
 export function rateWords(lb) {
   if (lb == null) return '';
-  const v = +fmtNum(isKg() ? lb * KG : lb, 1);
-  return !v ? 'Holding steady' : `${v < 0 ? 'Down' : 'Up'} ${Math.abs(v)} ${U()} a week`;
+  const v = +fmtNum(isKg() ? lb * KG_PER_LB : lb, 1);
+  return !v ? 'Holding steady' : `${v < 0 ? 'Down' : 'Up'} ${Math.abs(v)} ${weightUnit()} a week`;
 }
 
 // The smoothed line: each weigh-in pulls it part of the way, more after a longer gap, so one odd day barely moves it.

@@ -4,8 +4,8 @@ import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
 import { strengthBars } from './strength-bars.js';
 import { rangeChips } from './tiles.js';
-import { S } from '../../store/state.js';
-import { LEN, U, fmtW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { lengthUnit, weightUnit, fmtW } from '../../store/units.js';
 import {
   METRIC,
   RANGE_WORDS,
@@ -27,7 +27,7 @@ import { fmtRatio, heightIn, whtr, whtrBand } from '../../training/standards.js'
 
 export function viewChart(id) {
   const D = dashData(),
-    r = rangeOf(S.settings.ui.range, D),
+    r = rangeOf(state.settings.ui.range, D),
     m = METRIC[id];
   const back = `<button class="back" data-back="#progress">← Progress</button>`;
   let h = `${back}<div class="cyc-head"><h2>${esc(m.label)}</h2></div>`;
@@ -57,7 +57,8 @@ export function viewChart(id) {
     });
   else
     h += lineChart2(pts, {
-      unit: id === 'bw' ? ' ' + U() : id === 'waist' && heightIn() ? '' : ' ' + LEN(),
+      unit:
+        id === 'bw' ? ' ' + weightUnit() : id === 'waist' && heightIn() ? '' : ' ' + lengthUnit(),
       dp: id === 'waist' && heightIn() ? 2 : 1,
       ref: id === 'waist' && heightIn() ? 0.5 : null,
       refLabel: '0.50',
@@ -121,8 +122,8 @@ function chartSummary(id, r, D, g) {
     return {
       top:
         w.length >= 3
-          ? `7-day average ${fmtNum(last, 1)} ${U()}, ${Math.abs(dv) < 0.05 ? 'steady' : `${dv < 0 ? 'down' : 'up'} ${fmtNum(Math.abs(dv), 1)} ${U()}`} in ${RANGE_WORDS[r.k]}`
-          : `7-day average ${fmtNum(last, 1)} ${U()}`,
+          ? `7-day average ${fmtNum(last, 1)} ${weightUnit()}, ${Math.abs(dv) < 0.05 ? 'steady' : `${dv < 0 ? 'down' : 'up'} ${fmtNum(Math.abs(dv), 1)} ${weightUnit()}`} in ${RANGE_WORDS[r.k]}`
+          : `7-day average ${fmtNum(last, 1)} ${weightUnit()}`,
       sub:
         w.length >= 3
           ? `From ${w.length} weigh-ins.`
@@ -140,7 +141,7 @@ function chartSummary(id, r, D, g) {
     const last = w[w.length - 1],
       ratio = h ? whtr(last.lb, h) : null;
     return {
-      top: `Latest ${fmtNum(last.v, 1)} ${LEN()}${ratio != null ? `, ratio ${fmtRatio(ratio)}` : ''}`,
+      top: `Latest ${fmtNum(last.v, 1)} ${lengthUnit()}${ratio != null ? `, ratio ${fmtRatio(ratio)}` : ''}`,
       sub:
         ratio != null
           ? `${whtrBand(ratio)}. The chart shows the ratio, with a line at 0.50.`
@@ -187,7 +188,7 @@ function prChart(r, D) {
 
 function strengthChart() {
   const rows = strengthRows(),
-    g = S.settings.bracket === 'F' ? 'women' : 'men';
+    g = state.settings.bracket === 'F' ? 'women' : 'men';
   if (!rows.length)
     return `<p class="empty">${bw() ? 'Log a back squat, bench press or deadlift 1RM test' : 'Log a 1RM test and a weigh-in'} to see your lifts as multiples of bodyweight.</p>`;
   return `<p class="ch-sum">Your latest 1RMs ÷ your latest bodyweight</p><p class="muted fs14 m0">The mark is the book's Proven tier for ${g}.</p>${strengthBars(rows)}`;

@@ -109,7 +109,7 @@ describe('who gets the welcome page', () => {
   };
   test('someone who opened the app but never started still gets it; anyone with data never does', async () => {
     const seen = await boot();
-    seen.get('S.settings.splashSeen = true; save()');
+    seen.get('state.settings.splashSeen = true; save()');
     await seen.flush();
     const r = await start({ idb: seen.idb, ls: seen.lsDump() });
     expect(r.n).toBe(1);
@@ -123,7 +123,7 @@ describe('who gets the welcome page', () => {
     f.a.close();
     full.close();
     const one = await boot();
-    one.get("S.body.push({ id: 'b', date: today(), bw: 180 }); save()");
+    one.get("state.body.push({ id: 'b', date: today(), bw: 180 }); save()");
     await one.flush();
     const b = await start({ idb: one.idb, ls: one.lsDump() });
     expect(b.n).toBe(0);
@@ -131,10 +131,10 @@ describe('who gets the welcome page', () => {
     one.close();
   });
   test.each([
-    ['a library workout ticked off', "S.libDone['x-0-0'] = [today()]"],
-    ['a changed setting', "S.settings.theme = 'dark'"],
-    ['a name', "S.profile.first = 'Al'"],
-    ['a goal', "S.goals.squat = '300'"],
+    ['a library workout ticked off', "state.libDone['x-0-0'] = [today()]"],
+    ['a changed setting', "state.settings.theme = 'dark'"],
+    ['a name', "state.profile.first = 'Al'"],
+    ['a goal', "state.goals.squat = '300'"],
   ])('%s counts as started', async (_, js) => {
     const one = await boot();
     one.get(js + '; save()');

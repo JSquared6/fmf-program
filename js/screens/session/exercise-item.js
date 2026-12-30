@@ -5,7 +5,7 @@ import { REAR_DELT } from '../../program/flow-list.js';
 import { askHTML } from './ask-numbers.js';
 import { setRows } from './set-rows.js';
 import { exLink } from '../shared/links.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { timerBtn } from '../../timers/clock.js';
 import { effort, effortKind, plainRpe } from '../../training/effort.js';
 import { annotate, liftOf, loadsFor } from '../../training/loads.js';
@@ -19,7 +19,7 @@ function numList(s) {
 
 export function exItem(sid, key, ex, rounds, ctx, open, rest) {
   // A session where face pulls were logged before v1.13.0 keeps showing them as face pulls, not as the fly that replaced them.
-  const was = own(S.logs, sid) && S.logs[sid]._names;
+  const was = own(state.logs, sid) && state.logs[sid]._names;
   if (ex.name === REAR_DELT && was && was[key] === 'Face Pull') ex = { ...ex, name: 'Face Pull' };
   ctx.lift = liftOf(ex.name);
   ctx.name = ex.name;
@@ -29,7 +29,7 @@ export function exItem(sid, key, ex, rounds, ctx, open, rest) {
     /^\d+$/.test(rounds) ? 12 : 10,
     Math.max(
       parseInt(rounds) || 3,
-      ctx.light && own(S.logs, sid) ? (S.logs[sid][key] || []).length : 0,
+      ctx.light && own(state.logs, sid) ? (state.logs[sid][key] || []).length : 0,
     ),
   );
   // reps written as a share of a test ("25% of your Combine pull-up max"): the number shows beside the rule and in the boxes

@@ -98,17 +98,17 @@ const ok = (n, c, x) => {
         const hb = await p.$(`.logwrap[data-for="${info.key}"] .set[data-k="0"] .hold-btn`);
         await hb.click();
         await p.waitForTimeout(400);
-        ok('Hold timer opens and runs', await p.evaluate(() => !!(S.bt && S.bt.startedAt)));
+        ok('Hold timer opens and runs', await p.evaluate(() => !!(state.bt && state.bt.startedAt)));
         await p.evaluate(() => {
-          const b = S.bt;
+          const b = state.bt;
           b.segStart -= 10 * 60 * 1000;
         });
         await p.waitForTimeout(1500);
         const st = await p.evaluate(k => {
           const [sid, key] = [location.hash.slice(3), k.split('|').pop()];
-          const L = S.logs[sid] || {};
+          const L = state.logs[sid] || {};
           const any = Object.values(L).find(a => Array.isArray(a) && a[0] && a[0].t);
-          return { done: S.bt && S.bt.done, set: any && any[0] };
+          return { done: state.bt && state.bt.done, set: any && any[0] };
         }, info.key);
         ok(
           'Hold timer finishes and fills the set time',
@@ -143,12 +143,12 @@ const ok = (n, c, x) => {
   if (btn) {
     await btn.click();
     await p.waitForTimeout(300);
-    if (await p.evaluate(() => !(S.bt && S.bt.segStart))) await p.click('#btPlay');
+    if (await p.evaluate(() => !(state.bt && state.bt.segStart))) await p.click('#btPlay');
     await p.waitForTimeout(1500);
     const t1 = await p.evaluate(() => Clock.total());
     await p.reload();
     await p.waitForTimeout(3200);
-    const t2 = await p.evaluate(() => (S.bt ? Clock.total() : -1));
+    const t2 = await p.evaluate(() => (state.bt ? Clock.total() : -1));
     ok(
       'Block timer survives a refresh and keeps counting',
       t1 > 1 && t2 > t1,

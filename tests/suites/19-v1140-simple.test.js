@@ -20,7 +20,7 @@ async function show(app, hash) {
 describe('Train', () => {
   test('on Combine day: one card, the week, nothing else to choose from', async () => {
     const app = keep(await boot());
-    app.get('S.settings.welcomed = true; S.settings.remindWeigh = false; render()');
+    app.get('state.settings.welcomed = true; state.settings.remindWeigh = false; render()');
     expect(app.get('SESS[pickup()].day.session')).toMatch(/Combine/);
     expect($$(app, '#view a.btn.primary, #view button.primary')).toHaveLength(1);
     expect($$(app, '.next-test, .combine-card, .qlink, .nudge')).toHaveLength(0);
@@ -37,7 +37,7 @@ describe('Train', () => {
   });
   test('reminders: one at a time, and hiding one does not bring up the next', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; S.done['entry-0-0'] = today(); save(); render()`);
+    app.get(`state.settings.welcomed = true; state.done['entry-0-0'] = today(); save(); render()`);
     expect(app.get('nudgeList().length')).toBeGreaterThan(1);
     expect($$(app, '.nudge')).toHaveLength(1);
     expect($(app, '.nudge').dataset.k).toBe('backup');
@@ -48,7 +48,7 @@ describe('Train', () => {
     expect($(app, '.nudge').dataset.k).toBe('weigh'); // the backup one stays hidden until tomorrow
     await app.flush();
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(again.S.settings.nudged.backup).toBe(app.get('today()'));
+    expect(again.state.settings.nudged.backup).toBe(app.get('today()'));
   });
   test('Program map names the next test', async () => {
     const app = keep(await populated());

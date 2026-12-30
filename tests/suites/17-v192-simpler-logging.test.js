@@ -90,7 +90,7 @@ describe('what gets boxes', () => {
     const b = box(app, JUMP);
     expect(fields(b)).toEqual([]);
     b.querySelector('.chk').click();
-    expect(app.S.logs[sid][b.dataset.key][0]).toMatchObject({ ok: true, w: '', r: '', t: '' });
+    expect(app.state.logs[sid][b.dataset.key][0]).toMatchObject({ ok: true, w: '', r: '', t: '' });
   });
 });
 
@@ -98,7 +98,7 @@ describe('results already logged', () => {
   test('last time shows only what the movement still logs', async () => {
     const app = keep(await boot());
     app.get(
-      `S.logs['c1-0-0'] = { _names: { X: 'Farmer Carry' }, _date: today(), X: [{ w: 55, r: '', t: 60, ok: true }] }`,
+      `state.logs['c1-0-0'] = { _names: { X: 'Farmer Carry' }, _date: today(), X: [{ w: 55, r: '', t: 60, ok: true }] }`,
     );
     const html = app.get(`setRows('c1-0-1', 'A', 'Farmer Carry', 1, ['60 s'], null, '', 'w')`);
     expect(html).toMatch(/Last time[^<]*: 55 lb</);
@@ -106,14 +106,14 @@ describe('results already logged', () => {
   });
   test('old jump and drill reps leave the Lift PRs list, logged lifts stay', async () => {
     const app = keep(await boot());
-    app.get(`S.logs['c1-0-0'] = { _names: { X: 'Broad Jump', Y: 'Dead Bug', Z: 'Back Squat', P: 'Strict Pull-Up' }, _date: today(), X: [{ w: '', r: '2', ok: true }], Y: [{ w: '', r: '8', ok: true }], Z: [{ w: 225, r: '5', ok: true }], P: [{ w: '', r: '9', ok: true }] };
-      S.extra.push({ id: 'e1', name: 'Box Jump', date: today(), sets: [{ w: 30, r: '3' }] })`);
+    app.get(`state.logs['c1-0-0'] = { _names: { X: 'Broad Jump', Y: 'Dead Bug', Z: 'Back Squat', P: 'Strict Pull-Up' }, _date: today(), X: [{ w: '', r: '2', ok: true }], Y: [{ w: '', r: '8', ok: true }], Z: [{ w: 225, r: '5', ok: true }], P: [{ w: '', r: '9', ok: true }] };
+      state.extra.push({ id: 'e1', name: 'Box Jump', date: today(), sets: [{ w: 30, r: '3' }] })`);
     expect(app.get('prTable().map(p => p.name)')).toEqual([
       'Back Squat',
       'Box Jump',
       'Strict Pull-Up',
     ]);
-    expect(app.get(`S.logs['c1-0-0'].X[0].r`)).toBe('2');
+    expect(app.get(`state.logs['c1-0-0'].X[0].r`)).toBe('2');
     app.get(`showProgress('Broad Jump')`);
     expect(app.w.document.querySelector('#sheetBody').textContent).toContain('Broad Jump'); // its own chart still opens
   });
@@ -123,17 +123,17 @@ describe('results already logged', () => {
     await go(app, '#s/' + sid);
     const key = box(app, SPRINT).dataset.key;
     app.get(
-      `S.logs[${JSON.stringify(sid)}] = { _names: { ${JSON.stringify(key)}: ${JSON.stringify(SPRINT)} }, _date: today(), ${JSON.stringify(key)}: [{ w: '', r: '', t: 4, ok: true, at: 5 }, { w: 20, r: '3', t: '', ok: false, at: '' }] }`,
+      `state.logs[${JSON.stringify(sid)}] = { _names: { ${JSON.stringify(key)}: ${JSON.stringify(SPRINT)} }, _date: today(), ${JSON.stringify(key)}: [{ w: '', r: '', t: 4, ok: true, at: 5 }, { w: 20, r: '3', t: '', ok: false, at: '' }] }`,
     );
     await go(app, '#s/' + sid);
     const chk = () => box(app, SPRINT).querySelectorAll('.chk');
     expect(box(app, SPRINT).parentElement.textContent).toContain('Logged: 0:04, 20 × 3');
     chk()[0].click();
-    expect(app.S.logs[sid][key][0]).toMatchObject({ t: 4, ok: false });
+    expect(app.state.logs[sid][key][0]).toMatchObject({ t: 4, ok: false });
     chk()[0].click();
-    expect(app.S.logs[sid][key][0]).toMatchObject({ t: 4, ok: true });
+    expect(app.state.logs[sid][key][0]).toMatchObject({ t: 4, ok: true });
     chk()[1].click();
-    expect(app.S.logs[sid][key][1]).toMatchObject({ w: 20, r: '3', ok: true });
+    expect(app.state.logs[sid][key][1]).toMatchObject({ w: 20, r: '3', ok: true });
   });
   test('a finished hold timer checks the set and logs no time, also after a reload', async () => {
     const app = keep(await boot());
@@ -141,11 +141,11 @@ describe('results already logged', () => {
     await go(app, '#s/' + sid);
     const b = box(app, 'Side Plank');
     b.querySelector('.hold-btn').click();
-    expect(app.S.bt.hold.chk).toBe(true);
-    app.get('S.bt = hydrate(JSON.parse(JSON.stringify(S))).bt');
-    expect(app.S.bt.hold.chk).toBe(true);
+    expect(app.state.bt.hold.chk).toBe(true);
+    app.get('state.bt = hydrate(JSON.parse(JSON.stringify(state))).bt');
+    expect(app.state.bt.hold.chk).toBe(true);
     app.get('Clock.finish()');
-    const x = app.S.logs[sid][b.dataset.key][0];
+    const x = app.state.logs[sid][b.dataset.key][0];
     expect(x.ok).toBe(true);
     expect(x.t).toBeUndefined();
     app.get('Clock.close()');

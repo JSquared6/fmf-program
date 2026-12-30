@@ -66,7 +66,7 @@ function note(run, step, what, app) {
     doc.title +
     doc.documentElement.className +
     app.w.location.hash;
-  const data = JSON.stringify({ ...app.w.eval('S'), _saved: 0 }); // when it was saved depends on how fast start-up was
+  const data = JSON.stringify({ ...app.w.eval('state'), _saved: 0 }); // when it was saved depends on how fast start-up was
   lines.push(
     `${run}:${step} ${what.replace(/\s+/g, ' ').slice(0, 90)} | screen ${hash(html)} | data ${hash(data)} | errors ${app.errors.length}`,
   );
@@ -75,7 +75,7 @@ function note(run, step, what, app) {
       `${OUT}.dump`,
       html.replace(/></g, '>\n<') +
         '\n' +
-        JSON.stringify(app.w.eval('S'), null, 1) +
+        JSON.stringify(app.w.eval('state'), null, 1) +
         '\n' +
         app.errors.map(e => e.stack || e).join('\n'),
     );
@@ -112,7 +112,7 @@ async function screens(name, prepare) {
     '#tests', '#body', '#combine', '#combine/run', '#more', '#my', '#my/new', '#glossary', '#flows', '#ex', '#settings', '#settings/profile', '#manuals', '#nowhere',
     ...['tests', 'nutrition', 'subs', 'standards', 'combine', 'about', 'new', 'schedule', 'warmup', 'travel', 'mindset', 'rules'].map(k => '#info/' + k),
     ...TRACKS.map(t => '#cycle/' + t.key), ...TRACKS.map(t => '#c/' + t.key), ...Object.keys(METRIC).map(k => '#progress/' + k),
-    ...S.routines.flatMap(r => ['#my/run/' + r.id, '#my/edit/' + r.id]),
+    ...state.routines.flatMap(r => ['#my/run/' + r.id, '#my/edit/' + r.id]),
     ...Object.keys(SESS).map(id => '#s/' + id),
     ...TY.exercises.map((x, i) => '#ex/' + i), ...TY.flows.map((x, i) => '#flows/' + i)]`);
   let step = 0;
@@ -195,14 +195,14 @@ async function wander(seed) {
 }
 
 const only = process.env.ONLY;
-const FULL = `loadSample(); S.settings.maint = '2800'; S.profile.height = '70'; S.goals = { squat: '300' }; save();`;
+const FULL = `loadSample(); state.settings.maint = '2800'; state.profile.height = '70'; state.goals = { squat: '300' }; save();`;
 const JOBS = {
   empty: () => screens('empty', ''),
   full: () => screens('full', FULL),
   kgWomen: () =>
     screens(
       'kgWomen',
-      `${FULL} S.settings.units = 'kg'; S.settings.bracket = S.profile.gender = 'F'; save();`,
+      `${FULL} state.settings.units = 'kg'; state.settings.bracket = state.profile.gender = 'F'; save();`,
     ),
 };
 for (const seed of SEEDS) JOBS[`tap${seed}`] = () => wander(seed);

@@ -1,7 +1,7 @@
 import { esc } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
-import { S } from '../../store/state.js';
-import { U, fmtW, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fmtW, showW } from '../../store/units.js';
 import { liftOf } from '../../training/loads.js';
 import { bw, oneRM } from '../../training/results.js';
 
@@ -33,7 +33,7 @@ export function askHTML(ex, ctx) {
   if (!k || ctx.asked.has(k)) return '';
   ctx.asked.add(k);
   ctx.askedAny.add(k === 'bw' ? 'bw' : '1rm');
-  const est = k !== 'bw' && own(S.settings.est, k) ? S.settings.est[k] : null;
+  const est = k !== 'bw' && own(state.settings.est, k) ? state.settings.est[k] : null;
   if (est)
     return `<div class="ask-set muted">Worked out from ${esc(fmtW(est))} for 5 reps. <button class="linkbtn" data-reask="${k}">Change</button></div>${askForm(k, showW(est), true)}`;
   return askForm(k, '');
@@ -47,7 +47,7 @@ const LIFT_DO = {
 }; // the block may be another movement
 
 export function askForm(k, val, hide) {
-  const g = k === 'bw' && !S.profile.gender;
+  const g = k === 'bw' && !state.profile.gender;
   return `<div class="ask" data-ask="${k}"${hide ? ' hidden' : ''}><label class="f" for="ask-${k}">${k === 'bw' ? 'What do you weigh? The app then suggests your weights.' : `What weight can you ${LIFT_DO[k] || 'lift'} for 5 good reps? A guess is fine. The app then suggests each set.`}</label>
     ${
       g
@@ -57,10 +57,10 @@ export function askForm(k, val, hide) {
           ]
             .map(
               ([v, t]) =>
-                `<button type="button" data-askg="${v}" aria-pressed="${S.settings.bracket === v}">${t}</button>`,
+                `<button type="button" data-askg="${v}" aria-pressed="${state.settings.bracket === v}">${t}</button>`,
             )
             .join('')}</div>`
         : ''
     }
-    <div class="row"><input id="ask-${k}" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" placeholder="${U()}" value="${esc(val)}"><button class="btn" data-askok="${k}">Suggest weights</button></div></div>`;
+    <div class="row"><input id="ask-${k}" type="number" min="0" step="any" inputmode="decimal" enterkeyhint="done" placeholder="${weightUnit()}" value="${esc(val)}"><button class="btn" data-askok="${k}">Suggest weights</button></div></div>`;
 }

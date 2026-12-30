@@ -3,7 +3,7 @@ import { toast } from '../../lib/feedback.js';
 import { own } from '../../lib/objects.js';
 import { TOURS, TOUR_OF } from './tour-steps.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { route } from '../../ui/router.js';
 
 let tour = null; // { key, steps, i, at, back }
@@ -19,14 +19,22 @@ export function maybeTour() {
   // only on the screen each tour was written for (More's tips belong to the More list, not its sub-pages)
   if (['more', 'progress', 'tests', 'train'].includes(route.name) && route.args[0]) return;
   const key = own(TOUR_OF, route.name) && TOUR_OF[route.name];
-  if (!key || tour || !S.settings.tips || !S.settings.welcomed || S.settings.tipsSeen[key]) return;
+  if (
+    !key ||
+    tour ||
+    !state.settings.tips ||
+    !state.settings.welcomed ||
+    state.settings.tipsSeen[key]
+  )
+    return;
   try {
     if (localStorage.getItem('fmf-notip')) return;
   } catch (e) {} // automated tests only
   const at = location.hash;
   let tries = 0;
   const wait = () => {
-    if (tour || location.hash !== at || !S.settings.tips || S.settings.tipsSeen[key]) return;
+    if (tour || location.hash !== at || !state.settings.tips || state.settings.tipsSeen[key])
+      return;
     if (
       $('#splash') ||
       $('#sheet').open ||
@@ -71,7 +79,7 @@ export function startTour(key, list, onDone) {
   );
   $('#coachSkip').addEventListener('click', () => endTour(true));
   $('#coachOff').addEventListener('click', () => {
-    S.settings.tips = false;
+    state.settings.tips = false;
     endTour(true);
     toast('Tips off. Turn them back on in Settings.');
   });
@@ -165,7 +173,7 @@ function endTour(done) {
   if (tour.onDone)
     tour.onDone(); // What's new tours run once, however they end
   else if (done) {
-    S.settings.tipsSeen[tour.key] = true;
+    state.settings.tipsSeen[tour.key] = true;
     save();
   }
   const back = tour.back,

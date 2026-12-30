@@ -15,7 +15,7 @@ async function open({ online = true } = {}) {
   const app = await boot();
   apps.push(app);
   Object.defineProperty(app.w.navigator, 'onLine', { get: () => online, configurable: true });
-  app.get('S.settings.welcomed = true');
+  app.get('state.settings.welcomed = true');
   app.w.location.hash = '#more/manuals';
   await sleep(20);
   app.get('render()');

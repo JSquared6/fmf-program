@@ -26,7 +26,7 @@ const strip = s => {
 describe('export', () => {
   test('download path: valid JSON blob, safe filename, object URL revoked', async () => {
     const app = keep(await populated());
-    app.get(`S.routines[0].name = 'Ünïcödé 🏋️ 体力 "quotes" <tags>'; save();`);
+    app.get(`state.routines[0].name = 'Ünïcödé 🏋️ 体力 "quotes" <tags>'; save();`);
     await app.flush();
     const original = app.snapshot();
     await app.get('exportData()');
@@ -48,7 +48,7 @@ describe('export', () => {
     await sleep(1100);
     expect(app.urls.revoked).toContain(href); // URL.revokeObjectURL is called
     expect(app.w.document.querySelector(`a[href="${href}"]`)).toBeNull(); // the temporary link is removed
-    expect(app.S.settings.lastBackup).toBe(app.get('today()'));
+    expect(app.state.settings.lastBackup).toBe(app.get('today()'));
   });
 
   test('share-sheet path: a JSON File is shared and no download link is made', async () => {
@@ -64,7 +64,7 @@ describe('export', () => {
     expect(shared.files[0].type).toBe('application/json');
     expect(JSON.parse(await blobText(app.w, shared.files[0])).app).toBe('fmf-program');
     expect(app.urls.clicks).toHaveLength(0);
-    expect(app.S.settings.lastBackup).toBe(app.get('today()'));
+    expect(app.state.settings.lastBackup).toBe(app.get('today()'));
   });
 
   test('share cancelled: nothing is downloaded and the backup is not marked done', async () => {
@@ -73,10 +73,10 @@ describe('export', () => {
     app.w.navigator.share = async () => {
       throw new app.w.DOMException('cancelled', 'AbortError');
     };
-    const last = app.S.settings.lastBackup;
+    const last = app.state.settings.lastBackup;
     await app.get('exportData()');
     expect(app.urls.clicks).toHaveLength(0);
-    expect(app.S.settings.lastBackup).toBe(last);
+    expect(app.state.settings.lastBackup).toBe(last);
   });
 });
 
@@ -87,7 +87,7 @@ describe('round trip', () => {
     await src.get('exportData()');
     const text = await blobText(src.w, src.urls.created.get(src.urls.clicks[0].href));
     const dst = keep(await boot());
-    expect(dst.S.routines).toEqual([]);
+    expect(dst.state.routines).toEqual([]);
     const r = await dst.importText(text);
     expect(r.toast).toBe('Backup restored');
     expect(strip(dst.snapshot())).toEqual(strip(original));
@@ -121,16 +121,16 @@ describe('schema versions', () => {
     };
     const r = await app.importText(JSON.stringify(v1)); // old exports were the bare state
     expect(r.toast).toBe('Backup restored');
-    expect(app.S.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
-    expect(app.S.v).toBeUndefined();
-    expect(app.S.settings).toMatchObject({
+    expect(app.state.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
+    expect(app.state.v).toBeUndefined();
+    expect(app.state.settings).toMatchObject({
       bracket: 'F',
       theme: 'dark',
       units: 'lb',
       welcomed: true,
     });
-    expect(app.S.tests).toHaveLength(1);
-    expect(app.S.done['entry-0-0']).toBe(true);
+    expect(app.state.tests).toHaveLength(1);
+    expect(app.state.done['entry-0-0']).toBe(true);
   });
 
   test('a backup from an unsupported future schema is rejected gracefully', async () => {

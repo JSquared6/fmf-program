@@ -1,13 +1,13 @@
 import { r5 } from '../lib/numbers.js';
 import { mmss } from '../lib/time.js';
 import { TESTS, TIER_NAMES } from '../program/standards.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { fmtLoad, fmtW, inRange, isKg } from '../store/units.js';
 import { bw } from './results.js';
 
 // The user's height in inches, or null. Height (v1.8.0) is asked once and kept in the profile.
 export const heightIn = () => {
-  const h = +S.profile.height;
+  const h = +state.profile.height;
   return h && inRange(h, 'height') ? h : null;
 };
 

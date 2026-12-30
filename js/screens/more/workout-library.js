@@ -6,7 +6,7 @@ import { liftForm } from '../progress/lift-sheet.js';
 import { showExercise, showFlow, showQuickFlow } from '../shared/how-to.js';
 import { linkNames } from '../shared/links.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { timerBtn } from '../../timers/clock.js';
 import { detectTimer } from '../../training/timer-text.js';
 import { md } from '../../ui/markdown.js';
@@ -64,7 +64,7 @@ export function viewLib(k, gi, ii) {
     const g = D.groups[+gi],
       it = g && g.items[+ii];
     const id = `${k}-${gi}-${ii}`,
-      dates = S.libDone[id] || [];
+      dates = state.libDone[id] || [];
     const ctx = { missing: new Set(), wi: 0, lift: null };
     return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
       <header class="s-head"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
@@ -83,7 +83,7 @@ export function viewLib(k, gi, ii) {
           `<div class="sec-h"><h2 class="h-group">${esc(g.group)}</h2></div>${GROUP_NOTES[g.group] ? `<p class="muted group-note">${GROUP_NOTES[g.group]}</p>` : ''}<div class="list">${g.items
             .map((it, ii) => {
               const id = `${k}-${gi}-${ii}`,
-                n = (S.libDone[id] || []).length;
+                n = (state.libDone[id] || []).length;
               const m = it.md.match(/\*\*Expect:\*\*\s*([^\n]+)|\*\*Objective:\*\*\s*([^\n]+)/);
               return `<a class="li ${n ? 'done' : ''}" href="#lib/${k}/${gi}/${ii}"><div class="t"><b>${esc(it.title)}</b><span>${esc(m ? m[1] || m[2] : '')}</span></div><span class="chev">›</span></a>`;
             })
@@ -108,7 +108,7 @@ export const wireLibrary = (k, gi, ii) => {
   if (d)
     d.addEventListener('click', () => {
       const id = `${k}-${gi}-${ii}`;
-      (S.libDone[id] = S.libDone[id] || []).push(today());
+      (state.libDone[id] = state.libDone[id] || []).push(today());
       save();
       render();
       toast('Logged as done today');

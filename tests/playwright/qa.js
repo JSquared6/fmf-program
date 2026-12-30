@@ -53,18 +53,18 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   );
   await p.fill('#sNotes', 'felt strong');
   const logged = await p.evaluate(
-    () => Object.keys(S.logs['c1-0-0'] || {}).filter(k => !k.startsWith('_')).length,
+    () => Object.keys(state.logs['c1-0-0'] || {}).filter(k => !k.startsWith('_')).length,
   );
   ok('Logged every exercise offline', logged > 0, `${sets.length} sets, ${logged} exercises`);
   // ---- refresh mid-workout
-  const timerBefore = await p.evaluate(() => S.timer && S.timer.end);
+  const timerBefore = await p.evaluate(() => state.timer && state.timer.end);
   await p.waitForTimeout(400);
   await p.reload();
   await p.waitForTimeout(2600);
   const after = await p.evaluate(() => ({
     sets: document.querySelectorAll('.set .chk.on').length,
     notes: document.querySelector('#sNotes').value,
-    timer: S.timer && S.timer.end,
+    timer: state.timer && state.timer.end,
     bar: !document.querySelector('#restBar').hidden,
   }));
   ok('Refresh keeps checked sets', after.sets === sets.length, `${after.sets}/${sets.length}`);
@@ -76,7 +76,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   } else await p.click('#mainAct');
   await p.waitForTimeout(300);
   await p.keyboard.press('Escape');
-  ok('Mark complete offline', await p.evaluate(() => !!S.done['c1-0-0']));
+  ok('Mark complete offline', await p.evaluate(() => !!state.done['c1-0-0']));
   // ---- Combine draft + clock survive refresh
   await p.evaluate(() => (location.hash = '#combine'));
   await p.waitForTimeout(300);
@@ -88,7 +88,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   const cb = await p.evaluate(() => ({
     dl: document.querySelector('[data-cb=dl]').value,
     t: document.querySelector('#clkTime').textContent,
-    run: S.clock.start !== null,
+    run: state.clock.start !== null,
   }));
   ok('Refresh keeps Combine scores', cb.dl === '22');
   ok('Refresh keeps the Combine clock running', cb.run && cb.t !== '00:00', cb.t);
@@ -128,7 +128,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   await p.waitForTimeout(200);
   ok(
     'Time box: 45 is stored as 0:45',
-    await p.evaluate(s => JSON.stringify(S.logs[s] || {}).includes('"t":45'), tsid),
+    await p.evaluate(s => JSON.stringify(state.logs[s] || {}).includes('"t":45'), tsid),
     tsid,
   );
   await p.evaluate(() => (location.hash = '#s/c1-0-1'));
@@ -148,7 +148,7 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   ok(
     'Broken JSON import is refused, data kept',
     (await p.textContent('#toast')).includes("isn't an FMF backup") &&
-      (await p.evaluate(() => !!S.done['c1-0-0'])),
+      (await p.evaluate(() => !!state.done['c1-0-0'])),
   );
   fs.writeFileSync(
     '/tmp/claude-0/-home-claude/185d1f00-8c33-5aa2-9720-4c144993f879/scratchpad/odd.json',
@@ -160,10 +160,10 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
   );
   await p.waitForTimeout(500);
   const st = await p.evaluate(() => ({
-    tests: S.tests.length,
-    logs: typeof S.logs,
-    set: typeof S.settings.bracket,
-    timer: S.timer,
+    tests: state.tests.length,
+    logs: typeof state.logs,
+    set: typeof state.settings.bracket,
+    timer: state.timer,
   }));
   for (const h of ['#train', '#tests', '#s/c1-0-0', '#body', '#combine']) {
     await p.evaluate(h => (location.hash = h), h);

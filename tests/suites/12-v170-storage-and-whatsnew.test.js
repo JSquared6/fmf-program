@@ -150,15 +150,15 @@ describe('moving a v1.6.3 save into the new layout (schema 3 → 4)', () => {
     const old = legacyState();
     const app = keep(await bootLegacy(old));
     const expected = app.get(`hydrate(${JSON.stringify(old)})`);
-    expect(canon(app.S)).toEqual(canon(expected));
-    expect(app.S.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
+    expect(canon(app.state)).toEqual(canon(expected));
+    expect(app.state.schemaVersion).toBe(app.get('SCHEMA_VERSION'));
     for (const k of ['fuel', 'body', 'extra', 'tests', 'routines'])
-      for (const x of app.S[k]) {
+      for (const x of app.state[k]) {
         expect(x.id).toMatch(/^[A-Za-z0-9_-]+$/);
         expect(x.u).toBeGreaterThan(0);
       }
-    for (const o of Object.values(app.S.logs)) expect(o._u).toBeGreaterThan(0);
-    expect(app.S.tests.find(t => t.id === 't1').u).toBe(1700000000000); // u from the record's own timestamp
+    for (const o of Object.values(app.state.logs)) expect(o._u).toBeGreaterThan(0);
+    expect(app.state.tests.find(t => t.id === 't1').u).toBe(1700000000000); // u from the record's own timestamp
     // new keys present, old ones gone
     const st = await app.stored();
     expect(JSON.parse(st.idb).fuel).toHaveLength(31); // 31 food entries on 31 different days: one Fuel record each
@@ -172,7 +172,7 @@ describe('moving a v1.6.3 save into the new layout (schema 3 → 4)', () => {
     expect(r.missing).toEqual([]);
     // a reload reads the new layout and gives the same data
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(canon(again.S)).toEqual(canon(expected));
+    expect(canon(again.state)).toEqual(canon(expected));
     expect(again.errors).toEqual([]);
   });
 
@@ -209,7 +209,7 @@ describe('moving a v1.6.3 save into the new layout (schema 3 → 4)', () => {
     });
     const again = keep(await boot({ idb: app.idb, ls }));
     await sleep(150);
-    expect(canon(again.S)).toEqual(canon(app.get(`hydrate(${JSON.stringify(old)})`)));
+    expect(canon(again.state)).toEqual(canon(app.get(`hydrate(${JSON.stringify(old)})`)));
   });
 });
 
@@ -220,7 +220,7 @@ describe('saving only what changed', () => {
     app.get(
       `window.__puts = []; const real = DB.write; DB.write = (puts, ...r) => { window.__puts.push(puts.map(p => p[0])); return real(puts, ...r); }`,
     );
-    app.get(`S.fuel.find(f => f.date === today()).s = [700, 50, null, null]; flush();`);
+    app.get(`state.fuel.find(f => f.date === today()).s = [700, 50, null, null]; flush();`);
     await sleep(50);
     expect(app.get('window.__puts')).toEqual([[mkey(day(0)), 'meta']]);
     app.get('flush()');
@@ -260,11 +260,11 @@ describe('saving only what changed', () => {
     app.get(
       `DB.db.transaction = () => { throw new DOMException('aborted', 'AbortError'); }; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }`,
     );
-    app.get(`S.notes['entry-0-0'] = 'lost on the way'; flush()`);
+    app.get(`state.notes['entry-0-0'] = 'lost on the way'; flush()`);
     await sleep(50);
     expect(app.w.document.querySelector('#saveWarn').hidden).toBe(false); // the user is told
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(again.S.notes['entry-0-0']).toBe(before.notes['entry-0-0']);
+    expect(again.state.notes['entry-0-0']).toBe(before.notes['entry-0-0']);
     expect(again.errors).toEqual([]);
   });
 
@@ -272,48 +272,48 @@ describe('saving only what changed', () => {
     const app = keep(await populated());
     app.get(`DB.db.transaction = () => { throw new DOMException('aborted', 'AbortError'); }`);
     app.get(
-      `S.notes['entry-0-0'] = 'kept by the spare copy'; S.routines[0].name = 'Renamed'; flush()`,
+      `state.notes['entry-0-0'] = 'kept by the spare copy'; state.routines[0].name = 'Renamed'; flush()`,
     );
     await sleep(50);
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(again.S.notes['entry-0-0']).toBe('kept by the spare copy');
-    expect(again.S.routines[0].name).toBe('Renamed');
+    expect(again.state.notes['entry-0-0']).toBe('kept by the spare copy');
+    expect(again.state.routines[0].name).toBe('Renamed');
   });
 });
 
 describe('ids, last-changed times and tombstones', () => {
   test('an edit bumps u; a delete leaves a tombstone no screen shows; a record that comes back clears it', async () => {
     const app = keep(await populated());
-    const f = app.get('S.fuel[0]'),
+    const f = app.get('state.fuel[0]'),
       u0 = f.u,
       id = f.id;
     await sleep(5);
-    app.get('S.fuel[0].t = [1234, null, null, null]; flush()');
+    app.get('state.fuel[0].t = [1234, null, null, null]; flush()');
     await sleep(20);
-    expect(app.get('S.fuel[0].u')).toBeGreaterThan(u0);
-    app.get(`S.fuel = S.fuel.filter(x => x.id !== ${JSON.stringify(id)}); flush()`);
+    expect(app.get('state.fuel[0].u')).toBeGreaterThan(u0);
+    app.get(`state.fuel = state.fuel.filter(x => x.id !== ${JSON.stringify(id)}); flush()`);
     await sleep(20);
-    const tomb = app.get(`S.tombs.find(t => t.id === ${JSON.stringify(id)})`);
+    const tomb = app.get(`state.tombs.find(t => t.id === ${JSON.stringify(id)})`);
     expect(tomb).toMatchObject({ id, del: true, k: 'fuel' });
     expect(tomb.u).toBeGreaterThan(0);
     const pages = await app.visitAll();
     expect(Object.values(pages).join('')).not.toMatch(/1234/);
     // a check mark cleared, then set again
-    app.get(`delete S.done['entry-0-0']; flush()`);
+    app.get(`delete state.done['entry-0-0']; flush()`);
     await sleep(10);
-    expect(app.get(`S.tombs.some(t => t.k === 'done' && t.id === 'entry-0-0')`)).toBe(true);
-    app.get(`S.done['entry-0-0'] = today(); flush()`);
+    expect(app.get(`state.tombs.some(t => t.k === 'done' && t.id === 'entry-0-0')`)).toBe(true);
+    app.get(`state.done['entry-0-0'] = today(); flush()`);
     await sleep(10);
-    expect(app.get(`S.tombs.some(t => t.k === 'done' && t.id === 'entry-0-0')`)).toBe(false);
+    expect(app.get(`state.tombs.some(t => t.k === 'done' && t.id === 'entry-0-0')`)).toBe(false);
   });
 
   test('logged set rows get an id when first saved', async () => {
     const app = keep(await populated());
     app.get(
-      `S.logs['entry-0-0'] = { _date: today(), B: [{ w: '100', r: '5', ok: true }, {}] }; flush()`,
+      `state.logs['entry-0-0'] = { _date: today(), B: [{ w: '100', r: '5', ok: true }, {}] }; flush()`,
     );
     await sleep(10);
-    const rows = app.get(`S.logs['entry-0-0'].B`);
+    const rows = app.get(`state.logs['entry-0-0'].B`);
     expect(rows[0].id).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(rows[1].id).toBeUndefined(); // an empty gap stays empty
   });
@@ -330,16 +330,16 @@ describe('ids, last-changed times and tombstones', () => {
     s.fuel.push({ id: 'ghost', date: day(9), t: [1, null, null, null], del: true });
     s.cardio.push({ id: 'ghost2', date: day(9), kind: 'run', mi: 3, sec: 1500, del: true });
     await app.importText(backup(s, { schemaVersion: 5 }));
-    expect(app.S.tombs.map(t => t.id)).toEqual(['recent']);
-    expect(app.S.fuel.some(f => f.id === 'ghost')).toBe(false);
-    expect(app.S.cardio.some(f => f.id === 'ghost2')).toBe(false);
+    expect(app.state.tombs.map(t => t.id)).toEqual(['recent']);
+    expect(app.state.fuel.some(f => f.id === 'ghost')).toBe(false);
+    expect(app.state.cardio.some(f => f.id === 'ghost2')).toBe(false);
   });
 
   test('erasing everything or importing (replace) leaves no tombstones for what was there', async () => {
     const app = keep(await populated());
-    app.get(`S = BLANK(); flush()`);
+    app.get(`state = BLANK(); flush()`);
     await sleep(10);
-    expect(app.S.tombs).toEqual([]);
+    expect(app.state.tombs).toEqual([]);
   });
 });
 
@@ -347,8 +347,8 @@ describe('merge import', () => {
   test('same id keeps the newer u, new records are added, a newer tombstone removes, and undo puts it back', async () => {
     const app = keep(await populated());
     // one Fuel record per day, so each lives on its own day (v1.8.0)
-    app.get(`S.fuel = [{ id: 'keep', date: '${day(12)}', t: [100, null, null, null], u: 1000 }, { id: 'upd', date: '${day(11)}', t: [200, null, null, null], u: 1000 },
-      { id: 'gone', date: '${day(10)}', t: [300, null, null, null], u: 1000 }]; stampBase(S); flush()`);
+    app.get(`state.fuel = [{ id: 'keep', date: '${day(12)}', t: [100, null, null, null], u: 1000 }, { id: 'upd', date: '${day(11)}', t: [200, null, null, null], u: 1000 },
+      { id: 'gone', date: '${day(10)}', t: [300, null, null, null], u: 1000 }]; stampBase(state); flush()`);
     await sleep(20);
     const before = app.snapshot();
     const inc = JSON.parse(JSON.stringify(before));
@@ -374,30 +374,30 @@ describe('merge import', () => {
     await sleep(250);
     expect(app.toast()).toBe('Backup merged');
     const cal = s => Object.fromEntries(s.fuel.map(f => [f.id, f.t[0]]));
-    expect(cal(app.S)).toEqual({ keep: 100, upd: 222, new: 400 });
-    expect(app.S.routines.map(r => r.name).sort()).toEqual([
+    expect(cal(app.state)).toEqual({ keep: 100, upd: 222, new: 400 });
+    expect(app.state.routines.map(r => r.name).sort()).toEqual([
       'From the other phone',
       'Upper Pump (sample)',
     ]);
-    expect(app.S.settings.units).toBe('lb');
+    expect(app.state.settings.units).toBe('lb');
     // on disk too
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
-    expect(cal(again.S)).toEqual({ keep: 100, upd: 222, new: 400 });
+    expect(cal(again.state)).toEqual({ keep: 100, upd: 222, new: 400 });
     // undo
     await app.get('undoImport()');
     await sleep(250);
-    expect(cal(app.S)).toEqual({ keep: 100, upd: 200, gone: 300 });
+    expect(cal(app.state)).toEqual({ keep: 100, upd: 200, gone: 300 });
   });
 
   test("a v1.6 backup (schema 3) still imports with Replace, and This phone's What's new state is kept", async () => {
     const app = keep(await populated());
-    const seen = app.get('S.settings.lastSeenVersion');
+    const seen = app.get('state.settings.lastSeenVersion');
     const r = await app.importText(
       backup(legacyState(), { schemaVersion: 3, appVersion: '1.6.3' }),
     );
     expect(r.toast).toBe('Backup restored');
-    expect(app.S.fuel).toHaveLength(31);
-    expect(app.S.settings.lastSeenVersion).toBe(seen);
+    expect(app.state.fuel).toHaveLength(31);
+    expect(app.state.settings.lastSeenVersion).toBe(seen);
   });
 });
 
@@ -425,7 +425,7 @@ describe("What's new after an update", () => {
   test('a fresh install sees no sheet, and remembers this version silently', async () => {
     const app = keep(await boot());
     expect(sheetText(app)).toBe('');
-    expect(app.S.settings.lastSeenVersion).toBe(app.get('APP_VERSION'));
+    expect(app.state.settings.lastSeenVersion).toBe(app.get('APP_VERSION'));
   });
 
   test('an upgrade from 1.6.3 sees it once; a reload does not show it again', async () => {
@@ -434,7 +434,7 @@ describe("What's new after an update", () => {
     expect(sheetText(app)).toMatch(/Your logs, tests and settings are all still here\./);
     expect(app.w.document.querySelectorAll('#sheetBody .wn-list li').length).toBe(6); // 1.32.0, 1.31.0, 1.30.0, 1.29.0, 1.28.0, 1.27.0, 1.26.0, 1.25.0, 1.24.0, 1.23.1, 1.23.0, 1.21.0, 1.20.0, 1.19.0, 1.18.0, 1.17.0, 1.16.0, 1.15.0, 1.14.1, 1.14.0, 1.13.0, 1.9.2, 1.9.1, 1.9.0 and older together, capped at 6
     expect(app.w.document.querySelector('#wnTour')).not.toBeNull(); // 1.9.0 moved controls: it offers the tour
-    expect(app.S.settings.lastSeenVersion).toBe('1.32.0');
+    expect(app.state.settings.lastSeenVersion).toBe('1.32.0');
     await app.flush();
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
     expect(sheetText(again)).toBe('');
@@ -444,8 +444,8 @@ describe("What's new after an update", () => {
     const busy = legacyState({ timer: { end: Date.now() + 60000, total: 90, label: 'Rest' } });
     const app = keep(await bootLegacy(busy));
     expect(sheetText(app)).toBe('');
-    expect(app.S.settings.lastSeenVersion).toBe('1.6.3');
-    app.get('S.timer = null; Rest.stop && Rest.stop(true); flush()');
+    expect(app.state.settings.lastSeenVersion).toBe('1.6.3');
+    app.get('state.timer = null; Rest.stop && Rest.stop(true); flush()');
     await sleep(20);
     const again = keep(await boot({ idb: app.idb, ls: app.lsDump() }));
     expect(sheetText(again)).toMatch(/What's new/i);
@@ -496,14 +496,14 @@ describe("What's new after an update", () => {
   test('a major release offers the tour; it runs once, and targets not on screen are skipped without errors', async () => {
     const app = keep(await populated());
     app.get(`WHATS_NEW.push({ v: '1.6.9', major: true, at: '#train', items: [{ i: 'move', t: 'Moved', d: 'x' }], tour: [{ sel: '.not-on-screen', t: 'A', d: 'a' }, { sel: '#nope', t: 'B', d: 'b' }] });
-      S.settings.lastSeenVersion = '1.6.3'; S.timer = null;`);
+      state.settings.lastSeenVersion = '1.6.3'; state.timer = null;`);
     expect(app.get('maybeWhatsNew()')).toBe(true);
     expect(sheetText(app)).toMatch(/Show me around \(30 seconds\)/);
     expect(sheetText(app)).toMatch(/Got it/);
     app.w.document.querySelector('#wnTour').click();
     await sleep(600);
     expect(app.errors).toEqual([]);
-    expect(app.S.settings.toursSeen['1.6.9']).toBe(true);
+    expect(app.state.settings.toursSeen['1.6.9']).toBe(true);
     expect(app.get(`whatsNewSince('1.6.3').major`)).toEqual([]); // never offered again
     expect(app.get('maybeWhatsNew()')).toBe(false); // and the sheet itself is done
   });
@@ -549,18 +549,18 @@ describe('faster launch', () => {
       w.document.body.appendChild(d);
     };
     addSplash();
-    app.get('S.settings.splashSeen = true');
+    app.get('state.settings.splashSeen = true');
     app.get('splash()');
     expect(w.document.querySelector('#splash')).toBeNull(); // a later launch: gone at once
     addSplash();
-    app.get('S.settings.splashSeen = false');
+    app.get('state.settings.splashSeen = false');
     app.get('splash()');
     expect(w.document.querySelector('#splash')).not.toBeNull(); // the first launch: it plays
-    expect(app.S.settings.splashSeen).toBe(true);
+    expect(app.state.settings.splashSeen).toBe(true);
   });
 
   test('upgraders have already seen it', async () => {
     const app = keep(await bootLegacy(legacyState()));
-    expect(app.S.settings.splashSeen).toBe(true);
+    expect(app.state.settings.splashSeen).toBe(true);
   });
 });

@@ -107,7 +107,7 @@ describe('sound effects', () => {
 
   test('Settings → Sound effects off silences every sound; on by default; saved in settings only', async () => {
     const app = keep(await boot());
-    expect(app.get('S.settings.sound')).toBe(true);
+    expect(app.get('state.settings.sound')).toBe(true);
     const log = fakeAudio(app.w);
     tap(app);
     app.get("location.hash = '#settings'");
@@ -117,12 +117,14 @@ describe('sound effects', () => {
     expect(box.checked).toBe(true);
     box.checked = false;
     box.dispatchEvent(new app.w.Event('change', { bubbles: true }));
-    expect(app.get('S.settings.sound')).toBe(false);
+    expect(app.get('state.settings.sound')).toBe(false);
     const n = log.oscillators;
     app.get('Sfx.click(); Sfx.chime(); Sfx.triad(); beep(); pip();');
     expect(log.oscillators).toBe(n);
     expect(
-      app.get('Object.keys(S).filter(k => JSON.stringify(S[k] ?? null).includes("\\"sound\\""))'),
+      app.get(
+        'Object.keys(state).filter(k => JSON.stringify(state[k] ?? null).includes("\\"sound\\""))',
+      ),
     ).toEqual(['settings']);
   });
 });

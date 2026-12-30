@@ -104,7 +104,7 @@ let app;
 const day = id => app.get(`SESS['${id}'].day`);
 const setUp = a =>
   a.w.eval(
-    "S.settings.units='lb'; S.body.push({id:'w',date:today(),bw:180}); ['squat','bench','dead'].forEach((t,i)=>S.tests.push({id:'a'+i,ts:1,type:t,date:today(),value:[300,220,400][i]}))",
+    "state.settings.units='lb'; state.body.push({id:'w',date:today(),bw:180}); ['squat','bench','dead'].forEach((t,i)=>state.tests.push({id:'a'+i,ts:1,type:t,date:today(),value:[300,220,400][i]}))",
   );
 const view = (a, id) => {
   const x = a.w.document.createElement('div');
@@ -285,7 +285,7 @@ describe('the optional easy run', () => {
     setUp(a);
     const burn = bd =>
       a.get(
-        `(() => { S.logs['c1-0-0'] = { _date: today(), _bd: ${JSON.stringify(bd)} }; return JSON.stringify(workoutBurn('c1-0-0')); })()`,
+        `(() => { state.logs['c1-0-0'] = { _date: today(), _bd: ${JSON.stringify(bd)} }; return JSON.stringify(workoutBurn('c1-0-0')); })()`,
       );
     expect(burn({ G: true })).not.toBe(burn({}));
     a.close();
@@ -301,7 +301,7 @@ describe('workouts logged before the change', () => {
           .blocks.flatMap(b => (b.exercises || []).map(e => e.name).concat(b.title));
     const log = (id, o) =>
       a.w.eval(
-        `S.logs['${id}'] = { _date: today(), _names: ${JSON.stringify(o)}, ${Object.keys(o)
+        `state.logs['${id}'] = { _date: today(), _names: ${JSON.stringify(o)}, ${Object.keys(o)
           .map(k => `'${k}': [{ w: '100', r: '5', ok: true }]`)
           .join()} }`,
       );

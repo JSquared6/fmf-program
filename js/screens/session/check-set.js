@@ -11,8 +11,8 @@ import { carrySets } from './set-rows.js';
 import { Record } from '../shared/record-banner.js';
 import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { U, fromW, inRange, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { weightUnit, fromW, inRange, showW } from '../../store/units.js';
 import { Clock } from '../../timers/clock.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { exIndex } from '../../training/exercises.js';
@@ -83,13 +83,13 @@ export function checkSet(b) {
   const box = row.closest('.sets'),
     me = setKey(row);
   if (on && lastSet(b)) {
-    if (S.timer) Rest.stop(true);
-  } else if (on && S.settings.autoRest && box.dataset.rest) {
+    if (state.timer) Rest.stop(true);
+  } else if (on && state.settings.autoRest && box.dataset.rest) {
     Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
-    if (S.timer) Rest.by = { set: me, end: S.timer.end };
+    if (state.timer) Rest.by = { set: me, end: state.timer.end };
   }
   // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
-  else if (!on && Rest.by && Rest.by.set === me && S.timer && S.timer.end === Rest.by.end)
+  else if (!on && Rest.by && Rest.by.set === me && state.timer && state.timer.end === Rest.by.end)
     Rest.stop(true);
 }
 
@@ -106,7 +106,8 @@ export function storeSet(row, typing) {
     r = val('r'),
     tv = val('t'),
     t = tv ? parseTime(tv, true) : '';
-  const logged = (own(S.logs, sid) && Array.isArray(S.logs[sid][key]) && S.logs[sid][key][k]) || {};
+  const logged =
+    (own(state.logs, sid) && Array.isArray(state.logs[sid][key]) && state.logs[sid][key][k]) || {};
   const back = (f, old, msg) => {
     const i = get(f),
       v = i.dataset.was ?? old ?? '';
@@ -117,16 +118,16 @@ export function storeSet(row, typing) {
     return v;
   };
   if (w && (!isFinite(+w) || !inRange(+fromW(w), 'weight')))
-    w = back('w', showW(logged.w ?? ''), `Weight must be 0–${showW(2000)} ${U()}`);
+    w = back('w', showW(logged.w ?? ''), `Weight must be 0–${showW(2000)} ${weightUnit()}`);
   if (r && (isNaN(+r) || !inRange(+r, 'reps'))) r = back('r', logged.r, 'Reps must be 0–1000');
   if (r) r = String(Math.round(+r) || 0); // reps are whole numbers: "8.0", "0x8" or "1e1" never land in the log as typed
   if (tv && (t == null || isNaN(t) || !inRange(t, 'time'))) t = ''; // half-typed times wait until they read like 0:45
-  S.logs[sid] = S.logs[sid] || {};
-  S.logs[sid]._names = S.logs[sid]._names || {};
-  S.logs[sid]._date = S.logs[sid]._date || today();
-  S.logs[sid]._names[key] = box.dataset.name;
+  state.logs[sid] = state.logs[sid] || {};
+  state.logs[sid]._names = state.logs[sid]._names || {};
+  state.logs[sid]._date = state.logs[sid]._date || today();
+  state.logs[sid]._names[key] = box.dataset.name;
   if (w || r || t || row.querySelector('.chk').classList.contains('on')) askPersist(); // the first real set: a good moment to ask the browser to keep the data
-  const arr = (S.logs[sid][key] = S.logs[sid][key] || []);
+  const arr = (state.logs[sid][key] = state.logs[sid][key] || []);
   for (let i = 0; i < k; i++) if (!arr[i]) arr[i] = {}; // no gaps when set 3 is logged before set 2
   const ok = row.querySelector('.chk').classList.contains('on');
   const before = arr[k] || {};

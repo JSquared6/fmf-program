@@ -4,8 +4,8 @@ import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
 import { insightCard } from './insights.js';
 import { DASH_RANGES } from '../../store/defaults.js';
-import { S } from '../../store/state.js';
-import { LEN, U, fmtW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { lengthUnit, weightUnit, fmtW } from '../../store/units.js';
 import {
   METRIC,
   RANGE_LBL,
@@ -87,11 +87,11 @@ function tileOf(id, r, D, big) {
       first = bw7(w[0].d, D);
     const sub =
       w.length >= 3
-        ? `${arrow(last - first, ' ' + U(), 'down')} in ${RANGE_WORDS[r.k]}`
+        ? `${arrow(last - first, ' ' + weightUnit(), 'down')} in ${RANGE_WORDS[r.k]}`
         : `Log ${3 - w.length} more weigh-in${w.length === 2 ? '' : 's'} to see a trend`;
     return {
       v: fmtNum(last, 1),
-      unit: ' ' + U(),
+      unit: ' ' + weightUnit(),
       sub,
       html: true,
       label: big ? 'Bodyweight · 7-day avg' : 'Bodyweight',
@@ -109,10 +109,10 @@ function tileOf(id, r, D, big) {
     const last = w[w.length - 1],
       h = heightIn(),
       ratio = h ? whtr(last.lb, h) : null;
-    const chg = w.length >= 2 ? arrow(last.v - w[0].v, ' ' + LEN(), 'down') : '';
+    const chg = w.length >= 2 ? arrow(last.v - w[0].v, ' ' + lengthUnit(), 'down') : '';
     return {
       v: fmtNum(last.v, 1),
-      unit: ' ' + LEN(),
+      unit: ' ' + lengthUnit(),
       sub: [ratio != null ? `ratio ${fmtRatio(ratio)}` : h ? '' : 'add height for the ratio', chg]
         .filter(Boolean)
         .join(' · '),
@@ -164,8 +164,8 @@ export const rangeChips = (k, id) =>
 
 // The top of Progress: range chips, the focus metrics (large, with a mini chart), the other tiles, then the Insights card.
 export function dashTop(D) {
-  const r = rangeOf(S.settings.ui.range, D),
-    dash = S.settings.dash;
+  const r = rangeOf(state.settings.ui.range, D),
+    dash = state.settings.dash;
   const rest = dash.order.filter(x => !dash.focus.includes(x));
   return `${rangeChips(r.k)}${r.note ? `<p class="adapt">${esc(r.note)}</p>` : ''}
     ${dash.focus.length ? `<div class="eyebrow mt12 mb6">★ Your focus</div><div class="focus">${dash.focus.map(id => tileHTML(id, r, D, true)).join('')}</div>` : ''}

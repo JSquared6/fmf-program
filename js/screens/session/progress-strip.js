@@ -8,7 +8,7 @@ import { blockKey, blockName } from './block.js';
 import { foldFeel } from './feeling.js';
 import { drawNow } from './next-set.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { isCombineBlk } from '../../training/block-tests.js';
 import { isOptional, sessStart, sessStarted } from '../../training/workout-state.js';
 import { route } from '../../ui/router.js';
@@ -120,7 +120,7 @@ export function blkHit(sec) {
 }
 
 export function tickBlk(id, sec) {
-  const o = (S.logs[id] = own(S.logs, id) ? S.logs[id] : {});
+  const o = (state.logs[id] = own(state.logs, id) ? state.logs[id] : {});
   o._date = o._date || today();
   o._bd = o._bd || {};
   o._bd[sec.dataset.bk] = true;

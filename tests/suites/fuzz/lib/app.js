@@ -17,13 +17,13 @@ export async function fuzzApp() {
   w.__off = 0;
   w.Date.now = () => realNow() + w.__off;
   // tips and the install sheet run on their own timers and save a 'seen' flag; they are tested in the browser suite, not here
-  w.eval('DB.db = null; S.settings.welcomed = true; localStorage.setItem("fmf-notip", "1");');
+  w.eval('DB.db = null; state.settings.welcomed = true; localStorage.setItem("fmf-notip", "1");');
   app.OP = w.eval('Object.prototype');
   app.AP = w.eval('Array.prototype');
   app.reset = () => {
     w.__off = 0;
-    w.eval(`Rest.stop(true); if (S.bt) Clock.close(); clearInterval(Rest.tick); clearInterval(Clock.tick); Rest.tick = Clock.tick = null;
-      closeSheet(); endTour(false); S = BLANK(); S.settings.welcomed = true; localStorage.clear(); localStorage.setItem('fmf-notip', '1'); trainTrack = null;
+    w.eval(`Rest.stop(true); if (state.bt) Clock.close(); clearInterval(Rest.tick); clearInterval(Clock.tick); Rest.tick = Clock.tick = null;
+      closeSheet(); endTour(false); state = BLANK(); state.settings.welcomed = true; localStorage.clear(); localStorage.setItem('fmf-notip', '1'); trainTrack = null;
       Store.last.clear(); Store.size.clear(); Stamp.of = null;`);
     w.document.querySelector('#toast').textContent = '';
     w.history.replaceState(null, '', '#train');
@@ -78,23 +78,23 @@ const numStrIn = (v, lo, hi) =>
 const setField = (v, lo, hi) => v === '' || v == null || numStrIn(v, lo, hi);
 
 /** Schema rules every saved/imported state must satisfy (what the screens rely on). Returns a list of violations. */
-export function schemaViolations(app, S) {
+export function schemaViolations(app, state) {
   const v = [];
   const TESTS = app.get('TESTS');
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  if (!['lb', 'kg'].includes(S.settings.units)) v.push('settings.units');
-  if (!['M', 'F'].includes(S.settings.bracket)) v.push('settings.bracket');
-  if (!['system', 'dark', 'light'].includes(S.settings.theme)) v.push('settings.theme');
-  if (S.settings.lastBackup !== '' && !isDay(S.settings.lastBackup))
-    v.push(`settings.lastBackup=${JSON.stringify(S.settings.lastBackup)}`);
-  if (S.settings.maint !== '' && !numStrIn(S.settings.maint, 0, 20000))
-    v.push(`settings.maint=${JSON.stringify(S.settings.maint).slice(0, 40)}`);
+  if (!['lb', 'kg'].includes(state.settings.units)) v.push('settings.units');
+  if (!['M', 'F'].includes(state.settings.bracket)) v.push('settings.bracket');
+  if (!['system', 'dark', 'light'].includes(state.settings.theme)) v.push('settings.theme');
+  if (state.settings.lastBackup !== '' && !isDay(state.settings.lastBackup))
+    v.push(`settings.lastBackup=${JSON.stringify(state.settings.lastBackup)}`);
+  if (state.settings.maint !== '' && !numStrIn(state.settings.maint, 0, 20000))
+    v.push(`settings.maint=${JSON.stringify(state.settings.maint).slice(0, 40)}`);
   for (const g of ['squat', 'dead', 'hex', 'bench'])
-    if (S.goals[g] !== '' && !numStrIn(S.goals[g], 0, 2000))
-      v.push(`goals.${g}=${JSON.stringify(S.goals[g]).slice(0, 40)}`);
-  for (const [k, d] of Object.entries(S.done))
+    if (state.goals[g] !== '' && !numStrIn(state.goals[g], 0, 2000))
+      v.push(`goals.${g}=${JSON.stringify(state.goals[g]).slice(0, 40)}`);
+  for (const [k, d] of Object.entries(state.done))
     if (!isDay(d) && d !== true) v.push(`done.${k}=${JSON.stringify(d).slice(0, 30)}`);
-  if ('food' in S) v.push('food is still there (v1.8.0 moved it into fuel)');
+  if ('food' in state) v.push('food is still there (v1.8.0 moved it into fuel)');
   const meal = (m, where) => {
     if (!Array.isArray(m) || m.length !== 4 || m.every(x => x == null))
       return v.push(`${where} not a meal`);
@@ -103,7 +103,7 @@ export function schemaViolations(app, S) {
     });
   };
   const days = new Set();
-  for (const f of S.fuel) {
+  for (const f of state.fuel) {
     if (!isDay(f.date)) v.push('fuel.date');
     if (days.has(f.date)) v.push(`fuel: two records for ${f.date}`);
     days.add(f.date);
@@ -119,7 +119,7 @@ export function schemaViolations(app, S) {
     for (const k of Object.keys(f))
       if (!['id', 'date', 'u', 'b', 'l', 'n', 's', 't', 'x'].includes(k)) v.push(`fuel.${k}`);
   }
-  for (const c of S.cardio) {
+  for (const c of state.cardio) {
     if (!isDay(c.date)) v.push('cardio.date');
     if (!['run', 'ruck'].includes(c.kind)) v.push('cardio.kind');
     if (!finiteIn(c.mi, 0.1, 100)) v.push(`cardio.mi=${c.mi}`);
@@ -127,16 +127,16 @@ export function schemaViolations(app, S) {
     if (c.kind === 'ruck' && c.pack != null && !finiteIn(c.pack, 1, 200))
       v.push(`cardio.pack=${c.pack}`);
   }
-  if (S.profile.height !== '' && !numStrIn(S.profile.height, 48, 96))
-    v.push(`profile.height=${JSON.stringify(S.profile.height)}`);
-  if (typeof S.settings.fuelTotal !== 'boolean') v.push('settings.fuelTotal');
-  for (const b of S.body) {
+  if (state.profile.height !== '' && !numStrIn(state.profile.height, 48, 96))
+    v.push(`profile.height=${JSON.stringify(state.profile.height)}`);
+  if (typeof state.settings.fuelTotal !== 'boolean') v.push('settings.fuelTotal');
+  for (const b of state.body) {
     if (!isDay(b.date)) v.push('body.date');
     if (b.bw != null && !finiteIn(b.bw, 50, 700)) v.push(`body.bw=${b.bw}`);
     if (b.waist != null && !finiteIn(b.waist, 15, 80)) v.push(`body.waist=${b.waist}`);
   }
   const TLIM = { lb: [1, 2000], time: [1, 14400], in: [12, 180], reps: [0, 2000] };
-  for (const t of S.tests) {
+  for (const t of state.tests) {
     if (!has(TESTS, t.type)) {
       v.push(`tests.type=${t.type}`);
       continue;
@@ -146,7 +146,7 @@ export function schemaViolations(app, S) {
       v.push(`tests.${t.type}.value=${JSON.stringify(t.value)}`);
     if (!isDay(t.date)) v.push('tests.date');
   }
-  for (const [sid, o] of Object.entries(S.logs)) {
+  for (const [sid, o] of Object.entries(state.logs)) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) {
       v.push(`logs.${sid} not an object`);
       continue;
@@ -174,7 +174,7 @@ export function schemaViolations(app, S) {
             v.push(`logs.${sid}.${k}[${i}].t=${JSON.stringify(x.t).slice(0, 30)}`);
         });
   }
-  for (const e of S.extra) {
+  for (const e of state.extra) {
     if (typeof e.name !== 'string' || !e.name) v.push('extra.name');
     if (!isDay(e.date)) v.push('extra.date');
     for (const x of e.sets || []) {
@@ -186,29 +186,29 @@ export function schemaViolations(app, S) {
       if (!setField(x.r, 0, 1000)) v.push(`extra.r=${x.r}`);
     }
   }
-  for (const r of S.routines) {
+  for (const r of state.routines) {
     if (typeof r.name !== 'string') v.push('routine.name');
     if (!Array.isArray(r.items)) v.push('routine.items');
     else for (const i of r.items) if (!i || typeof i.name !== 'string') v.push('routine.item.name');
   }
-  for (const c of S.combine) {
+  for (const c of state.combine) {
     if (!isDay(c.date)) v.push('combine.date');
     if (!['M', 'F'].includes(c.br)) v.push('combine.br');
     if (!c.fields || typeof c.fields !== 'object' || Array.isArray(c.fields))
       v.push('combine.fields');
   }
-  for (const r of S.runs) if (!isDay(r.date)) v.push('runs.date');
+  for (const r of state.runs) if (!isDay(r.date)) v.push('runs.date');
   if (
-    S.timer &&
+    state.timer &&
     !(
-      finiteIn(S.timer.end, 1, 8.64e15) &&
-      finiteIn(S.timer.total, 0, 1e7) &&
-      typeof S.timer.label === 'string'
+      finiteIn(state.timer.end, 1, 8.64e15) &&
+      finiteIn(state.timer.total, 0, 1e7) &&
+      typeof state.timer.label === 'string'
     )
   )
-    v.push(`timer=${JSON.stringify(S.timer).slice(0, 80)}`);
-  if (S.bt) {
-    const b = S.bt;
+    v.push(`timer=${JSON.stringify(state.timer).slice(0, 80)}`);
+  if (state.bt) {
+    const b = state.bt;
     if (!Array.isArray(b.segs) || !b.segs.length) v.push('bt.segs');
     else {
       if (!(Number.isInteger(b.i) && b.i >= 0 && b.i <= b.segs.length)) v.push(`bt.i=${b.i}`);
@@ -226,15 +226,15 @@ export function schemaViolations(app, S) {
     if (typeof b.label !== 'string') v.push('bt.label');
   }
   if (
-    !S.clock ||
-    !(S.clock.start == null || finiteIn(S.clock.start, 0, 8.64e15)) ||
-    !finiteIn(S.clock.acc, 0, 8.64e15)
+    !state.clock ||
+    !(state.clock.start == null || finiteIn(state.clock.start, 0, 8.64e15)) ||
+    !finiteIn(state.clock.acc, 0, 8.64e15)
   )
-    v.push(`clock=${JSON.stringify(S.clock).slice(0, 60)}`);
-  for (const [k, n] of Object.entries(S.notes))
+    v.push(`clock=${JSON.stringify(state.clock).slice(0, 60)}`);
+  for (const [k, n] of Object.entries(state.notes))
     if (typeof n !== 'string') v.push(`notes.${k} not a string`);
   // v1.6.0: profile, first-run guide, tips and reminders
-  const P = S.profile;
+  const P = state.profile;
   if (!P || typeof P !== 'object' || Array.isArray(P)) v.push('profile not an object');
   else {
     for (const k of ['preferred', 'first', 'middle', 'last'])
@@ -245,7 +245,7 @@ export function schemaViolations(app, S) {
     if (!['', 'M', 'F'].includes(P.gender))
       v.push(`profile.gender=${JSON.stringify(P.gender).slice(0, 20)}`);
   }
-  const st = S.settings;
+  const st = state.settings;
   for (const k of [
     'guideSeen',
     'tips',
@@ -279,13 +279,13 @@ export function schemaViolations(app, S) {
   )
     v.push('settings.toursSeen');
   for (const k of ['fuel', 'body', 'extra', 'runs', 'tests', 'combine', 'routines', 'cardio'])
-    for (const x of S[k]) {
+    for (const x of state[k]) {
       if ('u' in x && !finiteIn(x.u, 1, 8.64e15)) v.push(`${k}.u=${JSON.stringify(x.u)}`);
       if (x.del) v.push(`${k} holds a deleted record`);
     }
-  if (!Array.isArray(S.tombs)) v.push('tombs not a list');
+  if (!Array.isArray(state.tombs)) v.push('tombs not a list');
   else
-    for (const t of S.tombs)
+    for (const t of state.tombs)
       if (
         !t ||
         t.del !== true ||
@@ -354,7 +354,7 @@ const NUMERIC_KEYS = new Set([
   'lastBackup',
 ]);
 /** Free text the user saved (names, notes, labels, custom workout wording) that itself looks like a broken value. */
-function typedLookalikes(S) {
+function typedLookalikes(state) {
   const out = new Set(),
     seen = new Set();
   const walk = (v, key, depth, free) => {
@@ -368,7 +368,7 @@ function typedLookalikes(S) {
     for (const k of Object.keys(v))
       walk(v[k], Array.isArray(v) ? key : k, depth + 1, free || (depth === 0 && k === 'routines'));
   };
-  walk(S, '', 0, false); // custom workouts are typed wording ("8-10", "75% of 1RM"): all free text but the set count
+  walk(state, '', 0, false); // custom workouts are typed wording ("8-10", "75% of 1RM"): all free text but the set count
   return [...out].sort((a, b) => b.length - a.length);
 }
 export function brokenText(app) {
@@ -387,7 +387,7 @@ export function brokenText(app) {
     .filter(Boolean)
     .map(e => e.textContent)
     .join(' ');
-  if (BROKEN.test(text)) for (const s of typedLookalikes(app.S)) text = text.split(s).join(' '); // shown exactly as typed: fine
+  if (BROKEN.test(text)) for (const s of typedLookalikes(app.state)) text = text.split(s).join(' '); // shown exactly as typed: fine
   const m = text.match(BROKEN);
   return m
     ? `"${m[0]}" in: …${text.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')}…`
@@ -596,18 +596,18 @@ export function mutate(base, muts) {
 export function makeBase(app, units = 'lb') {
   app.reset();
   return app.get(`(() => {
-    loadSample(); S.settings.units = ${JSON.stringify(units)}; S.settings.maint = '2800';
-    S.fuel.push({ id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] });
-    S.goals = { squat: '300', hex: '405', bench: '225' };
-    S.notes['entry-0-0'] = 'Felt strong';
-    S.extra.push({ id: uid(), name: 'Front Squat', date: today(), sets: [{ w: '185', r: '5' }, { w: '195', r: '3' }] });
+    loadSample(); state.settings.units = ${JSON.stringify(units)}; state.settings.maint = '2800';
+    state.fuel.push({ id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] });
+    state.goals = { squat: '300', hex: '405', bench: '225' };
+    state.notes['entry-0-0'] = 'Felt strong';
+    state.extra.push({ id: uid(), name: 'Front Squat', date: today(), sets: [{ w: '185', r: '5' }, { w: '195', r: '3' }] });
     Rest.start(90, 'Bench Press');
     Clock.start({ mode: 'int', work: 20, rest: 10, rounds: 8, label: 'Tabata' }, 'Tabata'); Clock.play(); closeSheet();
-    S.clock = { start: Date.now() - 65000, acc: 12000 };
-    S.cbDraft = { date: today(), r1: '3:10', r2: '3:20', dl: '18', carry: '2:40', pp: '15', gu: '14', pu: '12' };
-    const run = currentRun('sr'); S.logs['u-' + run.id] = { _date: today(), _names: { 'i0': 'Bench Press' }, i0: [{ w: '135', r: '8', t: '', ok: true, at: Date.now() }] };
-    S.settings.lastBackup = today();
-    return { app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: JSON.parse(JSON.stringify(S)) };
+    state.clock = { start: Date.now() - 65000, acc: 12000 };
+    state.cbDraft = { date: today(), r1: '3:10', r2: '3:20', dl: '18', carry: '2:40', pp: '15', gu: '14', pu: '12' };
+    const run = currentRun('sr'); state.logs['u-' + run.id] = { _date: today(), _names: { 'i0': 'Bench Press' }, i0: [{ w: '135', r: '8', t: '', ok: true, at: Date.now() }] };
+    state.settings.lastBackup = today();
+    return { app: 'fmf-program', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), data: JSON.parse(JSON.stringify(state)) };
   })()`);
 }
 

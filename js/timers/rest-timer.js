@@ -4,7 +4,7 @@ import { $ } from '../lib/dom.js';
 import { toast } from '../lib/feedback.js';
 import { mmss } from '../lib/time.js';
 import { save } from '../storage/save.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 export const Rest = {
   tick: null,
@@ -23,20 +23,20 @@ export const Rest = {
   start(sec, label) {
     Rest.by = null;
     if (!sec || sec < 5) return;
-    S.timer = { end: Date.now() + sec * 1000, total: sec, label: label || 'Rest' };
+    state.timer = { end: Date.now() + sec * 1000, total: sec, label: label || 'Rest' };
     save();
     Rest.ensure();
     Rest.draw();
   },
   add(d) {
-    if (!S.timer) return;
-    S.timer.end += d * 1000;
-    S.timer.total = Math.max(5, S.timer.total + d);
+    if (!state.timer) return;
+    state.timer.end += d * 1000;
+    state.timer.total = Math.max(5, state.timer.total + d);
     save();
     Rest.draw();
   },
   stop(silent) {
-    S.timer = null;
+    state.timer = null;
     save();
     clearInterval(Rest.tick);
     Rest.tick = null;
@@ -51,17 +51,17 @@ export const Rest = {
   draw() {
     const el = $('#restBar');
     if (!el) return;
-    if (!S.timer) {
+    if (!state.timer) {
       el.hidden = true;
       document.body.classList.remove('resting');
       return;
     }
-    const left = (S.timer.end - Date.now()) / 1000;
+    const left = (state.timer.end - Date.now()) / 1000;
     if (left <= 0) {
       el.hidden = true;
       document.body.classList.remove('resting');
-      const lbl = S.timer.label;
-      S.timer = null;
+      const lbl = state.timer.label;
+      state.timer = null;
       save();
       clearInterval(Rest.tick);
       Rest.tick = null;
@@ -73,8 +73,8 @@ export const Rest = {
     el.hidden = false;
     document.body.classList.add('resting');
     $('#restTime').textContent = mmss(Math.ceil(left));
-    $('#restLbl').textContent = S.timer.label;
-    $('#restFill').style.width = Math.max(0, Math.min(100, (left / S.timer.total) * 100)) + '%';
+    $('#restLbl').textContent = state.timer.label;
+    $('#restFill').style.width = Math.max(0, Math.min(100, (left / state.timer.total) * 100)) + '%';
   },
 };
 

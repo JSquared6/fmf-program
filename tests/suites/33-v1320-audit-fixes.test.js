@@ -31,7 +31,7 @@ const lift = async (id = 'c1-0-0') => {
 beforeEach(async () => {
   app = await boot();
   app.get(
-    "S.settings.welcomed = S.settings.guideSeen = true; S.settings.tips = false; S.settings.start = 'entry'; render()",
+    "state.settings.welcomed = state.settings.guideSeen = true; state.settings.tips = false; state.settings.start = 'entry'; render()",
   );
 });
 afterEach(() => {
@@ -52,13 +52,13 @@ describe('typed but not checked off', () => {
     $('#typedYes').click();
     expect($('#sheet').open).toBe(false);
     expect(sets('c1-0-0')).toBe(2);
-    const x = app.S.logs['c1-0-0'][rows[0].closest('.sets').dataset.key][0];
+    const x = app.state.logs['c1-0-0'][rows[0].closest('.sets').dataset.key][0];
     expect(x.w).toBe('135');
     expect(+x.r).toBeGreaterThan(0);
     expect(x.at).toBeGreaterThan(0);
     expect($(`[data-bk=${bk}]`).classList.contains('done')).toBe(true);
     expect(next).toContain($('.blk.open').dataset.bk);
-    expect(app.S.timer).toBe(null); // counting them later starts no rest
+    expect(app.state.timer).toBe(null); // counting them later starts no rest
   });
   it('No leaves them out and the finish does not ask again, until the number is typed over', async () => {
     const rows = await lift(),
@@ -101,7 +101,7 @@ describe('typed but not checked off', () => {
     const rows = await lift();
     type(rows[0].querySelector('[data-f=w]'), '135');
     app.get(
-      "SESS['c1-0-0'].day.blocks.forEach((b, i) => { const k = blockKey(b, i); (S.logs['c1-0-0']._bd ||= {})[k] = true; }); sessMark('c1-0-0'); refreshBlocks('c1-0-0')",
+      "SESS['c1-0-0'].day.blocks.forEach((b, i) => { const k = blockKey(b, i); (state.logs['c1-0-0']._bd ||= {})[k] = true; }); sessMark('c1-0-0'); refreshBlocks('c1-0-0')",
     );
     expect($('#mainAct').textContent).toBe('Finish workout');
     main();
@@ -119,7 +119,7 @@ describe('typed but not checked off', () => {
   });
   it('your own workout asks too', async () => {
     app.get(
-      "S.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: 'Back Squat', sets: '2', reps: '5', load: '', rest: '90 s' }] }); save()",
+      "state.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: 'Back Squat', sets: '2', reps: '5', load: '', rest: '90 s' }] }); save()",
     );
     await go('#my/run/r1');
     const r = $('.sets .set');
@@ -128,7 +128,7 @@ describe('typed but not checked off', () => {
     expect(asked()).toBe('Count this set?');
     $('#typedYes').click();
     await sleep(15);
-    expect(Object.values(app.S.logs)[0].A[0].ok).toBe(true);
+    expect(Object.values(app.state.logs)[0].A[0].ok).toBe(true);
     expect(app.w.location.hash).toBe('#my');
   });
 });
@@ -136,7 +136,7 @@ describe('typed but not checked off', () => {
 describe('a barbell set with no weight', () => {
   const mine = async name => {
     app.get(
-      `S.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: '${name}', sets: '3', reps: '5', load: '', rest: '90 s' }] }); save()`,
+      `state.routines.push({ id: 'r1', name: 'Mine', notes: '', items: [{ name: '${name}', sets: '3', reps: '5', load: '', rest: '90 s' }] }); save()`,
     );
     await go('#my/run/r1');
     return $$('.sets .set');
@@ -180,19 +180,19 @@ describe('rest', () => {
         if (!c.classList.contains('on')) c.click();
       };
     all.slice(0, -1).forEach(tap);
-    expect(app.S.timer).toBeTruthy();
+    expect(app.state.timer).toBeTruthy();
     app.get('Rest.stop(true)');
     tap(all.at(-1));
-    expect(app.S.timer).toBeTruthy();
+    expect(app.state.timer).toBeTruthy();
     expect($('#mainAct').textContent).toMatch(/^Next block/);
     tapOff(all.at(-1));
     app.get(
-      `SESS['c1-0-0'].day.blocks.forEach((b, i) => { const k = blockKey(b, i); if (k !== '${bk}') (S.logs['c1-0-0']._bd ||= {})[k] = true; })`,
+      `SESS['c1-0-0'].day.blocks.forEach((b, i) => { const k = blockKey(b, i); if (k !== '${bk}') (state.logs['c1-0-0']._bd ||= {})[k] = true; })`,
     );
     app.get("Rest.start(60, 'Earlier')");
     tap(all.at(-1));
     expect($('#mainAct').textContent).toBe('Finish workout');
-    expect(app.S.timer).toBe(null);
+    expect(app.state.timer).toBe(null);
     expect($('#restBar').hidden).toBe(true);
   });
   it('moving on during a rest keeps it running, for the first set of the new block', async () => {
@@ -201,8 +201,10 @@ describe('rest', () => {
     const old = rows[0].closest('.blk');
     main();
     expect($('.blk.open')).not.toBe(old);
-    expect(app.S.timer.label).not.toBe('Old set');
-    expect($('#sNow').hidden || $('#sNow').textContent === 'Now: ' + app.S.timer.label).toBe(true);
+    expect(app.state.timer.label).not.toBe('Old set');
+    expect($('#sNow').hidden || $('#sNow').textContent === 'Now: ' + app.state.timer.label).toBe(
+      true,
+    );
   });
   const tapOff = c => {
     if (c.classList.contains('on')) c.click();
@@ -221,7 +223,7 @@ describe('the Combine clock', () => {
     ).toBe(true);
     expect(c.contains($('#clkStart'))).toBe(false);
     expect(c.parentNode.id).toBe('view'); // sticky holds only inside its parent
-    app.get('S.clock.start -= 2701e3; clockDraw()');
+    app.get('state.clock.start -= 2701e3; clockDraw()');
     expect($('#clkBlock').textContent).toBe('Done');
     expect(c.classList.contains('pinned')).toBe(false);
     app.get('clockReset()');

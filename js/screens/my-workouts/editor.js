@@ -5,7 +5,7 @@ import { blankItem, draft, setDraft } from './draft.js';
 import { onPicked, openPicker } from './exercise-picker.js';
 import { showExercise } from '../shared/how-to.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { exIndex, isKnownEx } from '../../training/exercises.js';
 import { routineById } from '../../training/routines.js';
 import { go } from '../../ui/router.js';
@@ -115,9 +115,9 @@ export function wireEditor(id) {
       .filter(it => it.name);
     if (!items.length) return toast('Add at least one exercise');
     const r = { id: draft.id, name, notes: (draft.notes || '').trim(), items };
-    const i = S.routines.findIndex(x => x.id === r.id);
-    if (i >= 0) S.routines[i] = r;
-    else S.routines.push(r);
+    const i = state.routines.findIndex(x => x.id === r.id);
+    if (i >= 0) state.routines[i] = r;
+    else state.routines.push(r);
     save();
     setDraft(null);
     toast('Workout saved');
@@ -127,8 +127,8 @@ export function wireEditor(id) {
   if (d)
     d.addEventListener('click', () =>
       confirmTap(d, 'Tap again to delete', () => {
-        S.routines = S.routines.filter(x => x.id !== id);
-        S.runs = S.runs.filter(x => x.rid !== id);
+        state.routines = state.routines.filter(x => x.id !== id);
+        state.runs = state.runs.filter(x => x.rid !== id);
         save();
         setDraft(null);
         toast('Workout deleted');

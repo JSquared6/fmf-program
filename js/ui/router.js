@@ -1,7 +1,7 @@
 import { $, $$, paint } from '../lib/dom.js';
 import { own } from '../lib/objects.js';
 import { hasData } from '../storage/persist.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { HOME, navTrail, normHash, replaceHere, stampTrail } from './nav-trail.js';
 import { closeSheet } from './sheet.js';
 
@@ -122,7 +122,7 @@ function readRoute() {
   }
   const [name, ...args] = parts;
   // first run: the welcome screen, unless they followed a link into a specific screen
-  if (!S.settings.welcomed && !hasData() && ['train', ''].includes(name))
+  if (!state.settings.welcomed && !hasData() && ['train', ''].includes(name))
     return { name: 'welcome', args: [] };
   const screen = own(screens, name) ? screens[name] : null;
   if (screen && (!screen.isValid || screen.isValid(args))) return { name, args };

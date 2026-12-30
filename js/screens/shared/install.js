@@ -3,7 +3,7 @@ import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { render, route } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
 
@@ -35,7 +35,7 @@ export function setTipDue(due) {
 }
 
 export function firstTip(force) {
-  if (!force && (isStandalone() || S.settings.tipShown)) return;
+  if (!force && (isStandalone() || state.settings.tipShown)) return;
   try {
     if (!force && localStorage.getItem('fmf-notip')) return;
   } catch (e) {} // automated tests only
@@ -68,7 +68,7 @@ export function firstTip(force) {
     <ol class="tip-steps">${steps}</ol>
     <div class="bt-btns">${android && deferredInstall ? '<button class="btn primary" id="tipInstall">Install app</button>' : ''}<button class="btn ${android && deferredInstall ? '' : 'primary'}" data-close id="tipOk">Got it</button></div>
     <p class="muted fs12 m0">Find these steps again any time under More.</p></div>`);
-  S.settings.tipShown = true;
+  state.settings.tipShown = true;
   save();
   const i = $('#tipInstall');
   if (i)
@@ -87,7 +87,7 @@ export function firstTip(force) {
 /* ---------- install banner (shown on Train until installed or dismissed for 14 days) ---------- */
 export function installBanner() {
   if (isStandalone()) return '';
-  const d = S.settings.installDismissed;
+  const d = state.settings.installDismissed;
   if (d && Date.now() - new Date(d).getTime() < 14 * 864e5) return '';
   if (deferredInstall)
     return `<div class="banner" id="instBanner"><div class="t"><b>Install the app</b><span>Full screen, works with no signal, opens from your home screen.</span></div>
@@ -104,7 +104,7 @@ export function wireInstallBanner() {
   if (!b) return;
   b.addEventListener('click', async e => {
     if (e.target.closest('[data-dismiss]')) {
-      S.settings.installDismissed = today();
+      state.settings.installDismissed = today();
       save();
       b.remove();
     }

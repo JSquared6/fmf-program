@@ -7,7 +7,7 @@ import { showFlow } from '../shared/how-to.js';
 import { weekendLinks } from './train.js';
 import { save } from '../../storage/save.js';
 import { setTrainTrack, trainTrack } from '../../store/cycle-tab.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { letGo } from '../../training/workout-state.js';
 import { go, render } from '../../ui/router.js';
 
@@ -98,7 +98,7 @@ export const wireMap = () => {
     rt.addEventListener('click', () =>
       confirmTap(rt, 'Tap again to clear this cycle', () => {
         const ids = new Set(trackOf(trainTrack).ids);
-        ids.forEach(id => delete S.done[id]);
+        ids.forEach(id => delete state.done[id]);
         letGo(x => ids.has(x));
         save();
         toast('Check marks cleared');

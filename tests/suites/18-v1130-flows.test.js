@@ -173,7 +173,7 @@ describe('the rear delt fly', () => {
   test('a session where face pulls were logged keeps them as face pulls; the picker offers only the fly', async () => {
     const app = keep(await boot());
     app.get(
-      `S.logs['c3-6-1'] = { _date: '2026-12-20', _names: { 'C:1': 'Face Pull' }, 'C:1': [{ w: 40, r: 15, ok: true }] }`,
+      `state.logs['c3-6-1'] = { _date: '2026-12-20', _names: { 'C:1': 'Face Pull' }, 'C:1': [{ w: 40, r: 15, ok: true }] }`,
     );
     await go(app, '#s/c3-6-1');
     const names = $$(app, '.blk')[2].querySelectorAll('.ex-name');

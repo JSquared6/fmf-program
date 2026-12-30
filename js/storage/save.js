@@ -5,7 +5,7 @@ import { Store, loadAll } from './load.js';
 import { splitState } from './months.js';
 import { askPersist, hasOwnWork, persistAsked } from './persist.js';
 import { stamp } from './stamps.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 let saveT;
 
@@ -27,14 +27,14 @@ export function flush() {
   if (!dataRead) return Promise.resolve(false);
   clearTimeout(saveT);
   saveT = null;
-  const t = (S._saved = Date.now());
+  const t = (state._saved = Date.now());
   if (!persistAsked && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) {
     try {
       if (hasOwnWork()) askPersist();
     } catch (e) {}
   }
-  stamp(S, t);
-  const { meta, chunks } = splitState(S),
+  stamp(state, t);
+  const { meta, chunks } = splitState(state),
     puts = [],
     drops = [];
   for (const m of meta.months) {
@@ -88,7 +88,7 @@ export async function moveToChunks() {
   Store.last.clear();
   if (!(await flush())) return false;
   const back = await loadAll();
-  if (!back || back.missing.length || !(back.meta._saved >= S._saved - 60e3)) return false;
+  if (!back || back.missing.length || !(back.meta._saved >= state._saved - 60e3)) return false;
   for (const [k, c] of back.raw) {
     const { _saved, ...rest } = c;
     if (Store.last.has(k) && JSON.stringify(rest) !== Store.last.get(k)) return false;

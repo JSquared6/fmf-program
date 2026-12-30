@@ -4,8 +4,8 @@ import { esc } from '../../lib/dom.js';
 import { fmtNum, mean } from '../../lib/numbers.js';
 import { mmss } from '../../lib/time.js';
 import { strengthBars } from './strength-bars.js';
-import { S } from '../../store/state.js';
-import { LEN, U, fmtW, showLen, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import { lengthUnit, weightUnit, fmtW, showLen, showW } from '../../store/units.js';
 import { RECOMP, recompWords } from '../../training/insights.js';
 import { buckets, dayVal, strengthRows, weighIns } from '../../training/progress-data.js';
 import { bw, bwOn } from '../../training/results.js';
@@ -41,7 +41,7 @@ export function insightList(D) {
       Object.assign(it, {
         head: w.head,
         line: w.line,
-        body: `<p class="eyebrow m0 mt8">Bodyweight (${U()})</p>${lineChart2(wpts, { unit: ' ' + U(), dp: 1 })}<p class="eyebrow m0 mt8">Waist (${LEN()})</p>${lineChart2(apts, { unit: ' ' + LEN(), dp: 1 })}
+        body: `<p class="eyebrow m0 mt8">Bodyweight (${weightUnit()})</p>${lineChart2(wpts, { unit: ' ' + weightUnit(), dp: 1 })}<p class="eyebrow m0 mt8">Waist (${lengthUnit()})</p>${lineChart2(apts, { unit: ' ' + lengthUnit(), dp: 1 })}
         <div class="rc-chips">${Object.entries(RECOMP)
           .map(
             ([k, l]) => `<span class="rc" aria-current="${k === w.key}">${l[0]}<br>${l[1]}</span>`,
@@ -79,7 +79,7 @@ export function insightList(D) {
   }
   // 3. Ruck load vs bodyweight
   {
-    const ruck = [...S.cardio]
+    const ruck = [...state.cardio]
         .filter(c => c.kind === 'ruck' && c.pack)
         .sort((a, b) => b.date.localeCompare(a.date))[0],
       b = ruck && bwOn(ruck.date);
@@ -104,7 +104,7 @@ export function insightList(D) {
   }
   // 4. 2-mile time vs bodyweight
   {
-    const two = S.tests
+    const two = state.tests
       .filter(x => x.type === 'two')
       .sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts);
     const it = {
@@ -123,7 +123,7 @@ export function insightList(D) {
         head: `2-mile ${mmss(a.value)} to ${mmss(z.value)}${Math.abs(dv) >= 1 ? ` (${mmss(Math.abs(dv))} ${dv < 0 ? 'faster' : 'slower'})` : ''}`,
         line:
           ba && bz
-            ? `Bodyweight ${showW(ba)} to ${showW(bz)} ${U()} over the same tests.`
+            ? `Bodyweight ${showW(ba)} to ${showW(bz)} ${weightUnit()} over the same tests.`
             : 'Weigh in near each test to compare bodyweight.',
         body: `<div class="list mt8">${two
           .slice(-8)

@@ -2,7 +2,7 @@ import { $, $$, cssScale } from '../../lib/dom.js';
 import { isDone } from '../../program/sessions.js';
 import { atBlk, curBlk } from './block-states.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { sessStarted } from '../../training/workout-state.js';
 
@@ -23,8 +23,8 @@ export function nextSet(sec) {
 // The rest timer names the set that comes after it.
 export function restNext(sec) {
   const n = nextSet(sec);
-  if (n && S.timer && Rest.by && Rest.by.end === S.timer.end) {
-    S.timer.label = setName(n);
+  if (n && state.timer && Rest.by && Rest.by.end === state.timer.end) {
+    state.timer.label = setName(n);
     save();
     Rest.draw();
   }

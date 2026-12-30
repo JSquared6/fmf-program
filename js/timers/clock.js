@@ -7,7 +7,7 @@ import { own } from '../lib/objects.js';
 import { mmss } from '../lib/time.js';
 import { buildSegs, cfgSummary, cleanCfg } from '../program/timer-config.js';
 import { save } from '../storage/save.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { clockSheetHTML } from './clock-sheet-html.js';
 import { render, route } from '../ui/router.js';
 import { sheet } from '../ui/sheet.js';
@@ -19,7 +19,7 @@ export const Clock = {
   start(cfg, label, hold) {
     cfg = cleanCfg(cfg);
     if (!cfg) return;
-    S.bt = {
+    state.bt = {
       label: (typeof label === 'string' && label) || cfg.label || 'Timer',
       cfg,
       segs: buildSegs(cfg),
@@ -34,18 +34,22 @@ export const Clock = {
     save();
     Clock.open();
   },
-  running: () => !!(S.bt && S.bt.segStart),
+  running: () => !!(state.bt && state.bt.segStart),
   // never negative, even if the phone's clock is set back mid-timer
   segElapsed: () =>
-    S.bt ? Math.max(0, S.bt.segAcc + (S.bt.segStart ? Date.now() - S.bt.segStart : 0)) / 1000 : 0,
+    state.bt
+      ? Math.max(0, state.bt.segAcc + (state.bt.segStart ? Date.now() - state.bt.segStart : 0)) /
+        1000
+      : 0,
   total() {
-    if (!S.bt) return 0;
+    if (!state.bt) return 0;
     let t = 0;
-    for (let k = 0; k < S.bt.i; k++) t += S.bt.laps[k] != null ? S.bt.laps[k] : S.bt.segs[k].d || 0;
+    for (let k = 0; k < state.bt.i; k++)
+      t += state.bt.laps[k] != null ? state.bt.laps[k] : state.bt.segs[k].d || 0;
     return t + Clock.segElapsed();
   },
   play() {
-    const b = S.bt;
+    const b = state.bt;
     if (!b || b.done) return;
     if (b.segStart) {
       b.segAcc = Math.max(0, b.segAcc + Date.now() - b.segStart);
@@ -64,7 +68,7 @@ export const Clock = {
   },
   // advance past finished fixed-length segments. Works after any gap (locked screen), carrying the overflow so nothing drifts.
   advance() {
-    const b = S.bt;
+    const b = state.bt;
     if (!b || b.done || !b.segStart) return;
     let moved = false;
     for (;;) {
@@ -93,7 +97,7 @@ export const Clock = {
   },
   lap() {
     // ends an open-ended segment (a run rep or a stopwatch)
-    const b = S.bt;
+    const b = state.bt;
     if (!b || b.done) return;
     const sg = b.segs[b.i];
     if (!sg || sg.d != null) return;
@@ -115,7 +119,7 @@ export const Clock = {
     Clock.draw();
   },
   skip() {
-    const b = S.bt;
+    const b = state.bt;
     if (!b || b.done) return;
     const sg = b.segs[b.i];
     b.laps[b.i] = Math.round(Clock.segElapsed());
@@ -133,7 +137,7 @@ export const Clock = {
     Clock.draw();
   },
   finish() {
-    const b = S.bt;
+    const b = state.bt;
     Sfx.triad();
     Haptic.win();
     Awake.off('stopwatch');
@@ -141,7 +145,9 @@ export const Clock = {
     // a hold timer fills in the set it was started from
     if (b.hold) {
       const { sid, key, k } = b.hold;
-      const o = (S.logs[sid] = own(S.logs, sid) ? S.logs[sid] : { _names: {}, _date: today() });
+      const o = (state.logs[sid] = own(state.logs, sid)
+        ? state.logs[sid]
+        : { _names: {}, _date: today() });
       o._names = o._names || {};
       o._names[key] = b.hold.name;
       const arr = (o[key] = o[key] || []);
@@ -158,8 +164,8 @@ export const Clock = {
     Clock.draw();
   },
   reset() {
-    if (!S.bt) return;
-    S.bt = Object.assign(S.bt, {
+    if (!state.bt) return;
+    state.bt = Object.assign(state.bt, {
       i: 0,
       segStart: null,
       segAcc: 0,
@@ -172,7 +178,7 @@ export const Clock = {
     Clock.draw();
   },
   close() {
-    S.bt = null;
+    state.bt = null;
     save();
     Awake.off('stopwatch');
     clearInterval(Clock.tick);
@@ -192,7 +198,7 @@ export const Clock = {
     Clock.draw();
   },
   draw() {
-    const b = S.bt,
+    const b = state.bt,
       bar = $('#btBar');
     if (!b) {
       if (bar) bar.hidden = true;
@@ -279,7 +285,7 @@ export const Clock = {
 
 // A locked phone freezes the tick. Times come from stored timestamps, so the bar snaps to the true time the moment the app is back.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && S.bt) {
+  if (!document.hidden && state.bt) {
     Clock.advance();
     Clock.draw();
   }

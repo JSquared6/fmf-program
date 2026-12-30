@@ -1,6 +1,6 @@
 import { mmss } from '../../lib/time.js';
 import { CB, cbLoads } from '../../program/combine.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 
 // One tour per main screen. A step whose target isn't on screen right now is left out.
 export const TOURS = {
@@ -156,10 +156,10 @@ export const TOUR_OF = {
 // Combine tour helpers: block start time, the bracket's loads, and a plain-words score range for one event.
 const cbAt = i => mmss(CB.BLOCKS[i].at);
 
-const cbL = () => cbLoads(S.settings.bracket);
+const cbL = () => cbLoads(state.settings.bracket);
 
 function cbBand(k) {
-  const t = CB.BANDS[S.settings.bracket][k];
+  const t = CB.BANDS[state.settings.bracket][k];
   return CB.TYPES[k] === 'time'
     ? `<b>Scoring:</b> under ${mmss(t[0])} is 6 points, and each slower step drops a point, down to 1 point under ${mmss(t[5])}. Slower than that, or not finished before the block closes, is 0.`
     : `<b>Scoring:</b> ${t[0]} or more reps is 6 points, down to 1 point at ${t[5]}. Fewer is 0.`;

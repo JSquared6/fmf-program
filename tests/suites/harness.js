@@ -98,7 +98,7 @@ export async function boot({ idb = new IDBFactory(), ls = {}, before = null, ear
     let i = 0;
     i < 50 &&
     !w.eval(
-      'typeof S !== "undefined" && DB.db !== undefined && document.querySelector("#view").children.length',
+      'typeof state !== "undefined" && DB.db !== undefined && document.querySelector("#view").children.length',
     );
     i++
   )
@@ -110,13 +110,13 @@ export async function boot({ idb = new IDBFactory(), ls = {}, before = null, ear
     urls,
     errors,
     get: expr => w.eval(expr),
-    get S() {
-      return w.eval('S');
+    get state() {
+      return w.eval('state');
     },
     toast: () => w.document.querySelector('#toast').textContent,
     /** Clean copy of the saved state for deep comparison (drops the save timestamp). */
     snapshot() {
-      const s = JSON.parse(JSON.stringify(w.eval('S')));
+      const s = JSON.parse(JSON.stringify(w.eval('state')));
       delete s._saved;
       return s;
     },
@@ -186,7 +186,9 @@ export async function boot({ idb = new IDBFactory(), ls = {}, before = null, ear
     /** Visit every screen and return the rendered HTML of each, plus any errors raised while rendering. */
     async visitAll(extra = []) {
       const out = {};
-      const ids = w.eval('({ r: S.routines.map(r => r.id), s: Object.keys(SESS).slice(0, 6) })');
+      const ids = w.eval(
+        '({ r: state.routines.map(r => r.id), s: Object.keys(SESS).slice(0, 6) })',
+      );
       const routes = [
         '#train',
         '#body',
@@ -232,9 +234,9 @@ export async function boot({ idb = new IDBFactory(), ls = {}, before = null, ear
  *  and meals from before v1.30.0, which stay in the data). */
 export async function populated(opts) {
   const app = await boot(opts);
-  app.get(`loadSample(); S.notes['entry-0-0'] = 'note'; S.extra.push({ id: uid(), date: today(), name: 'Extra lift', notes: 'n', sets: [{ w: '100', r: '5' }] });
-    S.goals = { squat: '300', dead: '390', hex: '400', bench: '225' }; S.settings.maint = '2800';
-    S.fuel.push({ id: uid(), date: addDays(today(), -1), b: [650, 45, 70, 18], l: [800, 55, 85, 25] }, { id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] }); save();`);
+  app.get(`loadSample(); state.notes['entry-0-0'] = 'note'; state.extra.push({ id: uid(), date: today(), name: 'Extra lift', notes: 'n', sets: [{ w: '100', r: '5' }] });
+    state.goals = { squat: '300', dead: '390', hex: '400', bench: '225' }; state.settings.maint = '2800';
+    state.fuel.push({ id: uid(), date: addDays(today(), -1), b: [650, 45, 70, 18], l: [800, 55, 85, 25] }, { id: uid(), date: today(), b: [600, 40, 60, 20], x: [{ id: uid(), name: 'Shake', v: [160, 30, 6, 3] }] }); save();`);
   await app.flush();
   return app;
 }

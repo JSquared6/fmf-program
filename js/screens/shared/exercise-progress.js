@@ -1,7 +1,7 @@
 import { lineChart } from '../../lib/charts.js';
 import { fmtDate } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
-import { U, fmtW, showW } from '../../store/units.js';
+import { weightUnit, fmtW, showW } from '../../store/units.js';
 import { prTable, series } from '../../training/records.js';
 import { sheet } from '../../ui/sheet.js';
 
@@ -22,13 +22,13 @@ export function showProgress(name) {
       p
         ? `<div class="stat-grid">
       ${p.w ? `<div class="stat"><span class="k">Heaviest</span><span class="v">${fmtW(p.w)}</span><span class="s">× ${p.wr || '?'} · ${fmtDate(p.wd)}</span></div>` : ''}
-      ${p.e ? `<div class="stat"><span class="k">Est. 1RM</span><span class="v">${Math.round(+showW(p.e))} ${U()}</span><span class="s">${fmtDate(p.ed)}</span></div>` : ''}
+      ${p.e ? `<div class="stat"><span class="k">Est. 1RM</span><span class="v">${Math.round(+showW(p.e))} ${weightUnit()}</span><span class="s">${fmtDate(p.ed)}</span></div>` : ''}
       ${p.r ? `<div class="stat"><span class="k">Most reps</span><span class="v">${p.r}</span><span class="s">${fmtDate(p.rd)}</span></div>` : ''}
-      ${p.vol ? `<div class="stat"><span class="k">Best session volume</span><span class="v">${Math.round(+showW(p.vol)).toLocaleString()} ${U()}</span><span class="s">${fmtDate(p.vd)}</span></div>` : ''}
+      ${p.vol ? `<div class="stat"><span class="k">Best session volume</span><span class="v">${Math.round(+showW(p.vol)).toLocaleString()} ${weightUnit()}</span><span class="s">${fmtDate(p.vd)}</span></div>` : ''}
     </div>`
         : '<p class="empty">Nothing logged for this exercise yet.</p>'
     }
-    <h3>${weighted ? `Estimated 1RM (${U()})` : 'Best set (reps)'}</h3>${lineChart(main, weighted ? U() : 'reps')}
-    ${weighted ? `<h3>Session volume (${U()})</h3>${lineChart(vol, U())}` : ''}
+    <h3>${weighted ? `Estimated 1RM (${weightUnit()})` : 'Best set (reps)'}</h3>${lineChart(main, weighted ? weightUnit() : 'reps')}
+    ${weighted ? `<h3>Session volume (${weightUnit()})</h3>${lineChart(vol, weightUnit())}` : ''}
     <p class="muted fs12 m0">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's a tracking guide, not a test. Your real 1RMs come from testing days.</p>`);
 }

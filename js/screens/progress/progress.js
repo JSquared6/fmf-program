@@ -15,8 +15,17 @@ import { dashTop } from './tiles.js';
 import { backupBanner, wireBackupBanner } from '../shared/backup-reminder.js';
 import { showProgress } from '../shared/exercise-progress.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { LEN, U, fmtW, fromW, inRange, roundLoad, showLen, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import {
+  lengthUnit,
+  weightUnit,
+  fmtW,
+  fromW,
+  inRange,
+  roundLoad,
+  showLen,
+  showW,
+} from '../../store/units.js';
 import { lastOf } from '../../training/body.js';
 import { dashData } from '../../training/progress-data.js';
 import { prTable } from '../../training/records.js';
@@ -46,20 +55,20 @@ export function viewTests(sub, a) {
 
 // Anything logged at all: the dashboard has something to show.
 const progressData = () =>
-  Object.keys(S.done).length ||
-  Object.keys(S.logs).length ||
-  S.tests.length ||
-  S.combine.length ||
-  S.body.length ||
-  S.cardio.length ||
-  S.extra.length ||
-  S.runs.length;
+  Object.keys(state.done).length ||
+  Object.keys(state.logs).length ||
+  state.tests.length ||
+  state.combine.length ||
+  state.body.length ||
+  state.cardio.length ||
+  state.extra.length ||
+  state.runs.length;
 
 function viewProgress() {
   const D = dashData();
   let h = `<div class="sec-h page-h mt4"><h2>Progress</h2><a class="btn small" href="#progress/edit" id="dashEdit">Edit</a></div>`;
   if (!progressData())
-    h += S.tombs.length
+    h += state.tombs.length
       ? `<div class="card stack empty-card"><b>Everything here was deleted</b><p class="muted m0">Restore a backup in Settings, or log something new and it shows up here.</p><a class="btn primary" href="#settings">Settings and backup</a></div>`
       : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session or weigh in, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
   h += dashTop(D);
@@ -67,13 +76,13 @@ function viewProgress() {
   const done = Object.keys(TESTS).filter(latest).length,
     c = lastCombine(),
     prs = prTable().length,
-    runs = S.cardio.length,
+    runs = state.cardio.length,
     w = lastOf('bw'),
     wa = lastOf('waist');
   const row = (href, t, s) =>
     `<a class="li" href="${href}"><div class="t"><b>${t}</b><span>${esc(s)}</span></div><span class="chev">›</span></a>`;
   h += `<div class="list mlist grouped prog-menu">
-    ${row('#body', 'Body', [w && fmtW(w.bw), wa && `${showLen(wa.waist)} ${LEN()} waist`].filter(Boolean).join(' · ') || 'Weight, waist and height')}
+    ${row('#body', 'Body', [w && fmtW(w.bw), wa && `${showLen(wa.waist)} ${lengthUnit()} waist`].filter(Boolean).join(' · ') || 'Weight, waist and height')}
     ${row('#progress/tests', 'Tests', done ? `${done} of ${Object.keys(TESTS).length} tested` : 'Not tested yet')}
     ${row('#combine', 'Phantoms Combine', c ? `${c.tot} / 36 on ${fmtDate(c.date)}` : 'Clock and scorer for test day')}
     ${row('#progress/runs', 'Runs and Rucks', runs ? `${runs} logged` : 'None logged yet')}
@@ -90,7 +99,7 @@ function viewProgress() {
       : '<p class="empty p0">Log a 2-mile, a Combine, or a ruck test and your paces appear here.</p>'
   }</details>`;
   h += `<details class="card mt8 fold-card"><summary><b>Strength Ladder Goals</b></summary><form class="stack mt8" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
-    <div class="grid3">${['squat', 'dead', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', dead: 'Deadlift', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(S.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : U()}"></label>`).join('')}</div></form></details>`;
+    <div class="grid3">${['squat', 'dead', 'bench'].map(k => `<label class="f">${{ squat: 'Squat', dead: 'Deadlift', bench: 'Bench' }[k]} G<input inputmode="numeric" data-g="${k}" type="number" min="0" step="any" value="${esc(showW(state.goals[k] || ''))}" placeholder="${oneRM(k) ? trimN(roundLoad(oneRM(k) * 1.05)) : weightUnit()}"></label>`).join('')}</div></form></details>`;
   h += backupBanner();
   return h;
 }
@@ -111,14 +120,14 @@ export const wireProgress = (sub, arg) => {
     if (bk) return go(bk.dataset.back);
     const rg = e.target.closest('[data-range]');
     if (rg) {
-      S.settings.ui.range = rg.dataset.range;
+      state.settings.ui.range = rg.dataset.range;
       save();
       Haptic.tap();
       return render();
     }
     const gp = e.target.closest('[data-grp]');
     if (gp && sub === 'chart') {
-      S.settings.ui.grp[arg] = gp.dataset.grp;
+      state.settings.ui.grp[arg] = gp.dataset.grp;
       save();
       Haptic.tap();
       return render();
@@ -140,7 +149,7 @@ export const wireProgress = (sub, arg) => {
           e.target.value = '';
           return;
         }
-        S.goals[k] = fromW(val);
+        state.goals[k] = fromW(val);
         save();
       }
     });

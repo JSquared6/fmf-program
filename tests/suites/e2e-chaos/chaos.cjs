@@ -207,14 +207,14 @@ const PAGE_CHECKS = `(() => {
   const vis = e => e && e.getClientRects().length > 0;
   const roots = [document.querySelector('#view'), document.querySelector('#sheet[open] #sheetBody'), document.querySelector('#coach'), ...document.querySelectorAll('#restBar:not([hidden]), #btBar:not([hidden])')].filter(vis);
   // the person's own typed name (say, "NaN") is their text, not broken output: blank it before scanning
-  const own = typeof S === 'object' && S && S.profile ? ['first', 'middle', 'last', 'preferred'].map(k => S.profile[k]).filter(v => typeof v === 'string' && v.trim()) : [];
+  const own = typeof state === 'object' && state && state.profile ? ['first', 'middle', 'last', 'preferred'].map(k => state.profile[k]).filter(v => typeof v === 'string' && v.trim()) : [];
   const text = own.reduce((t, v) => t.split(v.trim()).join(' '), roots.map(r => r.innerText).join('\\n'));
   const m = text.match(${BROKEN});
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
   const strip = o => { const c = JSON.parse(JSON.stringify(o)); delete c._saved; return c; };
   let hyd = null;
-  try { const a = canon(strip(S)), b = canon(strip(hydrate(JSON.parse(JSON.stringify(S))))); if (a !== b) { let i = 0; while (a[i] === b[i]) i++; hyd = 'hydrate changes saved data at …' + a.slice(Math.max(0, i - 60), i + 40); } } catch (e) { hyd = 'hydrate threw: ' + e.message; }
-  if (typeof S === 'undefined' || typeof hydrate !== 'function') return { notRunning: location.href };
+  try { const a = canon(strip(state)), b = canon(strip(hydrate(JSON.parse(JSON.stringify(state))))); if (a !== b) { let i = 0; while (a[i] === b[i]) i++; hyd = 'hydrate changes saved data at …' + a.slice(Math.max(0, i - 60), i + 40); } } catch (e) { hyd = 'hydrate threw: ' + e.message; }
+  if (typeof state === 'undefined' || typeof hydrate !== 'function') return { notRunning: location.href };
   return { broken: m ? m[0] + ' in: …' + text.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\\s+/g, ' ') : null, xss: window.__xss || null, injected: !!document.querySelector('#view script, #view svg[onload], #view img[onerror], #sheetBody img[onerror]'), hyd };
 })()`;
 
@@ -421,7 +421,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
             const v = document.querySelector('#view');
             if (n % 3 === 0) v.append(' NaN ');
             else if (n % 3 === 1) window.__xss = 1;
-            else S.settings.units = 'stone';
+            else state.settings.units = 'stone';
           }, chainNo)
           .catch(() => {});
       await page.waitForTimeout(30);
@@ -445,7 +445,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     // tipShown is the one-time install card's flag, set on its own timer after launch: not user data
     // Not user data, so not compared: the install card's one-time flag (own timer), a rest timer that runs out
     // during the reload (the app clears finished timers), and the blank Combine draft the Combine screen sets up when it opens.
-    const norm = `(() => { const c = JSON.parse(JSON.stringify(S)); delete c._saved; delete c.settings.tipShown;
+    const norm = `(() => { const c = JSON.parse(JSON.stringify(state)); delete c._saved; delete c.settings.tipShown;
       if (c.timer && c.timer.end < Date.now() + 3000) c.timer = null;
       if (c.cbDraft && Object.entries(c.cbDraft).every(([k, v]) => k === 'date' || v === '')) c.cbDraft = null;
       const so = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, so(v[k])])) : Array.isArray(v) ? v.map(so) : v;   // key order is not data (v1.8.0: a new meal lands after u in memory, in slot order after a load)
@@ -546,7 +546,12 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
       await page.waitForTimeout(150);
       await page.evaluate(() => {
         try {
-          S.extra.push({ id: uid(), name: 'quota', date: today(), sets: [{ w: '95', r: '5' }] });
+          state.extra.push({
+            id: uid(),
+            name: 'quota',
+            date: today(),
+            sets: [{ w: '95', r: '5' }],
+          });
           save();
           flush();
         } catch (e) {

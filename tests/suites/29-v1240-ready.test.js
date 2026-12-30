@@ -16,7 +16,7 @@ const DAY = 'c1-1-0'; // Hypertrophy, Week 2, Monday
 beforeEach(async () => {
   app = await boot();
   w = app.w;
-  app.get(`S.settings.welcomed = true; S.settings.units = 'lb'; save()`);
+  app.get(`state.settings.welcomed = true; state.settings.units = 'lb'; save()`);
 });
 
 describe('how do you feel today', () => {
@@ -32,7 +32,9 @@ describe('how do you feel today', () => {
     expect(rounds()).toEqual(full);
   });
   test('Worn out: fewer sets, the same weights, and the climb to the top set stays whole', async () => {
-    app.get(`S.tests.push({ id: uid(), ts: 1, type: 'squat', date: today(), value: 300 }); save()`);
+    app.get(
+      `state.tests.push({ id: uid(), ts: 1, type: 'squat', date: today(), value: 300 }); save()`,
+    );
     await open(DAY);
     const W = () =>
       $$('#view [data-name="Back Squat"]').map(b =>
@@ -71,14 +73,14 @@ describe('how do you feel today', () => {
     await open(DAY);
     const key = $$('#view .sets').find(b => b.querySelectorAll('.set').length === 5).dataset.key;
     app.get(
-      `S.logs['${DAY}'] = { _date: today(), _names: {}, '${key}': Array.from({ length: 5 }, () => ({ r: '5', ok: true })) }; S.settings.feel['${DAY}'] = { v: 'worn', d: today() }; render()`,
+      `state.logs['${DAY}'] = { _date: today(), _names: {}, '${key}': Array.from({ length: 5 }, () => ({ r: '5', ok: true })) }; state.settings.feel['${DAY}'] = { v: 'worn', d: today() }; render()`,
     );
     expect($(`#view .sets[data-key="${key}"]`).querySelectorAll('.set')).toHaveLength(5);
   });
   test("yesterday's answer is forgotten unless the workout was started", () => {
-    app.get(`S.settings.feel['${DAY}'] = { v: 'worn', d: '2026-01-01' }`);
+    app.get(`state.settings.feel['${DAY}'] = { v: 'worn', d: '2026-01-01' }`);
     expect(app.get(`feelOf('${DAY}')`)).toBe('');
-    app.get(`S.settings.ui.sess = { id: '${DAY}', at: 1 }`);
+    app.get(`state.settings.ui.sess = { id: '${DAY}', at: 1 }`);
     expect(app.get(`feelOf('${DAY}')`)).toBe('worn');
   });
   test('Sick: the fever rule in words, and hard runs say to skip them', async () => {
@@ -133,7 +135,7 @@ describe('how do you feel today', () => {
   });
   test('reset clears the answer, and a damaged one is dropped on import', () => {
     app.get(`setFeel('${DAY}', 'worn'); clearProgress('${DAY}')`);
-    expect(Object.keys(app.S.settings.feel)).toHaveLength(0);
+    expect(Object.keys(app.state.settings.feel)).toHaveLength(0);
     const o = app.get(
       `JSON.stringify(hydrate({ schemaVersion: 6, settings: { feel: { '${DAY}': { v: 'worn', d: '2026-12-25', x: 1 }, nope: { v: 'worn', d: '2026-12-25' }, 'c1-1-1': { v: '<b>', d: '2026-12-25' }, 'c1-1-2': { v: 'worn', d: 'x' } } } }).settings.feel)`,
     );
@@ -150,7 +152,7 @@ describe('moments', () => {
   };
   test('a record shows the new number and the old one, once per lift per workout; a tap puts it away', async () => {
     app.get(
-      `S.logs['c1-0-0'] = { _date: '2026-01-05', _names: { Z: 'Back Squat' }, Z: [{ w: 235, r: '3', ok: true }] }; save()`,
+      `state.logs['c1-0-0'] = { _date: '2026-01-05', _names: { Z: 'Back Squat' }, Z: [{ w: 235, r: '3', ok: true }] }; save()`,
     );
     await open(DAY);
     const rows = [...$('#view [data-name="Back Squat"]').querySelectorAll('.set')];
@@ -166,7 +168,7 @@ describe('moments', () => {
   });
   test('a reload does not show the same banner twice; marking a block done by hand flashes', async () => {
     app.get(
-      `S.logs['c1-0-0'] = { _date: '2026-01-05', _names: { Z: 'Back Squat' }, Z: [{ w: 235, r: '3', ok: true }] }; save()`,
+      `state.logs['c1-0-0'] = { _date: '2026-01-05', _names: { Z: 'Back Squat' }, Z: [{ w: 235, r: '3', ok: true }] }; save()`,
     );
     await open(DAY);
     set($('#view [data-name="Back Squat"] .set'), '245', '3');
@@ -184,7 +186,7 @@ describe('moments', () => {
   });
   test('a better test result is a record; a slower run is not', () => {
     app.get(
-      `S.tests.push({ id: uid(), ts: 1, type: 'two', date: '2026-01-05', value: 900 }, { id: uid(), ts: 2, type: 'two', date: today(), value: 930, sid: 'c1-7-0' }); testRecord('c1-7-0', 'two')`,
+      `state.tests.push({ id: uid(), ts: 1, type: 'two', date: '2026-01-05', value: 900 }, { id: uid(), ts: 2, type: 'two', date: today(), value: 930, sid: 'c1-7-0' }); testRecord('c1-7-0', 'two')`,
     );
     expect(rec()).toBe('');
     app.get(`testOf('c1-7-0', 'two').value = 870; testRecord('c1-7-0', 'two')`);
@@ -199,9 +201,11 @@ describe('moments', () => {
     expect($('#view .chk').className).toBe('chk on');
   });
   test('the summary shows the week, and says when it is done', () => {
-    app.get(`S.done['c1-1-0'] = today(); celebrate('c1-1-0')`);
+    app.get(`state.done['c1-1-0'] = today(); celebrate('c1-1-0')`);
     expect($('.wk-fin').textContent).toContain('1 of 5 this week');
-    app.get(`SESS['c1-1-0'].week.ids.forEach(x => { S.done[x] = today(); }); celebrate('c1-1-4')`);
+    app.get(
+      `SESS['c1-1-0'].week.ids.forEach(x => { state.done[x] = today(); }); celebrate('c1-1-4')`,
+    );
     expect($('.wk-fin').textContent).toContain('Week done');
   });
 });

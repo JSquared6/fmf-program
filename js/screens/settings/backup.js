@@ -10,7 +10,7 @@ import { schemaOf } from '../../storage/migrations.js';
 import { MONTH_KEY } from '../../storage/months.js';
 import { askPersistAgain, entryCount } from '../../storage/persist.js';
 import { flush, save } from '../../storage/save.js';
-import { S, setState } from '../../store/state.js';
+import { state, setState } from '../../store/state.js';
 import { go, render, route } from '../../ui/router.js';
 
 // On phones that can share files (iPhone, most Android), the backup opens the share sheet: Save to Files, Drive, email, or a message.
@@ -26,7 +26,7 @@ export async function exportData(gz) {
       appVersion: APP_VERSION,
       schemaVersion: SCHEMA_VERSION,
       exported: new Date().toISOString(),
-      data: S,
+      data: state,
     },
     null,
     gz === true ? 0 : 1,
@@ -49,8 +49,8 @@ export async function exportData(gz) {
     }
   }
   const done = () => {
-    S.settings.lastBackup = today();
-    S.settings.entriesAtBackup = entryCount();
+    state.settings.lastBackup = today();
+    state.settings.entriesAtBackup = entryCount();
     save();
     if (
       route.name === 'settings' ||
@@ -151,15 +151,17 @@ export function importData(e, mode) {
     try {
       next = hydrate(d);
       if (mode === 'merge')
-        next = hydrate(mergeState(S, next, Date.parse(j.exported) || +d._saved || 0, S._saved));
+        next = hydrate(
+          mergeState(state, next, Date.parse(j.exported) || +d._saved || 0, state._saved),
+        );
     } catch (err) {
       return toast("That file isn't an FMF backup");
     }
     // this phone's own screen state stays: the What's new list it has seen, its tours, the opening animation
     for (const k of ['lastSeenVersion', 'toursSeen', 'splashSeen', 'ui'])
-      next.settings[k] = S.settings[k]; // ui: this phone's view choices (v1.9.0)
+      next.settings[k] = state.settings[k]; // ui: this phone's view choices (v1.9.0)
     flush();
-    const prev = S,
+    const prev = state,
       kept = await DB.keep('preimport', prev);
     setState(next);
     if (!(await flush())) {
@@ -215,7 +217,7 @@ export async function undoImport() {
     render();
     return toast('Nothing to undo');
   }
-  const cur = S;
+  const cur = state;
   setState(hydrate(prev));
   if (!(await flush())) {
     setState(cur);

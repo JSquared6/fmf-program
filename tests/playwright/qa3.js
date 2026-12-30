@@ -46,12 +46,12 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     await p.goto('http://localhost:8765/');
     await p.waitForTimeout(2600);
     const st = await p.evaluate(() => ({
-      sv: S.schemaVersion,
-      u: S.settings.units,
-      w: S.settings.welcomed,
-      done: Object.keys(S.done).length,
-      logs: Object.keys(S.logs).length,
-      t: S.tests.length,
+      sv: state.schemaVersion,
+      u: state.settings.units,
+      w: state.settings.welcomed,
+      done: Object.keys(state.done).length,
+      logs: Object.keys(state.logs).length,
+      t: state.tests.length,
       home: !!document.querySelector('.pickup'),
     }));
     ok(
@@ -71,7 +71,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     );
     // kg units
     await p.evaluate(() => {
-      S.settings.units = 'kg';
+      state.settings.units = 'kg';
       save();
     });
     await p.evaluate(() => (location.hash = '#s/c1-0-0'));
@@ -86,7 +86,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     await w2.fill('100');
     await p.waitForTimeout(300);
     const stored = await p.evaluate(() => {
-      const o = S.logs['c1-0-0'];
+      const o = state.logs['c1-0-0'];
       const k = Object.keys(o).find(
         k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && x.w === '220.46'),
       );
@@ -98,7 +98,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
       stored.slice(0, 80),
     );
     await p.evaluate(() => {
-      S.settings.units = 'lb';
+      state.settings.units = 'lb';
       save();
     });
     await p.evaluate(() => (location.hash = '#tests'));
@@ -106,7 +106,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     ok('Back in lb, nothing changed', (await p.textContent('#view')).includes('315 lb'));
     // decimal + zero reps PR rules
     const r = await p.evaluate(() => {
-      S.logs.z = {
+      state.logs.z = {
         _date: '2026-11-05',
         _names: { A: 'Curl' },
         A: [{ w: '27.5', r: '10', ok: true }],
@@ -130,7 +130,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     ok(
       'Bad links fall back to Train with no errors',
       errs.length === 0 &&
-        (await p.evaluate(() => location.hash === '#train' && S.runs.length === 0)),
+        (await p.evaluate(() => location.hash === '#train' && state.runs.length === 0)),
     );
     // sheet closes when you navigate
     await p.evaluate(() => (location.hash = '#s/c1-0-0'));
@@ -155,7 +155,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     await p.click('#cbSave');
     await p.click('#cbSave');
     await p.waitForTimeout(200);
-    ok('Double tap on Save stores one Combine', await p.evaluate(() => S.combine.length === 1));
+    ok('Double tap on Save stores one Combine', await p.evaluate(() => state.combine.length === 1));
     await c.close();
   }
   // ---- iOS install tip, input font sizes
@@ -237,7 +237,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     await p.reload();
     await p.waitForTimeout(2600);
     await p.evaluate(() => {
-      S.settings.welcomed = true;
+      state.settings.welcomed = true;
       save();
       location.hash = '#s/c1-0-0';
     });
@@ -283,7 +283,7 @@ const SW = '/mnt/user-data/outputs/tactically-yoked/pwa/sw.js';
     await p.waitForTimeout(3500);
     ok(
       'Reset app files keeps training data',
-      await p.evaluate(() => Object.keys(S.logs).length > 0),
+      await p.evaluate(() => Object.keys(state.logs).length > 0),
     );
     await c.close();
   }

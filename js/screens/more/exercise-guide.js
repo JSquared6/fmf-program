@@ -1,7 +1,7 @@
 import { $, $$, esc } from '../../lib/dom.js';
 import { showExercise } from '../shared/how-to.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 
 let exFilter = { q: '', mus: '', eq: '' },
@@ -10,8 +10,8 @@ let exFilter = { q: '', mus: '', eq: '' },
 export function viewExercises() {
   if (!exFilterLoaded) {
     exFilterLoaded = true;
-    exFilter.mus = S.settings.ui.mus || '';
-    exFilter.eq = S.settings.ui.eq || '';
+    exFilter.mus = state.settings.ui.mus || '';
+    exFilter.eq = state.settings.ui.eq || '';
   }
   const seen = new Set();
   const items = TY.exercises
@@ -78,7 +78,7 @@ export const wireExercises = () => {
     if (c) {
       const k = c.dataset.f;
       exFilter[k] = exFilter[k] === c.dataset.v ? '' : c.dataset.v;
-      S.settings.ui[k] = exFilter[k];
+      state.settings.ui[k] = exFilter[k];
       save();
       $$(`.chip[data-f="${k}"]`).forEach(x =>
         x.setAttribute('aria-pressed', exFilter[k] === x.dataset.v),

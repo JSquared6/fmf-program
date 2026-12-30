@@ -21,18 +21,18 @@ const BAD = /NaN|undefined|Infinity/;
 describe('Body', () => {
   test('empty, one weigh-in, many, in lb and kg', async () => {
     const app = keep(await boot());
-    app.get('S.settings.welcomed = true');
+    app.get('state.settings.welcomed = true');
     expect(await show(app, '#body')).toMatch(/Add your height/);
     app.get(
-      `S.body.push({ id: 'a', date: today(), bw: null, waist: 34 }); S.profile.height = '70'`,
+      `state.body.push({ id: 'a', date: today(), bw: null, waist: 34 }); state.profile.height = '70'`,
     );
     expect(await show(app, '#body')).toMatch(/0\.48 under 0\.50.*Height 5′10″/);
     app.get(
-      `for (let i = 1; i < 60; i++) S.body.push({ id: 'b' + i, date: addDays(today(), -i * 7), bw: 185 + i / 2, waist: 34 + i / 20 })`,
+      `for (let i = 1; i < 60; i++) state.body.push({ id: 'b' + i, date: addDays(today(), -i * 7), bw: 185 + i / 2, waist: 34 + i / 20 })`,
     );
     for (const u of ['lb', 'kg'])
       for (const r of ['4w', '12w', 'yr']) {
-        app.get(`S.settings.units = '${u}'; bodyRange = '${r}'`);
+        app.get(`state.settings.units = '${u}'; bodyRange = '${r}'`);
         const t = await show(app, '#body');
         expect(t).not.toMatch(BAD);
         expect($$(app, '.chart')).toHaveLength(2);
@@ -44,20 +44,20 @@ describe('Body', () => {
   test('a weigh-in can be fixed or deleted; an untouched kg number keeps its exact value', async () => {
     const app = keep(await boot());
     app.get(
-      `S.settings.welcomed = true; S.settings.units = 'kg'; S.body.push({ id: 'a', date: today(), bw: 185.3, waist: 34.25 })`,
+      `state.settings.welcomed = true; state.settings.units = 'kg'; state.body.push({ id: 'a', date: today(), bw: 185.3, waist: 34.25 })`,
     );
     await show(app, '#body');
     $(app, '.wi').click();
     $(app, '#bWa').value = '86';
     submit(app, '#bAdd');
-    expect(app.S.body).toHaveLength(1);
-    expect(app.S.body[0].bw).toBe(185.3);
-    expect(app.S.body[0].waist).toBeCloseTo(86 / 2.54, 6);
+    expect(app.state.body).toHaveLength(1);
+    expect(app.state.body[0].bw).toBe(185.3);
+    expect(app.state.body[0].waist).toBeCloseTo(86 / 2.54, 6);
     $(app, '.wi').click();
     $(app, '#bDel').click();
-    expect(app.S.body).toHaveLength(1);
+    expect(app.state.body).toHaveLength(1);
     $(app, '#bDel').click();
-    expect(app.S.body).toHaveLength(0);
+    expect(app.state.body).toHaveLength(0);
   });
   test('height reads inches and feet with inches, and refuses the rest', async () => {
     const app = keep(await boot());
@@ -73,7 +73,7 @@ describe('Body', () => {
       expect(app.get(`readHeight(${JSON.stringify(v)})`), v).toBe(h);
     for (const v of ['5', "5'14", 'abc', '700', '-70', '1e999'])
       expect(app.get(`readHeight(${JSON.stringify(v)})`), v).toBeNull();
-    app.get(`S.settings.units = 'kg'`);
+    app.get(`state.settings.units = 'kg'`);
     expect(+app.get(`readHeight('178')`)).toBeCloseTo(70.08, 2);
     expect(app.get(`readHeight('70')`)).toBeNull();
   });
@@ -88,17 +88,17 @@ describe('Body', () => {
   test('units changed in another tab: an open weigh-in is not saved in the wrong unit', async () => {
     const app = keep(await boot());
     app.get(
-      `S.settings.welcomed = true; S.settings.units = 'kg'; S.profile.height = '70'; weighSheet()`,
+      `state.settings.welcomed = true; state.settings.units = 'kg'; state.profile.height = '70'; weighSheet()`,
     );
     $(app, '#bW').value = '80';
-    app.get(`S.settings.units = 'lb'`);
+    app.get(`state.settings.units = 'lb'`);
     submit(app, '#bAdd');
-    expect(app.S.body).toHaveLength(0);
+    expect(app.state.body).toHaveLength(0);
   });
   test('very old weigh-ins still chart', async () => {
     const app = keep(await boot());
     app.get(
-      `S.settings.welcomed = true; S.body.push({ id: 'old', date: addDays(today(), -5000), bw: 200 }, { id: 'a', date: addDays(today(), -7), bw: 186 }, { id: 'n', date: today(), bw: 185.2 })`,
+      `state.settings.welcomed = true; state.body.push({ id: 'old', date: addDays(today(), -5000), bw: 200 }, { id: 'a', date: addDays(today(), -7), bw: 186 }, { id: 'n', date: today(), bw: 185.2 })`,
     );
     await show(app, '#body');
     expect(

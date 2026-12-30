@@ -2,8 +2,8 @@ import { today } from '../lib/dates.js';
 import { own } from '../lib/objects.js';
 import { SESS } from '../program/sessions.js';
 import { dayOfSession } from '../storage/records.js';
-import { S } from '../store/state.js';
-import { KG } from '../store/units.js';
+import { state } from '../store/state.js';
+import { KG_PER_LB } from '../store/units.js';
 import { dayFor } from './readiness.js';
 import { bwOn } from './results.js';
 import { routineById } from './routines.js';
@@ -113,12 +113,12 @@ function blockSeconds(log, key, b, kind) {
   return null;
 }
 
-const burnKcal = (met, lb, sec) => (met * lb * KG * sec) / 3600;
+const burnKcal = (met, lb, sec) => (met * lb * KG_PER_LB * sec) / 3600;
 
 // Pandolf (1977): watts for a walk carrying a load. W bodyweight kg, L load kg, V m/s, grade 0, terrain 1.1 (dirt road).
 function pandolfKcal(lb, packLb, sec, mi) {
-  const W = lb * KG,
-    L = (packLb || 0) * KG,
+  const W = lb * KG_PER_LB,
+    L = (packLb || 0) * KG_PER_LB,
     V = (mi * 1609.344) / sec,
     n = 1.1;
   const watts = 1.5 * W + 2.0 * (W + L) * (L / W) ** 2 + n * (W + L) * (1.5 * V * V);
@@ -133,7 +133,7 @@ function pandolfKcal(lb, packLb, sec, mi) {
 function burnBlocks(sid) {
   if (own(SESS, sid)) return dayFor(sid).blocks.map(b => ({ key: b.id || '', b }));
   if (sid.startsWith('u-')) {
-    const run = S.runs.find(r => 'u-' + r.id === sid),
+    const run = state.runs.find(r => 'u-' + r.id === sid),
       r = run && routineById(run.rid);
     return r
       ? r.items.map((it, i) => ({
@@ -147,8 +147,8 @@ function burnBlocks(sid) {
 
 // One workout: { kcal, sec, blocks } (kcal rounded to 10), { need: 'bw' } with no weigh-in, or null with no times at all.
 export function workoutBurn(sid, day) {
-  const log = own(S.logs, sid) ? S.logs[sid] : null;
-  day = day || dayOfSession(S, sid) || today();
+  const log = own(state.logs, sid) ? state.logs[sid] : null;
+  day = day || dayOfSession(state, sid) || today();
   let kcal = 0,
     sec = 0,
     n = 0;

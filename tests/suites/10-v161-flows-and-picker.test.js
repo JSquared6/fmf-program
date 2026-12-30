@@ -120,7 +120,7 @@ describe("a flow's name opens it, like any exercise (no inline lists)", () => {
 
   test('"Weekend Mobility Routine" in the week notes opens the routine', async () => {
     const app = keep(await boot());
-    app.get(`S.settings.welcomed = true; trainTrack = "c1"`);
+    app.get(`state.settings.welcomed = true; trainTrack = "c1"`);
     await go(app, '#map'); // v1.9.0: the week grid moved to Program map
     app.get('render()');
     await sleep(10);
@@ -270,7 +270,7 @@ describe('the exercise picker', () => {
     c.dispatchEvent(new app.w.Event('input', { bubbles: true }));
     $(app, '#rForm').dispatchEvent(new app.w.Event('submit', { bubbles: true, cancelable: true }));
     await sleep(20);
-    const r = app.S.routines[0];
+    const r = app.state.routines[0];
     expect(r.name).toBe('Hotel Leg Day');
     expect(r.items.map(i => i.name)).toEqual(['Leg Blaster', 'Easy Run', 'Sled Push']);
     r.items.forEach(i =>
@@ -289,7 +289,7 @@ describe('the exercise picker', () => {
   test('an older workout typed by hand still opens, and a hostile custom name is shown as plain text', async () => {
     const app = keep(await boot());
     app.get(
-      `S.routines.push({ id: 'r1', name: 'Old', notes: '', items: [{ name: 'Bench Press (Speed Set)', sets: '3', reps: '3', rest: '60 s', load: '' }, { name: '<img src=x onerror=alert(1)>', sets: '3', reps: '8', rest: '', load: '' }] }); save()`,
+      `state.routines.push({ id: 'r1', name: 'Old', notes: '', items: [{ name: 'Bench Press (Speed Set)', sets: '3', reps: '3', rest: '60 s', load: '' }, { name: '<img src=x onerror=alert(1)>', sets: '3', reps: '8', rest: '', load: '' }] }); save()`,
     );
     await go(app, '#my/edit/r1');
     expect($(app, '.ritem[data-i="0"] .pick-btn').textContent).toContain('Bench Press (Speed Set)');

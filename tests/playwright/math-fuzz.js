@@ -38,9 +38,9 @@ const N = +process.argv[2] || 5000;
         }
         out.push({ name, cases: N, fails, ex });
       };
-      const keep = JSON.stringify(S);
+      const keep = JSON.stringify(state);
       const fresh = () => {
-        S = hydrate(JSON.parse(keep));
+        state = hydrate(JSON.parse(keep));
       };
 
       prop('r5 rounds to the nearest 5 and is within 2.5', () => {
@@ -49,20 +49,21 @@ const N = +process.argv[2] || 5000;
         return (y % 5 === 0 && Math.abs(y - x) <= 2.5) || `${x}→${y}`;
       });
       prop('kg loads round to 2.5 kg and stay within 1.25 kg', () => {
-        S.settings.units = 'kg';
+        state.settings.units = 'kg';
         const lb = R() * 800;
         const y = roundLoad(lb);
         const ok =
-          Math.abs(y / 2.5 - Math.round(y / 2.5)) < 1e-9 && Math.abs(y - lb * KG) <= 1.25 + 1e-9;
-        S.settings.units = 'lb';
+          Math.abs(y / 2.5 - Math.round(y / 2.5)) < 1e-9 &&
+          Math.abs(y - lb * KG_PER_LB) <= 1.25 + 1e-9;
+        state.settings.units = 'lb';
         return ok || `${lb}→${y}`;
       });
       prop('lb ↔ kg entry round-trips to 0.01', () => {
-        S.settings.units = 'kg';
+        state.settings.units = 'kg';
         const kg = +(R() * 300).toFixed(2);
         const lb = fromW(kg);
         const back = +showW(lb);
-        S.settings.units = 'lb';
+        state.settings.units = 'lb';
         return Math.abs(back - kg) <= 0.011 || `${kg}kg→${lb}lb→${back}`;
       });
       prop('e1RM: never NaN, 0 for 0 reps or 0 weight, never below the weight lifted', () => {
@@ -133,7 +134,7 @@ const N = +process.argv[2] || 5000;
         'Load rules: every "% of 1RM" result is a multiple of 5 lb and close to the math',
         () => {
           fresh();
-          S.tests.push({
+          state.tests.push({
             id: 'z',
             ts: 9e15,
             type: 'squat',
@@ -153,10 +154,10 @@ const N = +process.argv[2] || 5000;
       );
       prop('Load rules with no data leave the rule text and add no number', () => {
         fresh();
-        S.tests = [];
-        S.goals = { squat: '', hex: '', bench: '' };
-        S.body = [];
-        S.combine = [];
+        state.tests = [];
+        state.goals = { squat: '', hex: '', bench: '' };
+        state.body = [];
+        state.combine = [];
         const ctx = {
           missing: new Set(),
           wi: int(0, 6),
@@ -177,7 +178,7 @@ const N = +process.argv[2] || 5000;
       });
       prop('Ladder loads climb week by week (weeks 1–6)', () => {
         fresh();
-        S.goals.squat = String(int(150, 600));
+        state.goals.squat = String(int(150, 600));
         const w = int(0, 4);
         const g = k =>
           +annotate('90% of Ladder Max', { missing: new Set(), wi: k, lift: 'squat' }).match(
@@ -187,7 +188,13 @@ const N = +process.argv[2] || 5000;
       });
       prop('Paces: 800m pace < 1-mile pace < current pace < threshold', () => {
         fresh();
-        S.tests.push({ id: 'p', ts: 9e15, type: 'two', date: '2099-01-01', value: int(600, 1800) });
+        state.tests.push({
+          id: 'p',
+          ts: 9e15,
+          type: 'two',
+          date: '2099-01-01',
+          value: int(600, 1800),
+        });
         const q = paces();
         return (
           (q.m800 < q.mile && q.mile < q.cur && q.cur < q.thrLo && q.thrLo < q.thrHi) ||
@@ -196,7 +203,7 @@ const N = +process.argv[2] || 5000;
       });
       prop('Ruck interval pace is never faster than 11:00/mile', () => {
         fresh();
-        S.tests.push({
+        state.tests.push({
           id: 'k',
           ts: 9e15,
           type: 'ruck',
@@ -207,10 +214,10 @@ const N = +process.argv[2] || 5000;
       });
       prop('PR check: never a PR with 0 reps; a heavier set with reps always is', () => {
         fresh();
-        S.logs = {
+        state.logs = {
           a: { _date: '2026-01-01', _names: { A: 'X' }, A: [{ w: '100', r: '5', ok: true }] },
         };
-        S.extra = [];
+        state.extra = [];
         const w = 100 + int(1, 200) + (R() < 0.5 ? 0.5 : 0);
         const p0 = checkPR('X', w, 0, 'n', 'A', 0),
           p1 = checkPR('X', w, int(1, 10), 'n', 'A', 0);
@@ -299,7 +306,7 @@ const N = +process.argv[2] || 5000;
           h.food.some(f => ['cal', 'p', 'c', 'f'].some(k => f[k] != null && !(f[k] >= 0)));
         if (bad) return 'bad values kept';
         // and the app's own math must not crash on it
-        S = h;
+        state = h;
         prTable();
         allSets();
         bw();
@@ -333,9 +340,9 @@ const N = +process.argv[2] || 5000;
       });
       prop('Every view renders with random data and shows no NaN/undefined', () => {
         fresh();
-        if (R() < 0.5) S = hydrate(buildSample());
-        S.settings.units = pick(['lb', 'kg']);
-        S.settings.bracket = pick(['M', 'F']);
+        if (R() < 0.5) state = hydrate(buildSample());
+        state.settings.units = pick(['lb', 'kg']);
+        state.settings.bracket = pick(['M', 'F']);
         const ids = Object.keys(SESS);
         const v = pick([
           ['train', []],
@@ -368,7 +375,7 @@ const N = +process.argv[2] || 5000;
         const m = txt.match(/\b(NaN|undefined|Infinity)\b|\[object /);
         return !m || `${v[0]} ${v[1]}: ${txt.slice(Math.max(0, m.index - 40), m.index + 10)}`;
       });
-      S = hydrate(JSON.parse(keep));
+      state = hydrate(JSON.parse(keep));
       return out;
     }, N)
     .catch(e => [{ name: 'harness', fails: 1, ex: e.message }]);

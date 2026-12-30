@@ -104,9 +104,9 @@ const { chromium, devices } = require('playwright');
           ],
         });
       sessionStorage.setItem('__sim', JSON.stringify(d)); // kept for the migration check below
-      S = hydrate(d);
+      state = hydrate(d);
       flush();
-      return JSON.stringify(S).length;
+      return JSON.stringify(state).length;
     }, years);
     await p.waitForTimeout(1500);
     const t0 = Date.now();
@@ -137,7 +137,7 @@ const { chromium, devices } = require('playwright');
       closeSheet();
       t = performance.now();
       for (let i = 0; i < 10; i++) {
-        S.done['x' + i] = today();
+        state.done['x' + i] = today();
         flush();
       }
       out['Save (avg of 10)'] = Math.round((performance.now() - t) / 10);
@@ -239,7 +239,7 @@ const { chromium, devices } = require('playwright');
             o[k] = o[k].map(x => JSON.stringify(x)).sort();
           return JSON.stringify(o);
         };
-        const A = canon(S),
+        const A = canon(state),
           B = canon(JSON.parse(localStorage.getItem('__expect'))),
           same = A === B;
         if (!same) {

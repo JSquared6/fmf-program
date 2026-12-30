@@ -3,7 +3,7 @@ import { $, $$ } from '../lib/dom.js';
 import { confirmTap, toast } from '../lib/feedback.js';
 import { mmss, parseTime } from '../lib/time.js';
 import { cleanCfg } from '../program/timer-config.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 import { Clock } from './clock.js';
 import { closeSheet } from '../ui/sheet.js';
 
@@ -36,7 +36,7 @@ function readEditor() {
 }
 
 $('#sheet').addEventListener('click', e => {
-  if (!S.bt || !$('#btBig')) return;
+  if (!state.bt || !$('#btBig')) return;
   const b = e.target.closest('button');
   if (!b) return;
   if (b.id === 'btPlay' || b.id === 'btLap') Haptic.tap();
@@ -54,16 +54,16 @@ $('#sheet').addEventListener('click', e => {
   } else if (b.id === 'btApply') {
     const c = readEditor();
     if (!c) return toast('Enter a time');
-    Clock.start(c, S.bt.label);
+    Clock.start(c, state.bt.label);
   }
 });
 
 $('#btOpen').addEventListener('click', () => {
-  if (S.bt) Clock.open();
+  if (state.bt) Clock.open();
 });
 
 $('#btBarPlay').addEventListener('click', () => {
-  if (S.bt) {
+  if (state.bt) {
     Haptic.tap();
     Clock.play();
   }
@@ -72,8 +72,8 @@ $('#btBarPlay').addEventListener('click', () => {
 // Stop closes the timer. Once time has run, it takes a second tap within 3 seconds, so a bumped button can't lose a workout's time.
 $('#btBarStop').addEventListener('click', e => {
   const b = e.currentTarget;
-  if (!S.bt) return;
-  const started = S.bt.startedAt && !S.bt.done;
+  if (!state.bt) return;
+  const started = state.bt.startedAt && !state.bt.done;
   if (started && !b.dataset.armed) {
     b.dataset.armed = '1';
     b.setAttribute('aria-label', 'Tap again to stop and close the timer');
@@ -86,7 +86,7 @@ $('#btBarStop').addEventListener('click', e => {
   }
   delete b.dataset.armed;
   b.setAttribute('aria-label', 'Stop the timer');
-  if (started) toast(`${S.bt.label}: stopped at ${mmss(Clock.total())}`);
+  if (started) toast(`${state.bt.label}: stopped at ${mmss(Clock.total())}`);
   Clock.close();
   if ($('#btBig')) closeSheet();
 });
@@ -100,10 +100,10 @@ document.addEventListener('click', e => {
   } catch (x) {
     return;
   }
-  if (S.bt && !S.bt.done && S.bt.startedAt) {
+  if (state.bt && !state.bt.done && state.bt.startedAt) {
     if (
-      S.bt.label === (d.label || d.cfg.label) &&
-      JSON.stringify(S.bt.cfg) === JSON.stringify(cleanCfg(d.cfg))
+      state.bt.label === (d.label || d.cfg.label) &&
+      JSON.stringify(state.bt.cfg) === JSON.stringify(cleanCfg(d.cfg))
     )
       return Clock.open();
     if (!b.dataset.armed) {

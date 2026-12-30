@@ -1,6 +1,6 @@
 import { own } from '../lib/objects.js';
 import { SESS } from '../program/sessions.js';
-import { S } from '../store/state.js';
+import { state } from '../store/state.js';
 
 /* ---------- test results, typed where the test is done (v1.20.0) ----------
    A test block ("2-Minute Push-Ups", "2-Mile Run", "Back Squat 1RM", a hard set of 3) gets a box. What is typed goes to the same place as
@@ -43,4 +43,4 @@ export const isCombineBlk = b => b.type === 'test' && /^Phantoms Combine/.test(b
 
 export const isCombineDay = id => own(SESS, id) && SESS[id].day.blocks.some(isCombineBlk);
 
-export const testOf = (sid, type) => S.tests.find(t => t.sid === sid && t.type === type);
+export const testOf = (sid, type) => state.tests.find(t => t.sid === sid && t.type === type);

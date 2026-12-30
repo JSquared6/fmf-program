@@ -65,7 +65,7 @@ describe('the deadlift', () => {
   it('turns the Deadlift 1RM into weights, apart from the hex bar 1RM', async () => {
     const a = await boot();
     a.w.eval(
-      "S.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400},{id:'b',ts:2,type:'hex',date:today(),value:500},{id:'c',ts:3,type:'pullups',date:today(),value:14}); S.goals.dead='420'",
+      "state.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400},{id:'b',ts:2,type:'hex',date:today(),value:500},{id:'c',ts:3,type:'pullups',date:today(),value:14}); state.goals.dead='420'",
     );
     const el = id => {
       const x = a.w.document.createElement('div');
@@ -80,11 +80,11 @@ describe('the deadlift', () => {
   it('shows in Strength vs bodyweight without a target, and is not counted as at Proven', async () => {
     const a = await boot();
     a.w.eval(
-      "S.body.push({id:'w',date:today(),bw:200}); S.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400})",
+      "state.body.push({id:'w',date:today(),bw:200}); state.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400})",
     );
     expect(a.get('strengthChart()')).toMatch(/2\.00×/);
     expect(a.get('strengthChart()')).not.toMatch(/null|target/);
-    a.w.eval("S.tests.push({id:'q',ts:2,type:'squat',date:today(),value:400})");
+    a.w.eval("state.tests.push({id:'q',ts:2,type:'squat',date:today(),value:400})");
     expect(a.get("tileOf('strength', {}, null).v")).toBe('1/1');
   });
   it('keeps the goal through a backup, and an older backup gets a blank one', () => {
@@ -101,16 +101,16 @@ describe('workouts logged before the change', () => {
   it('keep the workout that was done, and new ones get the new one', async () => {
     const a = await boot();
     a.w.eval(
-      `S.logs['c1-0-4'] = { _date: today(), _names: { D: 'Hex Bar Deadlift' }, D: ${JSON.stringify(sets)} }`,
+      `state.logs['c1-0-4'] = { _date: today(), _names: { D: 'Hex Bar Deadlift' }, D: ${JSON.stringify(sets)} }`,
     );
     a.w.eval(
-      `S.logs['c1-0-3'] = { _date: today(), _names: { 'C:1': 'Face Pull' }, 'C:1': ${JSON.stringify(sets)} }`,
+      `state.logs['c1-0-3'] = { _date: today(), _names: { 'C:1': 'Face Pull' }, 'C:1': ${JSON.stringify(sets)} }`,
     );
     a.w.eval(
-      `S.logs['c1-1-4'] = { _date: today(), _names: { C: 'Acceleration Sprint (Ground Start)' }, C: [{ ok: true }] }`,
+      `state.logs['c1-1-4'] = { _date: today(), _names: { C: 'Acceleration Sprint (Ground Start)' }, C: [{ ok: true }] }`,
     );
     a.w.eval(
-      `S.logs['c1-2-4'] = { _date: today(), _names: { 'D:0': 'Deadlift' }, 'D:0': ${JSON.stringify(sets)} }`,
+      `state.logs['c1-2-4'] = { _date: today(), _names: { 'D:0': 'Deadlift' }, 'D:0': ${JSON.stringify(sets)} }`,
     );
     const n = id => names(a.get(`SESS['${id}'].day`));
     expect(n('c1-0-4')).toContain('Hex Bar Deadlift');
@@ -119,7 +119,7 @@ describe('workouts logged before the change', () => {
     expect(n('c1-1-4')).toContain('Deadlift'); // only an unchanged block was logged
     expect(n('c1-2-4')).toContain('Deadlift');
     expect(a.get("viewSession('c1-2-4')")).not.toMatch(/before the program changed/);
-    a.w.eval('S.logs = {}');
+    a.w.eval('state.logs = {}');
     expect(n('c1-0-4')).toContain('Deadlift');
   });
 });

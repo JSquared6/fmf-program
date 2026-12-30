@@ -124,7 +124,7 @@ describe('tactical look', () => {
     const app = await boot({}),
       bar = t =>
         app.w.eval(
-          `S.settings.theme = '${t}'; applyTheme(); $$('meta[name="theme-color"]').map(x => x.content).join()`,
+          `state.settings.theme = '${t}'; applyTheme(); $$('meta[name="theme-color"]').map(x => x.content).join()`,
         );
     const [d, l] = [themes[0].bg, themes[1].bg];
     expect(['light', 'dark', 'system'].map(bar)).toEqual([`${l},${l}`, `${d},${d}`, `${d},${l}`]);

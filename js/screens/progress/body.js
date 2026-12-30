@@ -6,8 +6,18 @@ import { trimN } from '../../lib/numbers.js';
 import { uid } from '../../lib/objects.js';
 import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
-import { S } from '../../store/state.js';
-import { LEN, U, fmtW, fromLen, fromW, inRange, isKg, showLen, showW } from '../../store/units.js';
+import { state } from '../../store/state.js';
+import {
+  lengthUnit,
+  weightUnit,
+  fmtW,
+  fromLen,
+  fromW,
+  inRange,
+  isKg,
+  showLen,
+  showW,
+} from '../../store/units.js';
 import { lastOf, rateWords, trendOf, weightRate } from '../../training/body.js';
 import { dashData, rangeOf, weighIns } from '../../training/progress-data.js';
 import { fmtRatio, heightIn, whtr, whtrBand } from '../../training/standards.js';
@@ -51,7 +61,11 @@ function bodyChart(k, r, D) {
     const p = at.get(d);
     return { v: p ? p.t : null, raw: p ? [p.v] : [], label: shortDay(d) };
   });
-  return lineChart2(pts, { dp: 1, unit: ' ' + (k === 'bw' ? U() : LEN()), plain: true });
+  return lineChart2(pts, {
+    dp: 1,
+    unit: ' ' + (k === 'bw' ? weightUnit() : lengthUnit()),
+    plain: true,
+  });
 }
 
 export function viewBody() {
@@ -64,7 +78,7 @@ export function viewBody() {
   const inW = weighIns(r, D, 'bw'),
     inA = weighIns(r, D, 'waist');
   const dA = inA.length > 1 ? +trimN(inA[inA.length - 1].v - inA[0].v) : null;
-  const list = [...S.body].sort((a, b) => b.date.localeCompare(a.date)),
+  const list = [...state.body].sort((a, b) => b.date.localeCompare(a.date)),
     shown = bodyAll ? list : list.slice(0, 3);
   let o = `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Body</h2><button class="btn primary" id="weighBtn">Weigh in</button></div>
     <div class="seg seg3" role="group" aria-label="Range">${[
@@ -80,11 +94,11 @@ export function viewBody() {
     <section class="card stack mt12 bd"><div class="bd-h"><b class="big">${lw ? esc(fmtW(lw.bw)) : 'Weight'}</b><span class="muted fs14">${rateWords(weightRate(D))}</span></div>
       ${!lw ? '<p class="muted m0">Weigh in once a week, before you eat or drink, to see your trend.</p>' : inW.length ? bodyChart('bw', r, D) : '<p class="muted m0">No weigh-ins in this range.</p>'}
       ${inW.length > 2 ? '<p class="muted fs12 m0">Dots are weigh-ins. The line smooths out the daily swings.</p>' : ''}</section>
-    <section class="card stack mt12 bd"><div class="bd-h"><b class="big">${la ? `${esc(showLen(la.waist))} ${LEN()} waist` : 'Waist'}</b><span class="muted fs14">${dA == null ? '' : dA ? `${dA < 0 ? 'Down' : 'Up'} ${trimN(Math.abs(dA))} ${LEN()}` : 'No change'}</span></div>
+    <section class="card stack mt12 bd"><div class="bd-h"><b class="big">${la ? `${esc(showLen(la.waist))} ${lengthUnit()} waist` : 'Waist'}</b><span class="muted fs14">${dA == null ? '' : dA ? `${dA < 0 ? 'Down' : 'Up'} ${trimN(Math.abs(dA))} ${lengthUnit()}` : 'No change'}</span></div>
       ${!la ? '<p class="muted m0">Add your waist when you weigh in.</p>' : inA.length ? bodyChart('waist', r, D) : '<p class="muted m0">No waist measurements in this range.</p>'}
       <div class="bd-f"><span>${ratio != null ? `Waist to height <b>${fmtRatio(ratio)}</b> <span class="${ratio < 0.5 ? 'c-ok' : 'muted'}">${esc(whtrBand(ratio).split(' · ')[0].toLowerCase())}</span>` : '<span class="muted">Waist to height</span>'}</span><button class="linkbtn" id="htBtn">${h ? `Height ${fmtHeight(h)}` : 'Add your height'}</button></div></section>`;
   if (list.length)
-    o += `<div class="slots mt12">${shown.map(x => `<button class="slot wi" data-wi="${esc(x.id)}"><span>${esc(fmtDate(x.date))}</span><span class="num">${x.bw ? esc(fmtW(x.bw)) : '—'}</span><span class="num">${x.waist ? `${esc(showLen(x.waist))} ${LEN()}` : '—'}</span><i aria-hidden="true">›</i></button>`).join('')}
+    o += `<div class="slots mt12">${shown.map(x => `<button class="slot wi" data-wi="${esc(x.id)}"><span>${esc(fmtDate(x.date))}</span><span class="num">${x.bw ? esc(fmtW(x.bw)) : '—'}</span><span class="num">${x.waist ? `${esc(showLen(x.waist))} ${lengthUnit()}` : '—'}</span><i aria-hidden="true">›</i></button>`).join('')}
     ${list.length > 3 ? `<button class="slot more" id="wiAll">${bodyAll ? 'Show fewer' : `See all ${list.length} weigh-ins`}</button>` : ''}</div>`;
   return o;
 }
@@ -115,7 +129,7 @@ function heightSheet() {
     e.preventDefault();
     const v = readHeight($('#hV').value);
     if (!v) return toast(heightErr());
-    S.profile.height = v;
+    state.profile.height = v;
     save();
     closeSheet();
     render();
@@ -125,16 +139,16 @@ function heightSheet() {
 
 /* ---------- the weigh-in sheet, new or to fix an old one. Height is asked the first time, so the ratio can show. ---------- */
 export function weighSheet(id) {
-  const cur = id ? S.body.find(x => x.id === id) : null;
+  const cur = id ? state.body.find(x => x.id === id) : null;
   if (id && !cur) return;
-  const units = S.settings.units,
+  const units = state.settings.units,
     needH = !cur && !heightIn(),
     lw = cur ? null : lastOf('bw'),
     la = cur ? null : lastOf('waist');
   const f = (i, l, v, last) =>
     `<label class="f">${l}<input id="${i}" class="lg" type="text" inputmode="decimal" value="${esc(v)}">${last ? `<span class="last">Last time ${esc(last)}</span>` : ''}</label>`;
   sheet(`${sheetTop(cur ? 'Edit Weigh-In' : 'Weigh In')}
-  <form class="stack" id="bAdd" autocomplete="off"><div class="grid2">${f('bW', `Bodyweight (${U()})`, cur ? showW(cur.bw) : '', lw && showW(lw.bw))}${f('bWa', `Waist (${LEN()})`, cur ? showLen(cur.waist) : '', la && showLen(la.waist))}</div>
+  <form class="stack" id="bAdd" autocomplete="off"><div class="grid2">${f('bW', `Bodyweight (${weightUnit()})`, cur ? showW(cur.bw) : '', lw && showW(lw.bw))}${f('bWa', `Waist (${lengthUnit()})`, cur ? showLen(cur.waist) : '', la && showLen(la.waist))}</div>
     ${needH ? `<label class="f" id="bHw">Height (${isKg() ? 'cm' : "inches, or 5'10"})<input id="bH" type="text" inputmode="${isKg() ? 'decimal' : 'text'}" placeholder="${isKg() ? '178' : '70'}"></label><p class="muted fs14 m0">Asked once. It gives your waist-to-height ratio.</p>` : ''}
     <label class="f">Date<input type="date" id="bD" value="${cur ? esc(cur.date) : today()}" max="${today()}"></label>
     <button class="btn primary wide">Save weigh-in</button>${cur ? '<button type="button" class="btn small ghost" id="bDel">Delete this weigh-in</button>' : ''}</form>`);
@@ -143,7 +157,7 @@ export function weighSheet(id) {
   if (del)
     del.addEventListener('click', () =>
       confirmTap(del, 'Tap again to delete', () => {
-        S.body = S.body.filter(x => x.id !== id);
+        state.body = state.body.filter(x => x.id !== id);
         save();
         closeSheet();
         render();
@@ -152,7 +166,7 @@ export function weighSheet(id) {
     );
   $('#bAdd').addEventListener('submit', e => {
     e.preventDefault();
-    if (S.settings.units !== units) {
+    if (state.settings.units !== units) {
       closeSheet();
       return toast('Units changed. Enter it again');
     } // changed in another tab
@@ -160,22 +174,22 @@ export function weighSheet(id) {
       wa = $('#bWa').value.trim().replace(',', '.');
     if (!w && !wa) return toast('Enter a weight or a waist');
     if (w && (!isFinite(+w) || !inRange(+fromW(w), 'bw')))
-      return toast(`Bodyweight must be ${showW(50)}–${showW(700)} ${U()}`);
+      return toast(`Bodyweight must be ${showW(50)}–${showW(700)} ${weightUnit()}`);
     if (wa && (!isFinite(+wa) || !inRange(+fromLen(wa), 'waist')))
-      return toast(`Waist must be ${showLen(15)}–${showLen(80)} ${LEN()}`);
+      return toast(`Waist must be ${showLen(15)}–${showLen(80)} ${lengthUnit()}`);
     const hv = needH ? readHeight($('#bH').value) : '';
     if (hv === null) return toast(heightErr());
     const bd = formDay($('#bD').value);
     if (!bd) return toast('Check the date');
-    if (hv) S.profile.height = hv;
+    if (hv) state.profile.height = hv;
     // a box left as it was keeps its exact stored number (no drift from kg or cm rounding)
     const vals = {
       date: bd,
       bw: w ? (cur && w === showW(cur.bw) ? cur.bw : +fromW(w)) : null,
       waist: wa ? (cur && wa === showLen(cur.waist) ? cur.waist : +fromLen(wa)) : null,
     };
-    if (cur) S.body = S.body.map(x => (x.id === id ? { ...x, ...vals } : x));
-    else S.body.push({ id: uid(), ...vals });
+    if (cur) state.body = state.body.map(x => (x.id === id ? { ...x, ...vals } : x));
+    else state.body.push({ id: uid(), ...vals });
     save();
     askPersist();
     closeSheet();

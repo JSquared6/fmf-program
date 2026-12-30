@@ -33,7 +33,7 @@ import { linkNames } from '../shared/links.js';
 import { Record } from '../shared/record-banner.js';
 import { flush, save } from '../../storage/save.js';
 import { setTrainTrack } from '../../store/cycle-tab.js';
-import { S } from '../../store/state.js';
+import { state } from '../../store/state.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { isCombineBlk } from '../../training/block-tests.js';
 import { burnLine, workoutBurn } from '../../training/calories.js';
@@ -71,14 +71,14 @@ export function viewSession(id) {
     <header class="s-head"><div class="eyebrow">${esc(t.name)}${s.week.label === t.name ? '' : ' · ' + esc(s.week.label)} · Session ${s.n} of ${t.ids.length}</div>
     ${d.objective ? `<p class="obj"><b>Objective:</b> ${linkNames(inline(plainMax(plainRpe(d.objective))))}</p>` : ''}
     ${/^Phantoms Combine/.test(d.session) ? '<a class="btn wide cb-open" href="#combine">Open the Combine clock and scorer</a>' : ''}
-    ${done && burnLine(workoutBurn(id, S.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, S.done[id])))}</p>` : ''}
-    ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(S.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
+    ${done && burnLine(workoutBurn(id, state.done[id])) ? `<p class="burn-line">${esc(burnLine(workoutBurn(id, state.done[id])))}</p>` : ''}
+    ${done ? `<div class="row wrap6"><span class="pill">✓ Completed ${fmtDate(state.done[id])}</span><span class="saved-msg">Saved on this phone</span></div>` : ''}</header>`;
   if (s.was && dayVersions(s.was).includes(d))
     h +=
       '<p class="hint">You logged this before the program changed, so it shows the workout you did.</p>';
   h += `<div id="sHint">${sessHint(ctx)}</div>`;
   h += feelHTML(id) + `<div class="blocks">${body}</div>`;
-  h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(S.notes[id] || '')}</textarea></label></section>${done ? '' : '<div class="early"><button class="linkbtn" id="early">Finish early</button></div>'}`;
+  h += `<section class="blk mt10"><h3>Cool-Down (2 min)</h3><p class="m0">Easy breathing and a short stretch, until your heart rate comes down.</p><label class="f">Notes<textarea class="notes" id="sNotes" placeholder="How did it go?">${esc(state.notes[id] || '')}</textarea></label></section>${done ? '' : '<div class="early"><button class="linkbtn" id="early">Finish early</button></div>'}`;
   h += `<div class="complete-bar">${
     done
       ? `<div class="row"><button class="btn wide" id="undo">Reset this session</button>${seq[pos + 1] ? `<a class="btn primary" href="#s/${seq[pos + 1]}">Next →</a>` : ''}</div>`
@@ -107,7 +107,7 @@ export const wireSession = id => {
       restNext(sec);
     }
   };
-  if (S.settings.keepAwake) Awake.on('page');
+  if (state.settings.keepAwake) Awake.on('page');
   refreshBlocks(id);
   drawElapsed(id);
   // the strip sits right under the top bar, whatever its height (notch, text size)
@@ -137,7 +137,7 @@ export const wireSession = id => {
       setTrainTrack(SESS[id].track);
       go(b.dataset.back || '#train');
     } else if (b.dataset.bd !== undefined) {
-      const o = (S.logs[id] = S.logs[id] || {});
+      const o = (state.logs[id] = state.logs[id] || {});
       o._date = o._date || today();
       o._bd = o._bd || {};
       if (o._bd[b.dataset.bd]) delete o._bd[b.dataset.bd];
@@ -184,7 +184,7 @@ export const wireSession = id => {
     } else if (b.dataset.num) numSheet(b.dataset.num, id);
     else if (b.dataset.askok) askSave(b.closest('.ask'), id);
     else if (b.dataset.askg) {
-      S.settings.bracket = S.profile.gender = b.dataset.askg;
+      state.settings.bracket = state.profile.gender = b.dataset.askg;
       save();
       b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     } else if (b.dataset.reask) {
@@ -198,7 +198,7 @@ export const wireSession = id => {
     else if (b.id === 'sMenu') sessionMenu(id);
     else if (b.id === 'undo')
       confirmTap(b, 'Tap again to reset', () => {
-        delete S.done[id];
+        delete state.done[id];
         clearProgress(id);
         save();
         render();
@@ -238,7 +238,7 @@ export const wireSession = id => {
   v.addEventListener('input', e => {
     if (e.target.closest('.set')) storeSet(e.target.closest('.set'), true);
     if (e.target.id === 'sNotes') {
-      S.notes[id] = e.target.value;
+      state.notes[id] = e.target.value;
       save();
     }
   });
@@ -254,7 +254,7 @@ export function stopElapsedClock() {
 
 export function finishSession(id) {
   if (isDone(id)) return;
-  S.done[id] = today();
+  state.done[id] = today();
   Rest.stop(true);
   Record.hide();
   Sfx.triad();
@@ -290,13 +290,13 @@ function finishEarly(id) {
 
 // Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
-  const o = own(S.logs, id) ? S.logs[id] : {},
+  const o = own(state.logs, id) ? state.logs[id] : {},
     t0 = sessStart(id);
   if (
     Object.keys(o).some(
       k => !k.startsWith('_') && Array.isArray(o[k]) && o[k].some(x => x && x.ok),
     ) ||
-    S.tests.some(t => t.sid === id)
+    state.tests.some(t => t.sid === id)
   )
     return false;
   return $$('#view .blocks .chk').length > 0 || (t0 > 0 && Date.now() - t0 < 60e3);
@@ -331,9 +331,9 @@ function mainStep(id, st, a, sec) {
   } // a result fills in numbers further down
   if (a.act === 'next' && sec) blkHit(sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
-  if (S.timer && to) {
+  if (state.timer && to) {
     const n = nextSet(to);
-    S.timer.label = n ? setName(n) : 'Rest';
+    state.timer.label = n ? setName(n) : 'Rest';
     save();
     Rest.draw();
   } // a rest still running names the set in the new block

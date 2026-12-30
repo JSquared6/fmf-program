@@ -1,80 +1,95 @@
 import { esc } from '../../lib/dom.js';
 import { flowIndex } from '../../program/flows.js';
 import { exIndex, pickCatalog } from '../../training/exercises.js';
+/* Turns the names of exercises and mobility flows into links to their how-to. js/screens/shared/how-to.js opens them. */
 
+/** An exercise's name, as a button to its how-to when the book has one. */
 export function exLink(name) {
-  const i = exIndex(name);
-  return i == null
+  const index = exIndex(name);
+  return index == null
     ? `<span class="n">${esc(name)}</span>`
-    : `<button class="ex-link" data-ex="${i}">${esc(name)}</button>`;
+    : `<button class="ex-link" data-ex="${index}">${esc(name)}</button>`;
 }
 
-/* ---------- flows: a flow's name opens it, like any exercise ---------- */
-// data-flow="<index in TY.flows>" opens a flow, a kind's list or the Weekend Routine; data-qflow="Hip 2" opens a Quick Flow.
-// "Hip Flow 2" opens that flow. "Hip Flow" on its own (a WOD, your own workout) opens the list to pick from.
-const FLOW_NAME = '(?:Quick )?(?:Hip|Upper|Run|Deep) [Ff]low(?: \\d)?|Weekend Mobility Routine',
-  FLOW_RE = new RegExp(`^(?:${FLOW_NAME})$`);
+const FLOW_NAME = '(?:Quick )?(?:Hip|Upper|Run|Deep) [Ff]low(?: \\d)?|Weekend Mobility Routine';
+const IS_FLOW_NAME = new RegExp(`^(?:${FLOW_NAME})$`);
+const FLOW_PARTS = /^(Quick )?(\w+) [Ff]low(?: (\d))?$/;
 
+/**
+ * The attribute that opens a flow by its name, or ''. "Hip Flow 2" opens that flow, "Quick Hip Flow 2" one round of it, and
+ * "Hip Flow" on its own the list to pick from.
+ */
 export function flowAttr(name) {
-  if (!FLOW_RE.test(name)) return '';
-  const m = /^(Quick )?(\w+) [Ff]low(?: (\d))?$/.exec(name);
-  if (m && m[1]) return `data-qflow="${m[2]}${m[3] ? ' ' + m[3] : ''}"`;
-  const i = m
-    ? flowIndex(m[2], m[3])
-    : TY.flows.findIndex(f => f.title.startsWith('The Weekend Routine'));
-  return i < 0 ? '' : `data-flow="${i}"`;
+  if (!IS_FLOW_NAME.test(name)) return '';
+  const [, isQuick, kind, number] = FLOW_PARTS.exec(name) ?? [];
+  if (isQuick) return `data-qflow="${kind}${number ? ` ${number}` : ''}"`;
+  const index = kind
+    ? flowIndex(kind, number)
+    : TY.flows.findIndex(flow => flow.title.startsWith('The Weekend Routine'));
+  return index < 0 ? '' : `data-flow="${index}"`;
 }
 
+/** A block's title, as a button when it names a flow. */
 export function flowLink(title) {
-  const m = title.match(new RegExp(FLOW_NAME)),
-    a = m && flowAttr(m[0]);
-  return a ? `<button class="ex-link" ${a}>${esc(title)}</button>` : esc(title);
+  const name = title.match(new RegExp(FLOW_NAME))?.[0];
+  const attribute = name && flowAttr(name);
+  return attribute ? `<button class="ex-link" ${attribute}>${esc(title)}</button>` : esc(title);
 }
 
-// Every known exercise or flow named in rendered text becomes a how-to link, as exercise rows are: "Then the Dumbbell
-// Complex, 3 rounds", "100 Strict Pull-Ups", "Hip Flow". Text already inside a button is left alone. Names match as
-// (a span with a button's role, not a button: a button can't wrap with the text around it, so a long name pushed its reps to a new line)
-// written in the book (Title Case, an optional plural "s"/"es"), longest first. No lookbehind: older iPhones lack it.
-let _names = null;
+const COMMON_WORDS = ['Dip', 'Stride', 'Deadlift']; // exercises, but too common as plain words to link
 
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** @type {{ indexOf: Map<string, number>, pattern: RegExp }|null} made once, from the book */
+let knownNames = null;
+
+/** Every name to look for, with the index of its exercise, and one pattern that finds them all. The longest name goes first. */
 function nameIndex() {
-  if (_names) return _names;
-  const idx = new Map();
-  Object.keys(TY.exmap).forEach(n => idx.set(esc(n), TY.exmap[n]));
-  pickCatalog().forEach(c =>
-    c.items.forEach(it => {
-      if (it.i != null && !idx.has(esc(it.label))) idx.set(esc(it.label), it.i);
-    }),
+  if (knownNames) return knownNames;
+  const indexOf = new Map(Object.entries(TY.exmap).map(([name, index]) => [esc(name), index]));
+  for (const { i: index, label } of pickCatalog().flatMap(part => part.items))
+    if (index != null && !indexOf.has(esc(label))) indexOf.set(esc(label), index);
+  COMMON_WORDS.forEach(word => indexOf.delete(word));
+  const names = [...indexOf.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
+  // (before)(name)(plural): no lookbehind, because older iPhones lack it
+  const pattern = new RegExp(
+    `(^|[^\\w-])(${FLOW_NAME}|${names.join('|')})((?:e?s)?)(?![\\w-])`,
+    'g',
   );
-  ['Dip', 'Stride', 'Deadlift'].forEach(n => idx.delete(n)); // too common as plain words
-  const alt = [...idx.keys()]
-    .sort((a, b) => b.length - a.length)
-    .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return (_names = {
-    idx,
-    re: new RegExp(`(^|[^\\w-])(${FLOW_NAME}|${alt.join('|')})((?:e?s)?)(?![\\w-])`, 'g'),
+  knownNames = { indexOf, pattern };
+  return knownNames;
+}
+
+/** Links the names in a piece of text without tags. */
+function linkText(text) {
+  const { indexOf, pattern } = nameIndex();
+  return text.replace(pattern, (match, before, name, plural) => {
+    const isFlow = IS_FLOW_NAME.test(name);
+    if (isFlow && plural) return match;
+    const attribute = isFlow ? flowAttr(name) : `data-ex="${indexOf.get(name)}"`;
+    if (!attribute) return match;
+    // a span, not a button: a button can't wrap with the text around it
+    return `${before}<span class="ex-link" role="button" tabindex="0" ${attribute}>${name}${plural}</span>`;
   });
 }
 
+const OPENS_LINK = /^<button\b|^<span class="ex-link"/i;
+const CLOSES_LINK = /^<\/(?:button|span)>/i;
+
+/**
+ * Links every exercise and flow named in rendered text, written as the book does (Title Case, maybe a plural): "Then the
+ * Dumbbell Complex, 3 rounds", "100 Strict Pull-Ups". Text already inside a button or link is left alone.
+ */
 export function linkNames(html) {
-  const { idx, re } = nameIndex();
-  let depth = 0;
+  let depth = 0; // how many buttons and links we're inside of
+  const linkPart = part => {
+    if (part[0] !== '<') return depth ? part : linkText(part);
+    if (OPENS_LINK.test(part)) depth++;
+    else if (CLOSES_LINK.test(part)) depth = Math.max(0, depth - 1);
+    return part;
+  };
   return String(html)
     .split(/(<[^>]*>)/)
-    .map(part => {
-      if (part[0] === '<') {
-        if (/^<button\b|^<span class="ex-link"/i.test(part)) depth++;
-        else if (/^<\/(?:button|span)>/i.test(part)) depth = Math.max(0, depth - 1);
-        return part;
-      }
-      if (depth) return part;
-      return part.replace(re, (m, pre, name, pl) => {
-        const f = FLOW_RE.test(name);
-        const a = f ? flowAttr(name) : idx.has(name) ? `data-ex="${idx.get(name)}"` : '';
-        return a && !(f && pl)
-          ? `${pre}<span class="ex-link" role="button" tabindex="0" ${a}>${name}${pl}</span>`
-          : m;
-      });
-    })
+    .map(linkPart)
     .join('');
 }

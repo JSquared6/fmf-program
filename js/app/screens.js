@@ -1,4 +1,3 @@
-import { crashCard } from './crash-card.js';
 import { Awake } from '../device/wake-lock.js';
 import { own } from '../lib/objects.js';
 import { SESS, trackOf } from '../program/sessions.js';
@@ -11,7 +10,6 @@ import {
   viewFlows,
   viewGlossary,
   viewInfo,
-  wireFlows,
   wireGlossary,
   wireInfo,
 } from '../screens/more/reference.js';
@@ -20,24 +18,21 @@ import { viewMy, wireMyWorkouts } from '../screens/my-workouts/my-workouts.js';
 import { viewBody, wireBody } from '../screens/progress/body.js';
 import { viewTests, wireProgress } from '../screens/progress/progress.js';
 import { stopElapsedClock, viewSession, wireSession } from '../screens/session/session.js';
-import { viewSettings, wireSettingsScreens } from '../screens/settings/settings.js';
+import { viewSettings, wireSettings } from '../screens/settings/settings.js';
 import { firstTip, setTipDue, tipDue } from '../screens/shared/install.js';
 import { viewMap, wireMap } from '../screens/train/program-map.js';
 import { viewTrain, wireTrain } from '../screens/train/train.js';
+import { viewGuide, wireGuide } from '../screens/welcome/guide.js';
 import { maybeTour } from '../screens/welcome/tour.js';
-import { viewGuide, viewWelcome, wireGuide, wireWelcome } from '../screens/welcome/welcome.js';
+import { viewWelcome, wireWelcome } from '../screens/welcome/welcome.js';
 import { DASH_IDS } from '../store/defaults.js';
 import { METRIC } from '../training/progress-data.js';
 import { routineById } from '../training/routines.js';
 import { afterScreen, beforeScreen, registerScreens } from '../ui/router.js';
+import { crashCard } from './crash-card.js';
 
-/* Every screen in the app. To add one: write its view (and wire) function in js/screens/, then add a line here.
-   name      what the ← button and the page title call it
-   tab       which tab lights up
-   view      returns the screen's HTML, from the parts of the address after its name (#lib/gut/0/2 → view('gut', '0', '2'))
-   wire      adds the event listeners once that HTML is on the page
-   isValid   says no to an address that leads nowhere; Train opens instead. Left out: any address is fine
-   nameFor   a more exact name for the ← button, or nothing for `name` */
+/* Every screen in the app. To add one: write its view (and wire) function in js/screens/, then add it to SCREENS. The Screen type
+   in js/ui/router.js says what each property is for. */
 const isPlain = args => !args[0];
 
 const isIndex = text => /^\d+$/.test(text);
@@ -96,7 +91,7 @@ const progressScreen = {
   nameFor: progressPageName,
 };
 
-/** @type {Record<string, Screen>} */
+/** @type {Record<string, import('../ui/router.js').Screen>} */
 const SCREENS = {
   train: {
     name: 'Train',
@@ -158,7 +153,7 @@ const SCREENS = {
     name: 'Settings',
     tab: 'more',
     view: viewSettings,
-    wire: wireSettingsScreens,
+    wire: wireSettings,
     isValid: ([page]) => !page || page === 'profile',
     nameFor: ([page]) => page === 'profile' && 'Your Profile',
   },
@@ -170,7 +165,7 @@ const SCREENS = {
     isValid: ([page]) => !page || /^[0-4]$/.test(page),
   },
   ex: { name: 'Exercise Guide', tab: 'more', view: viewExercises, wire: wireExercises },
-  flows: { name: 'Mobility Flows', tab: 'more', view: viewFlows, wire: wireFlows },
+  flows: { name: 'Mobility Flows', tab: 'more', view: viewFlows },
   glossary: { name: 'Glossary', tab: 'more', view: viewGlossary, wire: wireGlossary },
   info: {
     name: 'Reference',
@@ -202,6 +197,8 @@ export function setUpScreens() {
     }
     try {
       maybeTour();
-    } catch (e) {} // tips are extra: the screen works without them
+    } catch {
+      // tips are extra: the screen works without them
+    }
   });
 }

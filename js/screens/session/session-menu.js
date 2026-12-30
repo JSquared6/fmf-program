@@ -4,7 +4,7 @@ import { toast } from '../../lib/feedback.js';
 import { seqOf } from '../../program/sessions.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
-import { sheet } from '../../ui/sheet.js';
+import { sheet, sheetHead } from '../../ui/sheet.js';
 
 const AWAKE_LABEL = 'Screen stays on';
 const AUTO_REST_LABEL = 'Auto rest timer';
@@ -45,7 +45,7 @@ export function sessionMenu(id) {
   const place = sequence.indexOf(id);
   const previous = sequence[place - 1];
   const next = sequence[place + 1];
-  sheet(`<div class="sheet-h"><h2>Session options</h2><button class="btn small" data-close>Close</button></div>
+  sheet(`${sheetHead('Session options')}
     <div class="stack">${toggleHTML('awake', AWAKE_LABEL, state.settings.keepAwake)}
     ${toggleHTML('autorest', AUTO_REST_LABEL, state.settings.autoRest)}
     <div class="grid2">${previous ? `<a class="btn" href="#s/${previous}" data-close>← Previous</a>` : '<span></span>'}${next ? `<a class="btn" href="#s/${next}" data-close>Skip to next →</a>` : ''}</div></div>`);

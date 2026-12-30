@@ -1,6 +1,6 @@
 // 3. Malformed files, wrong types, boundary values and oversized files.
 import { describe, test, expect, afterEach } from 'vitest';
-import { populated } from './harness.js';
+import { populated, sleep } from './harness.js';
 import { backup, renderErrors, FAIL_TOAST } from './helpers.js';
 
 let app;
@@ -207,8 +207,15 @@ describe('file size limit', () => {
   test('after refusing a big file, the picker is cleared so the user can pick again', async () => {
     app = await populated();
     const big = new app.w.File([new Uint8Array(20_000_001)], 'huge.json');
-    const r = await app.importText(big);
-    expect(r.inputValue).toBe(''); // AUDIT-2 #10
+    app.w.location.hash = '#settings';
+    await sleep(20);
+    const picker = app.w.document.querySelector('#impFile');
+    Object.defineProperty(picker, 'files', { value: [big] });
+    Object.defineProperty(picker, 'value', { value: 'C:\\fakepath\\huge.json', writable: true });
+    picker.dispatchEvent(new app.w.Event('change'));
+    await sleep(20);
+    expect(app.toast()).toBe('That file is too big to be a backup');
+    expect(picker.value).toBe('');
   });
 
   test('a backup saved with a UTF-8 BOM still imports', async () => {

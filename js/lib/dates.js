@@ -4,6 +4,7 @@ import { DAY_MS } from './time.js';
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_LENGTH = 10; // "YYYY-MM-DD"
+const YEAR_LENGTH = 4;
 const DAYS_PER_WEEK = 7;
 const SATURDAY = 6; // as Date.getDay() counts: 0 is Sunday
 const LONGEST_WALK_DAYS = 4000; // eachDay() stops here, so a damaged date can't loop for ever
@@ -92,3 +93,15 @@ export function* eachDay(from, to) {
 /** Whole days since `day`; Infinity when it isn't a day (nothing done yet). */
 export const daysSince = day =>
   isDay(day) ? Math.floor((Date.now() - dateOf(day).getTime()) / DAY_MS) : Infinity;
+
+const OLDEST_PERSON = 130;
+
+/** Someone's age in whole years, from their birthday; null when that isn't a day, or can't be a birthday. */
+export function ageFrom(birthday) {
+  if (!isDay(birthday)) return null;
+  const now = today();
+  const years = +now.slice(0, YEAR_LENGTH) - +birthday.slice(0, YEAR_LENGTH);
+  const hadBirthday = now.slice(YEAR_LENGTH) >= birthday.slice(YEAR_LENGTH);
+  const age = hadBirthday ? years : years - 1;
+  return age >= 0 && age < OLDEST_PERSON ? age : null;
+}

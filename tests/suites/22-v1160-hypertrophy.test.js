@@ -82,10 +82,10 @@ describe('the deadlift', () => {
     a.w.eval(
       "state.body.push({id:'w',date:today(),bw:200}); state.tests.push({id:'a',ts:1,type:'dead',date:today(),value:400})",
     );
-    expect(a.get('strengthChart()')).toMatch(/2\.00×/);
-    expect(a.get('strengthChart()')).not.toMatch(/null|target/);
+    expect(a.get("viewChart('strength')")).toMatch(/2\.00×/);
+    expect(a.get("viewChart('strength')")).not.toMatch(/null|target/);
     a.w.eval("state.tests.push({id:'q',ts:2,type:'squat',date:today(),value:400})");
-    expect(a.get("tileOf('strength', {}, null).v")).toBe('1/1');
+    expect(a.get('TILES.strength().v')).toBe('1/1');
   });
   it('keeps the goal through a backup, and an older backup gets a blank one', () => {
     const h = app.get('hydrate');

@@ -1,56 +1,85 @@
-import { $, esc } from '../../lib/dom.js';
+import { esc } from '../../lib/dom.js';
 import { figure } from '../../program/figures.js';
 import { FLOWS } from '../../program/flow-list.js';
 import { flowIndex, flowMd, flowName, flowOf } from '../../program/flows.js';
 import { hasHistory } from '../../training/records.js';
 import { md } from '../../ui/markdown.js';
-import { sheet } from '../../ui/sheet.js';
+import { sheet, sheetHead } from '../../ui/sheet.js';
 import { showProgress } from './exercise-progress.js';
 import { linkNames } from './links.js';
+/* The how-to sheets of exercises and mobility flows. Any button or link with one of these attributes opens one, on any screen:
+   data-ex="<index in TY.exercises>", data-flow="<index in TY.flows>", data-qflow="Hip 2", data-prog="<exercise name>". */
 
-export function showExercise(i) {
-  const e = TY.exercises[i];
-  if (e.qflow) return showQuickFlow(e.qflow);
-  if (e.flow != null) return showFlow(e.flow);
-  sheet(`<div class="sheet-h"><h2>${esc(e.title)}</h2><button class="btn small" data-close>Close</button></div>
-    ${figure(e.title)}
-    ${e.mus && e.mus.length ? `<div class="eyebrow">${esc(e.mus.join(', '))}</div>` : ''}
-    ${hasHistory(e.title) ? `<button class="btn small" data-prog="${esc(e.title)}">See my progress</button>` : ''}${md(e.md)}`);
+/** @param {number} index in TY.exercises */
+export function showExercise(index) {
+  const { title, md: text, mus: muscles = [], qflow, flow } = TY.exercises[index];
+  if (qflow) {
+    showQuickFlow(qflow);
+    return;
+  }
+  if (flow != null) {
+    showFlow(flow);
+    return;
+  }
+  const progressButton = `<button class="btn small" data-prog="${esc(title)}">See my progress</button>`;
+  sheet(`${sheetHead(title)}
+    ${figure(title)}
+    ${muscles.length ? `<div class="eyebrow">${esc(muscles.join(', '))}</div>` : ''}
+    ${hasHistory(title) ? progressButton : ''}${md(text)}`);
 }
 
-export function showFlow(i) {
-  const f = TY.flows[i];
-  if (!f) return;
-  if (f.pick) return pickFlow(f.kind, false);
-  sheet(
-    `<div class="sheet-h"><h2>${esc(f.title)}</h2><button class="btn small" data-close>Close</button></div>${f.n ? md(f.md) : linkNames(md(f.md))}`,
-  );
+/** @param {number} index in TY.flows */
+export function showFlow(index) {
+  const flow = TY.flows[index];
+  if (!flow) return;
+  if (flow.pick) {
+    pickFlow(flow.kind, false);
+    return;
+  }
+  const text = md(flow.md);
+  sheet(sheetHead(flow.title) + (flow.n ? text : linkNames(text)));
 }
 
-// k is "Hip 2", or "Hip" for the list.
-export function showQuickFlow(k) {
-  const [kind, n] = String(k).split(' '),
-    f = flowOf(kind, n);
-  if (!f) return pickFlow(kind, true);
-  sheet(`<div class="sheet-h"><h2>Quick ${esc(flowName(f))}: ${esc(f.sub)}</h2><button class="btn small" data-close>Close</button></div>
-    ${f.steps ? '' : '<p class="m0">Three movements, one round.</p>'}${md(flowMd(f, true))}`);
+/** One round of a flow. @param {string} name "Hip 2", or "Hip" for the list to pick from */
+export function showQuickFlow(name) {
+  const [kind, number] = String(name).split(' ');
+  const flow = flowOf(kind, number);
+  if (!flow) {
+    pickFlow(kind, true);
+    return;
+  }
+  sheet(`${sheetHead(`Quick ${flowName(flow)}: ${flow.sub}`)}
+    ${flow.steps ? '' : '<p class="m0">Three movements, one round.</p>'}${md(flowMd(flow, true))}`);
 }
 
-function pickFlow(kind, quick) {
-  const list = FLOWS.filter(f => f.kind === kind);
-  if (!list.length) return;
-  sheet(`<div class="sheet-h"><h2>${quick ? 'Quick ' : ''}${esc(kind)} Flow</h2><button class="btn small" data-close>Close</button></div>
+/** The list of one kind of flow. @param {'Hip'|'Upper'|'Run'|'Deep'} kind @param {boolean} isQuick one round only */
+function pickFlow(kind, isQuick) {
+  const flows = FLOWS.filter(flow => flow.kind === kind);
+  if (!flows.length) return;
+  const rows = flows.map(flow => {
+    const target = isQuick
+      ? `data-qflow="${kind} ${flow.n}"`
+      : `data-flow="${flowIndex(kind, flow.n)}"`;
+    return `<button class="li" ${target}><div class="t"><b>${esc(flowName(flow))}</b><span>${esc(flow.sub)}</span></div><span class="chev">›</span></button>`;
+  });
+  sheet(`${sheetHead(`${isQuick ? 'Quick ' : ''}${kind} Flow`)}
     <p class="m0">Pick any one${kind === 'Deep' ? ', about 10 minutes.' : ', one round.'}</p>
-    <div class="list mt10">${list.map(f => `<button class="li" ${quick ? `data-qflow="${f.kind} ${f.n}"` : `data-flow="${flowIndex(f.kind, f.n)}"`}><div class="t"><b>${esc(flowName(f))}</b><span>${esc(f.sub)}</span></div><span class="chev">›</span></button>`).join('')}</div>`);
+    <div class="list mt10">${rows.join('')}</div>`);
 }
 
-$('#sheet').addEventListener('click', e => {
-  const x = e.target.closest('[data-ex]');
-  if (x) showExercise(+x.dataset.ex);
-  const pg = e.target.closest('[data-prog]');
-  if (pg) showProgress(pg.dataset.prog);
-  const fl = e.target.closest('[data-flow]');
-  if (fl) showFlow(+fl.dataset.flow);
-  const qf = e.target.closest('[data-qflow]');
-  if (qf) showQuickFlow(qf.dataset.qflow);
+const OPENERS = {
+  ex: value => showExercise(+value),
+  flow: value => showFlow(+value),
+  qflow: showQuickFlow,
+  prog: showProgress,
+};
+
+document.addEventListener('click', event => {
+  for (const [name, open] of Object.entries(OPENERS)) {
+    const link = event.target.closest(`[data-${name}]`);
+    if (link) {
+      open(link.dataset[name]);
+      return;
+    }
+  }
 });

@@ -2,12 +2,11 @@ import { roundTo5, safeNum } from '../lib/numbers.js';
 import { mmss } from '../lib/time.js';
 import { TESTS, TIER_NAMES } from '../program/standards.js';
 import { state } from '../store/state.js';
-import { CM_PER_INCH, fmtLoad, fmtW, inRange, isKg } from '../store/units.js';
+import { CM_PER_INCH, fmtLoad, fmtW, INCHES_PER_FOOT, inRange, isKg } from '../store/units.js';
 import { bodyweight, latest } from './results.js';
 
 const ROUNDING_SLACK = 1e-9; // so a result that is exact on paper isn't pushed over by the computer's arithmetic
 const TOP_TIER = 2; // the place of Force Multiplier in TIER_NAMES
-const INCHES_PER_FOOT = 12;
 
 /** The user's height in inches, or null. It's asked once and kept in the profile. */
 export const heightIn = () => {

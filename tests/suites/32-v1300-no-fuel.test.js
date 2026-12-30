@@ -47,7 +47,7 @@ describe('Fuel is gone', () => {
       ); // Program Info lists the Nutrition Guide
     app.get('quickLog()');
     expect($(app, '#sheetBody').textContent).not.toMatch(/meal|fuel/i);
-    expect([...app.get('nudgeList().map(x => x.k)')]).not.toContain('fuel');
+    expect([...app.get('dueReminders().map(x => x.key)')]).not.toContain('fuel');
     expect(app.errors).toEqual([]);
   });
   test('no workout or week note sends anyone to the Fuel tab', async () => {

@@ -8,9 +8,9 @@ import { TESTS, testValue } from '../../program/standards.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { fromW, inRange, roundLoad, weightUnit } from '../../store/units.js';
-import { ONRAMP_TESTS, ONRAMP_TEST_KEYS, maxFor } from '../../training/results.js';
+import { maxFor, ONRAMP_TEST_KEYS, ONRAMP_TESTS } from '../../training/results.js';
 import { go } from '../../ui/router.js';
-import { closeSheet, sheet } from '../../ui/sheet.js';
+import { closeSheet, sheet, sheetHead } from '../../ui/sheet.js';
 import { redrawBlocks } from './redraw.js';
 
 /* "Add your 2-mile time", beside a rule that needs it (see NEED_BUTTONS in training/loads.js): one box, and the number shows
@@ -109,7 +109,7 @@ export function numSheet(what, id) {
   const { title = ONRAMP_TEST_KEYS[detail], unit, type = kind, ...asked } = QUESTIONS[kind];
   const question = asked.question || goalQuestion(detail);
   const isWeight = unit === 'weight';
-  sheet(`<div class="sheet-h"><h2>${esc(title)}</h2><button class="btn small" data-close>Close</button></div>
+  sheet(`${sheetHead(title)}
     <form class="stack" id="numForm" autocomplete="off"><label class="f">${esc(question)}<input class="lg" id="numVal" inputmode="${isWeight ? 'decimal' : 'numeric'}" placeholder="${placeholderFor(unit, detail)}"></label>
     <p class="muted fs13 m0">A guess is fine. ${isWeight ? 'You can change it on Progress.' : 'Your next test replaces it.'}</p><button class="btn primary wide">Save</button></form>`);
   $('#numForm').addEventListener('submit', event => {

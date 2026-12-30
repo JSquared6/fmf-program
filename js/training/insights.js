@@ -1,9 +1,13 @@
 import { fmtNum } from '../lib/numbers.js';
+import { plural } from '../lib/words.js';
 import { lengthUnit, showLen, showW, weightUnit } from '../store/units.js';
 
 // Smaller changes than these count as steady.
 const STEADY_POUNDS = 1.0;
 const STEADY_INCHES = 0.25;
+
+/** Weigh-ins in a range before Progress says anything about the trend. */
+export const ENOUGH_WEIGH_INS = 3;
 
 /** The labels of the four usual combinations. The two letters: weight, then waist: d (down), s (steady), u (up). */
 export const RECOMP = {
@@ -18,6 +22,10 @@ function direction(change, steady) {
   if (Math.abs(change) < steady) return 's';
   return change < 0 ? 'd' : 'u';
 }
+
+/** "Log 2 more weigh-ins to see a trend", for a range with too few. */
+export const moreWeighIns = count =>
+  `Log ${plural(ENOUGH_WEIGH_INS - count, 'more weigh-in')} to see a trend`;
 
 /**
  * What a change in weight and waist together says.

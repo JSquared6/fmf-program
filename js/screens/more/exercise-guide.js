@@ -1,94 +1,114 @@
 import { $, $$, esc } from '../../lib/dom.js';
-import { showExercise } from '../shared/how-to.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
-import { go } from '../../ui/router.js';
+/* #ex: every movement of the book, with a search box and filters. */
 
-let exFilter = { q: '', mus: '', eq: '' },
-  exFilterLoaded = false; // mus and eq are remembered in settings.ui (v1.9.0)
+/** What the list shows. The muscle group and equipment are remembered in settings.ui, the search only for this visit. */
+const filter = { q: '', mus: '', eq: '' };
+let isFilterLoaded = false;
 
-export function viewExercises() {
-  if (!exFilterLoaded) {
-    exFilterLoaded = true;
-    exFilter.mus = state.settings.ui.mus || '';
-    exFilter.eq = state.settings.ui.eq || '';
-  }
+/** The filter buttons: their name for screen readers, and the choices. */
+const FILTERS = {
+  mus: {
+    label: 'Muscle group',
+    choices: [
+      'Legs',
+      'Chest',
+      'Back',
+      'Shoulders',
+      'Arms',
+      'Trunk',
+      'Conditioning',
+      'Running',
+      'Mobility',
+    ],
+  },
+  eq: {
+    label: 'Equipment',
+    choices: ['Barbell', 'Kettlebell', 'Dumbbell', 'Sandbag', 'Cable', 'Pull-Up Bar', 'Bodyweight'],
+  },
+};
+
+const SHORTEST_GUIDE = 40; // letters: less than that is a heading, not a movement
+const NOT_A_MOVEMENT = /^(how to|the rules|what|why|when|which|sets|rest|progress)/i;
+
+/** The book's movements, each name once. */
+function movements() {
   const seen = new Set();
-  const items = TY.exercises
-    .map((e, i) => ({ ...e, i }))
-    .filter(e => {
-      const k = e.title.toLowerCase();
-      if (
-        seen.has(k) ||
-        e.md.length < 40 ||
-        /^(how to|the rules|what|why|when|which|sets|rest|progress)/i.test(e.title)
-      )
+  return TY.exercises
+    .map((exercise, index) => ({ ...exercise, index }))
+    .filter(({ title, md: text }) => {
+      const name = title.toLowerCase();
+      if (seen.has(name) || text.length < SHORTEST_GUIDE || NOT_A_MOVEMENT.test(title))
         return false;
-      seen.add(k);
+      seen.add(name);
       return true;
     });
-  const MUS = [
-    'Legs',
-    'Chest',
-    'Back',
-    'Shoulders',
-    'Arms',
-    'Trunk',
-    'Conditioning',
-    'Running',
-    'Mobility',
-  ];
-  const EQ = ['Barbell', 'Kettlebell', 'Dumbbell', 'Sandbag', 'Cable', 'Pull-Up Bar', 'Bodyweight'];
-  const chips = (list, k) =>
-    `<div class="chips" role="group" aria-label="${k === 'mus' ? 'Muscle group' : 'Equipment'}">${list.map(x => `<button class="chip" data-f="${k}" data-v="${x}" aria-pressed="${exFilter[k] === x}">${x}</button>`).join('')}</div>`;
+}
+
+const filterChips = key =>
+  `<div class="chips" role="group" aria-label="${FILTERS[key].label}">${FILTERS[key].choices
+    .map(
+      choice =>
+        `<button class="chip" data-f="${key}" data-v="${choice}" aria-pressed="${filter[key] === choice}">${choice}</button>`,
+    )
+    .join('')}</div>`;
+
+function movementRow({ index, title, mus: muscles = [], eq: equipment = [] }) {
+  const searched = `${title} ${muscles.join(' ')} ${equipment.join(' ')}`.toLowerCase();
+  const detail = [muscles.join(', '), equipment.join(', ')].filter(Boolean).join(' · ');
+  return `<button class="li" data-ex="${index}" data-k="${esc(searched)}" data-mus="${esc(muscles.join('|'))}" data-eq="${esc(equipment.join('|'))}"><div class="t"><b>${esc(title)}</b><span>${esc(detail || 'How to do it')}</span></div><span class="chev">›</span></button>`;
+}
+
+export function viewExercises() {
+  if (!isFilterLoaded) {
+    isFilterLoaded = true;
+    filter.mus = state.settings.ui.mus || '';
+    filter.eq = state.settings.ui.eq || '';
+  }
+  const items = movements();
   return `<button class="back" data-back="#more/learn">← Learn the Movements</button><div class="cyc-head"><h2>Exercise Guide</h2><p>${items.length} movements from the book. Tap one for how to do it.</p></div>
-    <input type="search" class="search mt10" id="exQ" placeholder="Search exercises" value="${esc(exFilter.q)}" autocomplete="off">
-    <div class="eyebrow m0 mt4 mb6">Muscle group</div>${chips(MUS, 'mus')}
-    <div class="eyebrow m0 mt10 mb6">Equipment</div>${chips(EQ, 'eq')}
+    <input type="search" class="search mt10" id="exQ" placeholder="Search exercises" value="${esc(filter.q)}" autocomplete="off">
+    <div class="eyebrow m0 mt4 mb6">Muscle group</div>${filterChips('mus')}
+    <div class="eyebrow m0 mt10 mb6">Equipment</div>${filterChips('eq')}
     <p class="muted fs13 m0 mt10 mb6" id="exCount"></p>
-    <div class="list" id="exList">${items.map(e => `<button class="li" data-ex="${e.i}" data-k="${esc((e.title + ' ' + (e.mus || []).join(' ') + ' ' + (e.eq || []).join(' ')).toLowerCase())}" data-mus="${esc((e.mus || []).join('|'))}" data-eq="${esc((e.eq || []).join('|'))}"><div class="t"><b>${esc(e.title)}</b><span>${esc([(e.mus || []).join(', '), (e.eq || []).join(', ')].filter(Boolean).join(' · ') || 'How to do it')}</span></div><span class="chev">›</span></button>`).join('')}</div>
+    <div class="list" id="exList">${items.map(movementRow).join('')}</div>
     <p class="empty" id="exNone" hidden>No exercise matches. Clear a filter.</p>
     <a class="li mt14" href="#info/subs"><div class="t"><b>Equipment Substitutions</b><span>Missing a hex bar, cables, kettlebells, a sandbag, or a vest?</span></div><span class="chev">›</span></a>`;
 }
 
-export const wireExercises = () => {
-  const v = $('#view'),
-    q = $('#exQ');
-  const filt = () => {
-    const s = exFilter.q.toLowerCase().trim();
-    let n = 0;
-    $$('#exList .li').forEach(li => {
-      const ok =
-        (!s || li.dataset.k.includes(s)) &&
-        (!exFilter.mus || li.dataset.mus.split('|').includes(exFilter.mus)) &&
-        (!exFilter.eq || li.dataset.eq.split('|').includes(exFilter.eq));
-      li.hidden = !ok;
-      if (ok) n++;
-    });
-    $('#exCount').textContent = `${n} shown`;
-    $('#exNone').hidden = n > 0;
-  };
-  q.addEventListener('input', () => {
-    exFilter.q = q.value;
-    filt();
+function applyFilter() {
+  const words = filter.q.toLowerCase().trim();
+  const hasTag = (row, key) => !filter[key] || row.dataset[key].split('|').includes(filter[key]);
+  let count = 0;
+  $$('#exList .li').forEach(row => {
+    const isMatch = row.dataset.k.includes(words) && hasTag(row, 'mus') && hasTag(row, 'eq');
+    row.hidden = !isMatch;
+    if (isMatch) count++;
   });
-  filt();
-  v.addEventListener('click', e => {
-    const c = e.target.closest('.chip');
-    if (c) {
-      const k = c.dataset.f;
-      exFilter[k] = exFilter[k] === c.dataset.v ? '' : c.dataset.v;
-      state.settings.ui[k] = exFilter[k];
-      save();
-      $$(`.chip[data-f="${k}"]`).forEach(x =>
-        x.setAttribute('aria-pressed', exFilter[k] === x.dataset.v),
-      );
-      filt();
-      return;
-    }
-    const b = e.target.closest('[data-ex]');
-    if (b) showExercise(+b.dataset.ex);
-    const bk = e.target.closest('[data-back]');
-    if (bk) go(bk.dataset.back);
+  $('#exCount').textContent = `${count} shown`;
+  $('#exNone').hidden = count > 0;
+}
+
+/** A tap on a filter turns it on, or off when it was on. */
+function toggleFilter({ f: key, v: choice }) {
+  filter[key] = filter[key] === choice ? '' : choice;
+  state.settings.ui[key] = filter[key];
+  save();
+  $$(`.chip[data-f="${key}"]`).forEach(chip =>
+    chip.setAttribute('aria-pressed', filter[key] === chip.dataset.v),
+  );
+  applyFilter();
+}
+
+export function wireExercises() {
+  applyFilter();
+  $('#exQ').addEventListener('input', ({ target }) => {
+    filter.q = target.value;
+    applyFilter();
   });
-};
+  $('#view').addEventListener('click', event => {
+    const chip = event.target.closest('.chip');
+    if (chip) toggleFilter(chip.dataset);
+  });
+}

@@ -13,11 +13,24 @@ import { closeSheet } from './sheet.js';
 /** The screen on show. */
 export let route = { name: 'train', args: [] };
 
+/**
+ * A screen of the app.
+ * @typedef {object} Screen
+ * @property {string} name what the ← button and the page title call it
+ * @property {string} tab which tab lights up
+ * @property {(...args: string[]) => string} view its HTML, from the parts of the address after its name: #lib/gut/0/2 calls
+ *   view('gut', '0', '2')
+ * @property {(...args: string[]) => void} [wire] adds the event listeners once that HTML is on the page
+ * @property {(args: string[]) => boolean} [isValid] says no to an address that leads nowhere: Train opens instead. Left out,
+ *   any address is fine
+ * @property {(args: string[]) => string|false} [nameFor] a more exact name for the ← button, or nothing for `name`
+ */
+
 /** @type {Record<string, Screen>} */
 let screens = {};
 
-let onScreenError = err => {
-  throw err;
+let onScreenError = error => {
+  throw error;
 };
 
 const beforeScreenHooks = [],
@@ -44,7 +57,7 @@ function screenName(hash) {
   const [name, ...args] = normHash(hash).slice(1).split('/');
   if (!own(screens, name)) return 'Back';
   const screen = screens[name];
-  return (screen.nameFor && screen.nameFor(args)) || screen.name;
+  return screen.nameFor?.(args) || screen.name;
 }
 
 /** Points each ← button at the screen we came from, and names it. */
@@ -111,7 +124,7 @@ function readRoute() {
   let parts;
   try {
     parts = (location.hash.slice(1) || 'train').split('/').map(decodeURIComponent);
-  } catch (e) {
+  } catch {
     parts = ['train']; // a broken % code in the address
   }
   // Body lived under Fuel until v1.30.0: its old address still opens it
@@ -156,8 +169,8 @@ export function render() {
     wireBack(view);
     document.title = route.name === 'train' ? 'FMF Program' : `${screen.name} · FMF Program`;
     if (screen.wire) screen.wire(...route.args);
-  } catch (err) {
-    return onScreenError(err);
+  } catch (error) {
+    return onScreenError(error);
   }
   afterScreenHooks.forEach(hook => hook(route));
 }
@@ -178,7 +191,7 @@ function followHistory(here, place) {
 /** The place in the trail the browser's history entry says it is, or null for a new address. */
 function placeInTrail(here) {
   const state = history.state;
-  return state && Number.isInteger(state.n) && navTrail.screens[state.n] === here ? state.n : null;
+  return Number.isInteger(state?.n) && navTrail.screens[state.n] === here ? state.n : null;
 }
 
 window.addEventListener('hashchange', () => {
@@ -218,7 +231,7 @@ window.addEventListener('hashchange', () => {
 addEventListener('popstate', () => {
   const here = normHash(location.hash),
     state = history.state,
-    isGuard = !!(state && state.guard);
+    isGuard = !!state?.guard;
   // back on the first screen, with the spare entry from sheetGuard() used up: close the sheet
   if (navTrail.at === 0 && $('#sheet').open && !isGuard && here === navTrail.screens[0])
     closeSheet();
@@ -228,9 +241,15 @@ addEventListener('popstate', () => {
   if (here === lastHash && !isGuard && place != null) navTrail.at = place;
 });
 
-// Every link to a screen goes through go(), so links follow the same rules as buttons.
+/* The ← button of any screen. */
+document.addEventListener('click', event => {
+  const button = event.target.closest?.('[data-back]');
+  if (button) go(button.dataset.back || HOME);
+});
+
+/* Every link to a screen goes through go(), so links follow the same rules as buttons. */
 document.addEventListener('click', e => {
-  const link = e.target.closest && e.target.closest('a[href^="#"]');
+  const link = e.target.closest?.('a[href^="#"]');
   if (
     !link ||
     e.defaultPrevented ||
@@ -245,10 +264,10 @@ document.addEventListener('click', e => {
   go(link.getAttribute('href'));
 });
 
-// Exercise and flow names inside a sentence are spans, so they wrap: Enter and Space open them, like a button.
+/* Exercise and flow names inside a sentence are spans, so they wrap: Enter and Space open them, like a button. */
 document.addEventListener('keydown', e => {
   const isPress = e.key === 'Enter' || e.key === ' ';
-  if (isPress && e.target.matches && e.target.matches('span.ex-link')) {
+  if (isPress && e.target.matches?.('span.ex-link')) {
     e.preventDefault();
     e.target.click();
   }

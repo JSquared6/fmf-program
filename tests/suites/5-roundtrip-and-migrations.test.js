@@ -29,6 +29,8 @@ describe('export', () => {
     app.get(`state.routines[0].name = 'Ünïcödé 🏋️ 体力 "quotes" <tags>'; save();`);
     await app.flush();
     const original = app.snapshot();
+    const { setTimeout: realTimeout } = app.w;
+    app.w.setTimeout = (run, ms) => realTimeout(run, ms / 60); // the link is kept for a minute: here, a second
     await app.get('exportData()');
     expect(app.urls.clicks).toHaveLength(1);
     const { href, download } = app.urls.clicks[0];

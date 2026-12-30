@@ -38,7 +38,7 @@ describe('Train', () => {
   test('reminders: one at a time, and hiding one does not bring up the next', async () => {
     const app = keep(await boot());
     app.get(`state.settings.welcomed = true; state.done['entry-0-0'] = today(); save(); render()`);
-    expect(app.get('nudgeList().length')).toBeGreaterThan(1);
+    expect(app.get('dueReminders().length')).toBeGreaterThan(1);
     expect($$(app, '.nudge')).toHaveLength(1);
     expect($(app, '.nudge').dataset.k).toBe('backup');
     $(app, '.nudge .x').click();

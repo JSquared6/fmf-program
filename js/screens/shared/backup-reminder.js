@@ -1,31 +1,40 @@
 import { fmtDate } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
-import { exportData } from '../settings/backup.js';
+import { DAY_MS } from '../../lib/time.js';
 import { entryCount, hasData } from '../../storage/persist.js';
 import { state } from '../../store/state.js';
+import { exportData } from '../settings/backup.js';
 
+// A backup is due after this long, or after this many new entries.
+const DUE_AFTER_DAYS = 30;
+const DUE_AFTER_ENTRIES = 100;
+
+const newEntries = () => entryCount() - state.settings.entriesAtBackup;
+
+/** True when the user has data of their own and no recent backup of it. */
 export function backupDue() {
-  if (!hasData() || state.settings.sample) return false;
-  const last = state.settings.lastBackup;
-  return (
-    !last ||
-    Date.now() - new Date(last).getTime() > 30 * 864e5 ||
-    entryCount() - state.settings.entriesAtBackup >= 100
-  );
+  const { sample: isSample, lastBackup } = state.settings;
+  if (!hasData() || isSample) return false;
+  if (!lastBackup) return true;
+  const age = Date.now() - new Date(lastBackup).getTime();
+  return age > DUE_AFTER_DAYS * DAY_MS || newEntries() >= DUE_AFTER_ENTRIES;
 }
 
-// A small row at the bottom of the screen: important, but not more important than training.
+/** Why it's due: "Last backup Dec 1, 2026." */
+export function backupReason() {
+  const { lastBackup } = state.settings;
+  return newEntries() >= DUE_AFTER_ENTRIES
+    ? `${newEntries()} new entries since ${fmtDate(lastBackup)}.`
+    : `Last backup ${fmtDate(lastBackup)}.`;
+}
+
+/** A small row at the bottom of the screen: important, but not more important than training. */
 export function backupBanner() {
   if (!backupDue()) return '';
-  const n = entryCount() - state.settings.entriesAtBackup,
-    last = state.settings.lastBackup;
-  return `<div class="minor-bar" id="bkBanner"><span><b>Back up your training.</b> ${last ? (n >= 100 ? `${n} new entries since ${fmtDate(last)}.` : `Last backup ${fmtDate(last)}.`) : 'No backup yet.'} It lives only on this phone.</span><button class="btn small" data-bk>Back up</button></div>`;
+  const reason = state.settings.lastBackup ? backupReason() : 'No backup yet.';
+  return `<div class="minor-bar" id="bkBanner"><span><b>Back up your training.</b> ${reason} It lives only on this phone.</span><button class="btn small" data-bk>Back up</button></div>`;
 }
 
 export function wireBackupBanner() {
-  const b = $('#bkBanner');
-  if (b)
-    b.addEventListener('click', e => {
-      if (e.target.closest('[data-bk]')) exportData();
-    });
+  $('#bkBanner [data-bk]')?.addEventListener('click', () => exportData());
 }

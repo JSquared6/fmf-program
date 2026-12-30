@@ -10,6 +10,12 @@ export const trimN = number => String(+(+number).toFixed(2));
 /** Like trimN, but blank when the number overflowed (never "Infinity"). */
 export const finN = number => (isFinite(number) ? trimN(number) : '');
 
+/** What was typed into a number box, with a decimal point where the phone's keyboard gives a comma. */
+export const typedNumber = text =>
+  String(text || '')
+    .trim()
+    .replace(',', '.');
+
 /** One path for every computed number: a real, finite number, or null (shown as a dash). */
 export const safeNum = value =>
   typeof value === 'number' && isFinite(value) && Math.abs(value) < LARGEST_SHOWN ? value : null;

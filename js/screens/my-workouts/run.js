@@ -9,11 +9,11 @@ import { state } from '../../store/state.js';
 import { Rest } from '../../timers/rest-timer.js';
 import { customKindLoad } from '../../training/exercises.js';
 import {
-  RUN_PREFIX,
   currentRun,
   routineById,
-  runSummary,
+  RUN_PREFIX,
   runsOf,
+  runSummary,
 } from '../../training/routines.js';
 import { go, render } from '../../ui/router.js';
 import { blockKey } from '../session/block-names.js';
@@ -22,7 +22,6 @@ import { exItem } from '../session/exercise-item.js';
 import { holdTimer } from '../session/hold-timer.js';
 import { missingText } from '../session/session-context.js';
 import { askTyped } from '../session/typed-sets.js';
-import { showExercise } from '../shared/how-to.js';
 
 /* Doing one of the user's own workouts (#my/run/<id>). Its sets are logged and checked like a session's, under the key
    "u-<run id>" instead of a session id. */
@@ -106,9 +105,8 @@ const BUTTONS = {
 };
 
 function tapInRun(run, button) {
-  const { ex: exercise, hold, f: field } = button.dataset;
-  if (exercise !== undefined) showExercise(+exercise);
-  else if (hold !== undefined) holdTimer(button);
+  const { hold, f: field } = button.dataset;
+  if (hold !== undefined) holdTimer(button);
   else if (field === 'ok') {
     if (!askWeight(button)) checkSet(button);
   } else BUTTONS[button.id]?.(run);

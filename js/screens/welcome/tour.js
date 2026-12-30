@@ -1,60 +1,79 @@
 import { $, cssScale } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { own } from '../../lib/objects.js';
-import { TOURS, TOUR_OF } from './tour-steps.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { route } from '../../ui/router.js';
+import { TOUR_OF, TOURS } from './tour-steps.js';
+/* The tips that point at things on the screen. Each main screen has a tour (tour-steps.js), shown the first time it opens; "What's
+   new" passes its own steps. */
 
-let tour = null; // { key, steps, i, at, back }
+/** The tour that shows now, or null. @type {{ key: string, steps: import('./tour-steps.js').TourStep[], index: number, address: string, scrollY: number, focus: Element, onDone: Function|null }|null} */
+let tour = null;
 
-const tourShown = el =>
-  !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+/* Waiting for a quiet moment to start */
+const FIRST_CHECK_MS = 450;
+const CHECK_EVERY_MS = 600;
+const MOST_CHECKS = 100;
 
-const tourFind = sel => [...document.querySelectorAll(sel)].find(tourShown);
+/* Placing the tip, in CSS pixels */
+const RING_GAP = 6; // between the target and the ring around it
+const SCREEN_EDGE = 4; // the ring stays this far from the edge
+const TIP_GAP = 12; // between the ring and the tip, and at the sides
+const TIP_EDGE = 8; // above and below the tip
+const TIP_WIDTH = 360;
+const TALL_TARGET = 0.45; // of the screen: only the top part of anything taller gets the ring
+const TOP_BAR = 80; // room for the bar when a target scrolls to the top
 
-// Called after every render. Waits for the screen to settle, the launch animation to finish and any sheet to close.
-export function maybeTour() {
-  if (tour && location.hash !== tour.at) endTour(false); // left the screen mid-tour
-  // only on the screen each tour was written for (More's tips belong to the More list, not its sub-pages)
-  if (['more', 'progress', 'tests', 'train'].includes(route.name) && route.args[0]) return;
-  const key = own(TOUR_OF, route.name) && TOUR_OF[route.name];
-  if (
-    !key ||
-    tour ||
-    !state.settings.tips ||
-    !state.settings.welcomed ||
-    state.settings.tipsSeen[key]
-  )
-    return;
+const isShown = element =>
+  element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+
+const findTarget = step => [...document.querySelectorAll(step.sel)].find(isShown);
+
+const isFixed = element => getComputedStyle(element).position === 'fixed';
+
+/** Automated tests set this, to keep the tips away. */
+function areTipsOff() {
   try {
-    if (localStorage.getItem('fmf-notip')) return;
-  } catch (e) {} // automated tests only
-  const at = location.hash;
-  let tries = 0;
-  const wait = () => {
-    if (tour || location.hash !== at || !state.settings.tips || state.settings.tipsSeen[key])
-      return;
-    if (
-      $('#splash') ||
-      $('#sheet').open ||
-      (document.activeElement && document.activeElement.matches('input, textarea, select'))
-    ) {
-      if (++tries < 100) setTimeout(wait, 600);
-      return;
-    }
-    startTour(key);
-  };
-  setTimeout(wait, 450);
+    return !!localStorage.getItem('fmf-notip');
+  } catch {
+    return false;
+  }
 }
 
-// key names a tips tour (TOURS). What's new tours (js/whatsnew.js) pass their own steps and what to do when they end.
-// Returns false when nothing in the list is on screen.
-export function startTour(key, list, onDone) {
-  const steps = (list || TOURS[key] || []).filter(
-    s => s && typeof s.sel === 'string' && tourFind(s.sel),
-  );
-  if (!steps.length) return false; // nothing to point at right now: try again next time, don't count it as seen
+/** Screens with pages of their own under them: the tour belongs to the first page. */
+const ONLY_FIRST_PAGE = ['more', 'progress', 'tests', 'train'];
+
+/** The tour this screen should show, or null. */
+function dueTour() {
+  if (ONLY_FIRST_PAGE.includes(route.name) && route.args[0]) return null;
+  const { tips: isOn, welcomed, tipsSeen } = state.settings;
+  const key = own(TOUR_OF, route.name) ? TOUR_OF[route.name] : null;
+  return key && isOn && welcomed && !tipsSeen[key] && !areTipsOff() ? key : null;
+}
+
+/** The opening animation shows, a sheet is open, or the user is typing. */
+const isBusy = () =>
+  !!$('#splash') ||
+  $('#sheet').open ||
+  !!document.activeElement?.matches('input, textarea, select');
+
+/** Called after every screen. The tour waits for a quiet moment, and gives up after a minute. */
+export function maybeTour() {
+  if (tour && location.hash !== tour.address) endTour(false);
+  const key = dueTour();
+  if (!key || tour) return;
+  const address = location.hash;
+  let checks = 0;
+  const startWhenQuiet = () => {
+    if (tour || location.hash !== address || dueTour() !== key) return;
+    if (!isBusy()) startTour(key);
+    else if (++checks < MOST_CHECKS) setTimeout(startWhenQuiet, CHECK_EVERY_MS);
+  };
+  setTimeout(startWhenQuiet, FIRST_CHECK_MS);
+}
+
+function createBox() {
   const box = document.createElement('div');
   box.id = 'coach';
   box.setAttribute('role', 'dialog');
@@ -65,127 +84,182 @@ export function startTour(key, list, onDone) {
       <div class="coach-btns"><button class="linkbtn coach-off" id="coachOff">Turn off tips</button><span class="spacer"></span>
         <button class="btn small" id="coachSkip">Skip</button><button class="btn primary" id="coachNext">Next</button></div></div>`;
   document.body.appendChild(box);
-  tour = {
-    key,
-    steps,
-    i: 0,
-    y: window.scrollY || 0,
-    at: location.hash,
-    back: document.activeElement,
-    onDone: typeof onDone === 'function' ? onDone : null,
-  };
-  $('#coachNext').addEventListener('click', () =>
-    tour.i + 1 < tour.steps.length ? tourStep(tour.i + 1) : endTour(true),
-  );
+  box.addEventListener('keydown', event => onKey(event, box));
+  $('#coachNext').addEventListener('click', nextStep);
   $('#coachSkip').addEventListener('click', () => endTour(true));
   $('#coachOff').addEventListener('click', () => {
     state.settings.tips = false;
     endTour(true);
     toast('Tips off. Turn them back on in Settings.');
   });
-  box.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      endTour(true);
-    }
-    if (e.key === 'Tab') {
-      // keep keyboard focus inside the tip
-      const f = [...box.querySelectorAll('button')];
-      const i = f.indexOf(document.activeElement);
-      e.preventDefault();
-      f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
-    }
-  });
-  tourStep(0);
+}
+
+/** Escape closes the tour. Tab stays inside the tip. */
+function onKey(event, box) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    endTour(true);
+  }
+  if (event.key !== 'Tab') return;
+  event.preventDefault();
+  const buttons = [...box.querySelectorAll('button')];
+  const step = event.shiftKey ? buttons.length - 1 : 1;
+  buttons[(buttons.indexOf(document.activeElement) + step) % buttons.length].focus();
+}
+
+/**
+ * Starts a tour. Steps whose target is not on the screen are left out.
+ * @param {string} key in TOURS, and in settings.tipsSeen
+ * @param {import('./tour-steps.js').TourStep[]} [steps] in place of the tour in TOURS
+ * @param {() => void} [onDone] called when it ends, however it ends, in place of remembering `key`
+ * @returns {boolean} false when nothing it points at is on the screen: it can try again another time
+ */
+export function startTour(key, steps = TOURS[key], onDone = null) {
+  const shown = steps.filter(findTarget);
+  if (!shown.length) return false;
+  tour = {
+    key,
+    steps: shown,
+    index: 0,
+    address: location.hash,
+    scrollY: window.scrollY || 0,
+    focus: document.activeElement,
+    onDone,
+  };
+  createBox();
+  showStep();
   return true;
 }
 
-function tourStep(i) {
-  tour.i = i;
-  const s = tour.steps[i],
-    el = tourFind(s.sel);
-  if (!el) return i + 1 < tour.steps.length ? tourStep(i + 1) : endTour(true);
-  $('#coachN').textContent = `Tip ${i + 1} of ${tour.steps.length}`;
-  $('#coachT').textContent = typeof s.t === 'function' ? s.t() : s.t;
-  $('#coachD').innerHTML = typeof s.d === 'function' ? s.d() : s.d; // fixed text from TOURS above, never user data (numbers come from CB and the M/F bracket)
-  $('#coachNext').textContent = i + 1 < tour.steps.length ? 'Next' : 'Got it';
-  $('#coachSkip').hidden = i + 1 >= tour.steps.length;
-  // a tall target scrolls to its top, so the tip still fits underneath
-  const tall = el.offsetHeight > (innerHeight / cssScale()) * 0.45;
-  if (getComputedStyle(el).position !== 'fixed')
-    el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'instant' });
-  if (tall) scrollBy(0, -80);
-  // a long tip that would cover its target: scroll the target up to the top so the tip fits underneath
-  if (tourPlace() && !tall && getComputedStyle(el).position !== 'fixed') {
-    el.scrollIntoView({ block: 'start', behavior: 'instant' });
-    scrollBy(0, -80);
-    tourPlace();
+const isLastStep = () => tour.index + 1 >= tour.steps.length;
+
+function nextStep() {
+  if (isLastStep()) {
+    endTour(true);
+    return;
   }
+  tour.index++;
+  showStep();
+}
+
+const textOf = value => (typeof value === 'function' ? value() : value);
+
+function showStep() {
+  const step = tour.steps[tour.index];
+  const target = findTarget(step);
+  if (!target) {
+    nextStep();
+    return;
+  }
+  $('#coachN').textContent = `Tip ${tour.index + 1} of ${tour.steps.length}`;
+  $('#coachT').textContent = textOf(step.t);
+  $('#coachD').innerHTML = textOf(step.d);
+  $('#coachNext').textContent = isLastStep() ? 'Got it' : 'Next';
+  $('#coachSkip').hidden = isLastStep();
+  scrollToTarget(target);
   $('#coachNext').focus({ preventScroll: true });
 }
 
-// Ring around the target, tip card above or below it, kept on screen. Returns true if the card covers the target.
-function tourPlace() {
-  if (!tour) return;
-  const el = tourFind(tour.steps[tour.i].sel),
-    ring = $('.coach-ring'),
-    pop = $('.coach-pop');
-  if (!el || !ring || !pop) return;
-  const k = cssScale(),
-    b = el.getBoundingClientRect();
-  const r = {
-      left: b.left / k,
-      top: b.top / k,
-      width: b.width / k,
-      height: b.height / k,
-      bottom: b.bottom / k,
-    },
-    vw = innerWidth / k,
-    vh = innerHeight / k,
-    pad = 6,
-    gap = 12;
-  const top = Math.max(4, r.top - pad),
-    bottom = Math.min(vh - 4, r.bottom + pad, top + vh * 0.45); // tall targets: ring the top part
-  Object.assign(ring.style, {
-    left: `${Math.max(4, r.left - pad)}px`,
-    top: `${top}px`,
-    width: `${Math.min(vw - 8, r.width + pad * 2)}px`,
-    height: `${Math.max(0, bottom - top)}px`,
-  });
-  const w = Math.min(360, vw - 24),
-    h = pop.offsetHeight;
-  let y = bottom + gap;
-  if (y + h > vh - 8) y = top - gap - h; // no room below: go above
-  if (y < 8) y = Math.max(8, vh - h - 8); // no room either side: bottom of the screen
-  const x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), vw - w - 12);
-  Object.assign(pop.style, { left: `${x}px`, top: `${y}px`, width: `${w}px` });
-  return y < bottom && y + h > top;
+function scrollToTop(target) {
+  target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  scrollBy(0, -TOP_BAR);
 }
 
-addEventListener('resize', tourPlace);
+/** Scrolls so the target and the tip both fit: a tall target goes to the top, and so does one the tip would cover. */
+function scrollToTarget(target) {
+  if (isFixed(target)) {
+    placeTip();
+    return;
+  }
+  const isTall = target.offsetHeight > (innerHeight / cssScale()) * TALL_TARGET;
+  if (isTall) scrollToTop(target);
+  else target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const isCovered = placeTip();
+  if (isCovered && !isTall) {
+    scrollToTop(target);
+    placeTip();
+  }
+}
 
-addEventListener('scroll', tourPlace, { passive: true });
+/** Where an element is, in CSS pixels, whatever the phone's text size makes of them. */
+function boxOf(element, scale) {
+  const { left, top, width, bottom } = element.getBoundingClientRect();
+  return {
+    left: left / scale,
+    top: top / scale,
+    width: width / scale,
+    bottom: bottom / scale,
+  };
+}
 
-// done: this screen's tips count as seen. Leaving the screen mid-tour doesn't, so they show next time.
-// A What's new tour (onDone) counts as seen however it ends.
-function endTour(done) {
+const px = number => `${number}px`;
+
+/** Puts the ring around the target. @returns {{ top: number, bottom: number }} of the ring */
+function placeRing(ring, target, screen) {
+  const top = Math.max(SCREEN_EDGE, target.top - RING_GAP);
+  const bottom = Math.min(
+    screen.height - SCREEN_EDGE,
+    target.bottom + RING_GAP,
+    top + screen.height * TALL_TARGET,
+  );
+  Object.assign(ring.style, {
+    left: px(Math.max(SCREEN_EDGE, target.left - RING_GAP)),
+    top: px(top),
+    width: px(Math.min(screen.width - SCREEN_EDGE * 2, target.width + RING_GAP * 2)),
+    height: px(Math.max(0, bottom - top)),
+  });
+  return { top, bottom };
+}
+
+/** The top of the tip: under the ring, above it when there is no room, or else at the bottom of the screen. */
+function tipTop(ring, height, screenHeight) {
+  const under = ring.bottom + TIP_GAP;
+  if (under + height <= screenHeight - TIP_EDGE) return under;
+  const above = ring.top - TIP_GAP - height;
+  return above >= TIP_EDGE ? above : Math.max(TIP_EDGE, screenHeight - height - TIP_EDGE);
+}
+
+/** Puts the ring around the target and the tip next to it. @returns {boolean} true when the tip covers the target */
+function placeTip() {
+  const element = tour && findTarget(tour.steps[tour.index]);
+  if (!element) return false;
+  const scale = cssScale();
+  const screen = { width: innerWidth / scale, height: innerHeight / scale };
+  const target = boxOf(element, scale);
+  const ring = placeRing($('.coach-ring'), target, screen);
+
+  const tip = $('.coach-pop');
+  const width = Math.min(TIP_WIDTH, screen.width - TIP_GAP * 2);
+  const height = tip.offsetHeight;
+  const top = tipTop(ring, height, screen.height);
+  const centered = target.left + target.width / 2 - width / 2;
+  const left = Math.min(Math.max(TIP_GAP, centered), screen.width - width - TIP_GAP);
+  Object.assign(tip.style, { left: px(left), top: px(top), width: px(width) });
+  return top < ring.bottom && top + height > ring.top;
+}
+
+addEventListener('resize', placeTip);
+
+addEventListener('scroll', placeTip, { passive: true });
+
+/**
+ * Ends the tour.
+ * @param {boolean} isSeen false when the user left the screen halfway: the tips show again next time
+ */
+function endTour(isSeen) {
   if (!tour) return;
-  if (tour.onDone)
-    tour.onDone(); // What's new tours run once, however they end
-  else if (done) {
-    state.settings.tipsSeen[tour.key] = true;
+  const { key, address, scrollY, focus, onDone } = tour;
+  tour = null;
+  if (onDone) onDone();
+  else if (isSeen) {
+    state.settings.tipsSeen[key] = true;
     save();
   }
-  const back = tour.back,
-    y = tour.y,
-    here = location.hash === tour.at;
-  tour = null;
-  const box = $('#coach');
-  if (box) box.remove();
-  if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
-  if (here) window.scrollTo(0, y); // the tips scrolled the page: put it back where it was
+  $('#coach')?.remove();
+  if (focus?.isConnected) focus.focus?.({ preventScroll: true });
+  if (location.hash === address) window.scrollTo(0, scrollY); // the tips scrolled the page
 }
 
 addEventListener('hashchange', () => {
-  if (tour && location.hash !== tour.at) endTour(false);
+  if (tour && location.hash !== tour.address) endTour(false);
 });

@@ -1,15 +1,17 @@
 import { APP_VERSION } from '../../config.js';
 import { $, esc } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
-import { WHATS_NEW } from './release-notes.js';
-import { workoutActive } from '../shared/workout-active.js';
-import { startTour } from '../welcome/tour.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
+import { workoutActive } from '../shared/workout-active.js';
+import { startTour } from '../welcome/tour.js';
+import { WHATS_NEW } from './release-notes.js';
+/* "What's new" after an update: a sheet at the first launch, a short tour when controls moved, and the full list under
+   More → Program Info. The texts are in release-notes.js. */
 
-const WN_ICO = {
+const NEWS_ICONS = {
   save: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   meter:
@@ -20,117 +22,118 @@ const WN_ICO = {
   move: '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 
-const wnIco = k =>
-  `<span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${own(WN_ICO, k) ? WN_ICO[k] : WN_ICO.plus}</svg></span>`;
+const ITEMS_SHOWN = 6; // in the sheet
+const TOUR_STEPS = 5;
+const SCREEN_OPENS_MS = 500;
+const VERSION_PARTS = 3;
 
-const WN_MAX = 6,
-  WN_TOUR_MAX = 5;
+const newsIcon = name =>
+  `<span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${own(NEWS_ICONS, name) ? NEWS_ICONS[name] : NEWS_ICONS.plus}</svg></span>`;
 
-// Version numbers compare part by part ("1.10.0" is newer than "1.9.2").
-const verParts = v =>
-  String(v)
-    .split('.')
-    .map(n => parseInt(n, 10) || 0);
+const newsItems = items =>
+  items
+    .map(
+      ({ i: icon, t: title, d: text }) =>
+        `<li>${newsIcon(icon)}<div><b>${esc(title)}</b><span>${esc(text)}</span></div></li>`,
+    )
+    .join('');
 
-function verCmp(a, b) {
-  const x = verParts(a),
-    y = verParts(b);
-  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+/** Compares version numbers part by part, so 1.10.0 is newer than 1.9.2. @returns {number} above 0 when `one` is newer */
+function compareVersions(one, other) {
+  const partsOf = version =>
+    String(version)
+      .split('.')
+      .map(part => parseInt(part, 10) || 0);
+  const [mine, others] = [partsOf(one), partsOf(other)];
+  for (let i = 0; i < VERSION_PARTS; i++) {
+    const difference = (mine[i] || 0) - (others[i] || 0);
+    if (difference) return difference;
+  }
   return 0;
 }
 
-// Everything newer than `from`, up to this version: the items (newest first, capped at 6) and the major versions with a tour not yet seen.
-function whatsNewSince(from) {
-  const vs = WHATS_NEW.filter(w => verCmp(w.v, from) > 0 && verCmp(w.v, APP_VERSION) <= 0).sort(
-    (a, b) => verCmp(b.v, a.v),
+/** Every version up to the one that runs, newest first. */
+const releases = () =>
+  WHATS_NEW.filter(({ v: version }) => compareVersions(version, APP_VERSION) <= 0).sort((a, b) =>
+    compareVersions(b.v, a.v),
   );
-  return {
-    vs,
-    items: vs.flatMap(w => w.items).slice(0, WN_MAX),
-    major: vs.filter(
-      w => w.major && Array.isArray(w.tour) && w.tour.length && !state.settings.toursSeen[w.v],
-    ),
-  };
-}
 
-// Called once per launch, after the opening animation. Returns true when the sheet is showing.
+const hasTour = ({ major, tour }) => major && !!tour?.length;
+
+/** Called once at each launch, after the opening animation. @returns {boolean} true when the sheet is showing */
 export function maybeWhatsNew() {
-  const st = state.settings;
-  // a fresh install, or the walkthrough not done yet: nothing to explain, just remember this version
-  if (!st.lastSeenVersion || !(st.welcomed || st.guideSeen)) {
-    if (st.lastSeenVersion !== APP_VERSION) {
-      st.lastSeenVersion = APP_VERSION;
-      save();
-    }
+  const { settings } = state;
+  const { lastSeenVersion: lastSeen, welcomed, guideSeen } = settings;
+  const rememberVersion = () => {
+    if (settings.lastSeenVersion === APP_VERSION) return;
+    settings.lastSeenVersion = APP_VERSION;
+    save();
+  };
+  const isNewUser = !lastSeen || !(welcomed || guideSeen);
+  if (isNewUser) {
+    rememberVersion(); // nothing changed for them
     return false;
   }
-  if (verCmp(APP_VERSION, st.lastSeenVersion) <= 0) return false;
-  if (workoutActive()) return false; // mid-workout: it waits for the next quiet launch
-  const n = whatsNewSince(st.lastSeenVersion);
-  st.lastSeenVersion = APP_VERSION;
-  save();
-  if (!n.items.length) return false;
-  whatsNewSheet(n);
+  if (compareVersions(APP_VERSION, lastSeen) <= 0) return false;
+  if (workoutActive()) return false; // it waits for the next quiet launch
+  rememberVersion();
+  const unseen = releases().filter(({ v: version }) => compareVersions(version, lastSeen) > 0);
+  if (!unseen.some(release => release.items.length)) return false;
+  whatsNewSheet(unseen);
   return true;
 }
 
-function whatsNewSheet(n) {
-  const tour = n.major.length > 0;
+function whatsNewSheet(unseen) {
+  const items = unseen.flatMap(release => release.items).slice(0, ITEMS_SHOWN);
+  const withTour = unseen.filter(
+    release => hasTour(release) && !state.settings.toursSeen[release.v],
+  );
+  const buttons = withTour.length
+    ? '<button class="btn primary wide" id="wnTour">Show me around (30 seconds)</button><button class="btn wide" data-close>Got it</button>'
+    : '<button class="btn primary wide" data-close>Got it</button>';
   sheet(`<div class="wn"><p class="eyebrow m0">Updated to version ${esc(APP_VERSION)}</p><h2 class="wn-h">What's new</h2>
     <p class="muted m0">Your logs, tests and settings are all still here.</p>
-    <ul class="wn-list">${wnItems(n.items)}</ul>
-    <div class="wn-btns">${tour ? '<button class="btn primary wide" id="wnTour">Show me around (30 seconds)</button><button class="btn wide" data-close>Got it</button>' : '<button class="btn primary wide" data-close>Got it</button>'}</div></div>`);
-  const b = $('#wnTour');
-  if (b)
-    b.addEventListener('click', () => {
-      closeSheet();
-      runWhatsNewTour(n.major);
-    });
+    <ul class="wn-list">${newsItems(items)}</ul>
+    <div class="wn-btns">${buttons}</div></div>`);
+  $('#wnTour')?.addEventListener('click', () => {
+    closeSheet();
+    runNewsTour(withTour);
+  });
 }
 
-const wnItems = items =>
-  items
-    .map(it => `<li>${wnIco(it.i)}<div><b>${esc(it.t)}</b><span>${esc(it.d)}</span></div></li>`)
-    .join('');
-
-// The tours of one or more major versions, as one tour of at most 5 steps on the first version's screen. Runs once:
-// however it ends (finished, skipped, or left), those versions count as seen.
-function runWhatsNewTour(majors) {
-  if (!majors.length) return;
-  const steps = majors.flatMap(w => w.tour).slice(0, WN_TOUR_MAX),
-    at = majors[0].at || '#train';
-  const done = () => {
-    for (const w of majors) state.settings.toursSeen[w.v] = true;
+/**
+ * The tours of one or more versions as a single short one, on the screen of the first. It runs once: however it ends (finished,
+ * skipped or left), those versions count as seen.
+ */
+function runNewsTour(versions) {
+  const steps = versions.flatMap(release => release.tour).slice(0, TOUR_STEPS);
+  const address = versions[0].at || '#train';
+  const markSeen = () => {
+    for (const { v: version } of versions) state.settings.toursSeen[version] = true;
     save();
   };
   const begin = () => {
-    if (!startTour('whatsnew', steps, done)) done();
+    if (!startTour('whatsnew', steps, markSeen)) markSeen();
   };
-  if (location.hash !== at) {
-    go(at);
-    setTimeout(begin, 500);
-  } else begin();
+  if (location.hash === address) begin();
+  else {
+    go(address);
+    setTimeout(begin, SCREEN_OPENS_MS);
+  }
 }
 
-/* ---------- More → Program Info → What's new: every version, newest first ---------- */
-export function viewWhatsNew() {
-  const list = WHATS_NEW.filter(w => verCmp(w.v, APP_VERSION) <= 0).sort((a, b) =>
-    verCmp(b.v, a.v),
-  );
-  return `<button class="back" data-back="#more/info">← Program Info</button><div class="cyc-head"><h2>What's New</h2><p>Every update, newest first.</p></div>
-    ${list
-      .map(
-        w => `<div class="card stack mt10"><b>Version ${esc(w.v)}</b><ul class="wn-list">${wnItems(w.items)}</ul>
-      ${w.major && Array.isArray(w.tour) && w.tour.length ? `<button class="linkbtn" data-replay="${esc(w.v)}">Replay tour</button>` : ''}</div>`,
-      )
-      .join('')}`;
-}
+const releaseCard = release =>
+  `<div class="card stack mt10"><b>Version ${esc(release.v)}</b><ul class="wn-list">${newsItems(release.items)}</ul>
+      ${hasTour(release) ? `<button class="linkbtn" data-replay="${esc(release.v)}">Replay tour</button>` : ''}</div>`;
+
+/** #info/new: every update. */
+export const viewWhatsNew = () =>
+  `<button class="back" data-back="#more/info">← Program Info</button><div class="cyc-head"><h2>What's New</h2><p>Every update, newest first.</p></div>
+    ${releases().map(releaseCard).join('')}`;
 
 export function wireWhatsNew() {
-  $('#view').addEventListener('click', e => {
-    const r = e.target.closest('[data-replay]');
-    if (!r) return;
-    const w = WHATS_NEW.find(x => x.v === r.dataset.replay);
-    if (w) runWhatsNewTour([w]);
+  $('#view').addEventListener('click', event => {
+    const version = event.target.closest('[data-replay]')?.dataset.replay;
+    if (version) runNewsTour([WHATS_NEW.find(release => release.v === version)]);
   });
 }

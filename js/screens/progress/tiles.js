@@ -1,162 +1,199 @@
-import { eachDay } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
 import { sparkBars, sparkLine } from '../../lib/small-charts.js';
+import { plural } from '../../lib/words.js';
 import { DASH_RANGES } from '../../store/defaults.js';
 import { state } from '../../store/state.js';
 import { fmtW, lengthUnit, weightUnit } from '../../store/units.js';
-import { bw7, METRIC, seriesOf, sumOver, weighIns } from '../../training/progress-data.js';
+import { ENOUGH_WEIGH_INS, moreWeighIns } from '../../training/insights.js';
+import {
+  burnOver,
+  bw7,
+  eventsIn,
+  METRIC,
+  seriesOf,
+  sumOver,
+  weighIns,
+} from '../../training/progress-data.js';
 import { RANGE_LBL, RANGE_WORDS, rangeOf, weekdays, weeksIn } from '../../training/ranges.js';
 import { allSets, prEvents } from '../../training/records.js';
 import { bodyweight } from '../../training/results.js';
 import { fmtRatio, heightIn, strengthRows, whtr } from '../../training/standards.js';
 import { arrow } from './change-arrow.js';
 import { insightCard } from './insights.js';
+/* The tiles at the top of Progress, one for each number in METRIC. */
 
-// { v, unit, sub, mini } for one metric. v '—' with a hint when there's nothing to show.
-function tileOf(id, r, D, big) {
-  const wks = weeksIn(r);
-  if (id === 'sessions') {
-    const n = sumOver('sessions', r, D),
-      plan = weekdays(r);
-    const s = seriesOf('sessions', r, r.k === 'wk' ? 'd' : 'w', D);
-    if (!n && !D.done.size) return { v: '—', sub: 'Finish a session to count it', mini: '' };
-    return {
-      v: fmtNum(n),
-      unit: plan ? ` / ${plan}` : '',
-      sub: plan ? `${fmtNum((n / plan) * 100)}% of planned` : 'none planned yet this week',
-      mini: sparkBars(s.map(p => p.v)),
-    };
-  }
-  if (id === 'time') {
-    const h = sumOver('time', r, D);
-    if (!(h > 0)) return { v: '—', sub: 'Finish a workout to see your time', mini: '' };
-    return {
-      v: fmtNum(h, 1),
-      unit: ' h',
-      sub: r.days >= 14 ? `about ${fmtNum(h / wks, 1)} h a week` : `in ${RANGE_WORDS[r.k]}`,
-      mini: sparkBars(seriesOf('time', r, r.k === 'wk' ? 'd' : 'w', D).map(p => p.v)),
-    };
-  }
-  if (id === 'burn') {
-    let k = 0,
-      n = 0,
-      need = false;
-    for (const d of eachDay(r.from, r.to)) {
-      const x = D.train.get(d);
-      if (x) {
-        k += x.kcal;
-        n += x.n;
-        need = need || x.need;
-      }
-    }
-    if (!n)
-      return {
-        v: '—',
-        sub: need ? 'Calories need a weigh-in' : 'Finish a workout to see an estimate',
-        mini: '',
-      };
-    return {
-      v: `~${fmtNum(Math.round((r.days >= 7 ? k / wks : k) / 10) * 10)}`,
-      unit: r.days >= 7 ? ' /wk' : ' kcal',
-      sub: `${n} timed workout${n === 1 ? '' : 's'}`,
-      mini: sparkBars(seriesOf('burn', r, r.k === 'wk' ? 'd' : 'w', D).map(p => p.v)),
-    };
-  }
-  if (id === 'bw') {
-    const w = weighIns(r, D, 'bw');
-    if (!w.length)
-      return {
-        v: '—',
-        sub: D.body.size ? 'No weigh-in in this range' : 'Weigh in from the ＋ button',
-        mini: '',
-      };
-    const last = bw7(w[w.length - 1].d, D),
-      first = bw7(w[0].d, D);
-    const sub =
-      w.length >= 3
-        ? `${arrow(last - first, ' ' + weightUnit(), 'down')} in ${RANGE_WORDS[r.k]}`
-        : `Log ${3 - w.length} more weigh-in${w.length === 2 ? '' : 's'} to see a trend`;
-    return {
-      v: fmtNum(last, 1),
-      unit: ' ' + weightUnit(),
-      sub,
-      html: true,
-      label: big ? 'Bodyweight · 7-day avg' : 'Bodyweight',
-      mini: sparkLine(w.map(x => bw7(x.d, D))),
-    };
-  }
-  if (id === 'waist') {
-    const w = weighIns(r, D, 'waist');
-    if (!w.length)
-      return {
-        v: '—',
-        sub: D.body.size ? 'Add your waist at a weigh-in' : 'Weigh in from the ＋ button',
-        mini: '',
-      };
-    const last = w[w.length - 1],
-      h = heightIn(),
-      ratio = h ? whtr(last.lb, h) : null;
-    const chg = w.length >= 2 ? arrow(last.v - w[0].v, ' ' + lengthUnit(), 'down') : '';
-    return {
-      v: fmtNum(last.v, 1),
-      unit: ' ' + lengthUnit(),
-      sub: [ratio != null ? `ratio ${fmtRatio(ratio)}` : h ? '' : 'add height for the ratio', chg]
-        .filter(Boolean)
-        .join(' · '),
-      html: true,
-      mini: sparkLine(w.map(x => (h ? whtr(x.lb, h) : x.v))),
-    };
-  }
-  if (id === 'prs') {
-    const ev = prEvents(),
-      inR = ev.filter(e => e.date >= r.from && e.date <= r.to);
-    if (!ev.length && !allSets().length) return { v: '—', sub: 'Log sets to track PRs', mini: '' };
-    return {
-      v: fmtNum(inR.length),
-      unit: inR.length === 1 ? ' new' : ' new',
-      sub: inR.length
-        ? `Latest: ${inR[0].name} ${fmtW(inR[0].w)} × ${inR[0].r}`
-        : `None in ${RANGE_WORDS[r.k]} yet`,
-      mini: '',
-    };
-  }
-  if (id === 'strength') {
-    const rows = strengthRows();
-    if (!rows.length)
-      return {
-        v: '—',
-        sub: bodyweight() ? 'Log a squat, bench or deadlift 1RM' : 'Log a 1RM test and a weigh-in',
-        mini: '',
-      };
-    const T = rows.filter(x => x.target),
-      at = T.filter(x => x.x >= x.target).length;
-    return {
-      v: T.length ? `${at}/${T.length}` : rows[0].x.toFixed(2) + '×',
-      unit: T.length ? ' at Proven' : '',
-      sub: rows.map(x => `${x.label.split(' ')[0]} ${x.x.toFixed(2)}×`).join(' · '),
-      mini: '',
-    };
-  }
-  return { v: '—', sub: '', mini: '' };
+const NOTHING = '—';
+const TWO_WEEKS = 14;
+const ONE_WEEK = 7;
+const KCAL_STEP = 10; // an estimate: shown to the nearest 10
+
+/**
+ * @typedef {object} Tile
+ * @property {string} v the number, or a dash
+ * @property {string} [unit]
+ * @property {string} sub the line under it. Without a number it says how to get one
+ * @property {boolean} [html] `sub` is HTML already
+ * @property {string} [label] instead of the metric's own
+ * @property {string} [mini] its small chart
+ */
+
+/** @returns {Tile} */
+const emptyTile = sub => ({ v: NOTHING, sub });
+
+/** Small bars: a day each for a one-week range, else a week each. */
+const miniBars = (metric, range, dashboard) =>
+  sparkBars(seriesOf(metric, range, range.k === 'wk' ? 'd' : 'w', dashboard).map(point => point.v));
+
+function sessionsTile(range, dashboard) {
+  const done = sumOver('sessions', range, dashboard);
+  const planned = weekdays(range);
+  if (!done && !dashboard.done.size) return emptyTile('Finish a session to count it');
+  return {
+    v: fmtNum(done),
+    unit: planned ? ` / ${planned}` : '',
+    sub: planned ? `${fmtNum((done / planned) * 100)}% of planned` : 'none planned yet this week',
+    mini: miniBars('sessions', range, dashboard),
+  };
 }
 
-function tileHTML(id, r, D, big) {
-  const t = tileOf(id, r, D, big);
-  return `<a class="dash-tile${big ? ' big' : ''}" href="#progress/chart/${id}" data-metric="${id}"><div class="dt-txt"><span class="k">${esc(t.label || METRIC[id].label)}</span>
-    <span class="v">${esc(t.v)}${t.unit && t.v !== '—' ? `<small>${esc(t.unit)}</small>` : ''}</span><span class="s">${t.html ? t.sub : esc(t.sub)}</span></div>${big && t.mini ? `<div class="dt-mini">${t.mini}</div>` : ''}</a>`;
+function timeTile(range, dashboard) {
+  const hours = sumOver('time', range, dashboard);
+  if (!(hours > 0)) return emptyTile('Finish a workout to see your time');
+  return {
+    v: fmtNum(hours, 1),
+    unit: ' h',
+    sub:
+      range.days >= TWO_WEEKS
+        ? `about ${fmtNum(hours / weeksIn(range), 1)} h a week`
+        : `in ${RANGE_WORDS[range.k]}`,
+    mini: miniBars('time', range, dashboard),
+  };
 }
 
-export const rangeChips = (k, id) =>
-  `<div class="chips range" role="group" aria-label="Range"${id ? ` id="${id}"` : ''}>${DASH_RANGES.map(x => `<button class="chip" data-range="${x}" aria-pressed="${x === k}">${RANGE_LBL[x]}</button>`).join('')}</div>`;
+function burnTile(range, dashboard) {
+  const { kcal, workouts, needsWeighIn } = burnOver(range, dashboard);
+  if (!workouts)
+    return emptyTile(
+      needsWeighIn ? 'Calories need a weigh-in' : 'Finish a workout to see an estimate',
+    );
+  const isPerWeek = range.days >= ONE_WEEK;
+  const shown = isPerWeek ? kcal / weeksIn(range) : kcal;
+  return {
+    v: `~${fmtNum(Math.round(shown / KCAL_STEP) * KCAL_STEP)}`,
+    unit: isPerWeek ? ' /wk' : ' kcal',
+    sub: plural(workouts, 'timed workout'),
+    mini: miniBars('burn', range, dashboard),
+  };
+}
 
-// The top of Progress: range chips, the focus metrics (large, with a mini chart), the other tiles, then the Insights card.
-export function dashTop(D) {
-  const r = rangeOf(state.settings.ui.range, D),
-    dash = state.settings.dash;
-  const rest = dash.order.filter(x => !dash.focus.includes(x));
-  return `${rangeChips(r.k)}${r.note ? `<p class="adapt">${esc(r.note)}</p>` : ''}
-    ${dash.focus.length ? `<div class="eyebrow mt12 mb6">★ Your focus</div><div class="focus">${dash.focus.map(id => tileHTML(id, r, D, true)).join('')}</div>` : ''}
-    ${rest.length ? `<details class="more-tiles mt8"${dash.focus.length ? '' : ' open'}><summary>All numbers</summary><div class="tiles mt8">${rest.map(id => tileHTML(id, r, D, false)).join('')}</div></details>` : ''}
-    ${insightCard(D)}`;
+function bodyweightTile(range, dashboard, isBig) {
+  const entries = weighIns(range, dashboard, 'bw');
+  if (!entries.length)
+    return emptyTile(
+      dashboard.body.size ? 'No weigh-in in this range' : 'Weigh in from the ＋ button',
+    );
+  const averages = entries.map(entry => bw7(entry.d, dashboard));
+  const last = averages[averages.length - 1];
+  const change = arrow(last - averages[0], ` ${weightUnit()}`, 'down');
+  return {
+    v: fmtNum(last, 1),
+    unit: ` ${weightUnit()}`,
+    sub:
+      entries.length >= ENOUGH_WEIGH_INS
+        ? `${change} in ${RANGE_WORDS[range.k]}`
+        : moreWeighIns(entries.length),
+    html: true,
+    label: isBig ? 'Bodyweight · 7-day avg' : 'Bodyweight',
+    mini: sparkLine(averages),
+  };
+}
+
+function waistTile(range, dashboard) {
+  const entries = weighIns(range, dashboard, 'waist');
+  if (!entries.length)
+    return emptyTile(
+      dashboard.body.size ? 'Add your waist at a weigh-in' : 'Weigh in from the ＋ button',
+    );
+  const last = entries[entries.length - 1];
+  const height = heightIn();
+  const ratio = height ? whtr(last.lb, height) : null;
+  const ratioText = ratio == null ? '' : `ratio ${fmtRatio(ratio)}`;
+  const change = entries.length > 1 ? arrow(last.v - entries[0].v, ` ${lengthUnit()}`, 'down') : '';
+  return {
+    v: fmtNum(last.v, 1),
+    unit: ` ${lengthUnit()}`,
+    sub: [height ? ratioText : 'add height for the ratio', change].filter(Boolean).join(' · '),
+    html: true,
+    mini: sparkLine(entries.map(entry => (height ? whtr(entry.lb, height) : entry.v))),
+  };
+}
+
+function recordsTile(range) {
+  const events = prEvents();
+  if (!events.length && !allSets().length) return emptyTile('Log sets to track PRs');
+  const recent = eventsIn(range, events);
+  const [newest] = recent;
+  return {
+    v: fmtNum(recent.length),
+    unit: ' new',
+    sub: newest
+      ? `Latest: ${newest.name} ${fmtW(newest.w)} × ${newest.r}`
+      : `None in ${RANGE_WORDS[range.k]} yet`,
+  };
+}
+
+function strengthTile() {
+  const rows = strengthRows();
+  if (!rows.length)
+    return emptyTile(
+      bodyweight() ? 'Log a squat, bench or deadlift 1RM' : 'Log a 1RM test and a weigh-in',
+    );
+  const withTarget = rows.filter(row => row.target);
+  const reached = withTarget.filter(row => row.x >= row.target);
+  const timesBodyweight = row => `${row.x.toFixed(2)}×`;
+  return {
+    v: withTarget.length ? `${reached.length}/${withTarget.length}` : timesBodyweight(rows[0]),
+    unit: withTarget.length ? ' at Proven' : '',
+    sub: rows.map(row => `${row.label.split(' ')[0]} ${timesBodyweight(row)}`).join(' · '),
+  };
+}
+
+/** @type {Record<string, (range: object, dashboard: object, isBig: boolean) => Tile>} */
+const TILES = {
+  sessions: sessionsTile,
+  time: timeTile,
+  burn: burnTile,
+  bw: bodyweightTile,
+  waist: waistTile,
+  prs: recordsTile,
+  strength: strengthTile,
+};
+
+function tileHTML(metric, range, dashboard, isBig) {
+  const { v: value, unit, sub, html: isHTML, label, mini } = TILES[metric](range, dashboard, isBig);
+  return `<a class="dash-tile${isBig ? ' big' : ''}" href="#progress/chart/${metric}" data-metric="${metric}"><div class="dt-txt"><span class="k">${esc(label || METRIC[metric].label)}</span>
+    <span class="v">${esc(value)}${unit && value !== NOTHING ? `<small>${esc(unit)}</small>` : ''}</span><span class="s">${isHTML ? sub : esc(sub)}</span></div>${isBig && mini ? `<div class="dt-mini">${mini}</div>` : ''}</a>`;
+}
+
+/** The buttons that pick the range. @param {string} picked a key of RANGE_LBL */
+export const rangeChips = picked =>
+  `<div class="chips range" role="group" aria-label="Range">${DASH_RANGES.map(
+    key =>
+      `<button class="chip" data-range="${key}" aria-pressed="${key === picked}">${RANGE_LBL[key]}</button>`,
+  ).join('')}</div>`;
+
+/** The top of Progress: the range buttons, the numbers the user starred (large, with a small chart), the others, and an insight. */
+export function dashTop(dashboard) {
+  const range = rangeOf(state.settings.ui.range, dashboard);
+  const { focus, order } = state.settings.dash;
+  const tiles = (metrics, isBig) =>
+    metrics.map(metric => tileHTML(metric, range, dashboard, isBig)).join('');
+  const others = order.filter(metric => !focus.includes(metric));
+  const starred = `<div class="eyebrow mt12 mb6">★ Your focus</div><div class="focus">${tiles(focus, true)}</div>`;
+  const rest = `<details class="more-tiles mt8"${focus.length ? '' : ' open'}><summary>All numbers</summary><div class="tiles mt8">${tiles(others, false)}</div></details>`;
+  return `${rangeChips(range.k)}${range.note ? `<p class="adapt">${esc(range.note)}</p>` : ''}
+    ${focus.length ? starred : ''}
+    ${others.length ? rest : ''}
+    ${insightCard(dashboard)}`;
 }

@@ -2,21 +2,26 @@ import { APP_VERSION, CALORIE_APP } from '../../config.js';
 import { isStandalone } from '../../device/platform.js';
 import { $, esc } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
+import { state } from '../../store/state.js';
+import { render } from '../../ui/router.js';
+import { askInstall, canInstall, firstTip } from '../shared/install.js';
 import { bookButtons } from './book.js';
 import { viewManuals } from './manuals.js';
 import { share } from './share.js';
-import { deferredInstall, firstTip, forgetInstall } from '../shared/install.js';
-import { state } from '../../store/state.js';
-import { go, render } from '../../ui/router.js';
+/* #more: a menu of sections, like a phone's Settings. #more/<section> shows what's in one. */
 
-// More is a menu of sections, like a phone's Settings: tap a section to see what's in it.
-const libCount = d => d.groups.reduce((a, g) => a + g.items.length, 0);
+/** How many workouts a library holds. */
+const libCount = library => library.groups.reduce((count, group) => count + group.items.length, 0);
 
+/**
+ * The sections, by the name in their address. `items` are links with a title, a line under it and maybe when to use them. A
+ * section with a `view` draws itself, and is not in the menu.
+ */
 export const MORE_SECTIONS = {
   workouts: {
     title: 'Additional Workouts',
     sub: 'Travel, extra work, and Gut Checks',
-    ico: 'dumbbell',
+    icon: 'dumbbell',
     items: () => [
       {
         href: '#lib/hotel',
@@ -34,7 +39,6 @@ export const MORE_SECTIONS = {
         href: '#lib/gut',
         title: 'Gut Checks',
         sub: `${libCount(TY.gut)} benchmarks: 7 in the program, 10 extra`,
-        c: 'var(--khaki)',
         when: 'The scheduled ones come up in your Transition Weeks. The others are yours any time.',
       },
     ],
@@ -42,7 +46,7 @@ export const MORE_SECTIONS = {
   learn: {
     title: 'Learn the Movements',
     sub: 'Exercise guide, flows, substitutions',
-    ico: 'book',
+    icon: 'book',
     items: () => [
       { href: '#ex', title: 'Exercise Guide', sub: 'How to do every movement in the program' },
       {
@@ -56,7 +60,7 @@ export const MORE_SECTIONS = {
   info: {
     title: 'Program Info',
     sub: 'How it works, tests, nutrition, glossary',
-    ico: 'info',
+    icon: 'info',
     items: () => [
       {
         href: '#guide',
@@ -81,10 +85,10 @@ export const MORE_SECTIONS = {
       },
     ],
   },
-  manuals: { title: 'Gym Manuals', view: () => viewManuals() }, // opened from the book buttons at the bottom of More, not from the menu
+  manuals: { title: 'Gym Manuals', view: () => viewManuals() }, // opened from the book buttons at the bottom of More
 };
 
-const ICO = {
+const MENU_ICONS = {
   dumbbell:
     '<path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z" fill="currentColor"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -99,63 +103,75 @@ const ICO = {
     '<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
 
-const ico = k =>
-  `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
+/** What a menu row holds. @param {string} title safe HTML, like `detail` */
+const rowContent = (icon, title, detail) =>
+  `<span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24">${MENU_ICONS[icon]}</svg></span><div class="t"><b>${title}</b><span>${detail}</span></div>`;
 
-export function viewMore(sec) {
-  const S2 = own(MORE_SECTIONS, sec) ? MORE_SECTIONS[sec] : null;
-  if (S2 && S2.view) return S2.view();
-  if (S2)
-    return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(S2.title)}</h2></div>
-    <div class="list mlist">${S2.items()
-      .map(
-        it =>
-          `<a class="li" href="${it.href}"><div class="t"><b>${esc(it.title)}</b><span>${esc(it.sub)}</span>${it.when ? `<small class="when">${esc(it.when)}</small>` : ''}</div><span class="chev">›</span></a>`,
-      )
-      .join('')}</div>`;
-  const P = state.profile,
-    who = P.preferred || [P.first, P.last].filter(Boolean).join(' ');
+const chevron = '<span class="chev">›</span>';
+
+const menuLink = (href, icon, title, detail) =>
+  `<a class="li" href="${href}">${rowContent(icon, title, detail)}${chevron}</a>`;
+
+function sectionHTML({ title, items }) {
+  const rows = items().map(
+    item =>
+      `<a class="li" href="${item.href}"><div class="t"><b>${esc(item.title)}</b><span>${esc(item.sub)}</span>${item.when ? `<small class="when">${esc(item.when)}</small>` : ''}</div>${chevron}</a>`,
+  );
+  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>${esc(title)}</h2></div>
+    <div class="list mlist">${rows.join('')}</div>`;
+}
+
+function profileLink() {
+  const { preferred, first, last } = state.profile;
+  const name = preferred || [first, last].filter(Boolean).join(' ');
+  return name
+    ? menuLink('#settings/profile', 'me', esc(name), 'Name, birthday, gender, height')
+    : menuLink('#settings/profile', 'me', 'Your profile', 'Add your name and details (optional)');
+}
+
+function installLink() {
+  if (isStandalone()) return '';
+  return canInstall()
+    ? '<button class="linkbtn" id="mInstall">Install on this phone</button>'
+    : '<button class="linkbtn" id="mTip">How to save it as an app</button>';
+}
+
+function menuHTML() {
+  const count = state.routines.length;
+  const myWorkouts = count
+    ? `${count} saved · build, edit, and run your own`
+    : 'Build your own from the exercise library';
+  const sections = Object.entries(MORE_SECTIONS)
+    .filter(([, section]) => !section.view)
+    .map(([key, { icon, title, sub }]) => menuLink(`#more/${key}`, icon, esc(title), esc(sub)));
   return `<div class="page-h"><h1>More</h1></div><div class="list mlist">
-    <a class="li" href="#settings/profile">${ico('me')}<div class="t"><b>${who ? esc(who) : 'Your profile'}</b><span>${who ? 'Name, birthday, gender, height' : 'Add your name and details (optional)'}</span></div><span class="chev">›</span></a></div>
+    ${profileLink()}</div>
   <div class="list mlist grouped">
-    <a class="li" href="#my">${ico('build')}<div class="t"><b>My Workouts</b><span>${state.routines.length ? `${state.routines.length} saved · build, edit, and run your own` : 'Build your own from the exercise library'}</span></div><span class="chev">›</span></a>
-    ${Object.entries(MORE_SECTIONS)
-      .filter(([, x]) => !x.view)
-      .map(
-        ([k, x]) =>
-          `<a class="li" href="#more/${k}">${ico(x.ico)}<div class="t"><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></div><span class="chev">›</span></a>`,
-      )
-      .join('')}</div>
+    ${menuLink('#my', 'build', 'My Workouts', myWorkouts)}
+    ${sections.join('')}</div>
   <div class="list mlist grouped">
-    <a class="li" href="#settings">${ico('gear')}<div class="t"><b>Settings &amp; Backup</b><span>Units, theme, reminders, backup, start over</span></div><span class="chev">›</span></a>
-    <a class="li" id="mCalories" href="${CALORIE_APP}" target="_blank" rel="noopener">${ico('phone')}<div class="t"><b>Get the FMF Calorie Counter</b><span>Our free food app. Opens in a new window.</span></div><span class="chev" aria-hidden="true">↗</span></a>
-    <button class="li" id="mShare">${ico('share')}<div class="t"><b>Share with a friend</b><span>A link and a QR code, free for them too</span></div><span class="chev">›</span></button></div>
+    ${menuLink('#settings', 'gear', 'Settings &amp; Backup', 'Units, theme, reminders, backup, start over')}
+    <a class="li" id="mCalories" href="${CALORIE_APP}" target="_blank" rel="noopener">${rowContent('phone', 'Get the FMF Calorie Counter', 'Our free food app. Opens in a new window.')}<span class="chev" aria-hidden="true">↗</span></a>
+    <button class="li" id="mShare">${rowContent('share', 'Share with a friend', 'A link and a QR code, free for them too')}${chevron}</button></div>
   <div class="sec-h minor"><h2>Book and Gym Manuals</h2></div>${bookButtons()}
   <div class="minor-links">
-    ${isStandalone() ? '' : deferredInstall ? '<button class="linkbtn" id="mInstall">Install on this phone</button>' : '<button class="linkbtn" id="mTip">How to save it as an app</button>'}
+    ${installLink()}
   </div>
   <p class="muted fine">${esc(TY.title)} · ${esc(TY.author)} · App ${APP_VERSION}. Everything you log stays on this phone.</p>`;
 }
 
-export const wireMore = () => {
-  const v = $('#view');
-  v.addEventListener('click', e => {
-    const bk = e.target.closest('[data-back]');
-    if (bk) go(bk.dataset.back);
+/** @param {string} [name] a key of MORE_SECTIONS; without it, the menu */
+export function viewMore(name) {
+  const section = own(MORE_SECTIONS, name) ? MORE_SECTIONS[name] : null;
+  if (!section) return menuHTML();
+  return section.view ? section.view() : sectionHTML(section);
+}
+
+export function wireMore() {
+  $('#mTip')?.addEventListener('click', () => firstTip(true));
+  $('#mShare')?.addEventListener('click', share);
+  $('#mInstall')?.addEventListener('click', async () => {
+    await askInstall();
+    render();
   });
-  const tp = $('#mTip');
-  if (tp) tp.addEventListener('click', () => firstTip(true));
-  const sh = $('#mShare');
-  if (sh) sh.addEventListener('click', share);
-  const i = $('#mInstall');
-  if (i)
-    i.addEventListener('click', async () => {
-      if (!deferredInstall) return;
-      deferredInstall.prompt();
-      try {
-        await deferredInstall.userChoice;
-      } catch (e) {}
-      forgetInstall();
-      render();
-    });
-};
+}

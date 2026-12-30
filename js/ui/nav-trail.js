@@ -1,7 +1,8 @@
-/* ---------- the trail of screens (v1.14.0): Back always goes to the screen you were just on ----------
-   navTrail.screens is this visit's list of addresses and navTrail.at is where we are in it. It mirrors the browser's
+/* The trail of screens: Back always goes to the screen you were just on. navTrail.screens is this visit's list of addresses and navTrail.at is where we are in it. It mirrors the browser's
    history (each history entry's state holds its place, n), so the ← button on a screen and the phone's own back button or
    swipe do the same thing. Train is always at the bottom of the trail. */
+
+/** The address of Train. */
 export const HOME = '#train';
 
 /** The address with an empty one read as Train. */
@@ -9,20 +10,25 @@ export const normHash = hash => (hash && hash !== '#' ? hash : HOME);
 
 const NAV_KEY = 'fmf-nav';
 
+/** This visit's addresses, and our place in them. */
 export const navTrail = { screens: [normHash(location.hash)], at: 0 };
 
 /** Keeps the trail for a reload of this tab. */
 function saveTrail() {
   try {
     sessionStorage.setItem(NAV_KEY, JSON.stringify(navTrail.screens));
-  } catch (e) {} // storage is blocked: the trail lasts until a reload
+  } catch {
+    // storage is blocked: the trail lasts until a reload
+  }
 }
 
 /** Writes our place in the trail on the browser's current history entry. */
 export function stampTrail() {
   try {
     history.replaceState({ n: navTrail.at }, '');
-  } catch (e) {} // too many calls in a row (Safari): the next one catches up
+  } catch {
+    // too many calls in a row (Safari): the next one catches up
+  }
   saveTrail();
 }
 
@@ -35,14 +41,14 @@ export function replaceHere(hash) {
 
 /** The trail saved before a reload, when it still matches where the browser is. */
 function savedTrail(here) {
-  const place = history.state && history.state.n;
+  const place = history.state?.n;
   if (!Number.isInteger(place)) return null;
   try {
     const screens = JSON.parse(sessionStorage.getItem(NAV_KEY));
     const isTrail =
-      Array.isArray(screens) && screens.every(x => typeof x === 'string' && x[0] === '#');
+      Array.isArray(screens) && screens.every(hash => typeof hash === 'string' && hash[0] === '#');
     return isTrail && screens[place] === here ? { screens, at: place } : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -51,15 +57,21 @@ function savedTrail(here) {
 export function startTrail() {
   const here = normHash(location.hash);
   const saved = savedTrail(here);
-  if (saved) return void Object.assign(navTrail, saved);
+  if (saved) {
+    Object.assign(navTrail, saved);
+    return;
+  }
   Object.assign(navTrail, { screens: [HOME], at: 0 });
-  if (here === HOME) return stampTrail();
+  if (here === HOME) {
+    stampTrail();
+    return;
+  }
   // opened straight on another screen: put Train underneath it, so Back has somewhere to go
   try {
     history.replaceState({ n: 0 }, '', HOME);
     history.pushState({ n: 1 }, '', here);
     Object.assign(navTrail, { screens: [HOME, here], at: 1 });
-  } catch (e) {
+  } catch {
     navTrail.screens = [here];
   }
   saveTrail();
@@ -70,9 +82,11 @@ export function startTrail() {
  * One spare history entry for that screen takes the back press instead, and the router closes the sheet.
  */
 export function sheetGuard() {
-  if (navTrail.at === 0 && !(history.state && history.state.guard)) {
+  if (navTrail.at === 0 && !history.state?.guard) {
     try {
       history.pushState({ n: 0, guard: 1 }, '');
-    } catch (e) {} // no guard: back leaves the app, as it would without one
+    } catch {
+      // no guard: back leaves the app, as it would without one
+    }
   }
 }

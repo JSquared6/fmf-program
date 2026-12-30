@@ -2,14 +2,13 @@ import { Haptic, Sfx } from '../../device/sound.js';
 import { today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
-import { SESS, isDone } from '../../program/sessions.js';
+import { isDone, SESS } from '../../program/sessions.js';
 import { save } from '../../storage/save.js';
 import { setTrainTrack } from '../../store/cycle-tab.js';
 import { state } from '../../store/state.js';
 import { isCombineBlk } from '../../training/block-tests.js';
 import { clearProgress, sessMark, sessStarted, sessUi } from '../../training/workout-state.js';
-import { go, render } from '../../ui/router.js';
-import { showExercise, showFlow, showQuickFlow } from '../shared/how-to.js';
+import { render } from '../../ui/router.js';
 import { blockSections, blockStates, curBlk } from './block-states.js';
 import { askWeight, checkSet } from './check-set.js';
 import { tapFeel } from './feeling.js';
@@ -136,15 +135,9 @@ function resetSession(id, button) {
 
 /** What a tap does, by the data attribute of what was tapped. */
 const TAPS = {
-  back: (id, { dataset }) => {
-    setTrainTrack(SESS[id].track);
-    go(dataset.back || '#train');
-  },
+  back: id => setTrainTrack(SESS[id].track), // Train opens on this session's cycle. The router goes back
   bd: tapBlockTick,
   feel: (id, { dataset }) => tapFeel(id, dataset.feel),
-  ex: (_id, { dataset }) => showExercise(+dataset.ex),
-  flow: (_id, { dataset }) => showFlow(+dataset.flow),
-  qflow: (_id, { dataset }) => showQuickFlow(dataset.qflow),
   hold: (_id, button) => holdTimer(button),
   tok: tapTestCheck,
   f: tapSetCheck,

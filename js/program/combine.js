@@ -1,4 +1,4 @@
-import { parseTime } from '../lib/time.js';
+import { parseTime, SECONDS_PER_MINUTE } from '../lib/time.js';
 import { bookLoad } from '../store/units.js';
 
 /**
@@ -42,6 +42,16 @@ export const CB = {
 };
 
 const MOST_POINTS = 6; // per event
+
+/** How long the whole test takes, in seconds. */
+export const COMBINE_SECONDS = 45 * SECONDS_PER_MINUTE;
+
+/** Which block of the clock runs at a moment, as its place in CB.BLOCKS; -1 before the start and after the end. */
+export const blockAt = seconds =>
+  CB.BLOCKS.findIndex(({ at, len }) => seconds >= at && seconds < at + len);
+
+/** The best possible score. */
+export const COMBINE_MAX = Object.keys(CB.TYPES).length * MOST_POINTS;
 
 /** Points for one event, 0 to 6, or null when it has no result yet. */
 function cbPoints(event, value, bracket) {

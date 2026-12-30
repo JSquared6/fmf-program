@@ -1,109 +1,136 @@
 import { daysSince, fmtDate, today } from '../../lib/dates.js';
 import { $ } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
-import { SESS, pickup } from '../../program/sessions.js';
-import { weighSheet } from '../progress/body.js';
-import { testForm } from '../progress/test-sheets.js';
-import { exportData } from '../settings/backup.js';
-import { backupDue } from '../shared/backup-reminder.js';
-import { installBanner } from '../shared/install.js';
-import { entryCount } from '../../storage/persist.js';
+import { HOUR_MS } from '../../lib/time.js';
+import { pickup, SESS } from '../../program/sessions.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import { render } from '../../ui/router.js';
+import { testForm } from '../progress/test-sheets.js';
+import { weighSheet } from '../progress/weigh-in-sheet.js';
+import { exportData } from '../settings/backup.js';
+import { backupDue, backupReason } from '../shared/backup-reminder.js';
+import { installBanner } from '../shared/install.js';
+/* The reminder on Train, under today's session: no test results yet, a backup, or a weigh-in. One at a time, and hiding one keeps
+   the next one quiet for a few hours, so they never queue up. */
 
-function nudgeList() {
-  const st = state.settings,
-    out = [];
-  if (!st.welcomed || st.sample) return out;
-  const t = today(),
-    shown = k => st.nudged[k] !== t;
-  // no test results yet: the program's loads come from them (On-Ramp needs none)
-  const nx = pickup(),
-    testing = nx && ['entry', 'onramp'].includes(SESS[nx].track); // Today is already the Entry Week tests
-  if (
-    !st.assessDismissed &&
-    !testing &&
-    st.start !== 'onramp' &&
-    !state.tests.length &&
-    !state.combine.length
-  )
-    out.push({
-      k: 'assess',
-      b: 'No test results yet',
-      s: 'Your weights are worked out from them.',
-      act: '<button class="btn small" data-logtest>Log a test</button>',
-      x: "Dismiss: I won't be reminded again",
-    });
-  if (backupDue() && shown('backup')) {
-    const n = entryCount() - st.entriesAtBackup,
-      last = st.lastBackup;
-    out.push({
-      k: 'backup',
-      b: 'Back up your training',
-      s: last
-        ? n >= 100
-          ? `${n} new entries since ${fmtDate(last)}.`
-          : `Last backup ${fmtDate(last)}.`
-        : 'It lives only on this phone.',
-      act: '<button class="btn small" data-bk>Back up</button>',
-      x: 'Hide until tomorrow',
-    });
-  }
-  const lastWeigh = state.body.reduce((m, x) => (x.date > m ? x.date : m), '');
-  if (st.remindWeigh && shown('weigh') && daysSince(lastWeigh) >= st.remindWeighDays)
-    out.push({
-      k: 'weigh',
-      b: 'Weigh-in due',
-      s: lastWeigh
-        ? `Last one ${fmtDate(lastWeigh)}.`
-        : 'Some of your weights are worked out from it.',
-      act: '<button class="btn small" data-weigh>Weigh in</button>',
-      x: 'Hide until tomorrow',
-    });
-  return out;
-}
+const QUIET_MS = 3 * HOUR_MS;
+const QUIET_KEY = 'fmf-quiet'; // kept on this phone, so closing the app doesn't bring the next one up early
 
-// One reminder at a time, under today's session. Hiding one keeps the next one quiet for a few hours, so they never queue up.
-const QUIET = 3 * 36e5; // kept on this phone, so closing the app doesn't bring the next one up early
+/** Until when no reminder shows. */
+let quietUntil = savedQuiet();
 
-let quietUntil = (() => {
+function savedQuiet() {
   try {
-    const t = +localStorage.getItem('fmf-quiet');
-    return t <= Date.now() + QUIET ? t || 0 : 0;
-  } catch (e) {
+    const until = +localStorage.getItem(QUIET_KEY);
+    return until <= Date.now() + QUIET_MS ? until || 0 : 0;
+  } catch {
     return 0;
   }
-})();
+}
+
+function beQuiet() {
+  quietUntil = Date.now() + QUIET_MS;
+  try {
+    localStorage.setItem(QUIET_KEY, quietUntil);
+  } catch {
+    // storage is blocked: quiet until the app closes
+  }
+}
+
+/** The weights come from the user's tests. The On-Ramp needs none, and in the Entry Week the tests are today's session. */
+function needsTests() {
+  const { assessDismissed, start } = state.settings;
+  if (assessDismissed || start === 'onramp') return false;
+  if (state.tests.length || state.combine.length) return false;
+  const next = pickup();
+  return !next || !['entry', 'onramp'].includes(SESS[next].track);
+}
+
+/** The day of the last weigh-in, or ''. */
+const lastWeighDay = () =>
+  state.body.reduce((latest, { date }) => (date > latest ? date : latest), '');
+
+function needsWeighIn() {
+  const { remindWeigh, remindWeighDays } = state.settings;
+  return remindWeigh && daysSince(lastWeighDay()) >= remindWeighDays;
+}
+
+/**
+ * @typedef {object} Reminder
+ * @property {string} key what settings.nudged remembers it by
+ * @property {() => boolean} isDue
+ * @property {string} title
+ * @property {() => string} detail
+ * @property {string} button
+ * @property {() => void} act what the button does
+ * @property {string} hide what the ✕ does, for screen readers
+ * @property {() => void} [dismiss] the ✕ hides it for good; without this, until tomorrow
+ */
+
+/** @type {Reminder[]} the most important first */
+const REMINDERS = [
+  {
+    key: 'assess',
+    isDue: needsTests,
+    title: 'No test results yet',
+    detail: () => 'Your weights are worked out from them.',
+    button: 'Log a test',
+    act: () => testForm(),
+    hide: "Dismiss: I won't be reminded again",
+    dismiss: () => {
+      state.settings.assessDismissed = true;
+      toast('Got it. Log tests any time with the ＋ button.');
+    },
+  },
+  {
+    key: 'backup',
+    isDue: backupDue,
+    title: 'Back up your training',
+    detail: () => (state.settings.lastBackup ? backupReason() : 'It lives only on this phone.'),
+    button: 'Back up',
+    act: () => exportData(),
+    hide: 'Hide until tomorrow',
+  },
+  {
+    key: 'weigh',
+    isDue: needsWeighIn,
+    title: 'Weigh-in due',
+    detail: () =>
+      lastWeighDay()
+        ? `Last one ${fmtDate(lastWeighDay())}.`
+        : 'Some of your weights are worked out from it.',
+    button: 'Weigh in',
+    act: () => weighSheet(),
+    hide: 'Hide until tomorrow',
+  },
+];
+
+function dueReminders() {
+  const { welcomed, sample: isSample, nudged } = state.settings;
+  if (!welcomed || isSample) return [];
+  return REMINDERS.filter(({ key, isDue }) => nudged[key] !== today() && isDue());
+}
 
 export function reminder() {
   if (Date.now() < quietUntil) return '';
-  const x = nudgeList()[0];
-  if (!x) return installBanner();
-  return `<div class="nudge" data-k="${x.k}"><div class="t"><b>${x.b}</b><span>${x.s}</span></div>${x.act}<button class="x" data-nx="${x.k}" aria-label="${x.x}">✕</button></div>`;
+  const [due] = dueReminders();
+  if (!due) return installBanner();
+  return `<div class="nudge" data-k="${due.key}"><div class="t"><b>${due.title}</b><span>${due.detail()}</span></div><button class="btn small" data-act>${due.button}</button><button class="x" data-hide aria-label="${due.hide}">✕</button></div>`;
+}
+
+function hideReminder({ key, dismiss }) {
+  beQuiet();
+  if (dismiss) dismiss();
+  else state.settings.nudged[key] = today();
+  save();
+  render();
 }
 
 export function wireReminder() {
   const box = $('.nudge');
   if (!box) return;
-  box.addEventListener('click', e => {
-    const x = e.target.closest('[data-nx]');
-    if (x) {
-      const k = x.dataset.nx;
-      quietUntil = Date.now() + QUIET;
-      try {
-        localStorage.setItem('fmf-quiet', quietUntil);
-      } catch (e) {}
-      if (k === 'assess') {
-        state.settings.assessDismissed = true;
-        toast('Got it. Log tests any time with the ＋ button.');
-      } else state.settings.nudged[k] = today();
-      save();
-      render();
-      return;
-    }
-    if (e.target.closest('[data-logtest]')) testForm();
-    if (e.target.closest('[data-weigh]')) weighSheet();
-    if (e.target.closest('[data-bk]')) exportData();
-  });
+  const shown = REMINDERS.find(({ key }) => key === box.dataset.k);
+  $('[data-hide]', box).addEventListener('click', () => hideReminder(shown));
+  $('[data-act]', box).addEventListener('click', shown.act);
 }

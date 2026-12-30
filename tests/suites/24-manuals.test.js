@@ -68,7 +68,6 @@ describe('gym manuals', () => {
     expect(app.get('MANUALS.slice(1).map(m => m.name)')).toEqual(
       app.get('TY.cycles.map(c => c.name)'),
     );
-    expect(app.get('MANUALS.every(m => !!trackOf(m.k))')).toBe(true);
   });
 
   test('each button downloads a real PDF, with the size and page count shown', async () => {
@@ -81,7 +80,7 @@ describe('gym manuals', () => {
         ...[...buf.toString('latin1').matchAll(/\/Count (\d+)/g)].map(x => +x[1]),
       );
       expect(count, m.file).toBe(m.pages);
-      const a = $$(app, '[data-manual]')[m.n],
+      const a = $$(app, '[data-manual]')[m.number],
         size = m.kb < 1000 ? `${Math.round(m.kb / 10) * 10} KB` : `${(m.kb / 1024).toFixed(1)} MB`;
       expect(a.closest('.man').textContent).toContain(`${m.pages} pages · ${size}`);
       expect(a.getAttribute('href')).toBe('manuals/' + m.file);

@@ -1,26 +1,45 @@
 import { toast } from '../../lib/feedback.js';
 import { flush } from '../../storage/save.js';
 
-/* ---------- troubleshooting: clear the app's saved files, keep the user's data ---------- */
+const OUR_CACHES = 'fmf-'; // other apps on the same site have their own: leave those alone
+const RELOAD_AFTER_MS = 700; // time to read the message
+
+/** True when the site can be reached. The name is never in a cache, so this can't be answered by the service worker. */
+async function isOnline() {
+  try {
+    const address = `sw.js/online?${Date.now()}`;
+    const answer = await fetch(address, { cache: 'no-store', method: 'HEAD' });
+    return navigator.onLine && answer.type !== 'error';
+  } catch {
+    return false;
+  }
+}
+
+async function deleteCaches() {
+  const names = await caches.keys();
+  await Promise.all(
+    names.filter(name => name.startsWith(OUR_CACHES)).map(name => caches.delete(name)),
+  );
+}
+
+async function removeServiceWorker() {
+  const scope = new URL('./', location.href).href;
+  const workers = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(
+    workers.filter(worker => worker.scope === scope).map(worker => worker.unregister()),
+  );
+}
+
+/** For when a screen won't load: deletes the app's own files and downloads them again. The user's data stays. */
 export async function resetCache() {
   flush();
-  // the files have to download again, so check for a signal first. The unknown name is never in a cache (v1.19.0)
-  try {
-    const r = await fetch(`sw.js/online?${Date.now()}`, { cache: 'no-store', method: 'HEAD' });
-    if (!navigator.onLine || r.type === 'error') throw 0;
-  } catch (e) {
-    return toast('No signal. Try again when you are online.');
+  if (!(await isOnline())) {
+    toast('No signal. Try again when you are online.');
+    return;
   }
-  // only this app's caches and service worker: other apps on the same site are left alone
-  try {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('fmf-')).map(k => caches.delete(k)));
-  } catch (e) {}
-  try {
-    const here = new URL('./', location.href).href,
-      regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.filter(r => r.scope === here).map(r => r.unregister()));
-  } catch (e) {}
+  const ignore = () => {}; // a browser without caches or a service worker has nothing to delete
+  await deleteCaches().catch(ignore);
+  await removeServiceWorker().catch(ignore);
   toast('App files cleared. Reloading…');
-  setTimeout(() => location.reload(), 700);
+  setTimeout(() => location.reload(), RELOAD_AFTER_MS);
 }

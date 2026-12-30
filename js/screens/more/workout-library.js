@@ -1,118 +1,80 @@
 import { fmtDate, today } from '../../lib/dates.js';
 import { $, esc } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
-import { cfgSummary } from '../../program/timer-config.js';
-import { liftForm } from '../progress/lift-sheet.js';
-import { showExercise, showFlow, showQuickFlow } from '../shared/how-to.js';
-import { linkNames } from '../shared/links.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
-import { timerBtn } from '../../timers/clock.js';
-import { detectTimer } from '../../training/timer-text.js';
 import { md } from '../../ui/markdown.js';
-import { go, render } from '../../ui/router.js';
+import { render } from '../../ui/router.js';
+import { liftForm } from '../progress/lift-sheet.js';
+import { linkNames } from '../shared/links.js';
+import { libraryTimers } from './library-timers.js';
+/* #lib/<library>: Gut Checks, Hotel WODs and the WOD Library. #lib/<library>/<group>/<workout> is a single workout; groups and
+   workouts go by their place in the book's list. */
 
+/** The libraries: a name, and where in the book's data its groups are. */
 export const LIBS = {
   gut: { name: 'Gut Check Library', data: () => TY.gut },
   hotel: { name: 'Hotel WODs', data: () => TY.hotel },
   wod: { name: 'WOD Library', data: () => TY.wods },
 };
 
-// One timer per lettered part ("**C. 20 Leg Blasters · For Time**") that reads as timed, plus a stopwatch for the whole workout.
-function libTimers(it, k) {
-  const parts = it.md.split(/\n(?=\*\*[A-Z]\. )/).filter(p => /^\*\*[A-Z]\. /.test(p));
-  const out = [];
-  parts.forEach(p => {
-    const title = (p.match(/^\*\*[A-Z]\. ([^*]+)\*\*/) || [])[1] || '';
-    if (/warm-up|tribute|flow|cool/i.test(title)) return;
-    const rounds = +((p.match(/Rounds?:\s*(\d+)/i) || [])[1] || 0) || null;
-    const c = detectTimer(p.replace(/\*\*/g, ''), {
-      rounds,
-      rest: (p.match(/Rest:\s*([^\n]+)/i) || [])[1],
-    });
-    if (c && !(c.mode === 'up' && out.some(x => x.c.mode === 'up')))
-      out.push({ c, title: title.trim() });
-  });
-  if (!out.some(x => x.c.mode === 'up'))
-    out.push({
-      c: { mode: 'up', label: 'Stopwatch' },
-      title: k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch',
-    });
-  out.forEach(x => {
-    if (/^(how it works|the work|workout)$/i.test(x.title) || !x.title)
-      x.title = k === 'gut' ? 'Whole gut check, for time' : 'Stopwatch';
-  });
-  return out
-    .map(
-      x =>
-        `<div class="blk-timer">${timerBtn(x.c, x.title)}${cfgSummary(x.c) === x.title ? '' : `<span class="muted">${esc(cfgSummary(x.c))}</span>`}</div>`,
-    )
-    .join('');
-}
-
-// One line under a library group saying when it's for.
+/** One line under a group, saying when it's for. */
 const GROUP_NOTES = {
   'The Scheduled Seven': 'Already in your plan. Each one comes up on its scheduled day.',
   'Additional Gut Checks':
     'Yours any time you want a hard benchmark: between programs, on a long weekend, or to go above and beyond.',
 };
 
-export function viewLib(k, gi, ii) {
-  const L = LIBS[k];
-  const D = L.data();
-  if (gi != null && ii != null) {
-    const g = D.groups[+gi],
-      it = g && g.items[+ii];
-    const id = `${k}-${gi}-${ii}`,
-      dates = state.libDone[id] || [];
-    const ctx = { missing: new Set(), wi: 0, lift: null };
-    return `<button class="back" data-back="#lib/${k}">← ${esc(L.name)}</button>
-      <header class="s-head"><div class="eyebrow">${esc(g.group)}</div><h1>${esc(it.title)}</h1>
-      ${dates.length ? `<span class="pill">✓ Done ${dates.length}× · last ${fmtDate(dates[dates.length - 1])}</span>` : ''}</header>
-      <div class="lib-timers">${libTimers(it, k)}</div>
-      <div class="card">${linkNames(md(it.md, { ...ctx, links: true }))}</div>
+/** The key of a workout in state.libDone. */
+const workoutKey = (library, groupIndex, itemIndex) => `${library}-${groupIndex}-${itemIndex}`;
+
+function viewWorkout(library, groupIndex, itemIndex) {
+  const { name, data } = LIBS[library];
+  const { group, items } = data().groups[+groupIndex];
+  const { title, md: text } = items[+itemIndex];
+  const days = state.libDone[workoutKey(library, groupIndex, itemIndex)] || [];
+  const doneText = `<span class="pill">✓ Done ${days.length}× · last ${fmtDate(days[days.length - 1])}</span>`;
+  const context = { missing: new Set(), wi: 0, lift: null, links: true };
+  return `<button class="back" data-back="#lib/${library}">← ${esc(name)}</button>
+      <header class="s-head"><div class="eyebrow">${esc(group)}</div><h1>${esc(title)}</h1>
+      ${days.length ? doneText : ''}</header>
+      <div class="lib-timers">${libraryTimers(text, library)}</div>
+      <div class="card">${linkNames(md(text, context))}</div>
       <div class="complete-bar"><div class="row"><button class="btn" id="libLift">+ Log a lift</button><button class="btn ok grow" id="libDone">✓ Done today</button></div></div>`;
-  }
-  return `<button class="back" data-back="#more/workouts">← Additional Workouts</button><div class="cyc-head"><h2>${esc(L.name)}</h2></div>
-    <details class="card m0 mt10 mb10"><summary><b>How to use it</b></summary>${md(D.about)}</details>
-    ${D.groups
-      .map((g, gi) => ({ g, gi }))
-      .filter(x => gi == null || x.gi === +gi)
-      .map(
-        ({ g, gi }) =>
-          `<div class="sec-h"><h2 class="h-group">${esc(g.group)}</h2></div>${GROUP_NOTES[g.group] ? `<p class="muted group-note">${GROUP_NOTES[g.group]}</p>` : ''}<div class="list">${g.items
-            .map((it, ii) => {
-              const id = `${k}-${gi}-${ii}`,
-                n = (state.libDone[id] || []).length;
-              const m = it.md.match(/\*\*Expect:\*\*\s*([^\n]+)|\*\*Objective:\*\*\s*([^\n]+)/);
-              return `<a class="li ${n ? 'done' : ''}" href="#lib/${k}/${gi}/${ii}"><div class="t"><b>${esc(it.title)}</b><span>${esc(m ? m[1] || m[2] : '')}</span></div><span class="chev">›</span></a>`;
-            })
-            .join('')}</div>`,
-      )
-      .join('')}`;
 }
 
-export const wireLibrary = (k, gi, ii) => {
-  const v = $('#view');
-  v.addEventListener('click', e => {
-    const b = e.target.closest('[data-back]');
-    if (b) go(b.dataset.back);
-    const x = e.target.closest('[data-ex]');
-    if (x) showExercise(+x.dataset.ex);
-    const f = e.target.closest('[data-flow]');
-    if (f) showFlow(+f.dataset.flow);
-    const q = e.target.closest('[data-qflow]');
-    if (q) showQuickFlow(q.dataset.qflow);
+const PURPOSE = /\*\*(?:Expect|Objective):\*\*\s*([^\n]+)/;
+
+function groupHTML(library, { group, items }, groupIndex) {
+  const note = GROUP_NOTES[group];
+  const rows = items.map(({ title, md: text }, itemIndex) => {
+    const isDone = state.libDone[workoutKey(library, groupIndex, itemIndex)]?.length;
+    const purpose = PURPOSE.exec(text)?.[1] ?? '';
+    return `<a class="li ${isDone ? 'done' : ''}" href="#lib/${library}/${groupIndex}/${itemIndex}"><div class="t"><b>${esc(title)}</b><span>${esc(purpose)}</span></div><span class="chev">›</span></a>`;
   });
-  const d = $('#libDone');
-  if (d)
-    d.addEventListener('click', () => {
-      const id = `${k}-${gi}-${ii}`;
-      (state.libDone[id] = state.libDone[id] || []).push(today());
-      save();
-      render();
-      toast('Logged as done today');
-    });
-  const l = $('#libLift');
-  if (l) l.addEventListener('click', liftForm);
-};
+  return `<div class="sec-h"><h2 class="h-group">${esc(group)}</h2></div>${note ? `<p class="muted group-note">${note}</p>` : ''}<div class="list">${rows.join('')}</div>`;
+}
+
+/** @param {string} library a key of LIBS @param {string} [groupIndex] only this group @param {string} [itemIndex] this workout */
+export function viewLib(library, groupIndex, itemIndex) {
+  if (groupIndex != null && itemIndex != null) return viewWorkout(library, groupIndex, itemIndex);
+  const { name, data } = LIBS[library];
+  const { about, groups } = data();
+  const shown = groups.map((group, index) =>
+    groupIndex == null || index === +groupIndex ? groupHTML(library, group, index) : '',
+  );
+  return `<button class="back" data-back="#more/workouts">← Additional Workouts</button><div class="cyc-head"><h2>${esc(name)}</h2></div>
+    <details class="card m0 mt10 mb10"><summary><b>How to use it</b></summary>${md(about)}</details>
+    ${shown.join('')}`;
+}
+
+export function wireLibrary(library, groupIndex, itemIndex) {
+  $('#libDone')?.addEventListener('click', () => {
+    const key = workoutKey(library, groupIndex, itemIndex);
+    state.libDone[key] = [...(state.libDone[key] || []), today()];
+    save();
+    render();
+    toast('Logged as done today');
+  });
+  $('#libLift')?.addEventListener('click', liftForm);
+}

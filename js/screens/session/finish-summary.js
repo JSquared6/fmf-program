@@ -1,6 +1,6 @@
 import { $, esc } from '../../lib/dom.js';
 import { HOUR_MS, MINUTE_MS } from '../../lib/time.js';
-import { SESS, isDone, seqOf, trackOf } from '../../program/sessions.js';
+import { isDone, seqOf, SESS, trackOf } from '../../program/sessions.js';
 import { TESTS } from '../../program/standards.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
@@ -8,7 +8,7 @@ import { showW, weightUnit } from '../../store/units.js';
 import { workoutBurn } from '../../training/calories.js';
 import { fmtVal } from '../../training/standards.js';
 import { sessStart, sessVolume } from '../../training/workout-state.js';
-import { sheet } from '../../ui/sheet.js';
+import { sheet, sheetHead } from '../../ui/sheet.js';
 import { sessPRs } from './check-set.js';
 
 /* The sheet after a finished workout: time, calories, sets, results, new PRs, volume against last week, notes, what's next. */
@@ -113,7 +113,7 @@ export function celebrate(id) {
       `<div class="hrow"><div class="t"><b>${esc(name)}</b></div><span>${esc(result)}</span></div>`,
   );
   const weekName = track.weeks.length > 1 ? ` · ${esc(session.week.label)}` : '';
-  sheet(`<div class="sheet-h"><h2>Workout done</h2><button class="btn small" data-close>Close</button></div><p class="saved-msg" role="status">Done. Saved on this phone.</p>${weekRow(id)}
+  sheet(`${sheetHead('Workout done')}<p class="saved-msg" role="status">Done. Saved on this phone.</p>${weekRow(id)}
     <section class="card sum-card"><div class="eyebrow">${esc(track.name)}${weekName} · Session ${session.n}</div><h3 class="m0">${esc(session.day.session)}</h3>
       <div class="sum-row">${statsHTML(id, results, setCount)}</div></section>
     ${cardHTML('Saved to Progress', resultRows)}

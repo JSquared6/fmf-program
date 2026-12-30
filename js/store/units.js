@@ -9,6 +9,10 @@ import { state } from './state.js';
 export const KG_PER_LB = 0.45359237;
 /** Centimetres in one inch. */
 export const CM_PER_INCH = 2.54;
+/** Inches in one foot. */
+export const INCHES_PER_FOOT = 12;
+/** Kilometres in one mile. */
+export const KM_PER_MILE = 1.609344;
 
 const KG_STEP = 2.5; // the smallest jump with a pair of 1.25 kg plates
 const LB_STEP = 5;

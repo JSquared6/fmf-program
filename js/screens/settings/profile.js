@@ -1,67 +1,79 @@
-import { isDay } from '../../lib/dates.js';
-import { $, $$, esc } from '../../lib/dom.js';
+import { ageFrom, isDay } from '../../lib/dates.js';
+import { $, esc } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { trimN } from '../../lib/numbers.js';
-import { obAge } from '../welcome/welcome.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
-import { inRange, isKg } from '../../store/units.js';
+import { CM_PER_INCH, isKg } from '../../store/units.js';
 import { go } from '../../ui/router.js';
+import { heightExample, heightProblem, readHeight } from '../progress/height.js';
+import { setGender, showChoice, wireChoice } from '../shared/choice-buttons.js';
+/* #settings/profile: name, birthday, height and gender. All of it is optional. */
+
+const LONGEST_NAME = 40;
+
+const nameInput = (id, value, placeholder = '') =>
+  `<input id="${id}" maxlength="${LONGEST_NAME}" value="${esc(value)}"${placeholder && ` placeholder="${placeholder}"`}>`;
+
+const ageText = birthday => ageFrom(birthday) ?? '—';
+
+/** The height in the user's unit, for the box. */
+function heightText({ height }) {
+  if (!height) return '';
+  return isKg() ? String(Math.round(height * CM_PER_INCH)) : trimN(height);
+}
 
 export function viewProfile() {
-  const P = state.profile,
-    st = state.settings,
-    age = obAge(P.birthday);
+  const { profile } = state;
+  const { preferred, first, middle, last, birthday } = profile;
+  const isPressed = gender => `aria-pressed="${state.settings.bracket === gender}"`;
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Your Profile</h2><p>Optional. It stays on this phone and goes into your backups.</p></div>
   <form class="stack mt10" id="pForm" autocomplete="off">
-    <div class="card stack"><label class="f">Preferred name or username<input id="pPref" maxlength="40" value="${esc(P.preferred)}" placeholder="What the app calls you"></label>
-      <div class="grid3"><label class="f">First<input id="pFirst" maxlength="40" value="${esc(P.first)}"></label><label class="f">Middle<input id="pMid" maxlength="40" value="${esc(P.middle)}"></label><label class="f">Last<input id="pLast" maxlength="40" value="${esc(P.last)}"></label></div>
-      <div class="grid2"><label class="f">Birthday<input id="pBday" type="date" value="${esc(P.birthday)}"></label><div class="f ob-age"><span>Age</span><b id="pAge">${age ?? '—'}</b></div></div>
-      <label class="f">Height (${isKg() ? 'cm' : 'inches'})<input id="pHt" type="text" inputmode="decimal" value="${P.height ? esc(isKg() ? String(Math.round(P.height * 2.54)) : trimN(P.height)) : ''}" placeholder="${isKg() ? '178' : '70'}"></label>
+    <div class="card stack"><label class="f">Preferred name or username${nameInput('pPref', preferred, 'What the app calls you')}</label>
+      <div class="grid3"><label class="f">First${nameInput('pFirst', first)}</label><label class="f">Middle${nameInput('pMid', middle)}</label><label class="f">Last${nameInput('pLast', last)}</label></div>
+      <div class="grid2"><label class="f">Birthday<input id="pBday" type="date" value="${esc(birthday)}"></label><div class="f ob-age"><span>Age</span><b id="pAge">${ageText(birthday)}</b></div></div>
+      <label class="f">Height (${isKg() ? 'cm' : 'inches'})<input id="pHt" type="text" inputmode="decimal" value="${esc(heightText(profile))}" placeholder="${heightExample()}"></label>
       <p class="muted note">Sets your broad jump tiers and your waist-to-height ratio.</p></div>
-    <div class="card stack"><b>Gender</b><div class="seg" id="pG"><button type="button" data-v="M" aria-pressed="${st.bracket === 'M'}">Male</button><button type="button" data-v="F" aria-pressed="${st.bracket === 'F'}">Female</button></div>
+    <div class="card stack"><b>Gender</b><div class="seg" id="pG"><button type="button" data-v="M" ${isPressed('M')}>Male</button><button type="button" data-v="F" ${isPressed('F')}>Female</button></div>
       <p class="muted note">Sets your Phantoms Combine bracket and the book's loads for men or women.</p></div>
     <button class="btn primary wide">Save</button>
   </form>`;
 }
 
+const nameIn = id => $(id).value.trim().slice(0, LONGEST_NAME);
+
+function saveProfile(event) {
+  event.preventDefault();
+  const birthday = $('#pBday').value;
+  if (birthday && !isDay(birthday)) {
+    toast('Check the birthday');
+    return;
+  }
+  const height = readHeight($('#pHt').value);
+  if (height == null) {
+    toast(heightProblem());
+    return;
+  }
+  Object.assign(state.profile, {
+    preferred: nameIn('#pPref'),
+    first: nameIn('#pFirst'),
+    middle: nameIn('#pMid'),
+    last: nameIn('#pLast'),
+    birthday,
+    height,
+  });
+  save();
+  toast('Profile saved');
+  go('#more');
+}
+
 export function wireProfile() {
-  $('#view').addEventListener('click', e => {
-    const bk = e.target.closest('[data-back]');
-    if (bk) go(bk.dataset.back);
+  $('#pBday').addEventListener('input', ({ target }) => {
+    $('#pAge').textContent = ageText(target.value);
   });
-  $('#pBday').addEventListener('input', e => {
-    $('#pAge').textContent = obAge(e.target.value) ?? '—';
+  wireChoice('#pG', gender => {
+    setGender(gender);
+    showChoice('#pG', gender);
   });
-  $('#pG').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.settings.bracket = state.profile.gender = b.dataset.v;
-    save();
-    $$('#pG button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  });
-  $('#pForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = id =>
-        $('#' + id)
-          .value.trim()
-          .slice(0, 40),
-      bd = $('#pBday').value;
-    if (bd && !isDay(bd)) return toast('Check the birthday');
-    const hv = $('#pHt').value.trim().replace(',', '.'),
-      ht = hv ? Math.round((isKg() ? +hv / 2.54 : +hv) * 10) / 10 : '';
-    if (hv && !inRange(ht, 'height'))
-      return toast(isKg() ? 'Check the height, in cm' : 'Check the height, in inches');
-    Object.assign(state.profile, {
-      preferred: v('pPref'),
-      first: v('pFirst'),
-      middle: v('pMid'),
-      last: v('pLast'),
-      birthday: bd,
-      height: ht === '' ? '' : String(ht),
-    });
-    save();
-    toast('Profile saved');
-    go('#more');
-  });
+  $('#pForm').addEventListener('submit', saveProfile);
 }

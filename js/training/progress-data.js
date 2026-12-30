@@ -196,6 +196,26 @@ export function seriesOf(metric, range, grouping, dashboard) {
   });
 }
 
+/**
+ * The estimated calories of a range.
+ * @returns {{ kcal: number, workouts: number, needsWeighIn: boolean }} needsWeighIn: a weigh-in is missing for some workouts
+ */
+export function burnOver(range, dashboard) {
+  const total = { kcal: 0, workouts: 0, needsWeighIn: false };
+  for (const day of eachDay(range.from, range.to)) {
+    const training = dashboard.train.get(day);
+    if (!training) continue;
+    total.kcal += training.kcal;
+    total.workouts += training.n;
+    total.needsWeighIn = total.needsWeighIn || training.need;
+  }
+  return total;
+}
+
+/** The prEvents() inside a range. */
+export const eventsIn = (range, events) =>
+  events.filter(({ date }) => date >= range.from && date <= range.to);
+
 /** A metric added up over a range. */
 export function sumOver(metric, range, dashboard) {
   let sum = 0;

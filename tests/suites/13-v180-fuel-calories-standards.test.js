@@ -130,7 +130,7 @@ describe('food → Fuel (schema 4 → 5)', () => {
     await app.importText(backup(old, { schemaVersion: 4, appVersion: '1.7.0' }));
     const first = app.state.fuel.length;
     app.get(
-      `importData({ target: { files: [new File([${JSON.stringify(backup(old, { schemaVersion: 4 }))}], 'b.json', { type: 'application/json' })], value: '' } }, 'merge')`,
+      `importData(new File([${JSON.stringify(backup(old, { schemaVersion: 4 }))}], 'b.json', { type: 'application/json' }), 'merge')`,
     );
     for (let i = 0; i < 100 && app.toast() !== 'Backup merged'; i++) await sleep(10);
     await sleep(250);
@@ -458,7 +458,9 @@ describe('first run', () => {
   test('one question, then the app; existing users never see it again', async () => {
     const app = keep(await boot());
     expect(app.get('route.name')).toBe('welcome');
-    expect(app.get('OB_STEPS')).toEqual(['hello', 'where']);
+    expect(
+      ['', '1'].map(page => app.get(`viewWelcome('${page}')`).match(/data-step="(\w+)"/)[1]),
+    ).toEqual(['hello', 'where']);
     expect(app.w.document.querySelectorAll('.ob-ans').length).toBe(2);
     const old = keep(await boot({ ls: { 'fmf-state': JSON.stringify(v17State()) } }));
     expect(old.get('route.name')).toBe('train');

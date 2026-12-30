@@ -294,7 +294,7 @@ describe('its copies match the app', () => {
       M = app.get('MANUALS');
     expect(li).toHaveLength(M.length);
     M.forEach((m, i) => {
-      expect(li[i].querySelector('h4').textContent).toBe(`${m.n}. ${m.name}`);
+      expect(li[i].querySelector('h4').textContent).toBe(`${m.number}. ${m.name}`);
       expect(li[i].querySelector('p').textContent).toBe(`${m.sub}, ${m.pages} pages`);
       expect(li[i].querySelector('a').getAttribute('href')).toBe('../manuals/' + m.file);
     });

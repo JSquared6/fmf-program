@@ -2,11 +2,12 @@ import { esc } from '../lib/dom.js';
 import { mmss } from '../lib/time.js';
 import { cfgSummary } from '../program/timer-config.js';
 import { state } from '../store/state.js';
+import { sheetHead } from '../ui/sheet.js';
 
 /** The timer's sheet. clock-face.js fills in the numbers. */
 export function clockSheetHTML() {
   const { label, cfg } = state.bt;
-  return `<div class="sheet-h"><h2>${esc(label)}</h2><button class="btn small" data-close>Hide</button></div>
+  return `${sheetHead(label, 'Hide')}
   <div class="bt" id="btSheetBox" data-k="work">
     <div class="eyebrow" id="btSeg">Ready</div>
     <div class="bt-big" id="btBig" aria-live="off">0:00</div>

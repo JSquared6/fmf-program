@@ -368,7 +368,7 @@ describe('merge import', () => {
     ];
     inc.settings.units = 'kg'; // settings stay as they are on this phone
     app.get(
-      `importData({ target: { files: [new File([${JSON.stringify(backup(inc, { schemaVersion: 5 }))}], 'b.json', { type: 'application/json' })], value: '' } }, 'merge')`,
+      `importData(new File([${JSON.stringify(backup(inc, { schemaVersion: 5 }))}], 'b.json', { type: 'application/json' }), 'merge')`,
     );
     for (let i = 0; i < 100 && app.toast() !== 'Backup merged'; i++) await sleep(10);
     await sleep(250);
@@ -456,8 +456,7 @@ describe("What's new after an update", () => {
     app.get(
       `WHATS_NEW.push({ v: '1.6.5', major: false, items: [1, 2, 3, 4].map(n => ({ i: 'plus', t: 'Old ' + n, d: 'x' })) }, { v: '1.6.4', major: false, items: [{ i: 'plus', t: 'Older', d: 'x' }] })`,
     );
-    const n = app.get(`whatsNewSince('1.6.3')`);
-    expect(n.vs.map(w => w.v)).toEqual([
+    expect(app.get('releases()').map(w => w.v)).toEqual([
       '1.32.0',
       '1.31.0',
       '1.30.0',
@@ -487,10 +486,16 @@ describe("What's new after an update", () => {
       '1.6.5',
       '1.6.4',
     ]);
-    expect(n.items).toHaveLength(6);
-    expect(n.items[0].t).toBe('Typed sets are not lost');
-    expect(n.items[5].t).toBe('Body moved to Progress');
-    expect(app.get(`verCmp('1.10.0', '1.9.9') > 0 && verCmp('1.7.0', '1.7.0') === 0`)).toBe(true);
+    app.get(`state.settings.lastSeenVersion = '1.6.3'; state.timer = null; maybeWhatsNew()`);
+    const titles = [...app.w.document.querySelectorAll('#sheet .wn-list b')].map(
+      b => b.textContent,
+    );
+    expect(titles).toHaveLength(6);
+    expect(titles[0]).toBe('Typed sets are not lost');
+    expect(titles[5]).toBe('Body moved to Progress');
+    expect(
+      app.get(`compareVersions('1.10.0', '1.9.9') > 0 && compareVersions('1.7.0', '1.7.0') === 0`),
+    ).toBe(true);
   });
 
   test('a major release offers the tour; it runs once, and targets not on screen are skipped without errors', async () => {
@@ -504,8 +509,9 @@ describe("What's new after an update", () => {
     await sleep(600);
     expect(app.errors).toEqual([]);
     expect(app.state.settings.toursSeen['1.6.9']).toBe(true);
-    expect(app.get(`whatsNewSince('1.6.3').major`)).toEqual([]); // never offered again
-    expect(app.get('maybeWhatsNew()')).toBe(false); // and the sheet itself is done
+    expect(app.get('maybeWhatsNew()')).toBe(false); // the sheet itself is done
+    app.get(`state.settings.lastSeenVersion = '1.6.3'; maybeWhatsNew()`);
+    expect(app.w.document.querySelector('#wnTour')).toBeNull(); // and the tour is never offered again
   });
 
   test("More → Program Info → What's new lists every version, with Replay tour for major ones", async () => {

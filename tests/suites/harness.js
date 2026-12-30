@@ -176,12 +176,11 @@ export async function boot({ idb = new IDBFactory(), ls = {}, before = null, ear
     /** Import a backup exactly as the Settings file picker does. Resolves after the reader, toast and save settle. */
     async importText(text, { name = 'fmf-backup.json', type = 'application/json' } = {}) {
       const file = text instanceof w.File ? text : new w.File([text], name, { type });
-      const input = { files: [file], value: 'C:\\fakepath\\' + name };
       const before = this.toast();
-      w.eval('importData')({ target: input });
+      w.eval('importData')(file, 'replace');
       for (let i = 0; i < 100 && this.toast() === before; i++) await sleep(10);
       await sleep(250); // save() is batched for 150 ms
-      return { toast: this.toast(), inputValue: input.value };
+      return { toast: this.toast() };
     },
     /** Visit every screen and return the rendered HTML of each, plus any errors raised while rendering. */
     async visitAll(extra = []) {

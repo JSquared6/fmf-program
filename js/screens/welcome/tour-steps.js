@@ -2,7 +2,15 @@ import { mmss } from '../../lib/time.js';
 import { CB, cbLoads } from '../../program/combine.js';
 import { state } from '../../store/state.js';
 
-// One tour per main screen. A step whose target isn't on screen right now is left out.
+/**
+ * One tip of a tour.
+ * @typedef {object} TourStep
+ * @property {string} sel CSS selector of what it points at; without it on the screen, the tip is left out
+ * @property {string|(() => string)} t its title
+ * @property {string|(() => string)} d its text, as HTML: fixed text, never anything the user typed
+ */
+
+/** @type {Record<string, TourStep[]>} one tour for each main screen */
 export const TOURS = {
   train: [
     {
@@ -43,7 +51,7 @@ export const TOURS = {
       d: 'Tap <b>Start workout</b>, then <b>Next block</b> as you go. After the last block it says <b>Finish workout</b>. Everything saves as you go.',
     },
   ],
-  // The Combine tour walks the whole test in order. Loads, block times and scores are read from CB, so they always match the scorer.
+  // The Combine tour walks the whole test in order. Loads, times and scores come from CB, so they always match the scorer.
   combine: [
     {
       sel: '#view .sec-h',
@@ -144,6 +152,7 @@ export const TOURS = {
   ],
 };
 
+/** Which tour a screen has, by the screen's name in js/app/screens.js. */
 export const TOUR_OF = {
   train: 'train',
   s: 'session',
@@ -153,14 +162,18 @@ export const TOUR_OF = {
   more: 'more',
 };
 
-// Combine tour helpers: block start time, the bracket's loads, and a plain-words score range for one event.
-const cbAt = i => mmss(CB.BLOCKS[i].at);
+/** When a block of the Combine opens, "10:00". */
+const cbAt = block => mmss(CB.BLOCKS[block].at);
 
+/** The loads of the user's bracket. */
 const cbL = () => cbLoads(state.settings.bracket);
 
-function cbBand(k) {
-  const t = CB.BANDS[state.settings.bracket][k];
-  return CB.TYPES[k] === 'time'
-    ? `<b>Scoring:</b> under ${mmss(t[0])} is 6 points, and each slower step drops a point, down to 1 point under ${mmss(t[5])}. Slower than that, or not finished before the block closes, is 0.`
-    : `<b>Scoring:</b> ${t[0]} or more reps is 6 points, down to 1 point at ${t[5]}. Fewer is 0.`;
+/** How an event is scored, in plain words. The bands run from 6 points down to 1. */
+function cbBand(event) {
+  const bands = CB.BANDS[state.settings.bracket][event];
+  const best = bands[0];
+  const lowest = bands[bands.length - 1];
+  return CB.TYPES[event] === 'time'
+    ? `<b>Scoring:</b> under ${mmss(best)} is 6 points, and each slower step drops a point, down to 1 point under ${mmss(lowest)}. Slower than that, or not finished before the block closes, is 0.`
+    : `<b>Scoring:</b> ${best} or more reps is 6 points, down to 1 point at ${lowest}. Fewer is 0.`;
 }

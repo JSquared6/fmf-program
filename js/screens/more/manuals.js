@@ -1,13 +1,13 @@
 import { iosApp } from '../../device/platform.js';
 import { esc } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
-import { saveBlob } from '../shared/save-blob.js';
+import { saveBlob, shareFile } from '../shared/give-file.js';
+/* #more/manuals: the gym manuals, one PDF for each cycle, and downloading them. */
 
-// pages and kb describe the files in manuals/. tests/suites/24-manuals.test.js fails if they drift.
+/** The files in manuals/. tests/suites/24-manuals.test.js fails when `pages` or `kb` are not those of the file. */
 const MANUALS = [
   {
-    n: 0,
-    k: 'onramp',
+    number: 0,
     name: 'On-Ramp',
     sub: 'The 8-week base before the program',
     file: 'FMF-Manual-0-On-Ramp.pdf',
@@ -15,8 +15,7 @@ const MANUALS = [
     kb: 566,
   },
   {
-    n: 1,
-    k: 'c1',
+    number: 1,
     name: 'Hypertrophy',
     sub: 'Entry Week, 7 training weeks and Transition Week 1',
     file: 'FMF-Manual-1-Hypertrophy.pdf',
@@ -24,8 +23,7 @@ const MANUALS = [
     kb: 1078,
   },
   {
-    n: 2,
-    k: 'c2',
+    number: 2,
     name: 'Power',
     sub: '4 training weeks and Transition Week 2',
     file: 'FMF-Manual-2-Power.pdf',
@@ -33,8 +31,7 @@ const MANUALS = [
     kb: 852,
   },
   {
-    n: 3,
-    k: 'c3',
+    number: 3,
     name: 'Strength',
     sub: '7 training weeks and Transition Week 3',
     file: 'FMF-Manual-3-Strength.pdf',
@@ -42,8 +39,7 @@ const MANUALS = [
     kb: 1008,
   },
   {
-    n: 4,
-    k: 'c4',
+    number: 4,
     name: 'Endurance',
     sub: '11 training weeks and Transition Week 4',
     file: 'FMF-Manual-4-Endurance.pdf',
@@ -51,8 +47,7 @@ const MANUALS = [
     kb: 1144,
   },
   {
-    n: 5,
-    k: 'c5',
+    number: 5,
     name: 'Speed & Peak',
     sub: '4 training weeks and Transition Week 5',
     file: 'FMF-Manual-5-Speed-and-Peak.pdf',
@@ -60,8 +55,7 @@ const MANUALS = [
     kb: 699,
   },
   {
-    n: 6,
-    k: 'c6',
+    number: 6,
     name: 'Work Capacity',
     sub: '6 training weeks and Transition Week 6',
     file: 'FMF-Manual-6-Work-Capacity.pdf',
@@ -69,8 +63,7 @@ const MANUALS = [
     kb: 935,
   },
   {
-    n: 7,
-    k: 'c7',
+    number: 7,
     name: 'Run/Ruck',
     sub: '5 training weeks and the Final Week',
     file: 'FMF-Manual-7-Run-Ruck.pdf',
@@ -79,93 +72,110 @@ const MANUALS = [
   },
 ];
 
-const manualSize = kb =>
-  kb < 1000 ? `${Math.round(kb / 10) * 10} KB` : `${(kb / 1024).toFixed(1)} MB`;
+const KB_PER_MB = 1024;
+const SHOW_MB_FROM = 1000;
+const KB_STEP = 10;
 
-const MANUAL_CACHE = 'fmf-manuals-v2';
+const sizeText = kb =>
+  kb < SHOW_MB_FROM
+    ? `${Math.round(kb / KB_STEP) * KB_STEP} KB`
+    : `${(kb / KB_PER_MB).toFixed(1)} MB`;
 
-const MANUAL_OFFLINE =
-  'This manual saves to this phone the first time you download it with a signal.';
+function manualRow({ number, name, sub, file, pages, kb }) {
+  const title = `Manual ${number}: ${esc(name)}`;
+  return `<div class="li man"><div class="t"><b>${title}</b><span>${esc(sub)}</span><span>${pages} pages · ${sizeText(kb)}</span></div>
+      <a class="btn small" href="manuals/${esc(file)}" download="${esc(file)}" data-manual aria-label="Download ${title} (PDF)">Download</a></div>`;
+}
 
-export function viewManuals() {
-  return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Gym Manuals</h2><p>One manual per cycle, ready to print and carry. Each has every week of the cycle, blank logs and a test sheet.</p></div>
-    <div class="list mlist">${MANUALS.map(
-      m => `<div class="li man"><div class="t"><b>Manual ${m.n}: ${esc(m.name)}</b><span>${esc(m.sub)}</span><span>${m.pages} pages · ${manualSize(m.kb)}</span></div>
-      <a class="btn small" href="manuals/${esc(m.file)}" download="${esc(m.file)}" data-manual aria-label="Download Manual ${m.n}: ${esc(m.name)} (PDF)">Download</a></div>`,
-    ).join('')}</div>
+export const viewManuals = () =>
+  `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Gym Manuals</h2><p>One manual per cycle, ready to print and carry. Each has every week of the cycle, blank logs and a test sheet.</p></div>
+    <div class="list mlist">${MANUALS.map(manualRow).join('')}</div>
     <div class="card stack mt10"><b>How to print</b>
       <ol class="lines"><li>Tap <b>Download</b> and open the PDF. On iPhone, tap <b>Share</b>, then <b>Print</b>. On Android, tap <b>⋮</b>, then <b>Print</b>. A computer works too.</li>
       <li>Pick <b>Letter</b> paper (8.5 × 11 in), <b>landscape</b>, at <b>100%</b> or actual size.</li>
       <li>For two-sided printing, pick <b>flip on short edge</b>.</li>
       <li>Bind or punch the <b>left short edge</b>. The margin is wider there.</li></ol>
       <p class="muted m0 fs13">Only need a few pages? Print a page range. The weekly logs are near the back.</p></div>`;
+
+const MANUAL_CACHE = 'fmf-manuals-v2'; // as MANUALS in sw.js
+
+const NO_SIGNAL = 'This manual saves to this phone the first time you download it with a signal.';
+
+/** The cache for manuals, or null where the browser has none (some private windows): then a manual is only downloaded. */
+async function manualCache() {
+  try {
+    return await caches.open(MANUAL_CACHE);
+  } catch {
+    return null;
+  }
 }
 
-// The app fetches the file itself instead of letting the link do it: a browser sends a link download straight to the
-// network, past the service worker, so nothing would be kept for offline and an error page could be saved as a PDF.
-// Returns { blob, kept }. Throws an Error whose message is for the user.
-async function getManual(url) {
-  let c = null;
+async function fetchManual(url) {
+  let response;
   try {
-    c = await caches.open(MANUAL_CACHE);
-  } catch (e) {} // no cache storage (some private windows): download only
-  const hit = c && (await c.match(url).catch(() => null));
-  if (hit) return { blob: await hit.blob(), kept: true };
-  let res;
-  try {
-    res = await fetch(url);
-  } catch (e) {
+    response = await fetch(url);
+  } catch {
     throw new Error(
-      navigator.onLine ? 'The download failed. Check your signal and try again.' : MANUAL_OFFLINE,
+      navigator.onLine ? 'The download failed. Check your signal and try again.' : NO_SIGNAL,
     );
   }
-  if (res.status !== 200)
+  if (response.status !== 200)
     throw new Error('This manual is not available right now. Try again later.');
-  const copy = res.clone();
-  let blob;
-  try {
-    blob = await res.blob();
-  } catch (e) {
-    throw new Error('The download was cut off. Try again.');
-  }
-  let kept = false;
-  if (c)
-    try {
-      await c.put(url, copy);
-      kept = true;
-    } catch (e) {}
-  return { blob, kept };
+  return response;
 }
 
-// A home-screen app on iPhone has no downloads list, so it opens the share sheet (Print, Save to Files). Everywhere else it is a download.
+async function keepManual(cache, url, response) {
+  try {
+    await cache.put(url, response);
+    return true;
+  } catch {
+    return false; // no space, or no cache
+  }
+}
+
+/**
+ * Gets a manual, from this phone when it was downloaded before. The app fetches it itself instead of leaving it to the link: a
+ * browser sends a link's download past the service worker, so nothing would be kept for offline, and an error page could be
+ * saved as a PDF.
+ * @returns {Promise<{ blob: Blob, isKept: boolean }>}
+ * @throws {Error} with a message for the user
+ */
+async function getManual(url) {
+  const cache = await manualCache();
+  const saved = await cache?.match(url).catch(() => null);
+  if (saved) return { blob: await saved.blob(), isKept: true };
+  const response = await fetchManual(url);
+  const copy = response.clone();
+  let blob;
+  try {
+    blob = await response.blob();
+  } catch {
+    throw new Error('The download was cut off. Try again.');
+  }
+  return { blob, isKept: await keepManual(cache, url, copy) };
+}
+
+/** Hands the PDF to the user. The iPhone app has no list of downloads, so there it opens the share sheet (Print, Save to Files). */
 async function giveManual(blob, name) {
-  if (iosApp())
-    try {
-      const file = new File([blob], name, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: name });
-        return;
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-    }
+  if (iosApp() && (await shareFile(new File([blob], name, { type: 'application/pdf' }), name)))
+    return;
   saveBlob(blob, name);
 }
 
-document.addEventListener('click', async e => {
-  const a = e.target.closest('a[data-manual]');
-  if (!a) return;
-  e.preventDefault();
-  if (a.getAttribute('aria-busy')) return; // a second tap while it is still downloading
-  a.setAttribute('aria-busy', 'true');
-  a.textContent = 'Getting it…';
+document.addEventListener('click', async event => {
+  const link = event.target.closest('a[data-manual]');
+  if (!link) return;
+  event.preventDefault();
+  if (link.getAttribute('aria-busy')) return; // a second tap while it is still downloading
+  link.setAttribute('aria-busy', 'true');
+  link.textContent = 'Getting it…';
   try {
-    const m = await getManual(a.href);
-    await giveManual(m.blob, a.getAttribute('download'));
-    if (!m.kept) toast('Downloaded, but this phone could not keep a copy for offline.');
-  } catch (err) {
-    toast(err.message);
+    const { blob, isKept } = await getManual(link.href);
+    await giveManual(blob, link.getAttribute('download'));
+    if (!isKept) toast('Downloaded, but this phone could not keep a copy for offline.');
+  } catch (error) {
+    toast(error.message);
   }
-  a.removeAttribute('aria-busy');
-  a.textContent = 'Download';
+  link.removeAttribute('aria-busy');
+  link.textContent = 'Download';
 });

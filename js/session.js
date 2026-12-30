@@ -488,16 +488,49 @@ function blkHit(sec) { flash(sec.querySelector('.blk-tick')); flash($$('#view .s
 function tickBlk(id, sec) {
   const o = S.logs[id] = own(S.logs, id) ? S.logs[id] : {}; o._date = o._date || today(); o._bd = o._bd || {}; o._bd[sec.dataset.bk] = true; delete sec.dataset.touched; save();
 }
+/* ---------- typed but not checked off (v1.32.0) ----------
+   Only checked sets count as sets and records, so a number typed without its ✓ is asked about before the block or the workout ends.
+   leftOut: the sets they said not to count, so they aren't asked about twice. Typing in one again takes it off the list. */
+const leftOut = new Set();
+const setKey = row => { const box = row.closest('.sets'); return `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`; };
+function typedRows(root) {
+  return [...root.querySelectorAll('.sets .set')].filter(row => {
+    const box = row.closest('.sets'), log = own(S.logs, box.dataset.sid) ? S.logs[box.dataset.sid] : {}, x = (log[box.dataset.key] || [])[row.dataset.k];
+    return x && !x.ok && !leftOut.has(setKey(row)) && [...row.querySelectorAll('input')].some(i => i.value.trim() && x[i.dataset.f]);   // what the log took: a half-typed time isn't a set yet
+  });
+}
+// Asks "Count these 7 sets?" when there are any, then goes on. Closing the question goes nowhere: they are still in the block.
+function askTyped(id, root, onward) {
+  const rows = typedRows(root), n = rows.length; if (!n) return onward();
+  const names = new Map(); rows.forEach(r => { const x = r.closest('.sets').dataset.name; names.set(x, (names.get(x) || 0) + 1); });
+  sheet(`<div class="sheet-h"><h2>Count ${n === 1 ? 'this set' : `these ${n} sets`}?</h2></div><p class="m0">You typed ${n === 1 ? 'a number' : 'numbers'} but didn't tap ✓.</p>
+    <div class="list mt10">${[...names].map(([x, k]) => `<div class="hrow"><div class="t"><b>${esc(x)}</b></div><span>${k} ${k === 1 ? 'set' : 'sets'}</span></div>`).join('')}</div>
+    <div class="stack mt10"><button class="btn primary wide" id="typedYes">Yes, count ${n === 1 ? 'it' : 'them'}</button><button class="btn wide" id="typedNo">No, leave ${n === 1 ? 'it' : 'them'} out</button></div>`);
+  const answer = yes => {
+    closeSheet();
+    if (yes) { rows.forEach(r => markSet(r, true)); Sfx.click(); if (rows.some(r => r.closest('.sets').dataset.test)) redrawBlocks(id); }   // an On-Ramp test sets the reps further on
+    else rows.forEach(r => leftOut.add(setKey(r)));
+    onward();
+  };
+  $('#typedYes').addEventListener('click', () => answer(true)); $('#typedNo').addEventListener('click', () => answer(false));
+}
 let mainAt = 0;
 function mainAct(id) {
   if (Date.now() - mainAt < 700) return;   // a double tap is one tap: the button already names the next step
   mainAt = Date.now();
-  const st = blockStates(id), a = nextAct(id, st), secs = $$('#view .blocks > .blk'), sec = secs[atBlk(id, st)]; Haptic.tap();
+  const st = blockStates(id), a = nextAct(id, st), sec = $$('#view .blocks > .blk')[atBlk(id, st)]; Haptic.tap();
   if (a.act === 'combine') return go('#combine');
+  // leaving a block asks about the sets in it, finishing asks about the whole workout
+  const step = () => mainStep(id, st, a, sec), root = a.act === 'finish' ? $('#view') : a.act === 'next' ? sec : null;
+  return root ? askTyped(id, root, step) : step();
+}
+function mainStep(id, st, a, sec) {
+  const secs = $$('#view .blocks > .blk');
   if (a.act === 'finish') { if (nothingLogged(id)) return finishEarly(id); if (sec) tickBlk(id, sec); return finishSession(id); }
   if (a.act === 'next' && sec) { tickBlk(id, sec); if (sec.querySelector('.tres')) redrawBlocks(id, sec); }   // a result fills in numbers further down
   if (a.act === 'next' && sec) blkHit(sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
+  if (S.timer && to) { const n = nextSet(to); S.timer.label = n ? setName(n) : 'Rest'; save(); Rest.draw(); }   // a rest still running names the set in the new block
   sessMark(id, to ? to.dataset.bk : ''); Sfx.click();
   secs.forEach(x => delete x.dataset.touched);
   if (to) openOnly(to);
@@ -513,9 +546,10 @@ function openOnly(sec) {
 function clearProgress(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
   if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
+  for (const asked of [leftOut, weightAsked]) asked.forEach(k => { if (k.startsWith(id + '|')) asked.delete(k); });   // a fresh start asks again
   letGo(x => x === id); delete S.settings.feel[id]; if (sessUi(id)) delete S.settings.ui.sess;
 }
-const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.feel = {}; S.settings.from = ''; };
+const clearAllDone = () => { leftOut.clear(); weightAsked.clear(); const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.feel = {}; S.settings.from = ''; };
 // Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
   const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);
@@ -597,6 +631,8 @@ function missingText(m) {
   if (m.has('bw')) w.push('your bodyweight'); if (m.has('ruck')) w.push('a ruck test'); if (m.has('ort')) w.push('your On-Ramp Week 1 tests');
   return `Log ${w.join(', ').replace(/, ([^,]*)$/, ' and $1')} and the app fills in the numbers for this workout.`;
 }
+// Where a sticky bar stops: right under the top bar.
+function underTopBar(el) { const hd = $('header.top'); if (hd && el && hd.offsetHeight) el.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px'); }
 AFTER.s = id => {
   const v = $('#view');
   // After a check mark: a finished block folds and the next one comes to the top, otherwise the next set is pointed out.
@@ -611,7 +647,7 @@ AFTER.s = id => {
   if (S.settings.keepAwake) Awake.on('page');
   refreshBlocks(id); drawElapsed(id);
   // the strip sits right under the top bar, whatever its height (notch, text size)
-  const hd = $('header.top'), st = $('.s-strip'); if (hd && st && hd.offsetHeight) st.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px');
+  underTopBar($('.s-strip'));
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
     const b = e.target.closest('button, .ex-link');
@@ -639,6 +675,7 @@ AFTER.s = id => {
     else if (b.dataset.f === 'ok') {
       const sec = b.closest('.blk'), box = b.closest('.sets'), r = box.dataset.test && box.querySelector('[data-f=r]');
       if (r && !r.value && !b.classList.contains('on')) { toast('Type how many you did first'); return r.focus(); }
+      if (askWeight(b)) return;
       const left = !blockStates(id)[+sec.dataset.bi]; checkSet(b); setDone(sec, b, left);
       if (box.dataset.test) redrawBlocks(id, sec);
     }
@@ -647,7 +684,7 @@ AFTER.s = id => {
     else if (b.dataset.askg) { S.settings.bracket = S.profile.gender = b.dataset.askg; save(); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
     else if (b.dataset.reask) { const w = b.closest('.ask-set'), f = w.nextElementSibling; w.hidden = true; f.hidden = false; f.querySelector('input').focus(); }
     else if (b.id === 'mainAct') mainAct(id);
-    else if (b.id === 'early') finishEarly(id);
+    else if (b.id === 'early') askTyped(id, v, () => finishEarly(id));
     else if (b.id === 'sMenu') sessionMenu(id);
     else if (b.id === 'undo') confirmTap(b, 'Tap again to reset', () => { delete S.done[id]; clearProgress(id); save(); render(); toast('Session reset'); });
   });
@@ -662,21 +699,41 @@ AFTER.s = id => {
   v.addEventListener('focusout', e => { const b = e.target.closest('.tres'); if (!b || b.contains(e.relatedTarget)) return; testSave(id, b); if (!isDone(id)) drawBar(id, blockStates(id)); });
   v.addEventListener('input', e => { if (e.target.closest('.set')) storeSet(e.target.closest('.set'), true); if (e.target.id === 'sNotes') { S.notes[id] = e.target.value; save(); } });
 };
-// One tap: check the set. Empty boxes take the suggested numbers, then the rest timer starts.
-function checkSet(b) {
-  const row = b.closest('.set'), on = !b.classList.contains('on');
+// A barbell set with no weight, typed or suggested, asks for one: once per lift, and a second tap checks the set without it (v1.32.0).
+const weightAsked = new Set();
+const isBarbell = name => { const i = exIndex(name), eq = (i != null && TY.exercises[i].eq) || []; return eq.length === 1 && eq[0] === 'Barbell'; };   // a barbell and nothing else: pull-ups and cable work can go without a weight
+function askWeight(b) {
+  const row = b.closest('.set'), box = b.closest('.sets'), w = row.querySelector('[data-f=w]'), key = `${box.dataset.sid}|${box.dataset.key}`;
+  if (!w || w.value || w.dataset.ph || b.classList.contains('on') || weightAsked.has(key) || !isBarbell(box.dataset.name)) return false;
+  weightAsked.add(key); toast('What weight did you use? Or tap ✓ again to skip it.'); w.focus(); return true;
+}
+// Checks a set or clears its check. Checking fills empty boxes with the suggested numbers.
+function markSet(row, on) {
+  const b = row.querySelector('.chk');
   if (on) row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => { if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph; });
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) flash(b);
-  Sfx.click(); Haptic.tap();
   storeSet(row);
-  const box = row.closest('.sets'), me = `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
-  if (on && S.settings.autoRest && box.dataset.rest) { Rest.start(Rest.parse(box.dataset.rest), box.dataset.name); if (S.timer) Rest.by = { set: me, end: S.timer.end }; }
+}
+// Every set in this block is checked, and nothing but an optional block is left in the workout.
+function lastSet(b) {
+  const sid = b.closest('.sets').dataset.sid, open = root => [...root.querySelectorAll('.chk')].some(c => !c.classList.contains('on'));
+  if (open(b.closest('.blk'))) return false;
+  return own(SESS, sid) ? blockStates(sid).every((done, i) => done || isOptional(SESS[sid].day.blocks[i])) : !open($('#view'));
+}
+// One tap: check the set, then the rest timer starts, unless that was the last set of the workout.
+function checkSet(b) {
+  const row = b.closest('.set'), on = !b.classList.contains('on');
+  Sfx.click(); Haptic.tap(); markSet(row, on);
+  const box = row.closest('.sets'), me = setKey(row);
+  if (on && lastSet(b)) { if (S.timer) Rest.stop(true); }
+  else if (on && S.settings.autoRest && box.dataset.rest) { Rest.start(Rest.parse(box.dataset.rest), box.dataset.name); if (S.timer) Rest.by = { set: me, end: S.timer.end }; }
   // a double tap (or a mis-tap) unchecks the set: the rest it started goes too, unless the rest was adjusted since
   else if (!on && Rest.by && Rest.by.set === me && S.timer && S.timer.end === Rest.by.end) Rest.stop(true);
 }
 // typing: still in the box. A number past the limit waits there until they leave it, then the old one comes back (v1.20.0).
 function storeSet(row, typing) {
   const box = row.closest('.sets'), sid = box.dataset.sid, key = box.dataset.key, k = +row.dataset.k;
+  if (typing) leftOut.delete(setKey(row));
   const get = f => row.querySelector(`[data-f=${f}]`);
   const val = f => (get(f) ? get(f).value.trim() : '');
   let w = val('w'), r = val('r'), tv = val('t'), t = tv ? parseTime(tv, true) : '';

@@ -45,9 +45,10 @@ function viewCombine() {
   const inp = (id, label, ph, num) => `<label class="f">${label}<input data-cb="${id}" inputmode="numeric" ${num ? '' : 'data-time '} placeholder="${ph}" value="${esc(f[id])}"></label>`;
   const sid = cbSession();
   let h = `<button class="back" data-back="${sid ? '#s/' + sid : '#progress'}">← ${sid ? 'Workout' : 'Progress'}</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
-  <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
+  <div class="clock" id="clkCard"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
     <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
-    <div class="clock-bar"><span id="clkBar"></span></div><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
+    <div class="clock-bar"><span id="clkBar"></span></div></div>
+  <div class="clock clock-ctl"><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
   <div class="seg mt12" role="group" aria-label="Bracket"><button data-br="M" aria-pressed="${br === 'M'}">Male</button><button data-br="F" aria-pressed="${br === 'F'}">Female</button></div>
   <p class="muted fs13 m0 mt8 mb8">Loads: hex bar ${L.dl} · kettlebells 2 × ${L.kb} · sandbag ${L.bag}</p>
   <div class="stack" id="cbForm">
@@ -74,7 +75,7 @@ function cbUpdate() {
   $('#cbTotal').textContent = tot;
 }
 AFTER.combine = () => {
-  const v = $('#view'); cbUpdate(); if (S.clock.start !== null) { clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len); clockRun(); Awake.on('combine'); } clockDraw();
+  const v = $('#view'); underTopBar($('#clkCard')); cbUpdate(); if (S.clock.start !== null) { clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len); clockRun(); Awake.on('combine'); } clockDraw();
   v.addEventListener('input', e => { const k = e.target.dataset.cb; if (k) { S.cbDraft[k] = e.target.value; save(); cbUpdate(); } });
   // number pads have no colon: 320 becomes 3:20 when the box is left
   v.addEventListener('change', e => { if (e.target.dataset.time === undefined) return; const t = parseTime(e.target.value); if (t > 0) { e.target.value = mmss(t); S.cbDraft[e.target.dataset.cb] = e.target.value; save(); cbUpdate(); } });
@@ -110,6 +111,7 @@ function clockDraw() {
   $('#clkTime').textContent = mmss(t).padStart(5, '0');
   const bi = CB.BLOCKS.findIndex(b => t >= b.at && t < b.at + b.len);
   const running = S.clock.start !== null || S.clock.acc > 0;
+  $('#clkCard').classList.toggle('pinned', running && t < 2700);   // stays in sight above the score boxes while the test is on (v1.32.0)
   $$('#cbTimeline tr[data-b]').forEach(r => r.classList.toggle('now', running && +r.dataset.b === bi));
   if (t >= 2700) { $('#clkBlock').textContent = 'Done'; $('#clkEvent').textContent = 'End of test'; $('#clkLeft').textContent = ''; $('#clkBar').style.width = '100%'; $('#clkStart').textContent = 'Start'; if (clk.last !== 99) { clk.last = 99; beep(); } clockStop(); return; }
   if (!running) { $('#clkBlock').textContent = 'Ready'; $('#clkEvent').textContent = 'Start the 10:00 warm-up'; $('#clkLeft').textContent = ''; $('#clkBar').style.width = '0'; $('#clkStart').textContent = 'Start'; return; }

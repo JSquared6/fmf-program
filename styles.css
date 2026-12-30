@@ -816,7 +816,6 @@ span.ex-link::after{content:none}
 .fold-blk:not(.open) .blk-h h3{font-size:15px;text-transform:none;font-family:inherit;font-weight:600}
 .fold-blk.cur{border-color:var(--accent)}
 .fold-blk.open .blk-pr{display:none}
-body.resting .complete-bar{display:none}
 .sum-card{text-align:center;display:grid;gap:6px}
 .sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .sum-stat{display:grid;gap:4px}
@@ -996,3 +995,15 @@ details.card[open]>summary{margin-bottom:0}
   header.top,.s-strip{background:var(--bg)}
   .tabbar,#restBar .rest-row,#btBar,dialog#sheet{background:var(--surface)}
 }
+
+/* ---------- v1.32.0: the Combine clock stays in sight ----------
+   The time and the event pin under the top bar while the test runs. The buttons below them scroll away. */
+#clkCard{border-bottom:none;border-radius:var(--r-l) var(--r-l) 0 0;padding-bottom:10px}
+.clock-ctl{border-top:none;border-radius:0 0 var(--r-l) var(--r-l);padding-top:4px}
+#clkCard.pinned{position:sticky;top:calc(52px + var(--safe-t));z-index:5}
+/* small while pinned, so the score boxes keep the room. Only the event may take a second line */
+#clkCard{grid-template-columns:minmax(0,1fr)}
+#clkCard.pinned{gap:6px;padding-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#clkCard.pinned .clock-time{font-size:36px}
+#clkCard.pinned .eyebrow,#clkCard.pinned .clock-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cbForm input{scroll-margin:170px 0 160px} /* a box moved to never lands under the clock or the bars at the bottom */

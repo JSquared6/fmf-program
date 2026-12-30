@@ -298,6 +298,12 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **O2. Body.** Tap **Progress**, then **Body**. Your weigh-ins are all there. ← returns to Progress.
 - [ ] **O3. Food.** **More → Get the FMF Calorie Counter** still opens the other app.
 
+## New in v1.32.0
+
+- [ ] **Q1. Typed sets.** Type weights in two sets, don't tap ✓, then tap **Next block**. It asks "Count these 2 sets?". Yes counts them.
+- [ ] **Q2. Rest.** Check off the last set of a block. The rest timer runs and **Next block** is still there above it. After the last set of the workout, no rest starts.
+- [ ] **Q3. Combine clock.** Start the clock, scroll to Block 6 and type a score. The time and event stay at the top, and the number pad doesn't cover the box.
+
 ## New in v1.31.0
 
 - [ ] **P1. Log tab.** The bar at the bottom shows Train, Log, Progress and More at one height, with nothing sticking up. Turn the phone sideways: still even.

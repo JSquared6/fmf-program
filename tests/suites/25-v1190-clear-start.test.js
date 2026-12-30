@@ -64,7 +64,7 @@ describe('no false finishes', () => {
     fresh('entry'); await go('#s/c1-0-0'); toEnd(); $('#mainAct').click();
     expect($('#sheetBody').textContent).toMatch(/haven't checked off a set/); expect(app.get("isDone('c1-0-0')")).toBe(false);
     const ticks = $$('.blk.done').length; $('#sheetBody [data-close]').click(); expect(app.get("isDone('c1-0-0')")).toBe(false); expect($$('.blk.done').length).toBe(ticks); expect($('.blk.open').classList.contains('done')).toBe(false);
-    type($('.sets[data-kind="wr"] [data-f=w]'), 95); app.get('mainAt = 0'); $('#mainAct').click(); expect($('#finishNow')).not.toBeNull();   // typed but not checked off still asks
+    type($('.sets[data-kind="wr"] [data-f=w]'), 95); app.get('mainAt = 0'); $('#mainAct').click(); expect($('#sheetBody').textContent).toMatch(/Count this set\?/); $('#typedNo').click(); expect($('#finishNow')).not.toBeNull();   // typed but not checked off still asks (v1.32.0: first whether to count it)
     $('#finishNow').click(); expect(app.get("isDone('c1-0-0')")).toBe(true); expect($('#sheetBody').textContent).toMatch(/Under 1 min/);
   });
   it('one set checked off: it finishes without asking', async () => {

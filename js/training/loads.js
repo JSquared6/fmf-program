@@ -289,10 +289,10 @@ export function loadsFor(rule, ctx) {
     return load == null ? null : [atLeast(load)];
   }
   const named = whole('(\\d+)% of your (back squat|bench press|deadlift) 1RM');
-  if (named) return liftLoads(named[1], liftOf(named[2]))?.map(roundTo5) ?? null;
+  if (named) return liftLoads(named[1], liftOf(named[2]));
   const percents = ctx.lift && whole(`(${PERCENTS})% of (1RM|Ladder Max)`);
   if (!percents) return null;
-  if (percents[2] === '1RM') return liftLoads(percents[1], ctx.lift)?.map(roundTo5) ?? null;
+  if (percents[2] === '1RM') return liftLoads(percents[1], ctx.lift);
   const max = ladderMax(ctx);
-  return max ? percentsOf(percents[1], max).map(roundTo5) : null;
+  return max ? percentsOf(percents[1], max) : null;
 }

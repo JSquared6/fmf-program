@@ -546,10 +546,10 @@ function openOnly(sec) {
 function clearProgress(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
   if (o) { delete o._bd; if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id]; }
-  leftOut.forEach(k => { if (k.startsWith(id + '|')) leftOut.delete(k); });
+  for (const asked of [leftOut, weightAsked]) asked.forEach(k => { if (k.startsWith(id + '|')) asked.delete(k); });   // a fresh start asks again
   letGo(x => x === id); delete S.settings.feel[id]; if (sessUi(id)) delete S.settings.ui.sess;
 }
-const clearAllDone = () => { const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.feel = {}; S.settings.from = ''; };
+const clearAllDone = () => { leftOut.clear(); weightAsked.clear(); const u = S.settings.ui.sess; new Set([...Object.keys(S.done), ...(u ? [u.id] : [])]).forEach(clearProgress); letGo(() => true); S.done = {}; S.settings.feel = {}; S.settings.from = ''; };
 // Nothing checked off, in a workout that has sets to check, or that was only started a moment ago (v1.19.0).
 function nothingLogged(id) {
   const o = own(S.logs, id) ? S.logs[id] : {}, t0 = sessStart(id);

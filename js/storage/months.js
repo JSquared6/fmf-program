@@ -1,84 +1,77 @@
+import { looksLikeDay } from '../lib/dates.js';
 import { badKey, isObj } from '../lib/objects.js';
 import { dayOfSession } from './records.js';
 
-/* ======================= SAVED-DATA LAYOUT (v1.7.0) =======================
-   One `meta` key (settings, profile, goals, tests, Combine scores, workouts, timers, and the list of months)
-   plus one `m-YYYY-MM` chunk per month of dated records. A save writes `meta` and only the months that changed.
-   The rest of the app only ever sees S, built exactly as before. */
+/* How the data is laid out in storage (since v1.7.0): one `meta` entry (settings, profile, goals, tests, Combine scores,
+   workouts, timers and the list of months) plus one `m-YYYY-MM` entry per month of dated records. A save writes `meta` and
+   only the months that changed. The rest of the app only ever sees one whole state. */
+
+/** The storage key of a month. */
 export const MONTH_KEY = /^m-\d{4}-\d{2}$/;
 
-const CHUNK_ARRAYS = ['fuel', 'body', 'extra', 'runs', 'cardio']; // dated records: by their date
+const MONTH_LENGTH = 7; // "YYYY-MM"
+const DATED_LISTS = ['fuel', 'body', 'extra', 'runs', 'cardio'];
+const OLD_DATED_LISTS = ['food']; // read from a v1.7 month, so the step to v1.8 can turn it into Fuel days
+const BY_SESSION = ['done', 'logs', 'notes'];
+const ALL_LISTS = [...DATED_LISTS, ...OLD_DATED_LISTS, 'tombs'];
 
-const OLD_CHUNK_ARRAYS = ['food']; // read from a v1.7 month, so the 1.8 migration can turn them into Fuel days
+/** The storage key of the month that holds `day`: "m-2026-12". Null when it isn't a day. */
+export const monthOf = day => (looksLikeDay(day) ? 'm-' + day.slice(0, MONTH_LENGTH) : null);
 
-const CHUNK_MAPS = ['done', 'logs', 'notes']; // by session: the first logged set's day, or the day it was done
+/** The day that decides which month a session's check mark, log or note is stored in. */
+function dayOfEntry(state, part, id) {
+  const entry = state[part][id];
+  if (part === 'done') return entry;
+  if (part === 'logs' && entry && entry._date) return entry._date;
+  return dayOfSession(state, id);
+}
 
-const monthOf = d =>
-  typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? 'm-' + d.slice(0, 7) : null;
+/**
+ * Splits a state into what is stored: `meta`, and one chunk per month. Records without a day stay in `meta`.
+ * @returns {{ meta: object, chunks: Record<string, object> }}
+ */
+export function splitState(state) {
+  const meta = {};
+  const chunks = {};
+  /** The place for `part` in the month of `day`, or in meta. */
+  const placeFor = (part, day, empty) => {
+    const month = monthOf(day);
+    if (!month) return meta[part];
+    const chunk = (chunks[month] ??= {});
+    return (chunk[part] ??= empty);
+  };
 
-export function splitState(s) {
-  const meta = {},
-    chunks = {},
-    ch = m => chunks[m] || (chunks[m] = {});
-  for (const k of Object.keys(s))
-    if (
-      !CHUNK_ARRAYS.includes(k) &&
-      !OLD_CHUNK_ARRAYS.includes(k) &&
-      !CHUNK_MAPS.includes(k) &&
-      k !== 'tombs'
-    )
-      meta[k] = s[k];
-  for (const k of CHUNK_ARRAYS) {
-    meta[k] = [];
-    for (const x of s[k] || []) {
-      const m = monthOf(x && x.date);
-      if (m) (ch(m)[k] || (ch(m)[k] = [])).push(x);
-      else meta[k].push(x);
-    }
+  for (const part of Object.keys(state))
+    if (!ALL_LISTS.includes(part) && !BY_SESSION.includes(part)) meta[part] = state[part];
+  for (const list of DATED_LISTS) {
+    meta[list] = [];
+    for (const record of state[list] || []) placeFor(list, record && record.date, []).push(record);
   }
-  for (const k of CHUNK_MAPS) {
-    meta[k] = {};
-    const src = s[k] || {};
-    for (const id of Object.keys(src)) {
-      if (badKey(id)) continue;
-      const v = src[id],
-        m = monthOf(
-          k === 'done'
-            ? v
-            : k === 'logs'
-              ? (v && v._date) || dayOfSession(s, id)
-              : dayOfSession(s, id),
-        );
-      (m ? ch(m)[k] || (ch(m)[k] = {}) : meta[k])[id] = v;
-    }
+  for (const part of BY_SESSION) {
+    meta[part] = {};
+    for (const id of Object.keys(state[part] || {}))
+      if (!badKey(id)) placeFor(part, dayOfEntry(state, part, id), {})[id] = state[part][id];
   }
   meta.tombs = [];
-  for (const t of s.tombs || []) {
-    const m = monthOf(t && t.d);
-    if (m) (ch(m).tombs || (ch(m).tombs = [])).push(t);
-    else meta.tombs.push(t);
-  }
+  for (const tomb of state.tombs || []) placeFor('tombs', tomb && tomb.d, []).push(tomb);
   meta.months = Object.keys(chunks).sort();
   return { meta, chunks };
 }
 
-// meta plus its chunks, back into one state (hydrate() checks it as always).
+/** Puts `meta` and its months back into one state. The result still goes through hydrate(). */
 export function joinState(meta, chunks) {
-  const d = {};
-  for (const k of Object.keys(meta)) if (!badKey(k) && k !== 'months') d[k] = meta[k];
-  for (const k of [...CHUNK_ARRAYS, ...OLD_CHUNK_ARRAYS, 'tombs'])
-    d[k] = Array.isArray(meta[k]) ? [...meta[k]] : [];
-  for (const k of CHUNK_MAPS) {
-    d[k] = {};
-    if (isObj(meta[k]))
-      for (const id of Object.keys(meta[k])) if (!badKey(id)) d[k][id] = meta[k][id];
+  const joined = {};
+  for (const part of Object.keys(meta))
+    if (!badKey(part) && part !== 'months') joined[part] = meta[part];
+  for (const list of ALL_LISTS) joined[list] = [];
+  for (const part of BY_SESSION) joined[part] = {};
+
+  for (const source of [meta, ...chunks].filter(isObj)) {
+    for (const list of ALL_LISTS)
+      if (Array.isArray(source[list])) joined[list].push(...source[list]);
+    for (const part of BY_SESSION.filter(name => isObj(source[name])))
+      for (const id of Object.keys(source[part]))
+        if (!badKey(id)) joined[part][id] = source[part][id];
   }
-  for (const c of chunks) {
-    if (!isObj(c)) continue;
-    for (const k of [...CHUNK_ARRAYS, ...OLD_CHUNK_ARRAYS, 'tombs'])
-      if (Array.isArray(c[k])) d[k].push(...c[k]);
-    for (const k of CHUNK_MAPS)
-      if (isObj(c[k])) for (const id of Object.keys(c[k])) if (!badKey(id)) d[k][id] = c[k][id];
-  }
-  return d;
+  return joined;
 }

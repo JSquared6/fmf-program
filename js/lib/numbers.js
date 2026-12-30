@@ -1,18 +1,30 @@
-export const r5 = n => Math.round(n / 5) * 5;
+const POUND_STEP = 5; // the smallest jump with a pair of 2.5 lb plates
+const LARGEST_SHOWN = 1e12; // anything bigger is a mistake, not a result
 
-export const trimN = n => String(+(+n).toFixed(2));
+/** Rounds to the nearest 5 (pounds). */
+export const r5 = number => Math.round(number / POUND_STEP) * POUND_STEP;
 
-export const finN = x => (isFinite(x) ? trimN(x) : ''); // a number as text, or blank when it overflowed
+/** A number as text with at most two decimals and no trailing zeros: 2.50 becomes "2.5". */
+export const trimN = number => String(+(+number).toFixed(2));
 
-// One path for every computed number: a real, finite number, or null (shown as a dash).
-export const safeNum = v => (typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e12 ? v : null);
+/** Like trimN, but blank when the number overflowed (never "Infinity"). */
+export const finN = number => (isFinite(number) ? trimN(number) : '');
 
-export const fmtNum = (v, dp = 0) => {
-  v = safeNum(v);
-  if (v == null) return '—';
-  return dp
-    ? (Math.round(v * 10 ** dp) / 10 ** dp).toFixed(dp)
-    : Math.round(v).toLocaleString('en-US');
-};
+/** One path for every computed number: a real, finite number, or null (shown as a dash). */
+export const safeNum = value =>
+  typeof value === 'number' && isFinite(value) && Math.abs(value) < LARGEST_SHOWN ? value : null;
 
-export const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+/**
+ * A computed number as people read it: "1,250", or "72.5" with `decimals` of 1. A dash when there is no real number.
+ */
+export function fmtNum(value, decimals = 0) {
+  const number = safeNum(value);
+  if (number == null) return '—';
+  if (!decimals) return Math.round(number).toLocaleString('en-US');
+  const scale = 10 ** decimals;
+  return (Math.round(number * scale) / scale).toFixed(decimals);
+}
+
+/** The average of a list of numbers, or null for an empty list. */
+export const mean = numbers =>
+  numbers.length ? numbers.reduce((sum, number) => sum + number, 0) / numbers.length : null;

@@ -1,27 +1,27 @@
 import { state } from '../store/state.js';
 
-// Ask the browser to keep this app's data even when the phone runs low on space (otherwise iOS and Android may clear
-// a site's storage under pressure). Browsers grant it more readily, and Firefox only asks the user, after real use,
-// so it's asked once per launch: after the first save that holds the user's own work (a set, a finished session,
-// food, a test, a Combine score), and after an import. Never at launch with nothing done.
+/**
+ * True once the browser was asked, in this launch, to keep the app's data even when the phone runs low on space. Browsers
+ * grant it more readily after real use, so it's asked after the first save that holds the user's own work, and after an
+ * import; never at launch with nothing done.
+ */
 export let persistAsked = false;
 
-// Everything the user has entered, counted, so a busy month asks for a backup sooner than every 30 days.
+const UNKNOWN = 'Unknown on this browser';
+const MEGABYTE = 2 ** 20;
+const GIGABYTE = 2 ** 30;
+
+/** How many things the user has entered, so a busy month asks for a backup sooner than every 30 days. */
 export function entryCount() {
-  let n =
-    state.tests.length +
-    state.fuel.length +
-    state.cardio.length +
-    state.body.length +
-    state.extra.length +
-    state.combine.length;
-  for (const o of Object.values(state.logs))
-    for (const [k, a] of Object.entries(o))
-      if (!k.startsWith('_') && Array.isArray(a)) n += a.length;
-  return n;
+  const lists = ['tests', 'fuel', 'cardio', 'body', 'extra', 'combine'];
+  let count = lists.reduce((sum, list) => sum + state[list].length, 0);
+  for (const log of Object.values(state.logs))
+    for (const [key, sets] of Object.entries(log))
+      if (!key.startsWith('_') && Array.isArray(sets)) count += sets.length;
+  return count;
 }
 
-/* ---------- backup reminder (once you have data, every 30 days) ---------- */
+/** True once there is anything worth a backup reminder. */
 export function hasData() {
   return (
     Object.keys(state.done).length ||
@@ -33,35 +33,54 @@ export function hasData() {
   );
 }
 
+/** True when the user did something themselves (not the sample data). */
 export const hasOwnWork = () =>
   !state.settings.sample && (Object.keys(state.done).length > 0 || entryCount() > 0);
 
+/** Asks the browser to keep the data, at most once per launch. */
 export async function askPersist() {
   if (persistAsked) return;
   persistAsked = true;
   try {
     if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted()))
       await navigator.storage.persist();
-  } catch (e) {}
+  } catch (e) {
+    // a browser that can't promise it still saves as usual
+  }
 }
 
+/** Asks once more, after an import brought in data worth keeping. */
 export function askPersistAgain() {
   persistAsked = false;
   askPersist();
 }
 
+/** "2.0 GB, 51.3 MB used by the app and the book", or null when the browser doesn't say. */
+function spaceText({ quota, usage }) {
+  if (!isFinite(quota) || quota <= 0) return null;
+  const room =
+    quota > GIGABYTE
+      ? (quota / GIGABYTE).toFixed(1) + ' GB'
+      : (quota / MEGABYTE).toFixed(0) + ' MB';
+  const used = isFinite(usage)
+    ? `, ${(usage / MEGABYTE).toFixed(1)} MB used by the app and the book`
+    : '';
+  return room + used;
+}
+
+/** Two lines for the Backup screen: whether the browser keeps the data, and how much room there is. */
 export async function storageStatus() {
-  const out = { persisted: 'Unknown on this browser', use: 'Unknown on this browser' };
+  const status = { persisted: UNKNOWN, use: UNKNOWN };
+  const storage = navigator.storage;
+  if (!storage) return status;
   try {
-    if (navigator.storage && navigator.storage.persisted)
-      out.persisted = (await navigator.storage.persisted())
+    if (storage.persisted)
+      status.persisted = (await storage.persisted())
         ? "Yes. The browser won't clear it to make room."
         : 'Not yet. Keep backing up.';
-    if (navigator.storage && navigator.storage.estimate) {
-      const e = await navigator.storage.estimate();
-      if (isFinite(e.quota) && e.quota > 0)
-        out.use = `${e.quota > 2 ** 30 ? (e.quota / 2 ** 30).toFixed(1) + ' GB' : (e.quota / 1048576).toFixed(0) + ' MB'}${isFinite(e.usage) ? `, ${(e.usage / 1048576).toFixed(1)} MB used by the app and the book` : ''}`;
-    }
-  } catch (e) {}
-  return out;
+    if (storage.estimate) status.use = spaceText(await storage.estimate()) || UNKNOWN;
+  } catch (e) {
+    // keep "Unknown": this is only information
+  }
+  return status;
 }

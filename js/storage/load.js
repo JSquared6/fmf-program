@@ -2,38 +2,47 @@ import { isObj } from '../lib/objects.js';
 import { DB } from './database.js';
 import { MONTH_KEY, joinState } from './months.js';
 
-export const Store = { last: new Map(), size: new Map() }; // per key: the JSON last saved (chunks), and its size
+/** What storage holds now, per key: the JSON last saved for each month, and the size of every entry in characters. */
+export const Store = { last: new Map(), size: new Map() };
 
-// What's saved now: `meta` and every month it lists (each key the newer of IndexedDB and localStorage).
-// null when nothing is saved in this layout yet. missing lists months that couldn't be read.
+/**
+ * Reads what's saved: `meta` and every month it lists (each the newer of the two copies).
+ * @returns {Promise<{ data: object, meta: object, raw: [string, object][], missing: string[] } | null>} null when nothing is
+ *   saved in this layout yet; `missing` lists the months that couldn't be read
+ */
 export async function loadAll() {
   const meta = await DB.get('meta');
   if (!isObj(meta)) return null;
-  const keys = (Array.isArray(meta.months) ? meta.months : []).filter(
-    k => typeof k === 'string' && MONTH_KEY.test(k),
-  );
-  const got = await Promise.all(keys.map(k => DB.get(k)));
+  const listed = Array.isArray(meta.months) ? meta.months : [];
+  const keys = listed.filter(key => typeof key === 'string' && MONTH_KEY.test(key));
+  const chunks = await Promise.all(keys.map(key => DB.get(key)));
   return {
-    data: joinState(meta, got.filter(isObj)),
+    data: joinState(meta, chunks.filter(isObj)),
     meta,
-    raw: keys.map((k, i) => [k, got[i]]),
-    missing: keys.filter((k, i) => !isObj(got[i])),
+    raw: keys.map((key, i) => [key, chunks[i]]),
+    missing: keys.filter((key, i) => !isObj(chunks[i])),
   };
 }
 
-// After a load, remember what's stored, so the next save writes only what changed.
-export function rememberStored(r) {
-  Store.last.clear();
-  Store.size.clear();
-  if (!r) return;
-  for (const [k, c] of r.raw)
-    if (isObj(c)) {
-      const { _saved, ...rest } = c;
-      const j = JSON.stringify(rest);
-      Store.last.set(k, j);
-      Store.size.set(k, j.length);
-    }
-  Store.size.set('meta', JSON.stringify(r.meta).length);
+/** A stored month as JSON, without the time it was saved. */
+export function chunkJson(chunk) {
+  const { _saved, ...content } = chunk;
+  return JSON.stringify(content);
 }
 
-export const dataBytes = () => [...Store.size.values()].reduce((a, n) => a + n, 0);
+/** After a load, remembers what's stored, so the next save writes only what changed. */
+export function rememberStored(loaded) {
+  Store.last.clear();
+  Store.size.clear();
+  if (!loaded) return;
+  for (const [key, chunk] of loaded.raw) {
+    if (!isObj(chunk)) continue;
+    const json = chunkJson(chunk);
+    Store.last.set(key, json);
+    Store.size.set(key, json.length);
+  }
+  Store.size.set('meta', JSON.stringify(loaded.meta).length);
+}
+
+/** The size of everything saved, in characters (about the same as bytes). */
+export const dataBytes = () => [...Store.size.values()].reduce((total, size) => total + size, 0);

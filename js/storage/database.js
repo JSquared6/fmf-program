@@ -1,196 +1,183 @@
 import { saveTrouble } from './save-status.js';
 
+/* Where the data is kept: the phone's database (IndexedDB), with a small spare copy in localStorage. Either can be missing,
+   blocked or full (private browsing, locked-down phones), and the app then runs on the other one. */
+
+const DATABASE = 'fmf-program';
+const TABLE = 'kv';
+const LOCAL_PREFIX = 'fmf-'; // every localStorage key of this app; the calorie app shares the address and must not clash
+const OPEN_LIMIT_MS = 2500; // never hang start-up on a database that doesn't answer
+
+/** Reads one entry of the spare copy; null when it's missing or damaged. */
+function readLocal(key) {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_PREFIX + key));
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Removes entries from the spare copy. */
+function removeLocal(keys) {
+  for (const key of keys) {
+    try {
+      localStorage.removeItem(LOCAL_PREFIX + key);
+    } catch (e) {
+      // blocked storage: there is nothing to remove
+    }
+  }
+}
+
+/** Opens the database, or gives null when it's missing, blocked or doesn't answer in time. */
+function openDatabase() {
+  return new Promise(resolve => {
+    const giveUp = setTimeout(() => resolve(null), OPEN_LIMIT_MS);
+    const finish = database => {
+      clearTimeout(giveUp);
+      resolve(database);
+    };
+    try {
+      const request = window.indexedDB.open(DATABASE, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(TABLE);
+      request.onsuccess = () => finish(request.result);
+      request.onerror = request.onblocked = () => finish(null);
+    } catch (e) {
+      finish(null);
+    }
+  });
+}
+
+/** Reads one entry of the database; null when it can't be read. */
+function readDatabase(key) {
+  return new Promise(resolve => {
+    try {
+      const request = DB.db.transaction(TABLE).objectStore(TABLE).get(key);
+      request.onsuccess = () => resolve(request.result ?? null);
+      request.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+/**
+ * Runs `change(table)` as one transaction: all of it is stored, or none of it.
+ * @returns {Promise<void>} rejects with the browser's error when nothing was stored
+ */
+function changeDatabase(change) {
+  return new Promise((resolve, reject) => {
+    const transaction = DB.db.transaction(TABLE, 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = transaction.onabort = () =>
+      reject(transaction.error || new Error('write failed'));
+    change(transaction.objectStore(TABLE));
+  });
+}
+
+/** The localStorage half of one save. Remembers the first error, so it can be reported. */
+class LocalSave {
+  /** @param {[string, object, string][]} puts what to store: key, value, JSON */
+  constructor(puts) {
+    this.json = new Map(puts.map(([key, , json]) => [key, json]));
+    this.error = null;
+  }
+
+  /** Stores these keys, in order. True when all of them fit. */
+  put(keys) {
+    let allStored = true;
+    for (const key of keys) {
+      try {
+        localStorage.setItem(LOCAL_PREFIX + key, this.json.get(key));
+      } catch (e) {
+        this.error ||= e;
+        allStored = false;
+      }
+    }
+    return allStored;
+  }
+}
+
 export const DB = {
+  /** The open database, or null while the app runs on localStorage alone. */
   db: null,
-  // IndexedDB can be missing or blocked (private browsing, locked-down profiles). The app then runs on the localStorage mirror.
-  open() {
-    return new Promise(res => {
-      const done = () => res();
-      const guard = setTimeout(done, 2500); // never hang start-up on a stuck open
-      try {
-        if (!window.indexedDB) {
-          clearTimeout(guard);
-          return done();
-        }
-        const rq = indexedDB.open('fmf-program', 1);
-        rq.onupgradeneeded = () => {
-          try {
-            rq.result.createObjectStore('kv');
-          } catch (e) {}
-        };
-        rq.onsuccess = () => {
-          clearTimeout(guard);
-          DB.db = rq.result;
-          DB.db.onversionchange = () => {
-            try {
-              DB.db.close();
-            } catch (e) {}
-            DB.db = null;
-          };
-          done();
-        };
-        rq.onerror = rq.onblocked = () => {
-          clearTimeout(guard);
-          DB.db = null;
-          done();
-        };
-      } catch (e) {
-        clearTimeout(guard);
-        done();
-      }
-    });
+
+  /** The channel that tells other tabs about a save, when the browser has one. js/app/other-tabs.js sets it. */
+  bc: null,
+
+  /** Opens the database. Always resolves, also when there is none. */
+  async open() {
+    DB.db = await openDatabase();
+    if (!DB.db) return;
+    DB.db.onversionchange = () => {
+      DB.db.close();
+      DB.db = null;
+    };
   },
-  // Reads IndexedDB and the localStorage mirror and returns whichever copy was saved last.
-  get(k) {
-    let ls = null;
+
+  /** Reads one entry from both places and returns whichever copy was saved last. */
+  async get(key) {
+    const spare = readLocal(key);
+    const main = DB.db ? await readDatabase(key) : null;
+    if (!main || !spare) return main || spare;
+    return (spare._saved || 0) > (main._saved || 0) ? spare : main;
+  },
+
+  /** Keeps a spare copy under its own key: in the database when there is one, else in localStorage. True when stored. */
+  async keep(key, value) {
+    const json = JSON.stringify(value);
     try {
-      ls = JSON.parse(localStorage.getItem('fmf-' + k));
-    } catch (e) {
-      ls = null;
-    }
-    return new Promise(res => {
-      if (!DB.db) {
-        res(ls);
-        return;
-      }
-      const pick = idb =>
-        res(!idb ? ls : !ls ? idb : (ls._saved || 0) > (idb._saved || 0) ? ls : idb);
-      try {
-        const rq = DB.db.transaction('kv').objectStore('kv').get(k);
-        rq.onsuccess = () => pick(rq.result ?? null);
-        rq.onerror = () => pick(null);
-      } catch (e) {
-        pick(null);
-      }
-    });
-  },
-  // Writes both copies. Each write is all-or-nothing (a localStorage item or one IndexedDB transaction), so a failed
-  // write leaves the last good copy in place instead of half-written data. Resolves true once at least one store holds it.
-  // Trouble is reported to saveTrouble(), which tells the user in plain words and offers a backup.
-  set(k, v) {
-    let lsOk = true,
-      lsErr = null,
-      json = '';
-    try {
-      json = JSON.stringify(v);
-      localStorage.setItem('fmf-' + k, json);
-    } catch (e) {
-      lsOk = false;
-      lsErr = e;
-    }
-    if (!DB.db) {
-      saveTrouble(lsOk, lsErr, null);
-      return Promise.resolve(lsOk);
-    }
-    return new Promise(res => {
-      let settled = false;
-      const end = (ok, err) => {
-        if (settled) return;
-        settled = true;
-        saveTrouble(ok, lsErr, err);
-        res(ok);
-      };
-      try {
-        const tx = DB.db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(JSON.parse(json || JSON.stringify(v)), k);
-        tx.oncomplete = () => end(true, null);
-        tx.onerror = tx.onabort = () => end(lsOk, tx.error || new Error('write failed'));
-      } catch (e) {
-        end(lsOk, e);
-      }
-    });
-  },
-  // A spare copy under its own key: IndexedDB first (it has the room), localStorage if that's all there is. Resolves true if stored.
-  keep(k, v) {
-    return new Promise(res => {
-      const ls = () => {
-        try {
-          localStorage.setItem('fmf-' + k, JSON.stringify(v));
-          res(true);
-        } catch (e) {
-          res(false);
-        }
-      };
-      if (!DB.db) return ls();
-      try {
-        const tx = DB.db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(JSON.parse(JSON.stringify(v)), k);
-        tx.oncomplete = () => res(true);
-        tx.onerror = tx.onabort = ls;
-      } catch (e) {
-        ls();
-      }
-    });
-  },
-  drop(k) {
-    try {
-      localStorage.removeItem('fmf-' + k);
-    } catch (e) {}
-    try {
-      if (DB.db) DB.db.transaction('kv', 'readwrite').objectStore('kv').delete(k);
-    } catch (e) {}
-  },
-  // One save (v1.7.0): `meta` plus the month chunks that changed, in one IndexedDB transaction (all or nothing).
-  // puts are [key, value, json], chunks first and `meta` last, so a copy of `meta` never names a chunk that isn't there yet.
-  // localStorage keeps a spare copy of the keys in `mirror` (every key when IndexedDB is missing). drops are deleted from both;
-  // lsDrops (old months in the spare copy) only once IndexedDB has the save. If IndexedDB fails, the other keys go to
-  // localStorage too, when there's room. Resolves true once one store holds the whole save.
-  write(puts, mirror, drops, lsDrops) {
-    let lsOk = true,
-      lsErr = null;
-    const lsPut = k => {
-      const p = puts.find(x => x[0] === k);
-      try {
-        localStorage.setItem('fmf-' + k, p[2]);
+      if (DB.db) {
+        await changeDatabase(table => table.put(JSON.parse(json), key));
         return true;
-      } catch (e) {
-        lsErr = lsErr || e;
-        return false;
       }
-    };
-    const lsDel = ks => {
-      for (const k of ks) {
-        try {
-          localStorage.removeItem('fmf-' + k);
-        } catch (e) {}
-      }
-    };
-    // chunks first, meta last (as puts are ordered)
-    for (const [k] of puts) if (mirror.has(k) && !lsPut(k)) lsOk = false;
-    lsDel(drops);
-    const lsAll = () => lsOk && puts.every(([k]) => mirror.has(k));
-    if (!DB.db) {
-      saveTrouble(lsAll(), lsErr, null);
-      return Promise.resolve(lsAll());
+    } catch (e) {
+      // no room or no access there: try the other place
     }
-    return new Promise(res => {
-      let settled = false;
-      const end = (ok, err) => {
-        if (settled) return;
-        settled = true;
-        saveTrouble(ok, lsErr, err);
-        res(ok);
-      };
-      const fallback = err => {
-        // IndexedDB failed: the rest of the save goes to localStorage, then meta again (last)
-        let ok = lsOk;
-        for (const [k] of puts) if (!mirror.has(k) && !lsPut(k)) ok = false;
-        if (ok && !lsPut('meta')) ok = false;
-        end(ok, err);
-      };
-      try {
-        const tx = DB.db.transaction('kv', 'readwrite'),
-          st = tx.objectStore('kv');
-        for (const [k, , json] of puts) st.put(JSON.parse(json), k);
-        for (const k of drops) st.delete(k);
-        tx.oncomplete = () => {
-          lsDel(lsDrops);
-          end(true, null);
-        };
-        tx.onerror = tx.onabort = () => fallback(tx.error || new Error('write failed'));
-      } catch (e) {
-        fallback(e);
-      }
-    });
+    return new LocalSave([[key, value, json]]).put([key]);
+  },
+
+  /** Deletes one entry from both places. */
+  drop(key) {
+    removeLocal([key]);
+    if (DB.db) changeDatabase(table => table.delete(key)).catch(() => {});
+  },
+
+  /**
+   * One save: `meta` plus the months that changed. Each place stores it whole or keeps its last good copy.
+   *
+   * localStorage holds only the keys in `mirror`. If the database fails, the other keys go there too, when there's room.
+   * How it went is reported to saveTrouble(), which warns the user in plain words.
+   * @param {[string, object, string][]} puts key, value and JSON; months first and `meta` last, so a stored `meta` never
+   *   names a month that isn't there yet
+   * @param {Set<string>} mirror the keys to keep in localStorage as well (every key when there is no database)
+   * @param {string[]} drops keys to delete from both places
+   * @param {string[]} oldMirrored months to remove from localStorage, but only once the database has the save
+   * @returns {Promise<boolean>} true once one place holds the whole save
+   */
+  async write(puts, mirror, drops, oldMirrored) {
+    const keys = puts.map(([key]) => key);
+    const local = new LocalSave(puts);
+    const mirrorStored = local.put(keys.filter(key => mirror.has(key)));
+    removeLocal(drops);
+
+    if (!DB.db) {
+      const stored = mirrorStored && keys.every(key => mirror.has(key));
+      saveTrouble(stored, local.error, null);
+      return stored;
+    }
+    try {
+      await changeDatabase(table => {
+        for (const [key, , json] of puts) table.put(JSON.parse(json), key);
+        for (const key of drops) table.delete(key);
+      });
+    } catch (error) {
+      const restStored = local.put(keys.filter(key => !mirror.has(key)));
+      const stored = mirrorStored && restStored && local.put(['meta']); // meta again, so it's still written last
+      saveTrouble(stored, local.error, error);
+      return stored;
+    }
+    removeLocal(oldMirrored);
+    saveTrouble(true, local.error, null);
+    return true;
   },
 };

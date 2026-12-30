@@ -1,17 +1,33 @@
-export const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k); // own keys only: never "__proto__" or "toString"
+/** True when `object` itself (not its prototype) has `key`: never "__proto__" or "toString". */
+export const own = (object, key) =>
+  object != null && Object.prototype.hasOwnProperty.call(object, key);
 
-export const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+/** True for a plain object: not null, not a list. */
+export const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
-export const badKey = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
+/** True for keys that could tamper with every object if they came from a crafted backup file. */
+export const badKey = key => key === '__proto__' || key === 'constructor' || key === 'prototype';
 
-export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const BASE_36 = 36; // ids use the digits 0-9 and the letters a-z
+const RANDOM_ID_CHARS = 4;
 
-// A short, stable number for a piece of text (FNV-1a, 32 bits).
-export function hashStr(str) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
+/** A new id for a record: the time plus four random characters, for example "m1x2y3z4ab12". */
+export function uid() {
+  const randomPart = Math.random()
+    .toString(BASE_36)
+    .slice(2, 2 + RANDOM_ID_CHARS);
+  return Date.now().toString(BASE_36) + randomPart;
+}
+
+const FNV_OFFSET_BASIS = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+
+/** A short, stable number for a piece of text (the FNV-1a hash, 32 bits). */
+export function hashStr(text) {
+  let hash = FNV_OFFSET_BASIS;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, FNV_PRIME);
   }
-  return h >>> 0;
+  return hash >>> 0;
 }

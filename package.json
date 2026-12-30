@@ -10,6 +10,7 @@
     "start": "python3 -m http.server 8765",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "lists": "node tools/file-lists.mjs",
     "test": "vitest run --root tests",
     "compare": "node tests/tools/compare-behavior.mjs",
     "fuzz": "vitest run --root tests --config vitest.fuzz.config.js"

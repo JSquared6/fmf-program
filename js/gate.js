@@ -34,24 +34,6 @@ const Gate = {
     location.replace('welcome/');
     return true;
   },
-  // After start() has read the data: has this person saved anything of their own? Opening the app once doesn't count.
-  // Without the database (blocked, or too slow to open) there may be records we can't see, so that counts as yes.
-  hasStarted(s) {
-    if (
-      !DB.db ||
-      s.settings.welcomed ||
-      hasData() ||
-      entryCount() ||
-      s.routines.length ||
-      s.runs.length
-    )
-      return true;
-    if ([s.libDone, s.notes].some(o => Object.keys(o).length)) return true;
-    const own = x =>
-      JSON.stringify({ ...x.settings, splashSeen: true, lastSeenVersion: '' }) +
-      JSON.stringify([x.goals, x.profile]);
-    return own(s) !== own(hydrate(null));
-  },
   // "?app": this person has seen the welcome page and chose the app. Stay there on a reload too, then tidy the address.
   chose() {
     if (!new URLSearchParams(location.search).has('app')) return;

@@ -277,65 +277,81 @@ const EX_PICK = [
   },
 ];
 
-let _pick = null;
+let catalog = null;
 
-// [{ g, sub, items: [{ label, i (exercise index or null), free }] }], sorted, built once.
+/** One line of EX_PICK as { label, i: the exercise's place in the book or null, free: it has no how-to page }. */
+function pickerItem(line) {
+  const free = line.endsWith('*');
+  const [label, title] = line.replace(/\*$/, '').split('=');
+  return { label, i: free ? null : exTitleIndex(title || label), free };
+}
+
+/**
+ * The exercise picker's groups, each sorted by name. Built once.
+ * @returns {{ g: string, sub: string, items: { label: string, i: number|null, free: boolean }[] }[]} g: the group's name
+ */
 export function pickCatalog() {
-  if (_pick) return _pick;
-  const byLabel = new Map();
-  _pick = EX_PICK.map(({ g, sub, list }) => ({
+  catalog ??= EX_PICK.map(({ g, sub = '', list }) => ({
     g,
-    sub: sub || '',
+    sub,
     items: list
-      .map(x => {
-        const free = x.endsWith('*'),
-          [label, title] = x.replace(/\*$/, '').split('=');
-        const it = { label, i: free ? null : exTitleIndex(title || label), free };
-        byLabel.set(label, it);
-        return it;
-      })
-      .sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true })),
+      .map(pickerItem)
+      .sort((one, two) => one.label.localeCompare(two.label, 'en', { numeric: true })),
   }));
-  _pick.byLabel = byLabel;
-  return _pick;
+  return catalog;
 }
 
-// How-to page for a picker label ("Leg Blaster" → The Leg Blaster). Used by exIndex() as its fallback.
-function pickIndex(name) {
-  const it = pickCatalog().byLabel.get(name);
-  return it && it.i != null ? it.i : null;
+let itemsByLabel = null;
+
+/** The picker's item with this label ("Leg Blaster"), or undefined. */
+function pickItem(label) {
+  itemsByLabel ??= new Map(
+    pickCatalog()
+      .flatMap(group => group.items)
+      .map(item => [item.label, item]),
+  );
+  return itemsByLabel.get(label);
 }
 
-export const isKnownEx = name => exIndex(name) != null || pickCatalog().byLabel.has(name);
+/** True for any exercise the book or the picker knows. */
+export const isKnownEx = name => exIndex(name) != null || !!pickItem(name);
 
-// The book's exercise index, by name. Own keys only: a custom exercise called "toString" isn't a book exercise.
-export const exIndex = name =>
-  own(TY.exmap, name)
-    ? TY.exmap[name]
-    : (pickIndex(name) ?? (/Ground Start/.test(name) ? exIndex(proneStart(name)) : null)); // a workout saved before v1.9.2
+/**
+ * The place of an exercise in the book's list (TY.exercises), by the name a workout uses; null for one the book doesn't teach.
+ * Own keys only: a custom exercise called "toString" isn't a book exercise.
+ */
+export function exIndex(name) {
+  if (own(TY.exmap, name)) return TY.exmap[name];
+  const inPicker = pickItem(name)?.i;
+  if (inPicker != null) return inPicker;
+  return /Ground Start/.test(name) ? exIndex(proneStart(name)) : null; // a workout saved before v1.9.2
+}
 
-// Any exercise by its book title. Where a title repeats, the fuller write-up wins.
-let _exTitles = null;
+let placeByTitle = null;
 
-function exTitleIndex(name) {
-  if (!_exTitles) {
-    _exTitles = new Map();
-    TY.exercises.forEach((e, i) => {
-      const j = _exTitles.get(e.title);
-      if (j == null || TY.exercises[j].md.length < e.md.length) _exTitles.set(e.title, i);
+/** The place of an exercise by its book title. Where a title repeats, the fuller write-up wins. */
+function exTitleIndex(title) {
+  if (!placeByTitle) {
+    placeByTitle = new Map();
+    TY.exercises.forEach((exercise, i) => {
+      const other = placeByTitle.get(exercise.title);
+      if (other == null || TY.exercises[other].md.length < exercise.md.length)
+        placeByTitle.set(exercise.title, i);
     });
   }
-  const i = _exTitles.get(name);
-  return i == null ? null : i;
+  return placeByTitle.get(title) ?? null;
 }
 
-// A blank load box on your own workout means "no note", not "bodyweight".
-// Only moves the library tags as bodyweight-only skip the weight box.
+const BODYWEIGHT_GEAR = ['Bodyweight', 'Pull-Up Bar'];
+
+/**
+ * The kind of load an exercise in the user's own workout has when they left the load blank: no note, not "bodyweight".
+ * Only exercises the book tags as bodyweight-only skip the weight box.
+ */
 export function customKindLoad(name) {
-  const i = exIndex(name),
-    e = i != null && TY.exercises[i],
-    eq = (e && e.eq) || [];
-  return eq.length && eq.every(q => q === 'Bodyweight' || q === 'Pull-Up Bar')
+  const place = exIndex(name);
+  const gear = (place != null && TY.exercises[place]?.eq) || [];
+  return gear.length && gear.every(item => BODYWEIGHT_GEAR.includes(item))
     ? 'bodyweight'
     : 'your choice';
 }

@@ -2,11 +2,11 @@ import { $, esc } from '../../lib/dom.js';
 import { figure } from '../../program/figures.js';
 import { FLOWS } from '../../program/flow-list.js';
 import { flowIndex, flowMd, flowName, flowOf } from '../../program/flows.js';
-import { showProgress } from './exercise-progress.js';
-import { linkNames } from './links.js';
 import { hasHistory } from '../../training/records.js';
 import { md } from '../../ui/markdown.js';
 import { sheet } from '../../ui/sheet.js';
+import { showProgress } from './exercise-progress.js';
+import { linkNames } from './links.js';
 
 export function showExercise(i) {
   const e = TY.exercises[i];

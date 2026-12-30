@@ -11,7 +11,7 @@ import { effort, effortKind, noRpe, plainMax } from '../../training/effort.js';
 import { annotate, liftOf } from '../../training/loads.js';
 import { lineEx } from '../../training/logging-kinds.js';
 import { HARD_RUN } from '../../training/readiness.js';
-import { bw } from '../../training/results.js';
+import { bodyweight } from '../../training/results.js';
 import { blockTimer } from '../../training/timer-text.js';
 
 // A block's key for logs[id]._bd: its letter, or one from its place in the session.
@@ -125,7 +125,7 @@ export function blockHTML(sid, b, ctx, i) {
     // "25% of bodyweight for curls" in a sentence: ask here, since no exercise below does
     if (
       li &&
-      !bw() &&
+      !bodyweight() &&
       !ctx.asked.has('bw') &&
       b.lines.some(l => !lineEx(l) && /\d% (?:of )?(?:your )?(?:BW|bodyweight)\b/.test(l))
     ) {

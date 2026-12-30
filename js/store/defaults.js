@@ -1,76 +1,88 @@
 import { SCHEMA_VERSION } from '../config.js';
 
-// Progress metrics (v1.9.0), in their default order. Default focus: Bodyweight and Sessions.
+/** The numbers Progress can show, in their usual order. */
 export const DASH_IDS = ['sessions', 'time', 'burn', 'bw', 'waist', 'prs', 'strength'];
-
-export const DASH_FOCUS = ['bw', 'sessions'],
-  DASH_FOCUS_MAX = 4;
-
+/** The ones shown large at first. */
+export const DASH_FOCUS = ['bw', 'sessions'];
+/** How many can be shown large. */
+export const DASH_FOCUS_MAX = 4;
+/** The time ranges on Progress: this week, 4 weeks, 12 weeks, this cycle, a year, everything. */
 export const DASH_RANGES = ['wk', '4w', '12w', 'cyc', 'yr', 'all'];
 
-// v1.9.0: the Progress range, the Daily / Weekly / Monthly choice per chart, and the Exercise Guide filters.
+/** The lifts that can have a 5-rep weight (settings.est). */
 export const EST_LIFTS = ['squat', 'bench', 'dead', 'hex', 'ohp'];
 
+/** The answers to "How do you feel today?". */
 export const FEELS = { good: 'Good', worn: 'Worn out', sick: 'Sick' };
 
+const NEW_PROFILE = () => ({
+  preferred: '',
+  first: '',
+  middle: '',
+  last: '',
+  birthday: '',
+  gender: '',
+  height: '', // inches
+});
+
+// js/storage/clean-settings.js says which values each setting may have.
+const NEW_SETTINGS = () => ({
+  bracket: 'M', // which standards and Combine loads apply: 'M' or 'F'
+  theme: 'system',
+  maint: '', // meals (see `fuel`)
+  protein: 'book', // meals
+  autoRest: true, // start the rest timer when a set is checked
+  keepAwake: true, // keep the screen on during a workout
+  units: 'lb',
+  welcomed: false,
+  installDismissed: '', // the day "Add to Home Screen" was put away
+  tipShown: false,
+  lastBackup: '',
+  sample: false, // the sample data is loaded
+  guideSeen: false,
+  start: '', // the choice on the welcome screen: 'entry', 'onramp', 'pick' or 'free'
+  from: '', // the session someone who joined partway through started at
+  tips: true,
+  tipsSeen: {},
+  assessDismissed: false,
+  remindFuel: true, // meals
+  remindFuelHour: 19, // meals
+  remindWeigh: true,
+  remindWeighDays: 7,
+  nudged: {}, // the day each reminder was last put away
+  entriesAtBackup: 0,
+  sound: true,
+  lastSeenVersion: '', // for "What's new"
+  toursSeen: {},
+  splashSeen: false,
+  fuelTotal: false, // meals
+  dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] }, // Progress: which numbers are large, and the order
+  ui: { range: '4w', grp: {}, mus: '', eq: '' }, // where people were: see cleanUi() in js/storage/clean-parts.js
+  feel: {}, // "How do you feel today?" per session: { id: { v: 'good' | 'worn' | 'sick', d: day } }
+  est: {}, // a weight the user can lift for 5 reps, per lift, in pounds: suggests loads until there is a tested 1RM
+});
+
+/** A new, empty state. To save something new, add it here and check it in js/storage/clean-settings.js or clean-records.js. */
 export const BLANK = () => ({
   schemaVersion: SCHEMA_VERSION,
-  done: {},
-  logs: {},
-  notes: {},
-  libDone: {},
-  extra: [],
-  tests: [],
-  combine: [],
-  fuel: [],
-  body: [],
-  routines: [],
-  runs: [],
-  cardio: [],
-  // fuel (v1.8.0): meals. No screen shows them since v1.30.0 (food moved to the FMF Calorie Counter), but they stay saved and
-  // go into every backup, so the settings that went with them (maint, protein, remindFuel, remindFuelHour, fuelTotal) stay too.
-  // One record per day { id, u, date, b, l, n, s: [cal, p, c, f] per meal slot, x: [{ id, name, v }] extras, t: day total }
-  // cardio (v1.8.0): runs and rucks logged from Quick log { id, u, date, kind: 'run' | 'ruck', mi, sec, pack (lb, rucks) }
-  tombs: [], // deleted records: { id, del: true, u, k: kind, d: date }, kept 180 days (v1.7.0)
-  goals: { squat: '', dead: '', hex: '', bench: '' },
-  profile: { preferred: '', first: '', middle: '', last: '', birthday: '', gender: '', height: '' }, // height in inches (v1.8.0)   // optional, all on this phone
-  settings: {
-    bracket: 'M',
-    theme: 'system',
-    maint: '',
-    protein: 'book',
-    autoRest: true,
-    keepAwake: true,
-    units: 'lb',
-    welcomed: false,
-    installDismissed: '',
-    tipShown: false,
-    lastBackup: '',
-    sample: false,
-    guideSeen: false,
-    start: '',
-    from: '',
-    tips: true,
-    tipsSeen: {},
-    assessDismissed: false,
-    remindFuel: true,
-    remindFuelHour: 19,
-    remindWeigh: true,
-    remindWeighDays: 7,
-    nudged: {},
-    entriesAtBackup: 0,
-    sound: true,
-    lastSeenVersion: '',
-    toursSeen: {},
-    splashSeen: false,
-    fuelTotal: false, // v1.8.0: meals logged as one day total (no screen since v1.30.0)
-    dash: { focus: [...DASH_FOCUS], order: [...DASH_IDS] }, // v1.9.0: Progress focus metrics (starred, at most 4) and tile order
-    ui: { range: '4w', grp: {}, mus: '', eq: '' }, // v1.9.0: where people were: Progress range, Daily/Weekly/Monthly per chart, Exercise Guide filters
-    feel: {}, // v1.24.0: "How do you feel today?" per session { id: { v: 'good' | 'worn' | 'sick', d: day } }
-    est: {},
-  }, // v1.17.0: a weight the user can lift for 5 reps, per lift (lb). Suggests loads until there is a tested 1RM
-  timer: null, // { end: ms timestamp, total: s, label }
-  bt: null, // workout timer (clock.js)
-  cbDraft: null, // Combine scores in progress
-  clock: { start: null, acc: 0 }, // Combine clock, survives a refresh
+  done: {}, // finished sessions: { session id: day }
+  logs: {}, // logged sets: { session id: SessionLog }, see js/store/state.js
+  notes: {}, // { session id: text }
+  libDone: {}, // Workout Library check marks: { workout id: [days] }
+  extra: [], // lifts logged outside a workout: { id, u, date, name, sets }
+  tests: [], // test results: { id, u, ts, type, date, value, note, sid }
+  combine: [], // Combine results: { id, u, date, br: bracket, fields, tot: total points }
+  fuel: [], // meals: no screen since v1.30.0, but they stay saved and in every backup (see js/storage/clean-fuel.js)
+  body: [], // check-ins: { id, u, date, bw: pounds, waist: inches }
+  routines: [], // the user's own workouts: { id, u, name, notes, items }
+  runs: [], // times one of those was done: { id, u, rid: workout id, date, ts, done, notes }
+  cardio: [], // runs and rucks from the Log button: { id, u, date, kind: 'run' | 'ruck', mi, sec, pack: pounds }
+  tombs: [], // deleted records: { id, del: true, u, k: kind, d: day }, see js/storage/stamps.js
+  goals: { squat: '', dead: '', hex: '', bench: '' }, // Strength Ladder goals, in pounds
+  profile: NEW_PROFILE(),
+  settings: NEW_SETTINGS(),
+  timer: null, // the rest timer: { end: when it ends (ms), total: seconds, label }
+  bt: null, // the workout timer, see js/timers/clock.js
+  cbDraft: null, // Combine scores being typed
+  clock: { start: null, acc: 0 }, // the Combine clock: started at, and the time before that (ms)
 });

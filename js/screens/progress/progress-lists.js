@@ -7,7 +7,7 @@ import { prRow, testRow } from './rows.js';
 import { state } from '../../store/state.js';
 import { weightUnit, fmtW, isKg, showW } from '../../store/units.js';
 import { prTable } from '../../training/records.js';
-import { bw, byDate, latest } from '../../training/results.js';
+import { bodyweight, byDate, latest } from '../../training/results.js';
 import { fmtVal, tierOf, tierText } from '../../training/standards.js';
 
 export function viewTestDetail(type) {
@@ -47,7 +47,7 @@ export function viewTestDetail(type) {
 export function viewTestHistory() {
   const hist = [...state.tests].sort(byDate),
     br = state.settings.bracket,
-    b = bw();
+    b = bodyweight();
   return `<button class="back" data-back="#progress">← Progress</button><div class="sec-h page-h mt4"><h2>Tests</h2><button class="btn small primary" id="tAddBtn">+ Log a test</button></div>
     <div class="stat-grid">${Object.entries(TESTS)
       .map(([k, t]) => {

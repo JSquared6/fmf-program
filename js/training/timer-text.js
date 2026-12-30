@@ -1,7 +1,11 @@
-import { mmss } from '../lib/time.js';
+import { SECONDS_PER_MINUTE, mmss } from '../lib/time.js';
 
-/* ---------- reading the workout's wording ---------- */
-const WORDNUM = {
+/* Reads the workout's wording and works out what a timer should do: "8 rounds of 20 s work and 10 s rest", "EMOM 12",
+   "6 × 400m" with a rest, "15 min cap". The rules are in RULES below; the first one that fits wins. */
+
+/** @typedef {import('../program/timer-config.js').TimerConfig} TimerConfig */
+
+const NUMBER_WORDS = {
   one: 1,
   two: 2,
   three: 3,
@@ -13,151 +17,219 @@ const WORDNUM = {
   nine: 9,
   ten: 10,
 };
+const USUAL_TABATA_BREAK = 60; // seconds between Tabatas when the text doesn't say
+const USUAL_INTERVAL_REST = 120; // seconds
 
-// "2 min 30 s", "90 s", "2:30", "3 min", "1 min 15 s" → seconds
-function secsIn(t) {
-  t = String(t || '').toLowerCase();
-  let m;
-  if ((m = t.match(/(\d+)\s*min(?:utes?)?\s*(\d+)\s*s/))) return +m[1] * 60 + +m[2];
-  if ((m = t.match(/(\d+):(\d{2})/))) return +m[1] * 60 + +m[2];
-  if ((m = t.match(/(\d+(?:\.\d+)?)\s*min/))) return Math.round(+m[1] * 60);
-  if ((m = t.match(/(\d+)\s*(?:s|sec|seconds?)\b/))) return +m[1];
+const STOPWATCH = { mode: 'up', label: 'Stopwatch' };
+
+const minutesToSeconds = minutes => +minutes * SECONDS_PER_MINUTE;
+
+const forTime = minutes => ({
+  mode: 'up',
+  cap: minutesToSeconds(minutes),
+  label: `For time · ${minutes} min cap`,
+});
+
+const countdown = minutes => ({
+  mode: 'down',
+  secs: minutesToSeconds(minutes),
+  label: `${minutes}:00 countdown`,
+});
+
+/** "2 min 30 s", "90 s", "2:30", "3 min" or "1 min 15 s" as seconds; null when there is no time in the text. */
+function secsIn(text) {
+  const lower = String(text || '').toLowerCase();
+  const both = lower.match(/(\d+)\s*min(?:utes?)?\s*(\d+)\s*s/) || lower.match(/(\d+):(\d{2})/);
+  if (both) return minutesToSeconds(both[1]) + +both[2];
+  const minutes = lower.match(/(\d+(?:\.\d+)?)\s*min/);
+  if (minutes) return Math.round(minutesToSeconds(minutes[1]));
+  const seconds = lower.match(/(\d+)\s*(?:s|sec|seconds?)\b/);
+  return seconds ? +seconds[1] : null;
+}
+
+/** Tabatas: "8 rounds of 20 s work and 10 s rest", with how many Tabatas and the rest between them when it says so. */
+function tabata(text) {
+  const match = text.match(/(\d+) rounds? of (\d+) s(?:ec)? work and (\d+) s(?:ec)? rest/);
+  if (!match) return null;
+  const [, rounds, work, rest] = match;
+  const count = text.match(/(\d+|one|two|three|four|five|six|seven|eight|nine|ten) tabatas/)?.[1];
+  const sets = count ? NUMBER_WORDS[count] || +count : 1;
+  const between = text.match(/rest (\d+) min between/)?.[1];
+  return {
+    mode: 'int',
+    work: +work,
+    rest: +rest,
+    rounds: +rounds,
+    sets,
+    between: between ? minutesToSeconds(between) : USUAL_TABATA_BREAK,
+    label: sets > 1 ? `${sets} Tabatas` : 'Tabata',
+  };
+}
+
+/** "30 s on, 30 s off × 4" or "30 s on, 30 s off, 4 rounds". */
+function onAndOff(text) {
+  const match = text.match(/(\d+) s(?:ec)? on[, /]+(\d+) s(?:ec)? off\D{0,12}(\d+)/);
+  if (!match) return null;
+  const [, on, off, rounds] = match;
+  return { mode: 'int', work: +on, rest: +off, rounds: +rounds, label: `${on} on / ${off} off` };
+}
+
+/** "Every minute on the minute for 12 min" or "EMOM 12". */
+function everyMinute(text) {
+  const match =
+    text.match(/every minute on the minute for (\d+) min/) || text.match(/\bemom\s*(\d+)/);
+  if (!match) return null;
+  return { mode: 'every', every: SECONDS_PER_MINUTE, rounds: +match[1], label: `EMOM ${match[1]}` };
+}
+
+/** "Start a round every 2 min 30 s", "start one every 30 s, for 10 min", "every 3 min, for 6 rounds". */
+function everyInterval(text, options) {
+  const match = text.match(
+    /every ((?:\d+\s*min(?:utes?)?\s*\d+\s*s)|(?:\d+:\d{2})|(?:\d+\s*(?:min(?:utes?)?|s(?:ec)?)))/,
+  );
+  const every = match && secsIn(match[1]);
+  if (!every) return null;
+  const written = text.match(/for (\d+) rounds/)?.[1];
+  const minutes = text.match(/for (\d+) min/)?.[1];
+  let rounds = options.rounds;
+  if (written) rounds = +written;
+  else if (minutes) rounds = Math.round(minutesToSeconds(minutes) / every);
+  return rounds
+    ? { mode: 'every', every, rounds, label: `Every ${mmss(every)} × ${rounds}` }
+    : null;
+}
+
+/** Tempo work: "3 × 5 min" with a rest. */
+function timedReps(text, options) {
+  const match = text.match(/(\d+) × (\d+(?:\.\d+)?) ?min\b/);
+  if (!match || !options.rest) return null;
+  const [, rounds, minutes] = match;
+  return {
+    mode: 'int',
+    work: Math.round(minutesToSeconds(minutes)),
+    rest: secsIn(options.rest) || USUAL_INTERVAL_REST,
+    rounds: +rounds,
+    label: `${rounds} × ${minutes} min`,
+  };
+}
+
+/** Runs: "6 × 400m" with a rest, timed lap by lap. */
+function laps(text, options) {
+  const match = text.match(/(\d+) × (\d+ ?(?:m|yd)\b|\d+(?:\.\d+)? mile)/);
+  if (!match || !(options.rest || /interval|repeat|sprints?\b/.test(text))) return null;
+  const [, reps, distance] = match;
+  return {
+    mode: 'laps',
+    reps: +reps,
+    rest: secsIn(options.rest) || 0,
+    label: `${reps} × ${distance}`,
+  };
+}
+
+/** "15-minute time cap". */
+function timeCap(text) {
+  const match = text.match(/(\d+)[- ]min(?:ute)?s? (?:time )?cap/);
+  return match && forTime(match[1]);
+}
+
+/** A fixed window: AMRAP, most reps in N minutes, an N-minute test, a grind. */
+function fixedWindow(text) {
+  const match = text.match(
+    /(\d+)[- ]min(?:ute)?s? amrap|amrap (?:in )?(\d+)|as many (?:rounds|reps) as possible in (\d+) min|max (?:reps|snatches|rounds)[^.]*? in (\d+) min|(\d+)-minute|^(\d+) min, steady/,
+  );
+  return match && countdown(+match.slice(1).find(Boolean));
+}
+
+/** Anything done for time, without a limit. */
+const untimedWork = text =>
+  /for time|record your (total )?time|all out|exactly as written in the gut check library/.test(
+    text,
+  )
+    ? STOPWATCH
+    : null;
+
+/** Steady time: "22 min", "60 min", "20–30 min". */
+function steadyTime(text, options) {
+  const match = options.timeOnly && text.match(/^(\d+)(?:[–-]\d+)? ?min\b/);
+  return match ? countdown(match[1]) : null;
+}
+
+const plainDistance = (text, options) =>
+  options.distance && /\d+(\.\d+)? ?(mile|miles|m\b|km)/.test(text) ? STOPWATCH : null;
+
+const RULES = [
+  tabata,
+  onAndOff,
+  everyMinute,
+  everyInterval,
+  timedReps,
+  laps,
+  timeCap,
+  fixedWindow,
+  untimedWork,
+  steadyTime,
+  plainDistance,
+];
+
+/**
+ * A timer setup for a piece of workout text, or null when nothing in it is timed.
+ * @param {string} text
+ * @param {{ rest?: string, rounds?: number|null, timeOnly?: boolean, distance?: boolean }} [options] what else the block says:
+ *   its rest and rounds, whether a plain "30 min" counts, and whether a plain distance gets a stopwatch
+ * @returns {TimerConfig|null}
+ */
+export function detectTimer(text, options = {}) {
+  const lower = String(text || '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+  for (const rule of RULES) {
+    const setup = rule(lower, options);
+    if (setup) return { ...setup };
+  }
   return null;
 }
 
-// Returns a timer setup for a block of workout text, or null when nothing in it is timed.
-export function detectTimer(text, opts = {}) {
-  const t = String(text || '').replace(/\s+/g, ' ');
-  const lo = t.toLowerCase();
-  let m;
-  // Tabatas: "8 rounds of 20 s work and 10 s rest", optional count of Tabatas and rest between
-  if ((m = lo.match(/(\d+) rounds? of (\d+) s(?:ec)? work and (\d+) s(?:ec)? rest/))) {
-    const sets = (lo.match(/(\d+|one|two|three|four|five|six|seven|eight|nine|ten) tabatas/) ||
-      [])[1];
-    const n = sets ? WORDNUM[sets] || +sets : 1,
-      between = (lo.match(/rest (\d+) min between/) || [])[1];
-    return {
-      mode: 'int',
-      work: +m[2],
-      rest: +m[3],
-      rounds: +m[1],
-      sets: n,
-      between: between ? +between * 60 : 60,
-      label: n > 1 ? `${n} Tabatas` : 'Tabata',
-    };
-  }
-  // "30 s on, 30 s off × 4" / "30 s on, 30 s off, 4 rounds"
-  if ((m = lo.match(/(\d+) s(?:ec)? on[, /]+(\d+) s(?:ec)? off\D{0,12}(\d+)/)))
-    return {
-      mode: 'int',
-      work: +m[1],
-      rest: +m[2],
-      rounds: +m[3],
-      label: `${m[1]} on / ${m[2]} off`,
-    };
-  // EMOM
-  if (
-    (m = lo.match(/every minute on the minute for (\d+) min/)) ||
-    (m = lo.match(/\bemom\s*(\d+)/))
-  )
-    return { mode: 'every', every: 60, rounds: +m[1], label: `EMOM ${m[1]}` };
-  // "start a round every 2 min 30 s" / "start one every 30 s, for 10 min" / "every 3 min, for 6 rounds"
-  if (
-    (m = lo.match(
-      /every ((?:\d+\s*min(?:utes?)?\s*\d+\s*s)|(?:\d+:\d{2})|(?:\d+\s*(?:min(?:utes?)?|s(?:ec)?)))/,
-    ))
-  ) {
-    const every = secsIn(m[1]);
-    let rounds = null,
-      mm;
-    if ((mm = lo.match(/for (\d+) rounds/))) rounds = +mm[1];
-    else if ((mm = lo.match(/for (\d+) min/))) rounds = Math.round((+mm[1] * 60) / every);
-    else if (opts.rounds) rounds = opts.rounds;
-    if (every && rounds)
-      return { mode: 'every', every, rounds, label: `Every ${mmss(every)} × ${rounds}` };
-  }
-  // runs and tempo work: "6 × 400m" with a rest → laps; "3 × 5 min" with a rest → work/rest
-  if ((m = lo.match(/(\d+) × (\d+(?:\.\d+)?) ?min\b/)) && opts.rest)
-    return {
-      mode: 'int',
-      work: Math.round(+m[2] * 60),
-      rest: secsIn(opts.rest) || 120,
-      rounds: +m[1],
-      label: `${m[1]} × ${m[2]} min`,
-    };
-  if (
-    (m = lo.match(/(\d+) × (\d+ ?(?:m|yd)\b|\d+(?:\.\d+)? mile)/)) &&
-    (opts.rest || /interval|repeat|sprints?\b/.test(lo))
-  )
-    return { mode: 'laps', reps: +m[1], rest: secsIn(opts.rest) || 0, label: `${m[1]} × ${m[2]}` };
-  if ((m = lo.match(/(\d+)[- ]min(?:ute)?s? (?:time )?cap/)))
-    return { mode: 'up', cap: +m[1] * 60, label: `For time · ${m[1]} min cap` };
-  // fixed windows: AMRAP, max reps in N minutes, N-minute tests, grinds
-  if (
-    (m = lo.match(
-      /(\d+)[- ]min(?:ute)?s? amrap|amrap (?:in )?(\d+)|as many (?:rounds|reps) as possible in (\d+) min|max (?:reps|snatches|rounds)[^.]*? in (\d+) min|(\d+)-minute|^(\d+) min, steady/,
-    ))
-  ) {
-    const n = +(m[1] || m[2] || m[3] || m[4] || m[5] || m[6]);
-    return { mode: 'down', secs: n * 60, label: `${n}:00 countdown` };
-  }
-  // "for time" with a cap
-  if ((m = lo.match(/(\d+) min cap/)))
-    return { mode: 'up', cap: +m[1] * 60, label: `For time · ${m[1]} min cap` };
-  if (
-    /for time|record your (total )?time|all out|exactly as written in the gut check library/.test(
-      lo,
-    )
-  )
-    return { mode: 'up', label: 'Stopwatch' };
-  // steady time: "22 min", "60 min", "Walk (20–30 min)"
-  if (opts.timeOnly && (m = lo.match(/^(\d+)(?:[–-]\d+)? ?min\b/)))
-    return { mode: 'down', secs: +m[1] * 60, label: `${m[1]}:00 countdown` };
-  if (opts.distance && /\d+(\.\d+)? ?(mile|miles|m\b|km)/.test(lo))
-    return { mode: 'up', label: 'Stopwatch' };
-  return null;
-}
-
-// What a whole session block should time. Normal strength sets return null (the rest timer covers them).
-export function blockTimer(b) {
-  const parts = [
-    b.title,
-    b.rounds && String(b.rounds),
-    b.rest && String(b.rest),
-    b.note,
-    ...(b.lines || []),
-  ]
+/** Everything a block says, in one line. */
+const wordingOf = block =>
+  [block.title, block.rounds && String(block.rounds), block.rest && String(block.rest), block.note]
+    .concat(block.lines || [])
     .filter(Boolean)
     .join(' · ');
-  if (b.type === 'run') {
-    const d = String(b.distance_or_time || '');
-    return (
-      detectTimer(d, { rest: b.rest, timeOnly: true, distance: true }) || {
-        mode: 'up',
-        label: 'Stopwatch',
-      }
-    );
+
+/** True for a block that never gets a timer: warm-ups, flows, heavy sets, and lifts without a clock in them. */
+function isUntimed(block, wording) {
+  const isPlainLift =
+    block.type === 'superset' ||
+    (block.type === 'exercise' && !/clock sets|every|for time|suicide|shuttle/i.test(wording));
+  if (isPlainLift && !/every|emom|amrap|cap|min, steady|on the minute/i.test(wording)) return true;
+  return (
+    ['warm_up', 'cool_down', 'mobility_flow'].includes(block.type) ||
+    /flow\b/i.test(block.title) ||
+    /strength check|sets of 3|set of 3|1RM/i.test(block.title)
+  );
+}
+
+/**
+ * What a whole block of a workout should time. Normal strength sets give null: the rest timer covers them.
+ * @returns {TimerConfig|null}
+ */
+export function blockTimer(block) {
+  if (block.type === 'run') {
+    const distance = String(block.distance_or_time || '');
+    const options = { rest: block.rest, timeOnly: true, distance: true };
+    return detectTimer(distance, options) || { ...STOPWATCH };
   }
-  if (
-    b.type === 'superset' ||
-    (b.type === 'exercise' && !/clock sets|every|for time|suicide|shuttle/i.test(parts))
-  ) {
-    // only clocked supersets and circuits get a block timer
-    if (!/every|emom|amrap|cap|min, steady|on the minute/i.test(parts)) return null;
+  const wording = wordingOf(block);
+  if (isUntimed(block, wording)) return null;
+  if (block.type === 'test') {
+    // the Combine has its own 45-minute clock; jumps and pull-ups aren't timed
+    if (/combine|broad jump|pull-ups \(max\)/i.test(block.title)) return null;
+    return detectTimer(wording) || { ...STOPWATCH };
   }
-  if (['warm_up', 'cool_down', 'mobility_flow'].includes(b.type) || /flow\b/i.test(b.title))
-    return null;
-  if (/strength check|sets of 3|set of 3|1RM/i.test(b.title)) return null;
-  if (b.type === 'test') {
-    if (/combine/i.test(b.title)) return null; // the Combine tab has its own 45-minute clock
-    if (/1RM|broad jump|pull-ups \(max\)/i.test(b.title)) return null;
-    return detectTimer(parts) || { mode: 'up', label: 'Stopwatch' };
-  }
-  const rounds = parseInt(b.sets || b.rounds) || null;
-  return detectTimer(parts, {
-    rounds,
-    rest: b.rest,
-    timeOnly: /walk|ruck|run/i.test(b.title),
+  return detectTimer(wording, {
+    rounds: parseInt(block.sets || block.rounds) || null,
+    rest: block.rest,
+    timeOnly: /walk|ruck|run/i.test(block.title),
     distance: true,
   });
 }

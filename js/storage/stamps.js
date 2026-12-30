@@ -1,5 +1,6 @@
 import { isDay } from '../lib/dates.js';
 import { isObj, uid } from '../lib/objects.js';
+import { isFilledSet } from '../store/sets.js';
 import { REC_ARRAYS, dayOfSession, recordKey } from './records.js';
 
 /* Last-changed times and tombstones (since v1.7.0), so two copies of the data can be merged.
@@ -16,12 +17,10 @@ const jsonWithout = (record, field) =>
     return this === record && key === field ? undefined : value;
   });
 
-const isFilled = set => set && (set.w || set.r || set.t || set.ok);
-
 /** Gives every logged set in a session's log an id, once it holds something. */
 function giveSetsIds(log) {
   const lists = Object.values(log).filter(Array.isArray);
-  for (const set of lists.flat()) if (isFilled(set) && !set.id) set.id = uid();
+  for (const set of lists.flat()) if (isFilledSet(set) && !set.id) set.id = uid();
 }
 
 /** A tombstone for each record of the last save that isn't in `seen` any more. */

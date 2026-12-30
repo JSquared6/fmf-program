@@ -2,28 +2,16 @@ import { sparkBars, sparkLine } from '../../lib/charts.js';
 import { eachDay } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
-import { insightCard } from './insights.js';
 import { DASH_RANGES } from '../../store/defaults.js';
 import { state } from '../../store/state.js';
-import { lengthUnit, weightUnit, fmtW } from '../../store/units.js';
-import {
-  METRIC,
-  RANGE_LBL,
-  RANGE_WORDS,
-  arrow,
-  bw7,
-  prEvents,
-  rangeOf,
-  seriesOf,
-  strengthRows,
-  sumOver,
-  weekdays,
-  weeksIn,
-  weighIns,
-} from '../../training/progress-data.js';
-import { allSets } from '../../training/records.js';
-import { bw } from '../../training/results.js';
-import { fmtRatio, heightIn, whtr } from '../../training/standards.js';
+import { fmtW, lengthUnit, weightUnit } from '../../store/units.js';
+import { bw7, METRIC, seriesOf, sumOver, weighIns } from '../../training/progress-data.js';
+import { RANGE_LBL, RANGE_WORDS, rangeOf, weekdays, weeksIn } from '../../training/ranges.js';
+import { allSets, prEvents } from '../../training/records.js';
+import { bodyweight } from '../../training/results.js';
+import { fmtRatio, heightIn, strengthRows, whtr } from '../../training/standards.js';
+import { arrow } from './change-arrow.js';
+import { insightCard } from './insights.js';
 
 // { v, unit, sub, mini } for one metric. v '—' with a hint when there's nothing to show.
 function tileOf(id, r, D, big) {
@@ -138,7 +126,7 @@ function tileOf(id, r, D, big) {
     if (!rows.length)
       return {
         v: '—',
-        sub: bw() ? 'Log a squat, bench or deadlift 1RM' : 'Log a 1RM test and a weigh-in',
+        sub: bodyweight() ? 'Log a squat, bench or deadlift 1RM' : 'Log a 1RM test and a weigh-in',
         mini: '',
       };
     const T = rows.filter(x => x.target),

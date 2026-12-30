@@ -8,18 +8,19 @@ import { askPersist } from '../../storage/persist.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
 import {
-  lengthUnit,
-  weightUnit,
   fmtW,
   fromLen,
   fromW,
   inRange,
   isKg,
+  lengthUnit,
   showLen,
   showW,
+  weightUnit,
 } from '../../store/units.js';
 import { lastOf, rateWords, trendOf, weightRate } from '../../training/body.js';
-import { dashData, rangeOf, weighIns } from '../../training/progress-data.js';
+import { dashData, weighIns } from '../../training/progress-data.js';
+import { rangeOf } from '../../training/ranges.js';
 import { fmtRatio, heightIn, whtr, whtrBand } from '../../training/standards.js';
 import { go, render } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';

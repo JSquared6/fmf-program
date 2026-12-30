@@ -45,7 +45,7 @@ const N = +process.argv[2] || 5000;
 
       prop('r5 rounds to the nearest 5 and is within 2.5', () => {
         const x = R() * 1000;
-        const y = r5(x);
+        const y = roundTo5(x);
         return (y % 5 === 0 && Math.abs(y - x) <= 2.5) || `${x}→${y}`;
       });
       prop('kg loads round to 2.5 kg and stay within 1.25 kg', () => {
@@ -309,7 +309,7 @@ const N = +process.argv[2] || 5000;
         state = h;
         prTable();
         allSets();
-        bw();
+        bodyweight();
         pullMax();
         paces();
         combinePace();

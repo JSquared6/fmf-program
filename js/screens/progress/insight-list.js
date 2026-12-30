@@ -3,12 +3,14 @@ import { addDays, dayGap, fmtDate, today } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum, mean } from '../../lib/numbers.js';
 import { mmss } from '../../lib/time.js';
-import { strengthBars } from './strength-bars.js';
 import { state } from '../../store/state.js';
-import { lengthUnit, weightUnit, fmtW, showLen, showW } from '../../store/units.js';
+import { fmtW, lengthUnit, showLen, showW, weightUnit } from '../../store/units.js';
 import { RECOMP, recompWords } from '../../training/insights.js';
-import { buckets, dayVal, strengthRows, weighIns } from '../../training/progress-data.js';
-import { bw, bwOn } from '../../training/results.js';
+import { dayVal, weighIns } from '../../training/progress-data.js';
+import { buckets } from '../../training/ranges.js';
+import { bodyweight, bwOn } from '../../training/results.js';
+import { strengthRows } from '../../training/standards.js';
+import { strengthBars } from './strength-bars.js';
 
 // Every insight, in order: { id, title, ready, head, line, need, body }.
 export function insightList(D) {
@@ -58,7 +60,7 @@ export function insightList(D) {
       id: 'strength',
       title: 'Strength vs bodyweight',
       ready: rows.length > 0,
-      need: bw()
+      need: bodyweight()
         ? 'Log a back squat, bench press or deadlift 1RM test.'
         : 'Log a 1RM test and a weigh-in.',
     };

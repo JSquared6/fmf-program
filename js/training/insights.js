@@ -1,9 +1,11 @@
 import { fmtNum } from '../lib/numbers.js';
-import { lengthUnit, weightUnit, showLen, showW } from '../store/units.js';
+import { lengthUnit, showLen, showW, weightUnit } from '../store/units.js';
 
-const LB_STEADY = 1.0,
-  IN_STEADY = 0.25; // changes smaller than this count as steady (lb, inches)
+// Smaller changes than these count as steady.
+const STEADY_POUNDS = 1.0;
+const STEADY_INCHES = 0.25;
 
+/** The labels of the four usual combinations. The two letters: weight, then waist: d (down), s (steady), u (up). */
 export const RECOMP = {
   dd: ['Weight ↓', 'Waist ↓'],
   sd: ['Weight =', 'Waist ↓'],
@@ -11,24 +13,35 @@ export const RECOMP = {
   us: ['Weight ↑', 'Waist ='],
 };
 
-export function recompWords(dw, dwa) {
-  const w = Math.abs(dw) < LB_STEADY ? 's' : dw < 0 ? 'd' : 'u',
-    a = Math.abs(dwa) < IN_STEADY ? 's' : dwa < 0 ? 'd' : 'u';
-  const W = `${fmtNum(Math.abs(+showW(Math.abs(dw))), 1)} ${weightUnit()}`,
-    A = `${fmtNum(+showLen(Math.abs(dwa)), 1)} ${lengthUnit()}`;
-  const say = {
-    dd: [`Weight down ${W}, waist down ${A}.`, "You're losing fat."],
-    sd: [`Weight steady, waist down ${A}.`, 'Likely losing fat and keeping muscle.'],
-    ud: [`Weight up ${W}, waist down ${A}.`, 'Likely gaining muscle and losing fat.'],
-    us: [`Weight up ${W}, waist steady.`, 'Likely gaining muscle.'],
-    uu: [`Weight up ${W}, waist up ${A}.`, 'Some of the gain is likely fat.'],
-    ds: [`Weight down ${W}, waist steady.`, 'Keep protein up to hold on to muscle.'],
+/** 'd' (down), 's' (steady) or 'u' (up). */
+function direction(change, steady) {
+  if (Math.abs(change) < steady) return 's';
+  return change < 0 ? 'd' : 'u';
+}
+
+/**
+ * What a change in weight and waist together says.
+ * @param {number} pounds
+ * @param {number} inches
+ * @returns {{ key: string, head: string, line: string }} key: as in RECOMP
+ */
+export function recompWords(pounds, inches) {
+  const key = direction(pounds, STEADY_POUNDS) + direction(inches, STEADY_INCHES);
+  const weight = `${fmtNum(+showW(Math.abs(pounds)), 1)} ${weightUnit()}`;
+  const waist = `${fmtNum(+showLen(Math.abs(inches)), 1)} ${lengthUnit()}`;
+  const [head, line] = {
+    dd: [`Weight down ${weight}, waist down ${waist}.`, "You're losing fat."],
+    sd: [`Weight steady, waist down ${waist}.`, 'Likely losing fat and keeping muscle.'],
+    ud: [`Weight up ${weight}, waist down ${waist}.`, 'Likely gaining muscle and losing fat.'],
+    us: [`Weight up ${weight}, waist steady.`, 'Likely gaining muscle.'],
+    uu: [`Weight up ${weight}, waist up ${waist}.`, 'Some of the gain is likely fat.'],
+    ds: [`Weight down ${weight}, waist steady.`, 'Keep protein up to hold on to muscle.'],
     ss: ['Weight and waist both steady.', 'No change either way over this stretch.'],
-    su: [`Weight steady, waist up ${A}.`, 'Worth watching over the next few weeks.'],
+    su: [`Weight steady, waist up ${waist}.`, 'Worth watching over the next few weeks.'],
     du: [
-      `Weight down ${W}, waist up ${A}.`,
+      `Weight down ${weight}, waist up ${waist}.`,
       'This mix is often how the tape was placed. Measure at the same spot each time.',
     ],
-  }[w + a];
-  return { key: w + a, head: say[0], line: say[1] };
+  }[key];
+  return { key, head, line };
 }

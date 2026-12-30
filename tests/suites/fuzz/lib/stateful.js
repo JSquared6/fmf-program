@@ -258,7 +258,7 @@ class LogSet extends Cmd {
       others.some(([s]) => !s.startsWith(sid + '|')) &&
       others.every(([, x]) => wNow > Math.max(0, +x.w || 0));
     // since v1.24.0 a record shows as the PR mark on its row (and one banner per lift), no longer as a toast
-    const said = changed ? r.w.eval('checkPR')(name, wNow, rNow, sid, key, k) || '' : '';
+    const said = changed ? r.w.eval('findPR')(name, wNow, rNow, sid, key, k)?.msg || '' : '';
     if (changed && !!said !== row.classList.contains('pr'))
       throw new Error(
         `PR mark: ${said ? 'missing' : 'shown without a record'} for ${name} ${stored.w}×${stored.r}`,

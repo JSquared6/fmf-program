@@ -58,11 +58,11 @@ describe('PRs', () => {
   test('the ramp of the first workout is not a PR; beating an earlier workout is', async () => {
     const app = keep(await boot());
     app.get(`state.logs = { 'c1-0-0': ${log('2026-12-21', [160, 220, 250])} }`);
-    expect(app.get(`checkPR('Back Squat', 250, 3, 'c1-0-0', 'D', 2)`)).toBe(null);
+    expect(app.get(`findPR('Back Squat', 250, 3, 'c1-0-0', 'D', 2)?.msg ?? null`)).toBe(null);
     expect(app.get('prEvents().length')).toBe(0);
     app.get(`state.logs['c1-1-0'] = ${log('2026-12-28', [165, 225, 255])}`);
-    expect(app.get(`checkPR('Back Squat', 225, 3, 'c1-1-0', 'D', 1)`)).toBe(null);
-    expect(app.get(`checkPR('Back Squat', 255, 3, 'c1-1-0', 'D', 2)`)).toMatch(/New PR/);
+    expect(app.get(`findPR('Back Squat', 225, 3, 'c1-1-0', 'D', 1)?.msg ?? null`)).toBe(null);
+    expect(app.get(`findPR('Back Squat', 255, 3, 'c1-1-0', 'D', 2)?.msg ?? null`)).toMatch(/New PR/);
     expect(app.get('prEvents().map(e => e.w)')).toEqual([255]);
   });
 });

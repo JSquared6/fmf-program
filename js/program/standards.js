@@ -1,8 +1,17 @@
-// Target Standards (v1.8.0): three tiers per test, Ready / Proven / Force Multiplier, as in the book's Chapter 6.
-// tiers holds the line for each tier by gender. Lifts are a multiple of bodyweight (bwx), the broad jump a multiple of height (htx).
-// Times are seconds; lower is better where lower: true. txt keeps the book's wording for each tier.
+import { SECONDS_PER_HOUR } from '../lib/time.js';
+
+/** The three tiers of the Target Standards, as in the book's Chapter 6. */
 export const TIER_NAMES = ['Ready', 'Proven', 'Force Multiplier'];
 
+/**
+ * Every test the app knows, by its saved name (state.tests[].type).
+ * - `unit`: 'lb', 'time' (seconds), 'in' (inches) or 'reps'
+ * - `lower`: a lower result is better (runs)
+ * - `tiers`: the line for each tier, by bracket. Times are seconds. `bwx` tests use a multiple of bodyweight, `htx` tests a
+ *   multiple of height
+ * - `txt`: the book's wording for each tier, where it isn't just the number
+ * - `under`: the top tier needs a time under the line, not equal to it
+ */
 export const TESTS = {
   squat: {
     label: 'Back Squat 1RM',
@@ -83,14 +92,25 @@ export const TESTS = {
   },
 };
 
-// A test result inside the same limits as the Log a Test form, rounded the same way; null when it can't be one.
-const TEST_LIMITS = { lb: [1, 2000], time: [1, 4 * 3600], in: [12, 180], reps: [0, 2000] };
+const HUNDREDTHS = 100;
+const TEST_LIMITS = {
+  lb: [1, 2000],
+  time: [1, 4 * SECONDS_PER_HOUR],
+  in: [12, 180],
+  reps: [0, 2000],
+};
 
-export function testValue(unit, v) {
-  if (v === '' || v == null || typeof v === 'object' || typeof v === 'boolean') return null;
-  let n = +v;
-  if (!isFinite(n)) return null;
-  n = unit === 'reps' || unit === 'time' ? Math.round(n) : Math.round(n * 100) / 100;
-  const lim = TEST_LIMITS[unit] || [0, 2000];
-  return n >= lim[0] && n <= lim[1] && (n > 0 || unit === 'reps') ? n : null;
+/**
+ * A test result inside the same limits as the Log a Test form, rounded the same way; null when it can't be one.
+ * @param {string} unit see TESTS
+ * @param {unknown} value
+ */
+export function testValue(unit, value) {
+  if (value === '' || value == null || typeof value === 'object' || typeof value === 'boolean')
+    return null;
+  const isWhole = unit === 'reps' || unit === 'time';
+  const number = isWhole ? Math.round(+value) : Math.round(+value * HUNDREDTHS) / HUNDREDTHS;
+  const [low, high] = TEST_LIMITS[unit] || TEST_LIMITS.reps;
+  if (!isFinite(number) || number < low || number > high) return null;
+  return number > 0 || unit === 'reps' ? number : null;
 }

@@ -1,7 +1,7 @@
 import { fmtDate, isDay, today } from '../../lib/dates.js';
 import { $$, esc, flash } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
-import { r5, trimN } from '../../lib/numbers.js';
+import { roundTo5, trimN } from '../../lib/numbers.js';
 import { uid } from '../../lib/objects.js';
 import { parseTime } from '../../lib/time.js';
 import { isDone } from '../../program/sessions.js';
@@ -134,7 +134,7 @@ export function testSave(id, box) {
     }
     return false;
   }
-  const val = x3 ? (testValue('lb', r5(v / 0.93)) ?? NaN) : v; // a hard set of 3 is about 93% of the 1RM, as in Log a test
+  const val = x3 ? (testValue('lb', roundTo5(v / 0.93)) ?? NaN) : v; // a hard set of 3 is about 93% of the 1RM, as in Log a test
   if (isNaN(val)) {
     toast(
       t.unit === 'time'

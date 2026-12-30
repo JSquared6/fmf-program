@@ -1,6 +1,13 @@
 import { parseTime } from '../lib/time.js';
 import { bookLoad } from '../store/units.js';
 
+/**
+ * The Phantoms Combine. Events: run (both 800m runs), dl (hex bar deadlift), carry (carry medley), pp (kettlebell push
+ * press), gu (sandbag get-ups), pu (pull-ups).
+ * - `LB`: loads in pounds by bracket
+ * - `BANDS`: the line for 6, 5, 4, 3, 2 and 1 points. Runs and carries are seconds, and have to be under the line
+ * - `BLOCKS`: the 45-minute clock, in seconds from the start
+ */
 export const CB = {
   LB: { M: { dl: 225, kb: 53, bag: 60 }, F: { dl: 155, kb: 35, bag: 40 } },
   BANDS: {
@@ -34,35 +41,52 @@ export const CB = {
   ],
 };
 
-function cbPoints(k, val, br) {
-  if (val === null || val === undefined || val === '' || Number.isNaN(val)) return null;
-  const t = CB.BANDS[br][k];
-  for (let i = 0; i < 6; i++) if (CB.TYPES[k] === 'time' ? val < t[i] : val >= t[i]) return 6 - i;
-  return 0;
+const MOST_POINTS = 6; // per event
+
+/** Points for one event, 0 to 6, or null when it has no result yet. */
+function cbPoints(event, value, bracket) {
+  if (value === null || value === undefined || value === '' || Number.isNaN(value)) return null;
+  const lines = CB.BANDS[bracket][event];
+  const isTime = CB.TYPES[event] === 'time';
+  const reached = lines.findIndex(line => (isTime ? value < line : value >= line));
+  return reached < 0 ? 0 : MOST_POINTS - reached;
 }
 
-export function cbScore(f, br) {
-  const r1 = parseTime(f.r1),
-    r2 = parseTime(f.r2);
-  const n = v => (v === '' || v == null || isNaN(+v) ? null : Math.max(0, Math.floor(+v)));
+/** A typed count of reps: a whole number from 0, or null. */
+const typedReps = value =>
+  value === '' || value == null || isNaN(+value) ? null : Math.max(0, Math.floor(+value));
+
+/** Both 800m runs together, in seconds, or null until both are in. */
+function runTotal(fields) {
+  const first = parseTime(fields.r1);
+  const second = parseTime(fields.r2);
+  return first && second ? first + second : null; // a time that can't be read is NaN, which counts as missing
+}
+
+/**
+ * Scores a Phantoms Combine.
+ * @param {Record<string, string>} fields what was typed: r1 and r2 (800m runs), dl, carry, pp, gu, pu
+ * @param {'M'|'F'} bracket
+ * @returns {{ p: Record<string, number|null>, tot: number, vals: Record<string, number|null> }} points per event, the
+ *   total, and the results as numbers
+ */
+export function cbScore(fields, bracket) {
   const vals = {
-    run: r1 && r2 && !isNaN(r1) && !isNaN(r2) ? r1 + r2 : null,
-    dl: n(f.dl),
-    carry: parseTime(f.carry),
-    pp: n(f.pp),
-    gu: n(f.gu),
-    pu: n(f.pu),
+    run: runTotal(fields),
+    dl: typedReps(fields.dl),
+    carry: parseTime(fields.carry),
+    pp: typedReps(fields.pp),
+    gu: typedReps(fields.gu),
+    pu: typedReps(fields.pu),
   };
-  const p = {};
-  let tot = 0;
-  for (const k in CB.TYPES) {
-    p[k] = cbPoints(k, vals[k], br);
-    if (p[k]) tot += p[k];
-  }
-  return { p, tot, vals };
+  const points = {};
+  for (const event of Object.keys(CB.TYPES)) points[event] = cbPoints(event, vals[event], bracket);
+  const total = Object.values(points).reduce((sum, value) => sum + (value || 0), 0);
+  return { p: points, tot: total, vals };
 }
 
-export function cbLoads(br) {
-  const x = CB.LB[br];
-  return { dl: bookLoad(x.dl), kb: bookLoad(x.kb), bag: bookLoad(x.bag) };
+/** The loads of a bracket as text: the bar, each kettlebell, the sandbag. */
+export function cbLoads(bracket) {
+  const loads = CB.LB[bracket];
+  return { dl: bookLoad(loads.dl), kb: bookLoad(loads.kb), bag: bookLoad(loads.bag) };
 }

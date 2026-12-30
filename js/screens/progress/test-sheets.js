@@ -1,7 +1,7 @@
 import { fmtDate, formDay, today } from '../../lib/dates.js';
 import { $, $$, esc } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
-import { r5 } from '../../lib/numbers.js';
+import { roundTo5 } from '../../lib/numbers.js';
 import { uid } from '../../lib/objects.js';
 import { parseTime } from '../../lib/time.js';
 import { TESTS, testValue } from '../../program/standards.js';
@@ -103,7 +103,7 @@ export function testForm(type) {
     if (v == null) return toast('Check the result');
     let note = $('#tNote').value.trim();
     if (t.kind === 'lift' && $('#tSet3').checked) {
-      const est = r5(v / 0.93);
+      const est = roundTo5(v / 0.93);
       if (testValue(t.unit, est) == null) return toast('Check the result');
       note = `Estimated from a set of 3 at ${fmtW(v)}${note ? ' · ' + note : ''}`;
       v = est;

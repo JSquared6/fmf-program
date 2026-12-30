@@ -1,89 +1,96 @@
 import { state } from '../store/state.js';
 import { moveKind } from './logging-kinds.js';
 
-/* ---------- plain words for effort (v1.17.0) ----------
-   The book rates effort 1 to 10 (RPE). A new lifter can't read "RPE 8", so workouts say it in words, by what is being done:
+/* Plain words for effort. The book rates effort 1 to 10 (RPE). A new lifter can't read "RPE 8", so workouts say it in words, by
+   what is being done:
      reps  "Hard: 2 reps left"      pace  "Hard: a few words at a time"      word  "Hard" (sprints, holds, carries, jumps)
    The numbers stay in data.js and in the glossary. */
-const EFFORT = {
-  5: 'Easy',
-  6: 'Fairly easy',
-  7: 'Medium',
-  8: 'Hard',
-  9: 'Very hard',
-  10: 'All out',
+const ALL_OUT = 10;
+const EASIEST_WITH_WORDS = 5;
+
+const EFFORT_WORDS = {
+  5: { word: 'Easy', talk: 'you can chat' },
+  6: { word: 'Fairly easy', talk: 'you can talk in full sentences' },
+  7: { word: 'Medium', talk: 'short sentences only' },
+  8: { word: 'Hard', talk: 'a few words at a time' },
+  9: { word: 'Very hard', talk: 'no talking' },
+  10: { word: 'All out', talk: 'no talking' },
 };
 
-const EFFORT_TALK = {
-  5: 'you can chat',
-  6: 'you can talk in full sentences',
-  7: 'short sentences only',
-  8: 'a few words at a time',
-  9: 'no talking',
-  10: 'no talking',
-};
+const wordsFor = rpe => EFFORT_WORDS[Math.min(ALL_OUT, Math.max(EASIEST_WITH_WORDS, rpe))];
 
-const repsLeft = (lo, hi) => {
-  const a = 10 - hi,
-    b = 10 - lo;
-  return a === b ? `${a} ${a === 1 ? 'rep' : 'reps'}` : `${a}–${b} reps`;
-};
-
-export function effort(rpe, how = 'word') {
-  const m = /^(\d+)(?:[–-](\d+))?(.*)$/.exec(String(rpe ?? '').trim());
-  if (!m) return String(rpe ?? '');
-  const lo = +m[1],
-    hi = +(m[2] || m[1]),
-    k = Math.min(10, Math.max(5, hi)),
-    w = EFFORT[k];
-  return (
-    (how === 'pace'
-      ? `${w}: ${EFFORT_TALK[k]}`
-      : how === 'reps' && hi < 10
-        ? `${w}: ${repsLeft(lo, hi)} left`
-        : w) + m[3]
-  );
+/** How many reps are left at an effort: 7 to 8 gives "2–3 reps". */
+function repsLeft(lowRpe, highRpe) {
+  const fewest = ALL_OUT - highRpe;
+  const most = ALL_OUT - lowRpe;
+  if (fewest !== most) return `${fewest}–${most} reps`;
+  return `${fewest} ${fewest === 1 ? 'rep' : 'reps'}`;
 }
 
-// The kind of words a movement needs. Reps in the tank only mean something for sets of reps.
-export function effortKind(ex) {
-  const n = String(ex.name || '');
-  if (/\b(?:run|jog|ruck|intervals?|repeats?|circuit|emom|amrap|cardio|race-pace)\b/i.test(n))
+/**
+ * The effort of an exercise in words.
+ * @param {string|number} rpe "8", "7–8", or either with more text after it, which stays
+ * @param {'reps'|'pace'|'word'} [wording] see effortKind()
+ */
+export function effort(rpe, wording = 'word') {
+  const match = /^(\d+)(?:[–-](\d+))?(.*)$/.exec(String(rpe ?? '').trim());
+  if (!match) return String(rpe ?? '');
+  const low = +match[1];
+  const high = +(match[2] || match[1]);
+  const { word, talk } = wordsFor(high);
+  let detail = '';
+  if (wording === 'pace') detail = `: ${talk}`;
+  if (wording === 'reps' && high < ALL_OUT) detail = `: ${repsLeft(low, high)} left`;
+  return word + detail + match[3];
+}
+
+/** The style of words an exercise needs. Reps left in the tank only mean something for sets of reps. */
+export function effortKind(exercise) {
+  const name = String(exercise.name || '');
+  if (/\b(?:run|jog|ruck|intervals?|repeats?|circuit|emom|amrap|cardio|race-pace)\b/i.test(name))
     return 'pace';
-  if (/jump|sprint|shuttle|throw|slam|blaster|complex|for time/i.test(n)) return 'word';
-  return ['wr', 'r'].includes(moveKind(ex)) ? 'reps' : 'word';
+  if (/jump|sprint|shuttle|throw|slam|blaster|complex|for time/i.test(name)) return 'word';
+  return ['wr', 'r'].includes(moveKind(exercise)) ? 'reps' : 'word';
 }
 
-export const noRpe = t => String(t || '').replace(/ · (?:ramp to )?RPE \d+(?:[–-]\d+)?/g, '');
+/** A line without its " · RPE 8" part. */
+export const noRpe = text => String(text || '').replace(/ · (?:ramp to )?RPE \d+(?:[–-]\d+)?/g, '');
 
-// RPE inside a sentence or a "Name · RPE 6 · 10 reps" line.
-export function plainRpe(t) {
-  if (!/RPE/.test(t)) return t;
-  const N = '(\\d+)(?:[–-](\\d+))?',
-    R = (a, b) => repsLeft(+a, +(b || a));
-  return t
-    .replace(/If it isn't RPE 7 or lighter/g, "If you don't have at least 3 reps left")
-    .replace(new RegExp(`at RPE ${N} or less`, 'g'), (m, a, b) => `with at least ${R(a, b)} left`)
+const RPE = 'RPE (\\d+)(?:[–-](\\d+))?';
+
+/** Rewrites every place that matches `pattern`, which holds RPE once, with words made from the reps left. */
+const sayRepsLeft = (text, pattern, words) =>
+  text.replace(new RegExp(pattern, 'g'), (_all, low, high) =>
+    words(repsLeft(+low, +(high || low))),
+  );
+
+/** A sentence, or a "Name · RPE 6 · 10 reps" line, with its RPE in plain words. The order matters: longer wordings first. */
+export function plainRpe(text) {
+  if (!/RPE/.test(text)) return text;
+  let plain = text.replace(
+    /If it isn't RPE 7 or lighter/g,
+    "If you don't have at least 3 reps left",
+  );
+  plain = sayRepsLeft(plain, `at ${RPE} or less`, reps => `with at least ${reps} left`);
+  plain = plain
     .replace(/your choice for the target RPE/g, 'pick a weight that feels like this')
-    .replace(/for the target RPE/g, 'that feels like this')
-    .replace(
-      new RegExp(`ramp to RPE ${N}`, 'g'),
-      (m, a, b) => `add weight until you have ${R(a, b)} left`,
-    )
-    .replace(/steady work at RPE 5–7/g, 'steady, medium work')
-    .replace(new RegExp(`\\(RPE ${N}\\)`, 'g'), (m, a, b) => `(${R(a, b)} left)`)
-    .replace(
-      new RegExp(`· RPE ${N}`, 'g'),
-      (m, a, b) => '· ' + EFFORT[Math.min(10, Math.max(5, +(b || a)))].toLowerCase(),
-    )
-    .replace(new RegExp(`at RPE ${N}`, 'g'), (m, a, b) => `with ${R(a, b)} left`);
+    .replace(/for the target RPE/g, 'that feels like this');
+  plain = sayRepsLeft(plain, `ramp to ${RPE}`, reps => `add weight until you have ${reps} left`);
+  plain = plain.replace(/steady work at RPE 5–7/g, 'steady, medium work');
+  plain = sayRepsLeft(plain, `\\(${RPE}\\)`, reps => `(${reps} left)`);
+  plain = plain.replace(
+    new RegExp(`· ${RPE}`, 'g'),
+    (_all, low, high) => '· ' + wordsFor(+(high || low)).word.toLowerCase(),
+  );
+  return sayRepsLeft(plain, `at ${RPE}`, reps => `with ${reps} left`);
 }
 
-export const plainMax = t =>
-  t
+/** The book's "% 1RM" and "% BW" in plain words, for the user's bracket. */
+export const plainMax = text =>
+  text
     .replace(
       /(\d+(?:\.\d+)?)% BW M \/ (\d+(?:\.\d+)?)% BW F/g,
-      (m, a, b) => `${state.settings.bracket === 'F' ? b : a}% of your bodyweight`,
+      (_all, men, women) => `${state.settings.bracket === 'F' ? women : men}% of your bodyweight`,
     )
     .replace(/% BW\b(?! [MF]\b)/g, '% of your bodyweight')
     .replace(/% of (?:your )?1RM/g, '% of your max')

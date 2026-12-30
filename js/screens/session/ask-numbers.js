@@ -3,7 +3,7 @@ import { own } from '../../lib/objects.js';
 import { state } from '../../store/state.js';
 import { weightUnit, fmtW, showW } from '../../store/units.js';
 import { liftOf } from '../../training/loads.js';
-import { bw, oneRM } from '../../training/results.js';
+import { bodyweight, oneRM } from '../../training/results.js';
 
 /* ---------- no test yet: ask for one number, then suggest the weights (v1.17.0) ----------
    A lift written as a share of the 1RM asks what they can lift for 5 reps. One written as a share of bodyweight asks for that.
@@ -23,7 +23,7 @@ const askLift = (ex, ctx) => {
 const askKey = (ex, ctx) =>
   askLift(ex, ctx) && !oneRM(askLift(ex, ctx))
     ? askLift(ex, ctx)
-    : /% BW\b|% of your bodyweight/.test(ex.load || '') && !bw()
+    : /% BW\b|% of your bodyweight/.test(ex.load || '') && !bodyweight()
       ? 'bw'
       : null;
 

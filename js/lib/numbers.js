@@ -2,7 +2,7 @@ const POUND_STEP = 5; // the smallest jump with a pair of 2.5 lb plates
 const LARGEST_SHOWN = 1e12; // anything bigger is a mistake, not a result
 
 /** Rounds to the nearest 5 (pounds). */
-export const r5 = number => Math.round(number / POUND_STEP) * POUND_STEP;
+export const roundTo5 = number => Math.round(number / POUND_STEP) * POUND_STEP;
 
 /** A number as text with at most two decimals and no trailing zeros: 2.50 becomes "2.5". */
 export const trimN = number => String(+(+number).toFixed(2));

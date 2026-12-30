@@ -4,7 +4,7 @@ import { state } from '../store/state.js';
 
 /* ---------- test results, typed where the test is done (v1.20.0) ----------
    A test block ("2-Minute Push-Ups", "2-Mile Run", "Back Squat 1RM", a hard set of 3) gets a box. What is typed goes to the same place as
-   Log a test (S.tests), with sid = this session, so the box shows it again and typing over it corrects it instead of adding a second result.
+   Log a test (state.tests), with sid = this session, so the box shows it again and typing over it corrects it instead of adding a second result.
    Times and feet take two boxes: number pads have no colon. */
 const TEST_BLOCKS = [
   [/^2-Minute Push-Ups/, 'pushups'],
@@ -29,18 +29,30 @@ const LIFT_NAMES = [
   ['dead', /(?:^|[^r] )Deadlift/],
 ];
 
-// The tests in a block: [{ type, x3 }]. x3: a hard set of 3, so the 1RM is worked out from it.
-export function blockTests(b) {
-  const t = String(b.title || '');
-  if (b.exercises) return [];
-  if (/^Strength Check:|Sets? of 3\b/.test(t))
-    return LIFT_NAMES.filter(([, re]) => re.test(t)).map(([type]) => ({ type, x3: true }));
-  const hit = (b.type === 'test' || / · Test$/.test(t)) && TEST_BLOCKS.find(([re]) => re.test(t));
-  return hit ? [{ type: hit[1], x3: false }] : [];
+/**
+ * The tests in a block, which get a box for their result.
+ * @returns {{ type: string, x3: boolean }[]} type: see TESTS. x3: a hard set of 3, so the one-rep max is worked out from it
+ */
+export function blockTests(block) {
+  const title = String(block.title || '');
+  if (block.exercises) return [];
+  if (/^Strength Check:|Sets? of 3\b/.test(title))
+    return LIFT_NAMES.filter(([, pattern]) => pattern.test(title)).map(([type]) => ({
+      type,
+      x3: true,
+    }));
+  if (block.type !== 'test' && !/ · Test$/.test(title)) return [];
+  const known = TEST_BLOCKS.find(([pattern]) => pattern.test(title));
+  return known ? [{ type: known[1], x3: false }] : [];
 }
 
-export const isCombineBlk = b => b.type === 'test' && /^Phantoms Combine/.test(b.title || '');
+/** True for the block that is the Phantoms Combine. */
+export const isCombineBlk = block =>
+  block.type === 'test' && /^Phantoms Combine/.test(block.title || '');
 
+/** True for a session with the Phantoms Combine in it. */
 export const isCombineDay = id => own(SESS, id) && SESS[id].day.blocks.some(isCombineBlk);
 
-export const testOf = (sid, type) => state.tests.find(t => t.sid === sid && t.type === type);
+/** The result typed in a session for a test, or undefined. */
+export const testOf = (sid, type) =>
+  state.tests.find(test => test.sid === sid && test.type === type);

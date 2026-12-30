@@ -1,3 +1,4 @@
+import { setLists } from '../store/sets.js';
 import { state } from '../store/state.js';
 
 /**
@@ -16,8 +17,7 @@ export function entryCount() {
   const lists = ['tests', 'fuel', 'cardio', 'body', 'extra', 'combine'];
   let count = lists.reduce((sum, list) => sum + state[list].length, 0);
   for (const log of Object.values(state.logs))
-    for (const [key, sets] of Object.entries(log))
-      if (!key.startsWith('_') && Array.isArray(sets)) count += sets.length;
+    for (const [, sets] of setLists(log)) count += sets.length;
   return count;
 }
 

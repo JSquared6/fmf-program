@@ -1,149 +1,174 @@
 import { own } from '../lib/objects.js';
+import { isFilledSet, setLists } from '../store/sets.js';
+import { state } from '../store/state.js';
 import { proneStart } from './book.js';
 import { programFlows } from './day-flows.js';
 import { REAR_DELT } from './flow-list.js';
-import { state } from '../store/state.js';
 
+/**
+ * A part of the program the user can follow: On-Ramp, the Entry Week, or a cycle.
+ * @typedef {{ key: string, name: string, short: string, objective: string, weeks: Week[], ids: string[] }} Track
+ */
+/**
+ * @typedef {{ label: string, type: string, running: string, notes: string[], weekend: string[], ids: string[] }} Week
+ */
+/**
+ * One training day. Its id is "track-week-day", counted from 0: "c1-0-2" is the third day of Cycle 1's first week.
+ * @typedef {{ id: string, track: string, wi: number, di: number, n: number, day: object, week: Week, was?: object }} Session
+ */
+
+/** Every track, in order. @type {Track[]} */
 export const TRACKS = [];
 
-export const SESS = {}; // id -> session
+/** Every session by id. @type {Record<string, Session>} */
+export const SESS = {};
 
-export const MAIN = []; // ordered ids: entry + cycles
+/** The ids of the program itself, in order: the Entry Week and the cycles, without On-Ramp. @type {string[]} */
+export const MAIN = [];
 
+/** Adds one training day to SESS and to its track and week. */
+function addSession(track, week, weekIndex, day, dayIndex) {
+  const id = `${track.key}-${weekIndex}-${dayIndex}`;
+  const number = track.ids.length + 1;
+  const session = { id, track: track.key, wi: weekIndex, di: dayIndex, n: number, day, week };
+  if (day.was) {
+    // a day the program changed since keeps its old versions, for a workout logged before the change
+    session.was = day.was;
+    Object.defineProperty(session, 'day', { enumerable: true, get: () => loggedDay(id, day) });
+  }
+  SESS[id] = session;
+  week.ids.push(id);
+  track.ids.push(id);
+}
+
+/** Adds one track with its weeks from the book. */
+function addTrack({ key, name, short, objective, weeks }) {
+  const track = { key, name, short, objective, weeks: [], ids: [] };
+  weeks.forEach((bookWeek, weekIndex) => {
+    const { label, type, running, notes = [], weekend = [], days = [] } = bookWeek;
+    const week = { label, type, running, notes, weekend, ids: [] };
+    days.forEach((day, dayIndex) => addSession(track, week, weekIndex, day, dayIndex));
+    track.weeks.push(week);
+  });
+  TRACKS.push(track);
+  if (key !== 'onramp') MAIN.push(...track.ids);
+}
+
+/** Fills TRACKS, SESS and MAIN from the book's data. Runs once at start, after the program's changes were applied. */
 export function buildModel() {
-  programFlows(); // js/flows.js: which flow each day gets
-  const add = (key, name, short, objective, weeks) => {
-    const t = { key, name, short, objective, weeks: [], ids: [] };
-    let n = 0;
-    weeks.forEach((w, wi) => {
-      const wk = {
-        label: w.label,
-        type: w.type,
-        running: w.running,
-        notes: w.notes || [],
-        weekend: w.weekend || [],
-        ids: [],
-      };
-      (w.days || []).forEach((d, di) => {
-        const id = `${key}-${wi}-${di}`;
-        n++;
-        SESS[id] = { id, track: key, wi, di, n, day: d, week: wk };
-        // A day the program changed (js/program.js, js/hypertrophy.js) keeps its old versions for a workout logged before the change.
-        if (d.was) {
-          SESS[id].was = d.was;
-          Object.defineProperty(SESS[id], 'day', { enumerable: true, get: () => loggedDay(id, d) });
-        }
-        wk.ids.push(id);
-        t.ids.push(id);
-      });
-      t.weeks.push(wk);
-    });
-    TRACKS.push(t);
-    if (key !== 'onramp') MAIN.push(...t.ids);
-  };
-  add(
-    'onramp',
-    'On-Ramp',
-    'Optional',
-    TY.onramp.intro
+  programFlows();
+  addTrack({
+    key: 'onramp',
+    name: 'On-Ramp',
+    short: 'Optional',
+    objective: TY.onramp.intro
       ? TY.onramp.intro.split('\n')[0]
       : 'An optional 8-week build before the Entry Week.',
-    TY.onramp.weeks.map(w => ({ ...w, label: w.label })),
-  );
-  add(
-    'entry',
-    'Entry Week',
-    'Start here',
-    'Test everything and learn the flows. Your numbers set every load that follows.',
-    [{ ...TY.entry, label: 'Entry Week' }],
-  );
-  TY.cycles.forEach(c => add('c' + c.number, c.name, 'Cycle ' + c.number, c.objective, c.weeks));
+    weeks: TY.onramp.weeks,
+  });
+  addTrack({
+    key: 'entry',
+    name: 'Entry Week',
+    short: 'Start here',
+    objective: 'Test everything and learn the flows. Your numbers set every load that follows.',
+    weeks: [{ ...TY.entry, label: 'Entry Week' }],
+  });
+  for (const cycle of TY.cycles)
+    addTrack({
+      key: 'c' + cycle.number,
+      name: cycle.name,
+      short: 'Cycle ' + cycle.number,
+      objective: cycle.objective,
+      weeks: cycle.weeks,
+    });
 }
 
-// The movement each logging key of a day belongs to: { 'D': 'Back Squat', 'E:0': … }.
-const _dayKeys = new WeakMap();
+const exercisesByDay = new WeakMap();
 
-function dayKeys(d) {
-  if (_dayKeys.has(d)) return _dayKeys.get(d);
-  const m = new Map();
-  for (const b of d.blocks) {
-    const id = b.id || '';
-    if (b.type === 'exercise') m.set(id, blockExName(b));
-    (b.exercises || []).forEach((x, k) => m.set(`${id}:${k}`, x.name));
+/** The exercise each logging key of a day belongs to: "D" → "Back Squat", "E:0" → … */
+function dayKeys(day) {
+  if (exercisesByDay.has(day)) return exercisesByDay.get(day);
+  const names = new Map();
+  for (const block of day.blocks) {
+    const letter = block.id || '';
+    if (block.type === 'exercise') names.set(letter, blockExName(block));
+    (block.exercises || []).forEach((exercise, k) => names.set(`${letter}:${k}`, exercise.name));
   }
-  _dayKeys.set(d, m);
-  return m;
+  exercisesByDay.set(day, names);
+  return names;
 }
 
-// Every version of a day, newest first: the day, the one it replaced (was), and the one before that.
-export const dayVersions = d => {
-  const out = [];
-  for (; d; d = d.was) out.push(d);
-  return out;
-};
+/** Every version of a day, newest first: the day, the one it replaced (`was`), and the one before that. */
+export function dayVersions(day) {
+  const versions = [];
+  for (let version = day; version; version = version.was) versions.push(version);
+  return versions;
+}
 
-// The version of the day this session was logged with: the one that has the logged movements in their places. The newest wins a tie.
-function loggedDay(id, d) {
-  const o = own(state.logs, id) ? state.logs[id] : null;
-  if (!o || !o._names) return d;
-  const keys = Object.keys(o).filter(
-    k =>
-      !k.startsWith('_') &&
-      Array.isArray(o[k]) &&
-      own(o._names, k) &&
-      o[k].some(x => x && (x.ok || x.w || x.r || x.t)),
-  );
-  if (!keys.length) return d;
-  let best = d,
-    most = -1;
-  for (const v of dayVersions(d)) {
-    const m = dayKeys(v),
-      n = keys.filter(k => {
-        const x = proneStart(o._names[k]),
-          y = m.get(k) && proneStart(m.get(k));
-        return x === y || (v !== d && x === 'Face Pull' && y === REAR_DELT);
-      }).length;
-    if (n > most) {
-      best = v;
-      most = n;
+/** The keys of a session's log that hold at least one set and a known exercise. */
+const loggedKeys = log =>
+  setLists(log)
+    .filter(([key, sets]) => own(log._names, key) && sets.some(isFilledSet))
+    .map(([key]) => key);
+
+/** The version of a day this session was logged with: the one with the logged exercises in their places. The newest wins a tie. */
+function loggedDay(id, day) {
+  const log = own(state.logs, id) ? state.logs[id] : null;
+  const keys = log && log._names ? loggedKeys(log) : [];
+  if (!keys.length) return day;
+  const matches = version => {
+    const names = dayKeys(version);
+    return keys.filter(key => {
+      const logged = proneStart(log._names[key]);
+      const planned = names.get(key) && proneStart(names.get(key));
+      // the rear delt fly took the place of the face pull everywhere, also in old versions of a day
+      const wasReplaced = version !== day && logged === 'Face Pull' && planned === REAR_DELT;
+      return logged === planned || wasReplaced;
+    }).length;
+  };
+  let best = day;
+  let most = -1;
+  for (const version of dayVersions(day)) {
+    const count = matches(version);
+    if (count > most) {
+      best = version;
+      most = count;
     }
   }
   return best;
 }
 
-export const blockExName = b =>
-  b.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
+/** The exercise of a one-exercise block: its title without "(Strength Ladder …)", "(Clock Sets …)" or "(Combine Sets …)". */
+export const blockExName = block =>
+  block.title.replace(/\s*\((Strength Ladder|Clock Sets|Combine Sets)[^)]*\)$/, '');
 
-export const trackOf = k => TRACKS.find(t => t.key === k);
+/** A track by its key: "onramp", "entry", "c1" to "c7". */
+export const trackOf = key => TRACKS.find(track => track.key === key);
 
+/** True once a session was finished. */
 export const isDone = id => !!state.done[id];
 
-// Someone who joined partway through starts at the week they picked (settings.from, v1.19.0): the weeks before it are left out.
-export const mainIds = () => {
-  const i = MAIN.indexOf(state.settings.from);
-  return i > 0 ? MAIN.slice(i) : MAIN;
-};
-
-function nextMain() {
-  return mainIds().find(id => !isDone(id)) || null;
+/** The program's sessions from where the user joined (settings.from), or all of them. */
+export function mainIds() {
+  const start = MAIN.indexOf(state.settings.from);
+  return start > 0 ? MAIN.slice(start) : MAIN;
 }
 
+const hasLog = id => own(state.logs, id);
+
+/** True while the user is in On-Ramp: they picked it at the start, or it's under way. */
+function isInOnRamp(onRamp) {
+  if (state.settings.from || MAIN.some(isDone) || onRamp.ids.every(isDone)) return false;
+  if (onRamp.ids.some(isDone) || state.settings.start === 'onramp') return true;
+  return state.settings.start !== 'entry' && onRamp.ids.some(hasLog) && !MAIN.some(hasLog);
+}
+
+/** The id of the next session to do, or null when the program is finished. */
 export function pickup() {
-  const or = trackOf('onramp');
-  const orDone = or.ids.filter(isDone).length,
-    mainDone = MAIN.some(isDone);
-  // On-Ramp was picked at the start, or is under way (v1.17.0: it no longer waits for the first finished day)
-  const on =
-    orDone ||
-    state.settings.start === 'onramp' ||
-    (state.settings.start !== 'entry' &&
-      or.ids.some(id => own(state.logs, id)) &&
-      !MAIN.some(id => own(state.logs, id)));
-  if (on && !state.settings.from && orDone < or.ids.length && !mainDone)
-    return or.ids.find(id => !isDone(id));
-  return nextMain();
+  const onRamp = trackOf('onramp');
+  const ids = isInOnRamp(onRamp) ? onRamp.ids : mainIds();
+  return ids.find(id => !isDone(id)) || null;
 }
 
-export function seqOf(id) {
-  return SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN;
-}
+/** The list a session belongs to, for "previous" and "next": On-Ramp's, or the program's. */
+export const seqOf = id => (SESS[id].track === 'onramp' ? trackOf('onramp').ids : MAIN);

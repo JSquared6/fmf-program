@@ -2,28 +2,23 @@ import { barChart, lineChart2, ring } from '../../lib/charts.js';
 import { eachDay, fmtDate } from '../../lib/dates.js';
 import { esc } from '../../lib/dom.js';
 import { fmtNum } from '../../lib/numbers.js';
-import { strengthBars } from './strength-bars.js';
-import { rangeChips } from './tiles.js';
 import { state } from '../../store/state.js';
-import { lengthUnit, weightUnit, fmtW } from '../../store/units.js';
+import { fmtW, lengthUnit, weightUnit } from '../../store/units.js';
 import {
-  METRIC,
-  RANGE_WORDS,
-  buckets,
   bw7,
   dashData,
   grpFor,
-  prEvents,
-  rangeOf,
+  METRIC,
   seriesOf,
-  strengthRows,
   sumOver,
-  weekdays,
-  weeksIn,
   weighIns,
 } from '../../training/progress-data.js';
-import { bw } from '../../training/results.js';
-import { fmtRatio, heightIn, whtr, whtrBand } from '../../training/standards.js';
+import { buckets, RANGE_WORDS, rangeOf, weekdays, weeksIn } from '../../training/ranges.js';
+import { prEvents } from '../../training/records.js';
+import { bodyweight } from '../../training/results.js';
+import { fmtRatio, heightIn, strengthRows, whtr, whtrBand } from '../../training/standards.js';
+import { strengthBars } from './strength-bars.js';
+import { rangeChips } from './tiles.js';
 
 export function viewChart(id) {
   const D = dashData(),
@@ -190,6 +185,6 @@ function strengthChart() {
   const rows = strengthRows(),
     g = state.settings.bracket === 'F' ? 'women' : 'men';
   if (!rows.length)
-    return `<p class="empty">${bw() ? 'Log a back squat, bench press or deadlift 1RM test' : 'Log a 1RM test and a weigh-in'} to see your lifts as multiples of bodyweight.</p>`;
+    return `<p class="empty">${bodyweight() ? 'Log a back squat, bench press or deadlift 1RM test' : 'Log a 1RM test and a weigh-in'} to see your lifts as multiples of bodyweight.</p>`;
   return `<p class="ch-sum">Your latest 1RMs ÷ your latest bodyweight</p><p class="muted fs14 m0">The mark is the book's Proven tier for ${g}.</p>${strengthBars(rows)}`;
 }

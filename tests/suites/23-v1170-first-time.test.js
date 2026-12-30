@@ -267,7 +267,7 @@ describe('weights without a test', () => {
     box.querySelector('[data-askg=F]').click();
     box.querySelector('input').value = '200';
     box.querySelector('[data-askok]').click();
-    expect(app.get('bw()')).toBe(200);
+    expect(app.get('bodyweight()')).toBe(200);
     expect($('[data-name="Split Squat"] [data-f=w]').dataset.ph).toBe('15'); // 7.5% of 200, not 5%
   });
 });

@@ -1,46 +1,50 @@
 import { today } from '../lib/dates.js';
-import { uid } from '../lib/objects.js';
+import { own, uid } from '../lib/objects.js';
 import { save } from '../storage/save.js';
+import { isFilledSet, setsOf } from '../store/sets.js';
 import { state } from '../store/state.js';
 
-export function routineById(id) {
-  return state.routines.find(r => r.id === id);
-}
+const NOTE_PREVIEW = 60;
 
-export function runsOf(rid) {
-  return state.runs
-    .filter(r => r.rid === rid)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts);
-}
+/** Logged sets of a custom workout are kept under the run's id with this in front. */
+export const RUN_PREFIX = 'u-';
 
-/* ---------- run a workout ---------- */
+/** One of the user's own workouts, or undefined. */
+export const routineById = id => state.routines.find(routine => routine.id === id);
+
+/** Every time a workout was done, newest first. */
+export const runsOf = routineId =>
+  state.runs
+    .filter(run => run.rid === routineId)
+    .sort((one, two) => two.date.localeCompare(one.date) || two.ts - one.ts);
+
+/** Forgets runs that were opened on another day and never logged anything. */
 function pruneRuns() {
-  state.runs = state.runs.filter(
-    r =>
-      r.done ||
-      r.date === today() ||
-      (state.logs['u-' + r.id] &&
-        Object.keys(state.logs['u-' + r.id]).some(k => !k.startsWith('_'))),
-  );
+  const hasSets = run => {
+    const id = RUN_PREFIX + run.id;
+    return own(state.logs, id) && Object.keys(state.logs[id]).some(key => !key.startsWith('_'));
+  };
+  state.runs = state.runs.filter(run => run.done || run.date === today() || hasSets(run));
 }
 
-export function currentRun(rid) {
+/** Today's unfinished run of a workout, or a new one. */
+export function currentRun(routineId) {
   pruneRuns();
-  // today's unfinished run, or a new one
-  let run = state.runs.find(x => x.rid === rid && x.date === today() && !x.done);
+  let run = state.runs.find(
+    other => other.rid === routineId && other.date === today() && !other.done,
+  );
   if (!run) {
-    run = { id: uid(), rid, date: today(), ts: Date.now(), done: false };
+    run = { id: uid(), rid: routineId, date: today(), ts: Date.now(), done: false };
     state.runs.push(run);
     save();
   }
   return run;
 }
 
+/** One line about a run: how many sets, and the start of its note. */
 export function runSummary(run) {
-  const o = state.logs['u-' + run.id];
-  if (!o) return 'No sets logged';
-  const sets = Object.entries(o)
-    .filter(([k, a]) => !k.startsWith('_') && Array.isArray(a))
-    .reduce((n, [, a]) => n + a.filter(x => x && (x.w || x.r || x.t || x.ok)).length, 0);
-  return `${sets} sets logged${run.notes ? ' · ' + run.notes.slice(0, 60) : ''}`;
+  if (!own(state.logs, RUN_PREFIX + run.id)) return 'No sets logged';
+  const sets = setsOf(RUN_PREFIX + run.id).filter(isFilledSet);
+  const note = run.notes ? ' · ' + run.notes.slice(0, NOTE_PREVIEW) : '';
+  return `${sets.length} sets logged${note}`;
 }

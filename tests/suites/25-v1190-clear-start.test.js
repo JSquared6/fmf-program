@@ -193,7 +193,7 @@ describe('exercise pictures', () => {
     const r = JSON.parse(
       app.get(`(() => { const used = new Set();
       for (const id in SESS) { const d = document.createElement('div'); d.innerHTML = viewSession(id); d.querySelectorAll('[data-ex]').forEach(x => { const e = TY.exercises[x.dataset.ex]; if (!e.qflow && e.flow == null) used.add(e.title); }); }
-      FLOWS.forEach(f => (f.moves || []).forEach(m => used.add(m[0])));
+      FLOWS.forEach(f => (f.moves || []).forEach(m => used.add(m.name)));
       const all = TY.exercises.map(e => [e.title, figure(e.title)]).filter(x => x[1]);
       return JSON.stringify({ n: used.size, missing: [...used].filter(t => !figure(t)), broken: all.filter(([, h]) => /NaN|undefined|Infinity|style=/.test(h) || (h.match(/class="fg-h" cx="\\d{1,3}(\\.\\d)?"/g) || []).length < (h.match(/<text/g) || []).length).map(x => x[0]) }); })()`),
     );

@@ -1,7 +1,6 @@
 import { own } from '../lib/objects.js';
 import { proneStart } from '../program/book.js';
-import { FLOWS, REAR_DELT } from '../program/flow-list.js';
-import { flowName } from '../program/flows.js';
+import { flowName, FLOWS, REAR_DELT } from '../program/flows/flow-list.js';
 
 /* ---------- the exercise picker: every movement the book teaches, grouped ----------
    Each entry is a label, or "Label=Book Title" when the label differs from the book's title.
@@ -265,7 +264,7 @@ const EX_PICK = [
     list: [
       ...new Set([
         ...FLOWS.map(f => `${flowName(f)}: ${f.sub}`),
-        ...FLOWS.flatMap(f => (f.moves || []).map(m => m[0])),
+        ...FLOWS.flatMap(f => (f.moves || []).map(m => m.name)),
         'Weekend Mobility Routine=The Weekend Routine (15 Minutes)',
         'Cobra',
         'Deep Squat Hold',

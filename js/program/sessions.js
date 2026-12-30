@@ -2,8 +2,7 @@ import { own } from '../lib/objects.js';
 import { isFilledSet, setLists } from '../store/sets.js';
 import { state } from '../store/state.js';
 import { proneStart } from './book.js';
-import { programFlows } from './day-flows.js';
-import { REAR_DELT } from './flow-list.js';
+import { REAR_DELT } from './flows/flow-list.js';
 
 /**
  * A part of the program the user can follow: On-Ramp, the Entry Week, or a cycle.
@@ -54,9 +53,8 @@ function addTrack({ key, name, short, objective, weeks }) {
   if (key !== 'onramp') MAIN.push(...track.ids);
 }
 
-/** Fills TRACKS, SESS and MAIN from the book's data. Runs once at start, after the program's changes were applied. */
+/** Fills TRACKS, SESS and MAIN from the book's data. Runs once at start, last of prepareProgram(). */
 export function buildModel() {
-  programFlows();
   addTrack({
     key: 'onramp',
     name: 'On-Ramp',

@@ -1,5 +1,5 @@
 import { esc } from '../../lib/dom.js';
-import { flowIndex } from '../../program/flows.js';
+import { flowIndex } from '../../program/flows/flow-list.js';
 import { exIndex, pickCatalog } from '../../training/exercises.js';
 /* Turns the names of exercises and mobility flows into links to their how-to. js/screens/shared/how-to.js opens them. */
 

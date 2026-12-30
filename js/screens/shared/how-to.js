@@ -1,7 +1,7 @@
 import { esc } from '../../lib/dom.js';
-import { figure } from '../../program/figures.js';
-import { FLOWS } from '../../program/flow-list.js';
-import { flowIndex, flowMd, flowName, flowOf } from '../../program/flows.js';
+import { figure } from '../../program/figures/figure.js';
+import { flowIndex, flowName, flowOf, FLOWS } from '../../program/flows/flow-list.js';
+import { flowMd } from '../../program/flows/flow-texts.js';
 import { hasHistory } from '../../training/records.js';
 import { md } from '../../ui/markdown.js';
 import { sheet, sheetHead } from '../../ui/sheet.js';

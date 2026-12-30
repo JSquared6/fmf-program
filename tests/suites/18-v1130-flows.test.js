@@ -33,14 +33,14 @@ describe('the flows', () => {
     expect(['Upper', 'Hip', 'Run', 'Deep'].map(count)).toEqual([5, 5, 3, 3]);
     F.filter(f => f.kind !== 'Deep' && f.moves).forEach(f => {
       expect(f.moves.length, f.sub).toBe(5);
-      expect(f.moves.filter(m => m[3]).length, f.sub).toBe(3);
+      expect(f.moves.filter(m => m.isQuick).length, f.sub).toBe(3);
     });
-    const names = F.flatMap(f => (f.moves || []).map(m => m[0]));
+    const names = F.flatMap(f => (f.moves || []).map(m => m.name));
     expect(new Set(names).size).toBe(names.length);
     F.flatMap(f => f.moves || []).forEach(m => {
-      expect(m[1], m[0]).toBeTruthy();
-      expect(m[2].length, m[0]).toBeGreaterThan(20);
-      expect(m[2], m[0]).not.toMatch(/Dose|How to Do It/);
+      expect(m.dose, m.name).toBeTruthy();
+      expect(m.how.length, m.name).toBeGreaterThan(20);
+      expect(m.how, m.name).not.toMatch(/Dose|How to Do It/);
     });
   });
 
@@ -48,7 +48,7 @@ describe('the flows', () => {
     const app = keep(await boot());
     const bad = JSON.parse(
       app.get(
-        `JSON.stringify(FLOWS.flatMap(f => f.moves || []).filter(m => { const e = TY.exercises[exIndex(m[0])]; return !e || e.title !== m[0] || !e.md.includes(m[1]) || !e.md.includes(m[2]); }).map(m => m[0]))`,
+        `JSON.stringify(FLOWS.flatMap(f => f.moves || []).filter(m => { const e = TY.exercises[exIndex(m.name)]; return !e || e.title !== m.name || !e.md.includes(m.dose) || !e.md.includes(m.how); }).map(m => m.name))`,
       ),
     );
     expect(bad).toEqual([]);

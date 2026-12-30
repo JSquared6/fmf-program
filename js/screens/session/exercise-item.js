@@ -1,7 +1,7 @@
 import { esc } from '../../lib/dom.js';
 import { own } from '../../lib/objects.js';
 import { mmss } from '../../lib/time.js';
-import { REAR_DELT } from '../../program/flow-list.js';
+import { REAR_DELT } from '../../program/flows/flow-list.js';
 import { state } from '../../store/state.js';
 import { timerBtn } from '../../timers/clock.js';
 import { effort, effortKind, plainRpe } from '../../training/effort.js';

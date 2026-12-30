@@ -1,7 +1,6 @@
 import { $, $$, esc } from '../../lib/dom.js';
 import { inline } from '../../lib/inline-text.js';
-import { FLOW_KINDS } from '../../program/flow-list.js';
-import { flowName } from '../../program/flows.js';
+import { FLOW_KINDS, flowName } from '../../program/flows/flow-list.js';
 import { md } from '../../ui/markdown.js';
 import { viewWhatsNew, wireWhatsNew } from './whats-new.js';
 /* The reference pages under More: mobility flows (#flows), the glossary (#glossary), and the texts from the book (#info/<page>). */

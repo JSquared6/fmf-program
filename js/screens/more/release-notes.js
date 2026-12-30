@@ -3,6 +3,27 @@
 // (sel), like the tips tour. at is the screen the tour runs on. Steps whose control isn't on screen are skipped.
 export const WHATS_NEW = [
   {
+    v: '1.32.0',
+    major: false,
+    items: [
+      {
+        i: 'save',
+        t: 'Typed sets are not lost',
+        d: 'Forget a check mark and the app asks if it should count those sets before you move on or finish.',
+      },
+      {
+        i: 'bolt',
+        t: 'No waiting on the rest timer',
+        d: 'The big button stays on screen while you rest, and the last set of a workout starts no rest.',
+      },
+      {
+        i: 'move',
+        t: 'The Combine clock stays in view',
+        d: 'The time and the event stay at the top while you type your scores.',
+      },
+    ],
+  },
+  {
     v: '1.31.0',
     major: false,
     items: [

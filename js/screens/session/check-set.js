@@ -1,9 +1,11 @@
 import { Haptic, Sfx } from '../../device/sound.js';
 import { today } from '../../lib/dates.js';
-import { flash } from '../../lib/dom.js';
+import { $, flash } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { own } from '../../lib/objects.js';
 import { mmss, parseTime } from '../../lib/time.js';
+import { SESS } from '../../program/sessions.js';
+import { blockStates } from './block-states.js';
 import { firstRecord } from './first-record.js';
 import { carrySets } from './set-rows.js';
 import { Record } from '../shared/record-banner.js';
@@ -13,12 +15,47 @@ import { S } from '../../store/state.js';
 import { U, fromW, inRange, showW } from '../../store/units.js';
 import { Clock } from '../../timers/clock.js';
 import { Rest } from '../../timers/rest-timer.js';
+import { exIndex } from '../../training/exercises.js';
 import { findPR } from '../../training/records.js';
+import { isOptional, leftOut } from '../../training/workout-state.js';
 
-// One tap: check the set. Empty boxes take the suggested numbers, then the rest timer starts.
-export function checkSet(b) {
+export const setKey = row => {
+  const box = row.closest('.sets');
+  return `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
+};
+
+// A barbell set with no weight, typed or suggested, asks for one: once per lift, and a second tap checks the set without it (v1.32.0).
+const weightAsked = new Set();
+
+const isBarbell = name => {
+  const i = exIndex(name),
+    eq = (i != null && TY.exercises[i].eq) || [];
+  return eq.length === 1 && eq[0] === 'Barbell';
+}; // a barbell and nothing else: pull-ups and cable work can go without a weight
+
+export function askWeight(b) {
   const row = b.closest('.set'),
-    on = !b.classList.contains('on');
+    box = b.closest('.sets'),
+    w = row.querySelector('[data-f=w]'),
+    key = `${box.dataset.sid}|${box.dataset.key}`;
+  if (
+    !w ||
+    w.value ||
+    w.dataset.ph ||
+    b.classList.contains('on') ||
+    weightAsked.has(key) ||
+    !isBarbell(box.dataset.name)
+  )
+    return false;
+  weightAsked.add(key);
+  toast('What weight did you use? Or tap ✓ again to skip it.');
+  w.focus();
+  return true;
+}
+
+// Checks a set or clears its check. Checking fills empty boxes with the suggested numbers.
+export function markSet(row, on) {
+  const b = row.querySelector('.chk');
   if (on)
     row.querySelectorAll('[data-f=w],[data-f=r],[data-f=t]').forEach(i => {
       if (!i.value && i.dataset.ph && /^\d+([.:]\d+)?$/.test(i.dataset.ph)) i.value = i.dataset.ph;
@@ -26,12 +63,31 @@ export function checkSet(b) {
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on);
   if (on) flash(b);
+  storeSet(row);
+}
+
+// Every set in this block is checked, and nothing but an optional block is left in the workout.
+function lastSet(b) {
+  const sid = b.closest('.sets').dataset.sid,
+    open = root => [...root.querySelectorAll('.chk')].some(c => !c.classList.contains('on'));
+  if (open(b.closest('.blk'))) return false;
+  return own(SESS, sid)
+    ? blockStates(sid).every((done, i) => done || isOptional(SESS[sid].day.blocks[i]))
+    : !open($('#view'));
+}
+
+// One tap: check the set, then the rest timer starts, unless that was the last set of the workout.
+export function checkSet(b) {
+  const row = b.closest('.set'),
+    on = !b.classList.contains('on');
   Sfx.click();
   Haptic.tap();
-  storeSet(row);
+  markSet(row, on);
   const box = row.closest('.sets'),
-    me = `${box.dataset.sid}|${box.dataset.key}|${row.dataset.k}`;
-  if (on && S.settings.autoRest && box.dataset.rest) {
+    me = setKey(row);
+  if (on && lastSet(b)) {
+    if (S.timer) Rest.stop(true);
+  } else if (on && S.settings.autoRest && box.dataset.rest) {
     Rest.start(Rest.parse(box.dataset.rest), box.dataset.name);
     if (S.timer) Rest.by = { set: me, end: S.timer.end };
   }
@@ -46,6 +102,7 @@ export function storeSet(row, typing) {
     sid = box.dataset.sid,
     key = box.dataset.key,
     k = +row.dataset.k;
+  if (typing) leftOut.delete(setKey(row));
   const get = f => row.querySelector(`[data-f=${f}]`);
   const val = f => (get(f) ? get(f).value.trim() : '');
   let w = val('w'),

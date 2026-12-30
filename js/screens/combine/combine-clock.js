@@ -18,6 +18,7 @@ export function clockDraw() {
   $('#clkTime').textContent = mmss(t).padStart(5, '0');
   const bi = CB.BLOCKS.findIndex(b => t >= b.at && t < b.at + b.len);
   const running = S.clock.start !== null || S.clock.acc > 0;
+  $('#clkCard').classList.toggle('pinned', running && t < 2700); // stays in sight above the score boxes while the test is on (v1.32.0)
   $$('#cbTimeline tr[data-b]').forEach(r =>
     r.classList.toggle('now', running && +r.dataset.b === bi),
   );

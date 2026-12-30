@@ -3,6 +3,15 @@
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
 Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 
+## v1.32.0 (2026-12-30): Three Audit Fixes
+
+No change to the saved data layout (still schema 6).
+
+- **Typed sets are not lost.** Only checked sets count. When numbers were typed without the ✓, **Next block**, **Finish workout** and **Finish early** now ask "Count these 7 sets?". Yes checks them off, No leaves them out and doesn't ask again, and closing the question stays in the block. Your own workouts ask too.
+- **A barbell set with no weight asks for one.** Once per lift, and only when the app has no weight to suggest. A second tap on ✓ checks the set without it.
+- **The big button stays during rest.** It sits above the rest timer instead of disappearing. Checking the last set of a workout starts no rest.
+- **The Combine clock stays in view.** While the test runs, the time, the event and when it closes are pinned under the top bar above the score boxes. Start and Reset scroll away.
+
 ## v1.31.0 (2026-12-29): A Plain Log Tab
 
 No change to the saved data layout (still schema 6), and nothing that could be logged before is gone.

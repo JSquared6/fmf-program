@@ -149,7 +149,9 @@ describe('no false finishes', () => {
     type($('.sets[data-kind="wr"] [data-f=w]'), 95);
     app.get('mainAt = 0');
     $('#mainAct').click();
-    expect($('#finishNow')).not.toBeNull(); // typed but not checked off still asks
+    expect($('#sheetBody').textContent).toMatch(/Count this set\?/);
+    $('#typedNo').click();
+    expect($('#finishNow')).not.toBeNull(); // typed but not checked off still asks (v1.32.0: first whether to count it)
     $('#finishNow').click();
     expect(app.get("isDone('c1-0-0')")).toBe(true);
     expect($('#sheetBody').textContent).toMatch(/Under 1 min/);

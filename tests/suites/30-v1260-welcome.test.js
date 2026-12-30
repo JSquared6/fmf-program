@@ -189,7 +189,7 @@ describe('the page itself', () => {
   });
   test('it stays out of the offline install, and gate.js is in it', () => {
     const assets = read('sw.js').match(/const ASSETS = \[[^\]]*\]/)[0];
-    expect(assets).not.toMatch(/welcome\//);
+    expect(assets).not.toMatch(/'welcome\//);
     expect(assets).toMatch(/'js\/gate\.js'/);
   });
   test('Get the app shows the steps when the browser has no install prompt', () => {

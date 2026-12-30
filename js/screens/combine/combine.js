@@ -22,6 +22,7 @@ import { S } from '../../store/state.js';
 import { isCombineDay } from '../../training/block-tests.js';
 import { md } from '../../ui/markdown.js';
 import { go, render } from '../../ui/router.js';
+import { underTopBar } from '../../ui/top-bar.js';
 
 // The Combine workout this score belongs to: the one under way, when it is a Combine day (v1.20.0). Saving the score finishes it.
 const cbSession = () => {
@@ -51,9 +52,10 @@ export function viewCombine() {
     `<label class="f">${label}<input data-cb="${id}" inputmode="numeric" ${num ? '' : 'data-time '} placeholder="${ph}" value="${esc(f[id])}"></label>`;
   const sid = cbSession();
   let h = `<button class="back" data-back="${sid ? '#s/' + sid : '#progress'}">← ${sid ? 'Workout' : 'Progress'}</button><div class="sec-h mt4"><h2>Phantoms Combine</h2><span class="muted fs12">6 events · 36 points · 45:00</span></div>
-  <div class="clock"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
+  <div class="clock" id="clkCard"><div class="row items-end"><div><div class="eyebrow">Test clock</div><div class="clock-time" id="clkTime">00:00</div></div>
     <div class="grow minw0"><div class="eyebrow" id="clkBlock">Ready</div><div class="clock-ev" id="clkEvent">Start the 10:00 warm-up</div><div class="clock-left" id="clkLeft"></div></div></div>
-    <div class="clock-bar"><span id="clkBar"></span></div><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
+    <div class="clock-bar"><span id="clkBar"></span></div></div>
+  <div class="clock clock-ctl"><div class="row"><button class="btn primary" id="clkStart">Start</button><button class="btn" id="clkReset">Reset</button><span class="spacer"></span><span class="clock-left">Beeps at each block</span></div></div>
   <div class="seg mt12" role="group" aria-label="Bracket"><button data-br="M" aria-pressed="${br === 'M'}">Male</button><button data-br="F" aria-pressed="${br === 'F'}">Female</button></div>
   <p class="muted fs13 m0 mt8 mb8">Loads: hex bar ${L.dl} · kettlebells 2 × ${L.kb} · sandbag ${L.bag}</p>
   <div class="stack" id="cbForm">
@@ -101,6 +103,7 @@ function cbUpdate() {
 
 export const wireCombine = () => {
   const v = $('#view');
+  underTopBar($('#clkCard'));
   cbUpdate();
   if (S.clock.start !== null) {
     clk.last = CB.BLOCKS.findIndex(b => clkElapsed() >= b.at && clkElapsed() < b.at + b.len);

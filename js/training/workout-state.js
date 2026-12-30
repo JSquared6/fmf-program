@@ -2,6 +2,11 @@ import { own } from '../lib/objects.js';
 import { save } from '../storage/save.js';
 import { S } from '../store/state.js';
 
+/* ---------- typed but not checked off (v1.32.0) ----------
+   Only checked sets count as sets and records, so a number typed without its ✓ is asked about before the block or the workout ends.
+   leftOut: the sets they said not to count, so they aren't asked about twice. Typing in one again takes it off the list. */
+export const leftOut = new Set();
+
 // Earliest checked set in this session: when the workout started.
 export function sessStart(id) {
   const o = own(S.logs, id) ? S.logs[id] : null;
@@ -49,6 +54,9 @@ export function clearProgress(id) {
     delete o._bd;
     if (!Object.keys(o).some(k => !k.startsWith('_'))) delete S.logs[id];
   }
+  leftOut.forEach(k => {
+    if (k.startsWith(id + '|')) leftOut.delete(k);
+  });
   letGo(x => x === id);
   delete S.settings.feel[id];
   if (sessUi(id)) delete S.settings.ui.sess;

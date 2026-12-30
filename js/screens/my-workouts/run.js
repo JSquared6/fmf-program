@@ -4,9 +4,10 @@ import { fmtDate } from '../../lib/dates.js';
 import { $, esc } from '../../lib/dom.js';
 import { toast } from '../../lib/feedback.js';
 import { inline } from '../../lib/inline-text.js';
-import { checkSet, holdTimer, storeSet } from '../session/check-set.js';
+import { askWeight, checkSet, holdTimer, storeSet } from '../session/check-set.js';
 import { exItem } from '../session/exercise-item.js';
 import { missingText } from '../session/session-context.js';
+import { askTyped } from '../session/typed-sets.js';
 import { showExercise } from '../shared/how-to.js';
 import { save } from '../../storage/save.js';
 import { S } from '../../store/state.js';
@@ -56,8 +57,9 @@ export function wireRun(rid) {
       b.setAttribute('aria-expanded', !w.hidden);
     } else if (b.dataset.ex !== undefined) showExercise(+b.dataset.ex);
     else if (b.dataset.hold !== undefined) holdTimer(b);
-    else if (b.dataset.f === 'ok') checkSet(b);
-    else if (b.id === 'awake') {
+    else if (b.dataset.f === 'ok') {
+      if (!askWeight(b)) checkSet(b);
+    } else if (b.id === 'awake') {
       S.settings.keepAwake = !S.settings.keepAwake;
       save();
       S.settings.keepAwake ? Awake.on('page') : Awake.off('page');
@@ -66,15 +68,16 @@ export function wireRun(rid) {
       S.settings.autoRest = !S.settings.autoRest;
       save();
       render();
-    } else if (b.id === 'runDone') {
-      run.done = true;
-      save();
-      Rest.stop(true);
-      Sfx.triad();
-      Haptic.win();
-      toast('Workout logged');
-      go('#my');
-    }
+    } else if (b.id === 'runDone')
+      askTyped('u-' + run.id, v, () => {
+        run.done = true;
+        save();
+        Rest.stop(true);
+        Sfx.triad();
+        Haptic.win();
+        toast('Workout logged');
+        go('#my');
+      });
   });
   v.addEventListener('change', e => {
     if (e.target.closest('.set')) storeSet(e.target.closest('.set'));

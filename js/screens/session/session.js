@@ -8,10 +8,10 @@ import { own } from '../../lib/objects.js';
 import { SESS, dayVersions, isDone, seqOf, trackOf } from '../../program/sessions.js';
 import { atBlk, blockStates, curBlk } from './block-states.js';
 import { blockHTML } from './block.js';
-import { checkSet, holdTimer, storeSet } from './check-set.js';
+import { askWeight, checkSet, holdTimer, storeSet } from './check-set.js';
 import { feelHTML, tapFeel } from './feeling.js';
 import { celebrate } from './finish-summary.js';
-import { restNext, toNext } from './next-set.js';
+import { nextSet, restNext, setName, toNext } from './next-set.js';
 import {
   blkHit,
   drawBar,
@@ -27,6 +27,7 @@ import { askSave, numSheet } from './save-numbers.js';
 import { sessCtx, sessHint } from './session-context.js';
 import { sessionMenu } from './session-menu.js';
 import { testRead, testSave } from './test-boxes.js';
+import { askTyped } from './typed-sets.js';
 import { showExercise, showFlow, showQuickFlow } from '../shared/how-to.js';
 import { linkNames } from '../shared/links.js';
 import { Record } from '../shared/record-banner.js';
@@ -49,6 +50,7 @@ import {
 import { keepInView } from '../../ui/number-entry.js';
 import { go, render } from '../../ui/router.js';
 import { closeSheet, sheet } from '../../ui/sheet.js';
+import { underTopBar } from '../../ui/top-bar.js';
 
 export function viewSession(id) {
   const s = SESS[id];
@@ -109,10 +111,7 @@ export const wireSession = id => {
   refreshBlocks(id);
   drawElapsed(id);
   // the strip sits right under the top bar, whatever its height (notch, text size)
-  const hd = $('header.top'),
-    st = $('.s-strip');
-  if (hd && st && hd.offsetHeight)
-    st.style.setProperty('top', Math.max(0, hd.offsetHeight - 1) + 'px');
+  underTopBar($('.s-strip'));
   sTick = setInterval(() => drawElapsed(id), 1000);
   v.addEventListener('click', e => {
     const b = e.target.closest('button, .ex-link');
@@ -177,6 +176,7 @@ export const wireSession = id => {
         toast('Type how many you did first');
         return r.focus();
       }
+      if (askWeight(b)) return;
       const left = !blockStates(id)[+sec.dataset.bi];
       checkSet(b);
       setDone(sec, b, left);
@@ -194,7 +194,7 @@ export const wireSession = id => {
       f.hidden = false;
       f.querySelector('input').focus();
     } else if (b.id === 'mainAct') mainAct(id);
-    else if (b.id === 'early') finishEarly(id);
+    else if (b.id === 'early') askTyped(id, v, () => finishEarly(id));
     else if (b.id === 'sMenu') sessionMenu(id);
     else if (b.id === 'undo')
       confirmTap(b, 'Tap again to reset', () => {
@@ -309,10 +309,17 @@ function mainAct(id) {
   mainAt = Date.now();
   const st = blockStates(id),
     a = nextAct(id, st),
-    secs = $$('#view .blocks > .blk'),
-    sec = secs[atBlk(id, st)];
+    sec = $$('#view .blocks > .blk')[atBlk(id, st)];
   Haptic.tap();
   if (a.act === 'combine') return go('#combine');
+  // leaving a block asks about the sets in it, finishing asks about the whole workout
+  const step = () => mainStep(id, st, a, sec),
+    root = a.act === 'finish' ? $('#view') : a.act === 'next' ? sec : null;
+  return root ? askTyped(id, root, step) : step();
+}
+
+function mainStep(id, st, a, sec) {
+  const secs = $$('#view .blocks > .blk');
   if (a.act === 'finish') {
     if (nothingLogged(id)) return finishEarly(id);
     if (sec) tickBlk(id, sec);
@@ -324,6 +331,12 @@ function mainAct(id) {
   } // a result fills in numbers further down
   if (a.act === 'next' && sec) blkHit(sec);
   const to = a.act === 'next' ? secs[a.nx] : secs[st.indexOf(false)];
+  if (S.timer && to) {
+    const n = nextSet(to);
+    S.timer.label = n ? setName(n) : 'Rest';
+    save();
+    Rest.draw();
+  } // a rest still running names the set in the new block
   sessMark(id, to ? to.dataset.bk : '');
   Sfx.click();
   secs.forEach(x => delete x.dataset.touched);

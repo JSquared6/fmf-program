@@ -8,7 +8,7 @@ import { sessStarted } from '../../training/workout-state.js';
 
 /* ---------- the next set (v1.20.0) ----------
    In a superset or a circuit the next set is the other exercise. Worked out from the checks, so a reload points to the same set. */
-function nextSet(sec) {
+export function nextSet(sec) {
   let rows = [...sec.querySelectorAll('.set, .tres')];
   const on = r => r.querySelector('.chk').classList.contains('on');
   if (sec.dataset.rr)
@@ -30,7 +30,7 @@ export function restNext(sec) {
   }
 }
 
-function setName(row) {
+export function setName(row) {
   const box = row.closest('.sets, .tres');
   return (
     box.dataset.name +

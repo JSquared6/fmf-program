@@ -1,6 +1,6 @@
 /* Service worker: pre-caches every file so the app runs with no signal after the first open.
    Bump VERSION whenever any file changes, so phones pick up the new copy. */
-const VERSION = 'fmf-v1.31.0';
+const VERSION = 'fmf-v1.32.0';
 const BOOK = 'fmf-book-v3'; // the PDF and EPUB live in their own cache, so app updates don't download the book again
 // The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed.
 const MANUALS = 'fmf-manuals-v2'; // the gym manual PDFs, the same way: js/manuals.js saves them. Raise it here and there when any of them changes
@@ -91,6 +91,7 @@ const ASSETS = [
   'js/screens/session/session.js',
   'js/screens/session/set-rows.js',
   'js/screens/session/test-boxes.js',
+  'js/screens/session/typed-sets.js',
   'js/screens/settings/backup.js',
   'js/screens/settings/profile.js',
   'js/screens/settings/reset-app-files.js',
@@ -153,6 +154,7 @@ const ASSETS = [
   'js/ui/number-entry.js',
   'js/ui/router.js',
   'js/ui/sheet.js',
+  'js/ui/top-bar.js',
   // end of app modules
   'manifest.json',
   'vendor/qrcode.js',

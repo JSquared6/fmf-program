@@ -359,6 +359,9 @@ describe('retyping a number', () => {
 
 describe('the next set', () => {
   it('goes back and forth in a superset, and survives a reload', async () => {
+    app.get(
+      "S.tests.push({ id: 't1', ts: 1, type: 'squat', date: today(), value: 300, note: '' }, { id: 't2', ts: 1, type: 'dead', date: today(), value: 400, note: '' })",
+    ); // with weights suggested, no lift asks for one
     await go('#s/c1-0-0');
     expect($('#sNow').hidden).toBe(true);
     const i = app.get("SESS['c1-0-0'].day.blocks.findIndex(b => b.type === 'superset')"),

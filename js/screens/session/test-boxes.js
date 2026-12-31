@@ -180,7 +180,8 @@ function announceBest(sid, type) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden || route.name !== 's') return;
   for (const box of $$('#view .tres')) {
-    if (!box.contains(document.activeElement) || !(testRead(box) >= 0)) continue;
+    const typed = box.contains(document.activeElement) ? testRead(box) : null;
+    if (typed === null || isNaN(typed)) continue;
     testSave(route.args[0], box);
     flush();
   }

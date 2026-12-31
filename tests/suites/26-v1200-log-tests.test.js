@@ -235,6 +235,16 @@ describe('results in the workout', () => {
     expect(again.state.tests).toHaveLength(1);
     again.dom.window.close();
   });
+  it('an emptied box when the phone locks may be half-way through an edit: the saved result stays', async () => {
+    await go('#s/entry-0-1');
+    put('pushups', '40');
+    ok('pushups');
+    put('pushups', '');
+    box('pushups').querySelector('input').focus();
+    Object.defineProperty(app.w.document, 'hidden', { value: true, configurable: true });
+    app.w.document.dispatchEvent(new app.w.Event('visibilitychange'));
+    expect(T()).toEqual([['pushups', 40]]);
+  });
 });
 
 describe('finishing', () => {

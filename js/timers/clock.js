@@ -68,6 +68,7 @@ export const Clock = {
       done: false,
       hold: hold || null,
     };
+    Awake.off('stopwatch'); // it may take the place of a timer that was running
     save();
     Clock.open();
   },

@@ -11,6 +11,8 @@ No change to the saved data layout (still schema 6), and the screens stay as the
 **For users**
 
 - **Kilograms always match.** With kilograms on, the weight written in a workout ("80% of 1RM → 87.5 kg") and the grey one in the set boxes could be rounded differently. They now come from one sum. `tests/suites/35-text-and-box-weights.test.js` compares them in every workout.
+- **An emptied test box keeps its saved result** when the phone locks or the app goes to the background half-way through an edit. It used to be deleted. Emptying the box and leaving it still takes the result out.
+- **A new timer that replaces a running one** no longer keeps the screen on before it starts.
 
 **For developers**
 

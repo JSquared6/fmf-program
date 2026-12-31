@@ -167,6 +167,14 @@ describe('wake lock', () => {
     expect(wl.held.size).toBe(0); // no workout: nothing taken back
   });
 
+  test('a new timer that takes the place of a running one lets the screen sleep until it starts', async () => {
+    const app = keep(await populated());
+    app.get("Clock.start({ mode: 'up' }, 'Run'); Clock.play()");
+    expect(app.get("Awake.why.has('stopwatch')")).toBe(true);
+    app.get("Clock.start({ mode: 'up' }, 'Ruck')");
+    expect(app.get("Awake.why.has('stopwatch')")).toBe(false);
+  });
+
   test('refused (low battery) or missing Wake Lock never throws', async () => {
     const app = keep(await populated());
     fakeWake(app, { reject: 'battery' });

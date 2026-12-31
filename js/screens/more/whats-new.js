@@ -1,5 +1,6 @@
 import { APP_VERSION } from '../../config.js';
 import { $, esc } from '../../lib/dom.js';
+import { wholeNumberIn } from '../../lib/numbers.js';
 import { own } from '../../lib/objects.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
@@ -46,7 +47,7 @@ function compareVersions(one, other) {
   const partsOf = version =>
     String(version)
       .split('.')
-      .map(part => parseInt(part, 10) || 0);
+      .map(part => wholeNumberIn(part) || 0);
   const [mine, others] = [partsOf(one), partsOf(other)];
   for (let i = 0; i < VERSION_PARTS; i++) {
     const difference = (mine[i] || 0) - (others[i] || 0);

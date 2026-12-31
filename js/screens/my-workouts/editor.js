@@ -1,5 +1,6 @@
 import { $, esc, paint } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
+import { wholeNumberIn } from '../../lib/numbers.js';
 import { uid } from '../../lib/objects.js';
 import { save } from '../../storage/save.js';
 import { state } from '../../store/state.js';
@@ -103,7 +104,7 @@ function onItemTap(event) {
 
 /** A number of sets within the limits, as text. Nonsense gives the usual number. */
 const setCount = typed =>
-  String(Math.min(MOST_SETS, Math.max(1, parseInt(typed, 10) || +blankItem().sets)));
+  String(Math.min(MOST_SETS, Math.max(1, wholeNumberIn(typed) || +blankItem().sets)));
 
 /** The exercises as they are saved: without the ones that have no name. */
 const namedItems = () =>

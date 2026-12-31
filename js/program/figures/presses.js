@@ -5,7 +5,6 @@ import {
   FEET,
   FEET_APART,
   fromFront,
-  fromSide,
   INCLINE_BENCH,
   onBench,
   onIncline,
@@ -37,14 +36,14 @@ export const PRESSES = {
     ...INCLINE_BENCH,
   ]),
   'Dumbbell Fly': pair(
-    fromFront(50, 52, 0, [44, 36, 56, 36], FEET_APART),
-    fromFront(50, 52, 0, [20, 32, 80, 32], FEET_APART),
+    fromFront({ x: 50, y: 52, lean: 0, hands: [44, 36, 56, 36], feet: FEET_APART }),
+    fromFront({ x: 50, y: 52, lean: 0, hands: [20, 32, 80, 32], feet: FEET_APART }),
     ['dumbbells', ['benchFromAbove', 34, 12, 32, 46]],
     seenFromAbove(['Over your chest', 'Open wide']),
   ),
   'Overhead Press': pair(stand(AT_SHOULDERS), stand(OVERHEAD), ['barbell']),
   'Push Press': steps(
-    [stand(AT_SHOULDERS), fromSide(46, 57, 0, [52, 37], FEET), stand(OVERHEAD)],
+    [stand(AT_SHOULDERS), { x: 46, y: 57, lean: 0, hands: [52, 37], feet: FEET }, stand(OVERHEAD)],
     ['barbell'],
     {
       labels: ['Start', 'Dip', 'Drive up'],
@@ -67,13 +66,13 @@ export const PRESSES = {
   ]),
   Shrug: pair(
     standFacing([40, 52, 60, 52]),
-    fromFront(50, 52, 0, [39, 47, 61, 47], FEET_APART, { shrug: 5 }),
+    fromFront({ x: 50, y: 52, lean: 0, hands: [39, 47, 61, 47], feet: FEET_APART, shrug: 5 }),
     ['dumbbells'],
   ),
   'Push-Up': pushUp,
   'Weighted Push-Up': pushUp,
   'Hand-Release Push-Up': pair(
-    fromSide(47, 86, 90, [68, 82], [10, 87], { footAngle: 80 }),
+    { x: 47, y: 86, lean: 90, hands: [68, 82], feet: [10, 87], footAngle: 80 },
     plankHigh(),
     [],
     {
@@ -82,7 +81,7 @@ export const PRESSES = {
   ),
   'Clapping Push-Up': pair(
     plankLow(),
-    fromSide(48, 68, 68, [80, 74], [14, 84], { footAngle: 80 }),
+    { x: 48, y: 68, lean: 68, hands: [80, 74], feet: [14, 84], footAngle: 80 },
     [],
     {
       labels: ['Start', 'Push off and clap'],
@@ -91,26 +90,54 @@ export const PRESSES = {
   'Push-Up on Handles': pushUp,
   'Deficit Push-Up': pushUp,
   'Incline Push-Up': down(
-    fromSide(40, 65, 55, [70, 70], [14, 88], { footAngle: 60 }),
-    fromSide(44, 71, 62, [70, 70], [14, 88], { footAngle: 60 }),
+    { x: 40, y: 65, lean: 55, hands: [70, 70], feet: [14, 88], footAngle: 60 },
+    { x: 44, y: 71, lean: 62, hands: [70, 70], feet: [14, 88], footAngle: 60 },
     [['box', 60, 72, 26]],
   ),
   Dip: down(
-    fromFront(50, 38, 0, [36, 36, 64, 36], [47, 75.8, 53, 75.8], { footAngle: 90 }),
-    fromFront(50, 53, 0, [36, 36, 64, 36], [47, 87, 53, 87], { footAngle: 90 }),
+    fromFront({
+      x: 50,
+      y: 38,
+      lean: 0,
+      hands: [36, 36, 64, 36],
+      feet: [47, 75.8, 53, 75.8],
+      footAngle: 90,
+    }),
+    fromFront({
+      x: 50,
+      y: 53,
+      lean: 0,
+      hands: [36, 36, 64, 36],
+      feet: [47, 87, 53, 87],
+      footAngle: 90,
+    }),
     [
       ['line', 36, 37, 36, 91],
       ['line', 64, 37, 64, 91],
     ],
   ),
   'Weighted Dip': down(
-    fromFront(50, 38, 0, [36, 36, 64, 36], [47, 75.8, 53, 75.8], { footAngle: 90 }),
-    fromFront(50, 53, 0, [36, 36, 64, 36], [47, 87, 53, 87], { footAngle: 90 }),
+    fromFront({
+      x: 50,
+      y: 38,
+      lean: 0,
+      hands: [36, 36, 64, 36],
+      feet: [47, 75.8, 53, 75.8],
+      footAngle: 90,
+    }),
+    fromFront({
+      x: 50,
+      y: 53,
+      lean: 0,
+      hands: [36, 36, 64, 36],
+      feet: [47, 87, 53, 87],
+      footAngle: 90,
+    }),
     [['line', 36, 37, 36, 91], ['line', 64, 37, 64, 91], 'weightBelt'],
   ),
   'Bench Dip': down(
-    fromSide(47, 65, -4, [40, 65], [80, 88], { footAngle: -50 }),
-    fromSide(48, 80, -4, [40, 65], [80, 88], { footAngle: -50 }),
+    { x: 47, y: 65, lean: -4, hands: [40, 65], feet: [80, 88], footAngle: -50 },
+    { x: 48, y: 80, lean: -4, hands: [40, 65], feet: [80, 88], footAngle: -50 },
     [['bench', 18, 42, 68]],
   ),
   'Scotty Bob': pair(plankLow([70, 86]), plankHigh([56, 72, 70, 86]), ['dumbbells'], {
@@ -124,7 +151,11 @@ export const PRESSES = {
     },
   ),
   Burpee: steps(
-    [squat([60, 88]), plankLow(), fromSide(50, 42, 0, [51, 18], [50, 79], { footAngle: 60 })],
+    [
+      squat([60, 88]),
+      plankLow(),
+      { x: 50, y: 42, lean: 0, hands: [51, 18], feet: [50, 79], footAngle: 60 },
+    ],
     [],
     {
       labels: ['Hands down', 'Chest down', 'Jump'],

@@ -1,3 +1,4 @@
+import { wholeNumberIn } from '../lib/numbers.js';
 import { SECONDS_PER_MINUTE, mmss } from '../lib/time.js';
 
 /* Reads the workout's wording and works out what a timer should do: "8 rounds of 20 s work and 10 s rest", "EMOM 12",
@@ -232,7 +233,7 @@ export function blockTimer(block) {
     return detectTimer(wording) || { ...STOPWATCH };
   }
   return detectTimer(wording, {
-    rounds: parseInt(block.sets || block.rounds) || null,
+    rounds: wholeNumberIn(block.sets || block.rounds) || null,
     rest: block.rest,
     timeOnly: /walk|ruck|run/i.test(block.title),
     distance: true,

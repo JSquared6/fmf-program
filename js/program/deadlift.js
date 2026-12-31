@@ -23,9 +23,9 @@ function useDeadliftOnFriday(week, title) {
   }));
 }
 
-/** Cycle 3: the Strength Ladder is on the deadlift. */
+/** The Strength cycle: the Strength Ladder is on the deadlift. */
 function changeStrengthCycle() {
-  const strength = cycleOf(3);
+  const strength = cycleOf('Strength');
   strength.objective = toDeadlift(strength.objective);
   for (const week of strength.weeks.slice(0, LADDER_WEEKS)) {
     week.notes = toDeadlift(week.notes);
@@ -39,7 +39,7 @@ function changeStrengthCycle() {
  */
 function changeTests() {
   useDeadliftOnFriday(TY.entry, /Hex Bar Sets of 3/);
-  const transitionWeek = cycleOf(2).weeks.find(week => /Transition/.test(week.label));
+  const transitionWeek = cycleOf('Power').weeks.find(week => /Transition/.test(week.label));
   useDeadliftOnFriday(transitionWeek, /^Strength Check/);
 }
 
@@ -49,7 +49,7 @@ const NO_RECENT_MAX =
 
 /** Speed & Peak has the first hex bar work since Power, so its percentages may come from an old number. */
 function addHexBarNotes() {
-  const blocks = cycleOf(5)
+  const blocks = cycleOf('Speed & Peak')
     .weeks.slice(0, HEX_BAR_WEEKS)
     .flatMap(week => week.days)
     .flatMap(day => day.blocks);

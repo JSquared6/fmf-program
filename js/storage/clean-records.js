@@ -1,4 +1,5 @@
 import { isDay } from '../lib/dates.js';
+import { wholeNumberIn } from '../lib/numbers.js';
 import { isObj, own, uid } from '../lib/objects.js';
 import { DAY_MS, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '../lib/time.js';
 import { cbScore } from '../program/combine.js';
@@ -84,7 +85,7 @@ function cleanRoutineItem(item) {
   const { fewest, usual, most } = ROUTINE_SETS;
   return {
     ...item,
-    sets: String(Math.min(most, Math.max(fewest, parseInt(item.sets) || usual))),
+    sets: String(Math.min(most, Math.max(fewest, wholeNumberIn(item.sets) || usual))),
     reps: editorText(item.reps),
     rest: editorText(item.rest),
     load: editorText(item.load),

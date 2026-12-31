@@ -1,5 +1,5 @@
 import { esc } from './dom.js';
-import { fmtNum, safeNum } from './numbers.js';
+import { fmtNum, powerOfTen, safeNum } from './numbers.js';
 
 /* The big charts, as SVG text: bars, a line, and one exercise's history. Colors and line styles come from the style sheet, by
    class name. Sizes are in the SVG's own units; the chart scales to the width of the screen. */
@@ -35,7 +35,7 @@ const ROUND_STEPS = [1, 2, 2.5, 5, 10];
 /** The first round number at or above `value`, for the top of an axis. */
 function roundTop(value) {
   if (!(value > 0)) return 1;
-  const power = 10 ** Math.floor(Math.log10(value));
+  const power = powerOfTen(Math.floor(Math.log10(value)));
   const step = ROUND_STEPS.find(candidate => value / power <= candidate);
   return (step ?? ROUND_STEPS[ROUND_STEPS.length - 1]) * power;
 }

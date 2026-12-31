@@ -2,8 +2,8 @@ import { withLetters } from './blocks.js';
 import { REAR_DELT } from './flows/flow-list.js';
 /* Tools to change the book's program for the app: a cycle, a day, or a line of text. */
 
-/** A cycle of the book by its number, 1 to 7. */
-export const cycleOf = number => TY.cycles.find(cycle => cycle.number === number);
+/** A cycle of the book by its name: 'Hypertrophy', 'Power', 'Strength'. */
+export const cycleOf = name => TY.cycles.find(cycle => cycle.name === name);
 
 /** The rear delt fly took the place of the weighted face pull, everywhere (v1.13.0). Banded face pulls stay. */
 export function replaceFacePulls(blocks) {

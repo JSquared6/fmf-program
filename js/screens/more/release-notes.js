@@ -14,6 +14,16 @@ import { OLDER_RELEASES } from './release-notes-older.js';
 /** Newest first: a new release goes at the top. @type {Release[]} */
 export const WHATS_NEW = [
   {
+    version: '1.33.2',
+    items: [
+      {
+        icon: 'plus',
+        title: 'Tidier behind the scenes',
+        text: 'The code is easier to look after. Every workout and picture is the same.',
+      },
+    ],
+  },
+  {
     version: '1.33.1',
     items: [
       {

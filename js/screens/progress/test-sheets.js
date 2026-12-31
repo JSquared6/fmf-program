@@ -1,7 +1,7 @@
 import { fmtDate, formDay, today } from '../../lib/dates.js';
 import { $, $$, esc } from '../../lib/dom.js';
 import { confirmTap, toast } from '../../lib/feedback.js';
-import { typedNumber } from '../../lib/numbers.js';
+import { roundTo, typedNumber } from '../../lib/numbers.js';
 import { uid } from '../../lib/objects.js';
 import { parseTime } from '../../lib/time.js';
 import { TESTS, testValue } from '../../program/standards.js';
@@ -125,7 +125,7 @@ function typedResult(type) {
 function typedHeight() {
   const text = $('#tHtW').hidden ? '' : typedNumber($('#tHt').value);
   if (!text) return '';
-  const inches = Math.round(+fromLen(text) * 10) / 10;
+  const inches = roundTo(+fromLen(text), 1);
   return inRange(inches, 'height') ? String(inches) : null;
 }
 

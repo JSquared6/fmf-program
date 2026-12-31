@@ -1,3 +1,4 @@
+import { roundTo } from '../../lib/numbers.js';
 /* Draws the person of a pose (poses.js) as SVG. The class names are styled in styles.css. */
 
 /* Lengths of the body, in the units of a pose */
@@ -21,10 +22,12 @@ const TOES_DOWN = 90;
 const TOES_OUT = [160, 20]; // from the front
 
 /** One decimal is enough for a drawing. */
-export const round1 = number => Math.round(number * 10) / 10;
+export const round1 = number => roundTo(number, 1);
+
+const HALF_CIRCLE = 180; // degrees
 
 /** Degrees to radians, for Math.sin and Math.cos. */
-const toRadians = degrees => (degrees * Math.PI) / 180;
+const toRadians = degrees => (degrees * Math.PI) / HALF_CIRCLE;
 
 /** Both sides from one value, or from a list of two. */
 const bothSides = value => (Array.isArray(value) ? value : [value, value]);
@@ -34,6 +37,8 @@ function twoPoints(numbers) {
   const near = numbers.slice(0, 2);
   return [near, numbers.length > 2 ? numbers.slice(2) : near];
 }
+
+const ALMOST_ZERO = 0.01; // so nothing is divided by 0
 
 /**
  * Bends an arm or a leg of two bones of the same length, so it goes from `from` to `to`. Too far away, it stretches toward it.
@@ -46,7 +51,7 @@ function twoPoints(numbers) {
 function limb(from, to, bone, side) {
   const [x, y] = from;
   let [dx, dy] = [to[0] - x, to[1] - y];
-  let distance = Math.hypot(dx, dy) || 0.01;
+  let distance = Math.hypot(dx, dy) || ALMOST_ZERO;
   let end = to;
   const reach = 2 * bone;
   if (distance > reach) {
@@ -54,7 +59,8 @@ function limb(from, to, bone, side) {
     [dx, dy] = [end[0] - x, end[1] - y];
     distance = reach;
   }
-  const bend = Math.sqrt(Math.max(0, bone * bone - (distance * distance) / 4));
+  const half = distance / 2;
+  const bend = Math.sqrt(Math.max(0, bone * bone - half * half)); // Pythagoras: how far out the joint is
   const joint = [
     (x + end[0]) / 2 + (side * bend * dy) / distance,
     (y + end[1]) / 2 - (side * bend * dx) / distance,

@@ -4,7 +4,7 @@ const { chromium, devices } = require('./browser');
 
 const APP = 'http://localhost:8765/';
 const SPLASH_MS = 3200; // the opening animation
-const SMALLEST_TAP_AREA = 32; // pixels free around a button; the target is 48 (DESIGN.md), but two stacked links share some
+const SMALLEST_TAP_AREA = 24; // pixels, the least WCAG 2.2 accepts (two stacked links share some). The aim is 48, see DESIGN.md
 const SMALLEST_INPUT_TEXT = 16; // an iPhone zooms in on smaller ones
 
 let failures = 0;

@@ -8,7 +8,7 @@ let app, f;
 beforeAll(async () => {
   app = await fuzzApp();
   f =
-    app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, whtr, jumpTarget, cleanMeal, roundLoad, fmtLoad, restParse: Rest.parse, TESTS, KG,
+    app.get(`({ parseTime, mmss, trimN, showW, fromW, e1rm, secsIn, detectTimer, buildSegs, cleanCfg, cbScore, cbPoints, esc, cleanSet, fmtVal, whtr, jumpTarget, cleanMeal, roundLoad, fmtLoad, restParse: Rest.parse, TESTS,
     setUnits: u => { state.settings.units = u; } })`);
 });
 const anyText = fc.oneof(

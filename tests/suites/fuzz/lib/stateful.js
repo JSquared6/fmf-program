@@ -289,9 +289,12 @@ class Complete extends Cmd {
   run(m, r) {
     const b = r.w.document.querySelector('#mainAct');
     if (b) {
-      r.w.document.querySelector('#early').click();
-      const f = r.w.document.querySelector('#finishNow');
-      if (f) f.click();
+      const tap = id => r.w.document.querySelector(id)?.click();
+      const leaveTypedSetsOut = () => tap('#typedNo'); // asked when a set has numbers and no ✓
+      tap('#early');
+      leaveTypedSetsOut();
+      tap('#finishNow');
+      leaveTypedSetsOut();
       m.done.add(m.cur);
       r.w.eval('closeSheet()');
     }

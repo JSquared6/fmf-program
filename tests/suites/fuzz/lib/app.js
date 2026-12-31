@@ -24,11 +24,14 @@ export async function fuzzApp() {
     w.__off = 0;
     w.eval(`Rest.stop(true); if (state.bt) Clock.close(); clearInterval(Rest.tick); clearInterval(Clock.tick); Rest.tick = Clock.tick = null;
       closeSheet(); endTour(false); state = BLANK(); state.settings.welcomed = true; localStorage.clear(); localStorage.setItem('fmf-notip', '1'); trainTrack = null;
-      Store.last.clear(); Store.size.clear(); Stamp.of = null;`);
+      Store.last.clear(); Store.size.clear(); lastSave.state = null;`);
     w.document.querySelector('#toast').textContent = '';
     w.history.replaceState(null, '', '#train');
     w.eval('render()');
   };
+  // a test runs without a pause, so what the app still waits for (how much space is left) arrives after it: close after that
+  const closeNow = app.close.bind(app);
+  app.close = () => setTimeout(closeNow);
   app.nav = hash => {
     w.history.replaceState(null, '', hash);
     w.eval('render()');

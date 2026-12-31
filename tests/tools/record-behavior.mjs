@@ -57,6 +57,8 @@ const freezeTime = w =>
 /** One line of the record: the step, the page's HTML, and everything saved. */
 function note(run, step, what, app) {
   const { document: doc } = app.w;
+  const version = app.w.eval('APP_VERSION'); // a higher version number alone is not a difference
+  const sameVersion = text => text.split(version).join('x.y.z');
   const typed = [...doc.querySelectorAll('input, select, textarea')]
     .map(e => (e.type === 'checkbox' ? e.checked : e.value))
     .join('|');
@@ -68,7 +70,7 @@ function note(run, step, what, app) {
     app.w.location.hash;
   const data = JSON.stringify({ ...app.w.eval('state'), _saved: 0 }); // when it was saved depends on how fast start-up was
   lines.push(
-    `${run}:${step} ${what.replace(/\s+/g, ' ').slice(0, 90)} | screen ${hash(html)} | data ${hash(data)} | errors ${app.errors.length}`,
+    `${run}:${step} ${what.replace(/\s+/g, ' ').slice(0, 90)} | screen ${hash(sameVersion(html))} | data ${hash(sameVersion(data))} | errors ${app.errors.length}`,
   );
   if (DUMP === `${run}:${step}`)
     fs.writeFileSync(

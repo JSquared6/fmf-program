@@ -46,7 +46,7 @@ Small answers to something the person just did. Too many get annoying, so the li
 - Short messages (toasts) sit at the top, so they never cover the big button or the rest timer.
 - A percentage never stands alone in a workout: show the number, or a button that asks for what is missing.
 - One thing is marked as next: `.now` frames the next set and the strip says "Now: …" in words. A test is logged in its own block, never on another screen.
-- Exercise pictures come from `js/figures.js`: the figure in the text color, weights, cables and bands in the accent, benches and frames muted, a word under each pose. A new exercise needs a picture; the tests check it.
+- Exercise pictures come from `js/program/figures/`: the figure in the text color, weights, cables and bands in the accent, benches and frames muted, a word under each pose. A new exercise needs a picture; the tests check it.
 - All numbers use tabular figures (a global rule), so timers and weights don't jiggle.
 
 ## 4. Screen sizes
@@ -59,7 +59,7 @@ Small answers to something the person just did. Too many get annoying, so the li
 | 1600 / 2200 / 3000 px and up | The whole app scales up 1.15× / 1.5× / 2× for big displays and TVs, with bolder focus rings |
 
 - Fixed bars use `env(safe-area-inset-*)`. Use `100dvh`, never `100vh`.
-- Any JS that measures positions while the page is scaled must divide by `cssScale()` (`js/core.js`).
+- Any JS that measures positions while the page is scaled must divide by `cssScale()` (`js/lib/dom.js`).
 
 ## 5. No inline styles
 
@@ -68,7 +68,7 @@ The Content-Security-Policy is `style-src 'self'`, so browsers ignore inline `st
 - Use a class. Small utilities (`.m0`, `.mt10`, `.fs13`, …) sit at the end of `styles.css`.
 - For values computed in JS, use `data-pct` (a bar width) or `data-cols` (grid columns). `paint()` applies them safely, on render and whenever HTML is inserted.
 - Setting `element.style.x = …` from JS is allowed.
-- `fmf-tests/tests/7-csp-static.test.js` fails if an inline style comes back.
+- `tests/suites/7-csp-static.test.js` fails if an inline style comes back.
 
 ## 6. Words
 
@@ -79,5 +79,5 @@ The Content-Security-Policy is `style-src 'self'`, so browsers ignore inline `st
 ## 7. Releases
 
 - UI work never changes the IndexedDB version (`open('fmf-program', 1)`) or `SCHEMA_VERSION`.
-- A release bumps `APP_VERSION` (`js/core.js`) and `VERSION` (`sw.js`) together, once.
-- A new or renamed file goes into the `ASSETS` list in `sw.js`.
+- A release bumps `APP_VERSION` (`js/config.js`) and `VERSION` (`sw.js`) together, once.
+- A new or renamed file goes into the `ASSETS` list in `sw.js`: `npm run lists` does that. [CONTRIBUTING.md](CONTRIBUTING.md#release-a-version) has every step of a release.

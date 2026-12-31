@@ -5,7 +5,7 @@
    Fails on: console errors, uncaught errors, CSP violations, any script injection, broken text (NaN / undefined / Infinity / [object Object]),
    saved data that hydrate() would change, data that doesn't survive a reload, offline relaunch failing, or a crash under a full storage quota.
 
-   node tests/e2e-chaos/chaos.cjs [--chains 1020] [--steps 15] [--seed 1] [--chrome /usr/bin/google-chrome]
+   node tests/suites/e2e-chaos/chaos.cjs [--chains 1020] [--steps 15] [--seed 1] [--chrome /usr/bin/google-chrome]
    Exit code 0 = all clean. A JSON report is written next to this file (report.json). */
 'use strict';
 const http = require('http'),

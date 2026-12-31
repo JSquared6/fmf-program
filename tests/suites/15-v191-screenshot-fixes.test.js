@@ -1,4 +1,4 @@
-// 15. v1.9.1: what Jon's phone screenshots showed. Folded block rows, PR rules, book text, dumbbell how-to links.
+// 15. v1.9.1: what seven phone screenshots showed. Folded block rows, PR rules, book text, dumbbell how-to links.
 import { describe, test, expect, afterEach } from 'vitest';
 import { boot, sleep } from './harness.js';
 

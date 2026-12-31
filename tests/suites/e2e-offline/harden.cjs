@@ -1,5 +1,5 @@
 // Persistence, save-trouble warnings and the update banner (v1.6.0), against the real service worker.
-// Every line should print PASS.  Run: node tests/e2e-offline/harden.cjs
+// Every line should print PASS.  Run: node tests/suites/e2e-offline/harden.cjs
 const path = require('path'),
   fs = require('fs'),
   http = require('http');

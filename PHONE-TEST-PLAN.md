@@ -1,4 +1,4 @@
-# FMF Program App: Phone Test Plan (v1.18.0)
+# FMF Program App: Phone Test Plan (v1.33.0)
 
 Link: **https://jsquared6.github.io/fmf-program/**
 
@@ -297,6 +297,15 @@ Open the app from the home-screen icon with a signal. Within a minute or two, **
 - [ ] **O1. Update.** Accept the update on a phone with meals logged. The bar at the bottom shows Train, ＋, Progress and More, evenly spaced, and nothing else you logged has changed.
 - [ ] **O2. Body.** Tap **Progress**, then **Body**. Your weigh-ins are all there. ← returns to Progress.
 - [ ] **O3. Food.** **More → Get the FMF Calorie Counter** still opens the other app.
+
+## New in v1.33.0
+
+The code was reorganized and nothing should look different, so walk through the usual things once.
+
+- [ ] **S1. Update.** A phone on v1.32.1 offers the new version. After the tap, your logs, tests and settings are all there.
+- [ ] **S2. A workout in airplane mode.** Check off sets, let a rest timer run with the screen locked, close the app, open it again, finish the workout.
+- [ ] **S3. Kilograms.** Turn on kilograms in Settings. In a workout with "% of 1RM", the weight in the text and the grey one in the boxes are the same.
+- [ ] **S4. Backup.** Export a backup and import it again.
 
 ## New in v1.32.1
 

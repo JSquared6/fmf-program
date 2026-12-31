@@ -1,5 +1,5 @@
 // Airplane-mode audit (v1.6.0): install online, go offline, then load and reload every screen and odd subpaths.
-// Pass = every row shows the app (or the "book not saved yet" page) with 0 errors and 0 network requests.  Run: node tests/e2e-offline/offline.cjs
+// Pass = every row shows the app (or the "book not saved yet" page) with 0 errors and 0 network requests.  Run: node tests/suites/e2e-offline/offline.cjs
 // Airplane-mode audit: install online, go offline, then load + reload every view and some odd subpaths.
 const path = require('path'),
   fs = require('fs'),

@@ -1,4 +1,4 @@
-// 8. Sound effects and haptics (js/soundEffects.js): synthesized only, one shared AudioContext unlocked by a tap,
+// 8. Sound effects and haptics (js/device/sound.js): synthesized only, one shared AudioContext unlocked by a tap,
 // the Settings toggle silences every sound, and a phone without Web Audio or vibration never throws.
 import { describe, test, expect, afterEach } from 'vitest';
 import { boot, populated } from './harness.js';

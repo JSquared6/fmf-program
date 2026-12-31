@@ -1,7 +1,7 @@
 // Checks that the app still does exactly what an earlier version did. Run it after a change that should not be visible:
 //
 //   npm run compare              compares the working copy with the main branch
-//   npm run compare -- v1.30.0   compares it with any commit, branch or tag
+//   npm run compare -- v1.34.0   compares it with any commit, branch or tag from v1.33.0 on
 //
 // It runs record-behavior.mjs on both versions (about two minutes) and shows the first steps that differ. A difference is
 // either a mistake or something you meant to change: look at the step, and run record-behavior.mjs with DUMP=<step> to see it.

@@ -45,6 +45,7 @@ const emptyTile = sub => ({ v: NOTHING, sub });
 const miniBars = (metric, range, dashboard) =>
   sparkBars(seriesOf(metric, range, range.k === 'wk' ? 'd' : 'w', dashboard).map(point => point.v));
 
+/** How many of the planned sessions were done. */
 function sessionsTile(range, dashboard) {
   const done = sumOver('sessions', range, dashboard);
   const planned = weekdays(range);
@@ -57,6 +58,7 @@ function sessionsTile(range, dashboard) {
   };
 }
 
+/** The hours trained. */
 function timeTile(range, dashboard) {
   const hours = sumOver('time', range, dashboard);
   if (!(hours > 0)) return emptyTile('Finish a workout to see your time');
@@ -71,6 +73,7 @@ function timeTile(range, dashboard) {
   };
 }
 
+/** The estimated calories: a week's average, or the total of a shorter range. */
 function burnTile(range, dashboard) {
   const { kcal, workouts, needsWeighIn } = burnOver(range, dashboard);
   if (!workouts)
@@ -87,6 +90,7 @@ function burnTile(range, dashboard) {
   };
 }
 
+/** The 7-day average, with a small chart. */
 function bodyweightTile(range, dashboard, isBig) {
   const entries = weighIns(range, dashboard, 'bw');
   if (!entries.length)
@@ -109,6 +113,7 @@ function bodyweightTile(range, dashboard, isBig) {
   };
 }
 
+/** The newest waist measurement, with the ratio to the height. */
 function waistTile(range, dashboard) {
   const entries = weighIns(range, dashboard, 'waist');
   if (!entries.length)
@@ -129,6 +134,7 @@ function waistTile(range, dashboard) {
   };
 }
 
+/** The new records, and the last one. */
 function recordsTile(range) {
   const events = prEvents();
   if (!events.length && !allSets().length) return emptyTile('Log sets to track PRs');
@@ -143,6 +149,7 @@ function recordsTile(range) {
   };
 }
 
+/** How many lifts reached their target. */
 function strengthTile() {
   const rows = strengthRows();
   if (!rows.length)
@@ -151,6 +158,7 @@ function strengthTile() {
     );
   const withTarget = rows.filter(row => row.target);
   const reached = withTarget.filter(row => row.x >= row.target);
+  /** How many times the bodyweight a lift is. */
   const timesBodyweight = row => `${row.x.toFixed(2)}×`;
   return {
     v: withTarget.length ? `${reached.length}/${withTarget.length}` : timesBodyweight(rows[0]),
@@ -170,6 +178,7 @@ const TILES = {
   strength: strengthTile,
 };
 
+/** One tile. A tap opens its chart. */
 function tileHTML(metric, range, dashboard, isBig) {
   const { v: value, unit, sub, html: isHTML, label, mini } = TILES[metric](range, dashboard, isBig);
   return `<a class="dash-tile${isBig ? ' big' : ''}" href="#progress/chart/${metric}" data-metric="${metric}"><div class="dt-txt"><span class="k">${esc(label || METRIC[metric].label)}</span>
@@ -187,6 +196,7 @@ export const rangeChips = picked =>
 export function dashTop(dashboard) {
   const range = rangeOf(state.settings.ui.range, dashboard);
   const { focus, order } = state.settings.dash;
+  /** Several tiles, all large or all small. */
   const tiles = (metrics, isBig) =>
     metrics.map(metric => tileHTML(metric, range, dashboard, isBig)).join('');
   const others = order.filter(metric => !focus.includes(metric));

@@ -23,6 +23,7 @@ const USUAL_INTERVAL_REST = 120; // seconds
 /** @type {TimerConfig} */
 const STOPWATCH = { mode: 'up', label: 'Stopwatch' };
 
+/** Minutes to seconds. */
 const minutesToSeconds = minutes => +minutes * SECONDS_PER_MINUTE;
 
 /** @returns {TimerConfig} */
@@ -157,6 +158,7 @@ function steadyTime(text, options) {
   return match ? countdown(match[1]) : null;
 }
 
+/** A stopwatch for a plain distance. */
 const plainDistance = (text, options) =>
   options.distance && /\d+(\.\d+)? ?(mile|miles|m\b|km)/.test(text) ? STOPWATCH : null;
 

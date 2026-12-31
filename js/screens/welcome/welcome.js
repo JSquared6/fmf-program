@@ -13,8 +13,10 @@ import { cycles } from './guide-pages.js';
 /** Where each answer opens the program. */
 const FIRST_SESSION = { entry: '#s/entry-0-0', onramp: '#s/onramp-0-0' };
 
+/** The first step: the question that decides where to start, the units and the gender. */
 function helloStep() {
   const { units, bracket } = state.settings;
+  /** Marks the picked button. */
   const pressed = isOn => `aria-pressed="${isOn}"`;
   return `
       <div class="ob-hero">
@@ -40,6 +42,7 @@ function cyclePicker({ name, short, weeks }) {
   return `<details class="card fold-card ob-pick"><summary>${esc(name)}</summary><div class="ob-wks">${buttons.join('')}</div></details>`;
 }
 
+/** The step for someone already in the program: pick the week. */
 const whereStep = () => `
       <h2>Which week are you in?</h2>
       <p class="muted">Tap your cycle, then your week. Train opens on that week.</p>
@@ -71,6 +74,7 @@ function finishWelcome(start, from = '') {
 
 /** Makes the first screen work. */
 export function wireWelcome() {
+  /** Runs something on a tap, if the button is on this step. */
   const onClick = (id, action) => $(id)?.addEventListener('click', action);
   onClick('#obPick', event => {
     const answer = event.target.closest('[data-start]');

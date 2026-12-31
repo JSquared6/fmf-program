@@ -7,6 +7,7 @@ const SHORTEST_SWIPE_PX = 60;
 
 const LAST_PAGE = GUIDE_PAGES.length - 1;
 
+/** A page number within the guide. Anything else is the first page. */
 const pageIndex = page => Math.max(0, Math.min(LAST_PAGE, +page || 0));
 
 /** #guide/1 to the last page: the short introduction a new user can go through. @param {string} page */
@@ -47,7 +48,9 @@ function wireSwipe(element, onSwipe) {
 export function wireGuide(page) {
   const index = pageIndex(page);
   const isLast = index === LAST_PAGE;
+  /** Leaves the guide. */
   const close = () => go('#more');
+  /** Goes to a page of the guide. */
   const openPage = number => go(`#guide/${number}`);
   $('#obSkip').addEventListener('click', close);
   $('#obNext').addEventListener('click', () => (isLast ? close() : openPage(index + 1)));

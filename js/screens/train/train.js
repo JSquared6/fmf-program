@@ -19,6 +19,7 @@ import { hasWeekNotes, weekNotesHTML } from './week-notes.js';
 const SHORTEST_SHOWN = 20 * SECONDS_PER_MINUTE;
 const LONGEST_SHOWN = 2 * SECONDS_PER_HOUR;
 
+/** About how long the session takes. A very short or very long estimate is left out. */
 function durationText(sid) {
   const seconds = plannedBurn(sid)?.sec;
   return seconds >= SHORTEST_SHOWN && seconds <= LONGEST_SHOWN
@@ -26,6 +27,7 @@ function durationText(sid) {
     : '';
 }
 
+/** The card of today's session, with how much of the program is done. */
 function todayCard(sid) {
   const { day, week, track: trackKey } = SESS[sid];
   const track = trackOf(trackKey);
@@ -49,6 +51,7 @@ function dayLink(sid, next) {
   return `<a class="wk-day ${isDone(sid) ? 'done' : ''} ${isNext ? 'next' : ''}" href="#s/${sid}" aria-label="Session ${number}, ${esc(day.day)}: ${esc(day.session)}${isDone(sid) ? ', done' : ''}${isNext ? ', up next' : ''}"><b>${number}</b><i>${esc(SHORTDAY[day.day] || '')}</i></a>`;
 }
 
+/** The days of this week. */
 function weekRow(sid) {
   const { week } = SESS[sid];
   if (!week?.ids?.length) return '';
@@ -89,11 +92,13 @@ export function viewTrain(trackKey) {
   return head + body + reminder();
 }
 
+/** The sheet with this week's notes. */
 function weekNotesSheet(week) {
   sheet(`${sheetHead(week.label || 'Week notes')}
     ${week.running ? `<p class="muted m0">${esc(week.running)}</p>` : ''}${weekNotesHTML(week)}`);
 }
 
+/** Clears every check mark and starts at the Entry Week. */
 function restartProgram() {
   clearAllDone();
   save();

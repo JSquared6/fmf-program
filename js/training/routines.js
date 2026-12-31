@@ -20,6 +20,7 @@ export const runsOf = routineId =>
 
 /** Forgets runs that were opened on another day and never logged anything. */
 function pruneRuns() {
+  /** True when at least one set of the run was logged. */
   const hasSets = run => {
     const id = RUN_PREFIX + run.id;
     return own(state.logs, id) && Object.keys(state.logs[id]).some(key => !key.startsWith('_'));

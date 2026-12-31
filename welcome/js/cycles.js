@@ -113,9 +113,11 @@ const card = (picture, title, subtitle, rows) =>
     ),
   );
 
+/** One exercise and its sets. */
 const exerciseLine = ([exercise, dose]) =>
   html('span', null, exercise, dose && ' ', dose && html('small', null, dose));
 
+/** One day of the week. */
 const dayCard = ([picture, session, blocks], i) =>
   card(
     picture,
@@ -128,6 +130,7 @@ const dayCard = ([picture, session, blocks], i) =>
     ]),
   );
 
+/** One gut check. */
 const gutCheckCard = ([picture, name, time, ...parts]) =>
   card(
     picture,
@@ -136,12 +139,14 @@ const gutCheckCard = ([picture, name, time, ...parts]) =>
     parts.map(part => part.split('|')),
   );
 
+/** Shows the first week of a cycle. */
 function showWeek(cycle) {
   byId('wkT').textContent = `Week 1: ${CYCLES[cycle].name}`;
   byId('wk').replaceChildren(...WEEKS[cycle].map(dayCard));
   byId('wk').scrollLeft = 0;
 }
 
+/** Shows how a cycle's time is divided, and marks the largest part. */
 function showShares(minutes) {
   const percentages = shares(minutes);
   const most = Math.max(...percentages);

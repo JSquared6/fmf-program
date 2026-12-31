@@ -7,6 +7,7 @@ import { viewMyEdit, wireEditor } from './editor.js';
 import { viewMyRun, wireRun } from './run.js';
 /* #my: the workouts the user built. #my/edit/<id> edits one and #my/run/<id> does one. */
 
+/** One saved workout, with when it was last done. */
 function workoutRow({ id, name, items }) {
   const done = runsOf(id).filter(run => run.done);
   const history = done.length ? ` · last done ${fmtDate(done[0].date)} · ${done.length}× done` : '';
@@ -18,6 +19,7 @@ const allDeletedCard = `<div class="card empty-card"><b>All your workouts were d
 
 const noneYetCard = `<div class="card"><p class="m0 mb10">No workouts yet. Tap <b>+ New workout</b>, name it, and pick exercises from the book's list, or add your own. Sets, reps, and rest are up to you.</p><a class="btn primary wide" href="#my/edit/new">Build my first workout</a></div>`;
 
+/** The list of saved workouts, or how to begin. */
 function viewList() {
   const hadWorkouts = state.tombs.some(tomb => tomb?.k === 'routines');
   const rows = state.routines.map(workoutRow).join('');

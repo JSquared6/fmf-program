@@ -32,14 +32,18 @@ function removeLocal(keys) {
 function openDatabase() {
   return new Promise(resolve => {
     const giveUp = setTimeout(() => resolve(null), OPEN_LIMIT_MS);
+    /** Gives the database, or null, and stops waiting. */
     const finish = database => {
       clearTimeout(giveUp);
       resolve(database);
     };
     try {
       const request = window.indexedDB.open(DATABASE, 1);
+      /** The first time on this phone: makes the table. */
       request.onupgradeneeded = () => request.result.createObjectStore(TABLE);
+      /** The database is open. */
       request.onsuccess = () => finish(request.result);
+      /** Blocked storage, or another tab in the way: the app goes on without a database. */
       request.onerror = request.onblocked = () => finish(null);
     } catch (error) {
       finish(null);
@@ -52,7 +56,9 @@ function readDatabase(key) {
   return new Promise(resolve => {
     try {
       const request = DB.db.transaction(TABLE).objectStore(TABLE).get(key);
+      /** The value, or null when there is none. */
       request.onsuccess = () => resolve(request.result ?? null);
+      /** A value that can't be read counts as none. */
       request.onerror = () => resolve(null);
     } catch (error) {
       resolve(null);
@@ -67,7 +73,9 @@ function readDatabase(key) {
 function changeDatabase(change) {
   return new Promise((resolve, reject) => {
     const transaction = DB.db.transaction(TABLE, 'readwrite');
+    /** Everything is written. */
     transaction.oncomplete = () => resolve();
+    /** Nothing is written: a transaction does all or nothing. */
     transaction.onerror = transaction.onabort = () =>
       reject(transaction.error || new Error('write failed'));
     change(transaction.objectStore(TABLE));
@@ -108,6 +116,7 @@ export const DB = {
   async open() {
     DB.db = await openDatabase();
     if (!DB.db) return;
+    /** Lets go when another tab needs a newer database. */
     DB.db.onversionchange = () => {
       DB.db.close();
       DB.db = null;

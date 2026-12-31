@@ -9,6 +9,7 @@ import { atBlk, blockSections, curBlk } from './block-states.js';
 /* The next set: marked with an edge, named in the strip and by the rest timer, and kept in sight. It's worked out from the
    checks each time, so a reload points to the same set. */
 
+/** True when the set is not checked. */
 const isOpen = row => !row.querySelector('.chk').classList.contains('on');
 
 /** The rows in the order they are done: set by set across the exercises of a superset or circuit, else top to bottom. */

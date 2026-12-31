@@ -27,6 +27,7 @@ export function updSync() {
   banner.hidden = !isWaiting || isPutOff || workoutActive() || isWarning;
 }
 
+/** Notes that an update is ready, and keeps looking for a quiet moment to show the banner. */
 function offerUpdate() {
   isWaiting = true;
   updSync();

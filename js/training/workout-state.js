@@ -104,6 +104,7 @@ export function clearAllDone() {
  */
 export function lastTime(name, notSid, fields = ['w', 'r']) {
   let last = null;
+  /** Keeps these sets if they are newer than what was found so far. */
   const consider = (date, sets) => {
     const tracked = sets
       .filter(set => set && fields.some(field => set[field]))

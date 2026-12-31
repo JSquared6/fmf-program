@@ -17,6 +17,7 @@ export const heightIn = () => {
 /** The broad jump target for a height: the multiple × height, rounded UP to the next half inch. */
 const jumpTarget = (multiple, height) => Math.ceil(multiple * height * 2 - ROUNDING_SLACK) / 2;
 
+/** The tiers for men or for women. */
 const bracketTiers = (test, bracket) => test.tiers[bracket === 'F' ? 'F' : 'M'];
 
 /**
@@ -43,6 +44,7 @@ export function tierOf(type, value, bracket) {
   const test = TESTS[type];
   const lines = tierLines(type, bracket);
   if (!lines || value == null || !isFinite(+value)) return null;
+  /** True when the result reaches a tier. In a test for time, less is better. */
   const reaches = (line, tier) => {
     if (!test.lower) return +value >= line;
     return test.under && tier === TOP_TIER ? +value < line : +value <= line;
@@ -67,6 +69,7 @@ export function tierText(type, bracket, value) {
     return test.bwx
       ? `Proven ${proven}× bodyweight · log a weigh-in`
       : `Proven ${proven}× height · add your height`;
+  /** What a tier takes, in words. */
   const show = tier => tierLineText(type, lines, tier);
   const reached = value == null ? null : tierOf(type, value, bracket);
   if (reached == null) return `Ready ${show(0)} · Proven ${show(1)}`;

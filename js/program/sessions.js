@@ -33,7 +33,12 @@ function addSession(track, week, weekIndex, day, dayIndex) {
   if (day.was) {
     // a day the program changed since keeps its old versions, for a workout logged before the change
     session.was = day.was;
-    Object.defineProperty(session, 'day', { enumerable: true, get: () => loggedDay(id, day) });
+    Object.defineProperty(session, 'day', {
+      enumerable: true,
+
+      /** Read when it is asked for, because it depends on what was logged. */
+      get: () => loggedDay(id, day),
+    });
   }
   SESS[id] = session;
   week.ids.push(id);
@@ -114,6 +119,7 @@ function loggedDay(id, day) {
   const log = own(state.logs, id) ? state.logs[id] : null;
   const keys = log && log._names ? loggedKeys(log) : [];
   if (!keys.length) return day;
+  /** How many of the logged names this version of the day has in the same place. */
   const matches = version => {
     const names = dayKeys(version);
     return keys.filter(key => {
@@ -152,6 +158,7 @@ export function mainIds() {
   return start > 0 ? MAIN.slice(start) : MAIN;
 }
 
+/** True when anything is logged for the session. */
 const hasLog = id => own(state.logs, id);
 
 /** True while the user is in On-Ramp: they picked it at the start, or it's under way. */

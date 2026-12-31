@@ -38,6 +38,7 @@ export function flowLink(title) {
 
 const COMMON_WORDS = ['Dip', 'Stride', 'Deadlift']; // exercises, but too common as plain words to link
 
+/** Makes a text safe to use inside a regular expression. */
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** @type {{ indexOf: Map<string, number>, pattern: RegExp }|null} made once, from the book */
@@ -82,6 +83,7 @@ const CLOSES_LINK = /^<\/(?:button|span)>/i;
  */
 export function linkNames(html) {
   let depth = 0; // how many buttons and links we're inside of
+  /** Links the movements in a piece of text. Tags, and text inside a link or a button, stay as they are. */
   const linkPart = part => {
     if (part[0] !== '<') return depth ? part : linkText(part);
     if (OPENS_LINK.test(part)) depth++;

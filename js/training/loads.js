@@ -39,6 +39,7 @@ import {
 const LADDER = [82, 86, 89, 93, 96, 100];
 const LIGHTEST_LOAD = 5; // pounds: the smallest dumbbell
 
+/** A percentage of something. */
 const percentOf = (percent, whole) => (whole * parseFloat(percent)) / 100;
 
 /** "80 / 85" as pounds, for a max in pounds. Not rounded: roundLoad() does that for the unit on screen. */
@@ -103,14 +104,20 @@ function need(ctx, missing, button, detail) {
   return { html: `<button class="add-num" data-num="${target}">${NEED_BUTTONS[button]}</button>` };
 }
 
+/** Reps, rounded up. */
 const repsText = reps => `${Math.ceil(reps)} reps`;
+
+/** Reps, never fewer than one. */
 const atLeastOneRep = reps => repsText(Math.max(1, reps));
+
+/** Several weights with one unit after them. */
 const loadsText = pounds =>
   `${pounds.map(load => trimN(roundLoad(load))).join(' / ')} ${weightUnit()}`;
 
 const SECONDS_FASTER_800 = 5; // the Combine's 800s and 400s are run a little faster than its pace
 
 const PACE_TEXTS = {
+  /** From the last Combine, also for the 800s and the 400s. */
   'combine pace': ctx => {
     const pace = combinePace();
     if (!pace) return need(ctx, 'combine', 'combine');
@@ -118,6 +125,7 @@ const PACE_TEXTS = {
     const for400 = mmss(pace / 2 - SECONDS_FASTER_800);
     return `${mmss(pace)} per 800m · 800s ${for800} · 400s ${for400}`;
   },
+  /** From the last ruck. */
   'ruck interval pace': ctx => {
     const pace = ruckPace();
     return pace ? `${mmss(pace)}/mi` : need(ctx, 'ruck', 'ruck');
@@ -152,6 +160,7 @@ const RULES = [
       `(${PERCENTS})%\\s+of\\s+(?:your\\s+)?(back squat |bench press |bench |deadlift |hex bar |overhead press )?1RM`,
       'gi',
     ),
+    /** A percentage of the 1RM, of a named lift or of the exercise itself. */
     value(ctx, percents, named) {
       const lift = named ? liftOf(named.trim().replace(/^bench$/i, 'bench press')) : ctx.lift;
       if (!lift) return null;
@@ -161,6 +170,7 @@ const RULES = [
   },
   {
     pattern: new RegExp(`(${PERCENTS})%\\s+of\\s+(?:your\\s+)?Ladder Max`, 'gi'),
+    /** A percentage of this week's Ladder Max. */
     value(ctx, percents) {
       const max = ladderMax(ctx);
       if (!max) return need(ctx, 'goal', 'goal', ctx.lift);
@@ -169,6 +179,7 @@ const RULES = [
   },
   {
     pattern: /\b(\d+)% of G\b/g,
+    /** A percentage of the goal for this lift. */
     value(ctx, percent) {
       const goal = ctx.lift && +state.goals[ctx.lift];
       return goal ? fmtLoad(percentOf(percent, goal)) : need(ctx, 'goal', 'goal', ctx.lift);
@@ -176,6 +187,7 @@ const RULES = [
   },
   {
     pattern: /(\d+)% of your Combine pull-up max(?: \(round up\))?/gi,
+    /** A percentage of the pull-up max. */
     value(ctx, percent) {
       const max = pullMax();
       return max == null ? need(ctx, 'pull', 'pull') : atLeastOneRep(percentOf(percent, max));
@@ -183,6 +195,7 @@ const RULES = [
   },
   {
     pattern: /(\d+)% of your last 2-minute (push-up|sit-up) score/gi,
+    /** A percentage of the newest push-up or sit-up test. */
     value(ctx, percent, exercise) {
       const type = exercise === 'push-up' ? 'pushups' : 'situps';
       const test = latest(type);
@@ -191,6 +204,7 @@ const RULES = [
   },
   {
     pattern: /(\d+)% of your Combine (push press|deadlift) reps(?: \(round up\))?/gi,
+    /** A percentage of the reps in the last Combine. */
     value(ctx, percent, event) {
       const reps = lastCombine()?.fields[event === 'push press' ? 'pp' : 'dl'];
       if (reps === '' || reps == null) return need(ctx, 'combine', 'combine');
@@ -199,6 +213,7 @@ const RULES = [
   },
   {
     pattern: /(\d+)% of your test max/gi,
+    /** A percentage of the exercise's own On-Ramp test. Other exercises have none. */
     value(ctx, percent) {
       const test = onrampTest(ctx.name, ctx.sid);
       if (test) return atLeastOneRep(percentOf(percent, test.v));
@@ -208,6 +223,7 @@ const RULES = [
   },
   {
     pattern: new RegExp(`(${PERCENT})% BW M \\/ (${PERCENT})% BW F`, 'g'),
+    /** A part of the bodyweight, different for men and women. */
     value(ctx, men, women) {
       const load = bodyweightLoad(men, women);
       return load == null ? need(ctx, 'bw') : fmtLoad(load);
@@ -218,6 +234,7 @@ const RULES = [
       `(at least )?(${PERCENT})% (?:of )?(?:your )?(?:BW|bodyweight)\\b(?! M)`,
       'g',
     ),
+    /** A part of the bodyweight, sometimes as the least to use. */
     value(ctx, minimum, percent) {
       const load = bodyweightLoad(percent);
       if (load == null) return need(ctx, 'bw');
@@ -226,9 +243,15 @@ const RULES = [
   },
   {
     pattern: /\b(1-mile pace|800m pace|threshold pace|Combine pace|ruck interval pace)\b/gi,
+    /** One of the paces. */
     value: (ctx, pace) => PACE_TEXTS[pace.toLowerCase()](ctx),
   },
-  { pattern: /\bcurrent pace\b/gi, value: ctx => PACE_TEXTS['current pace'](ctx) },
+  {
+    pattern: /\bcurrent pace\b/gi,
+
+    /** The pace of the newest 2-mile. */
+    value: ctx => PACE_TEXTS['current pace'](ctx),
+  },
 ];
 
 /** Every place in a text that a rule fits, in order, without overlaps: { start, end, value }. */
@@ -259,6 +282,7 @@ function valueHTML(value) {
 export function annotate(text, ctx) {
   if (!text) return '';
   const plain = plainRpe(text);
+  /** The part's words, ready for the page. */
   const say = words => inline(plainMax(words));
   let html = '';
   let done = 0;
@@ -277,6 +301,7 @@ export function annotate(text, ctx) {
  */
 export function loadsFor(rule, ctx) {
   const text = String(rule || '');
+  /** Tries a pattern on the whole text, not on a part of it. */
   const whole = pattern => new RegExp(`^${pattern}$`).exec(text);
 
   const byBracket = whole(`(${PERCENT})% BW M \\/ (${PERCENT})% BW F(?: per dumbbell)?`);

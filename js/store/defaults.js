@@ -15,6 +15,7 @@ export const EST_LIFTS = ['squat', 'bench', 'dead', 'hex', 'ohp'];
 /** The answers to "How do you feel today?". */
 export const FEELS = { good: 'Good', worn: 'Worn out', sick: 'Sick' };
 
+/** A profile with nothing filled in. */
 const NEW_PROFILE = () => ({
   preferred: '',
   first: '',
@@ -25,7 +26,7 @@ const NEW_PROFILE = () => ({
   height: '', // inches
 });
 
-// js/storage/clean-settings.js says which values each setting may have.
+/** The settings of a new user. js/storage/clean-settings.js says which values each setting may have. */
 const NEW_SETTINGS = () => ({
   bracket: 'M', // which standards and Combine loads apply: 'M' or 'F'
   theme: 'system',

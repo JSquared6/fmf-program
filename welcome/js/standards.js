@@ -84,6 +84,7 @@ function testRow({ name, note, men, women = men }, sex) {
   );
 }
 
+/** A heading inside the table. */
 const groupTitle = title =>
   html('tr', { class: 'grp' }, html('th', { scope: 'colgroup', colspan: ALL_COLUMNS }, title));
 

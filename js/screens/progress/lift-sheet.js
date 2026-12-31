@@ -13,9 +13,11 @@ import { closeSheet, sheet, sheetHead } from '../../ui/sheet.js';
 
 const FIRST_ROWS = 3;
 
+/** The boxes of one set. */
 const setRow = index =>
   `<div class="set" data-k="${index}"><span class="sn">${index + 1}</span><input type="number" min="0" step="any" inputmode="decimal" placeholder="${weightUnit()}" data-f="w"><input type="number" min="0" inputmode="numeric" placeholder="reps" data-f="r"><span></span><span></span></div>`;
 
+/** The form for a lift outside a session. */
 function formHTML() {
   const names = Object.keys(TY.exmap).sort();
   const rows = Array.from({ length: FIRST_ROWS }, (_, index) => setRow(index));
@@ -28,6 +30,7 @@ function formHTML() {
 
 /** The sets typed so far, weights in pounds. Empty rows are left out. */
 function typedLiftSets() {
+  /** What is typed in a box of this row. */
   const typed = (row, field) => $(`[data-f=${field}]`, row).value.trim();
   return $$('#xSets .set')
     .map(row => ({ w: typed(row, 'w'), r: typed(row, 'r') }))
@@ -35,11 +38,14 @@ function typedLiftSets() {
     .map(set => ({ w: fromW(set.w), r: set.r }));
 }
 
+/** True when the weight and the reps are possible. An empty box is fine. */
 const isSaneSet = ({ w: weight, r: reps }) =>
   (weight === '' || inRange(+weight, 'weight')) && (!reps || inRange(+reps, 'reps'));
 
+/** The set with its reps as a whole number. */
 const wholeReps = set => ({ ...set, r: set.r && String(Math.round(+set.r) || 0) });
 
+/** The heaviest weight logged so far for an exercise, in pounds. */
 const heaviestLogged = name =>
   Math.max(
     0,

@@ -25,12 +25,14 @@ function nextTest(from) {
   return found < 0 ? null : { sid: ids[found], away: found - start };
 }
 
+/** How far away a session is, in words. */
 function whenText(sessions) {
   if (!sessions) return 'today';
   if (sessions < SESSIONS_PER_WEEK) return `in ${plural(sessions, 'session')}`;
   return `in about ${plural(Math.round(sessions / SESSIONS_PER_WEEK), 'week')}`;
 }
 
+/** The line that says when the next test is. */
 function nextTestLine() {
   const next = pickup();
   const test = next && nextTest(next);
@@ -39,13 +41,17 @@ function nextTestLine() {
     : '';
 }
 
+/** How many sessions of the track are done. */
 const doneIn = track => track.ids.filter(isDone).length;
 
+/** One tab above the weeks: a track and how far along it is. */
 const cycleTab = track =>
   `<button class="cyc" role="tab" data-track="${track.key}" aria-pressed="${track.key === trainTrack}"><small>${esc(track.short)}</small><b>${esc(track.name)}</b><small>${doneIn(track)}/${track.ids.length} done</small></button>`;
 
+/** True for a training cycle, false for the On-Ramp and the Entry Week. */
 const isCycle = track => track.key.startsWith('c');
 
+/** The track's name, its goal and its reset button. */
 function trackHead(track) {
   const reset = doneIn(track)
     ? `<button class="btn small ghost" id="resetTrack">Reset ${esc(isCycle(track) ? 'cycle' : track.name)}</button>`
@@ -54,6 +60,7 @@ function trackHead(track) {
     <p>${esc(track.objective || '')}</p></div>`;
 }
 
+/** One session. It shows if it's done, if it's next, and if it's a test. */
 function sessionLink(sid) {
   const { n: number, day } = SESS[sid];
   const name = esc(day.session);
@@ -61,6 +68,7 @@ function sessionLink(sid) {
   return `<a class="sess ${isDone(sid) ? 'done' : ''} ${sid === pickup() ? 'next' : ''} ${isTest ? 'test' : ''}" href="#s/${sid}" title="${name}" aria-label="Session ${number}, ${esc(day.day)}: ${name}${isDone(sid) ? ', done' : ''}"><b>${number}</b><i>${SHORTDAY[day.day] || ''}</i></a>`;
 }
 
+/** One week with its sessions and its notes. */
 function weekBlock(week, index, isOnlyWeek) {
   const label = isOnlyWeek ? '' : `<b>${esc(week.label)}</b>`;
   const running = week.running ? `<span class="muted">${esc(week.running)}</span>` : '';
@@ -89,6 +97,7 @@ function centerOpenTab(row) {
   row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
 }
 
+/** Opens or closes a week's notes. */
 function toggleWeekNotes({ currentTarget: button }) {
   const notes = $(`#wk-${button.dataset.wk}`);
   notes.hidden = !notes.hidden;
@@ -96,6 +105,7 @@ function toggleWeekNotes({ currentTarget: button }) {
   button.textContent = notes.hidden ? 'Week notes' : 'Hide notes';
 }
 
+/** Clears the check marks of the open track. */
 function resetOpenTrack() {
   const ids = new Set(trackOf(trainTrack).ids);
   ids.forEach(id => delete state.done[id]);

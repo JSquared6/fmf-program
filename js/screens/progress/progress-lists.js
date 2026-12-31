@@ -22,12 +22,25 @@ function chartUnit(unit) {
   if (unit === 'time')
     return {
       name: 'min',
+      /** Seconds to minutes, with two decimals. */
       convert: seconds => Math.round((seconds / SECONDS_PER_MINUTE) * HUNDREDTHS) / HUNDREDTHS,
     };
-  if (unit === 'lb') return { name: weightUnit(), convert: pounds => Math.round(+showW(pounds)) };
-  if (unit !== 'in') return { name: 'reps', convert: value => value };
+  if (unit === 'lb')
+    return {
+      name: weightUnit(),
+
+      /** Pounds to the user's unit. */
+      convert: pounds => Math.round(+showW(pounds)),
+    };
+  if (unit !== 'in')
+    return {
+      name: 'reps',
+      /** Shown as it is. */
+      convert: value => value,
+    };
   return {
     name: lengthUnit(),
+    /** Inches, or centimeters for someone who uses kilograms. */
     convert: inches => (isKg() ? Math.round(inches * CM_PER_INCH) : inches),
   };
 }
@@ -53,6 +66,7 @@ export function viewTestDetail(type) {
     <div class="sec-h"><h2>History</h2></div><div class="list">${results.map(testRow).join('') || '<p class="empty">No results yet. Tap + Log to add one.</p>'}</div>`;
 }
 
+/** One test with its newest result and tier. */
 function testTile([type, { label }]) {
   const newest = latest(type);
   const tierLine = tierText(type, state.settings.bracket, newest ? newest.value : null);
@@ -60,6 +74,7 @@ function testTile([type, { label }]) {
   return `<a class="stat nodeco cinherit" href="#progress/test/${type}" data-test="${type}"><span class="k">${esc(label)}</span><span class="v">${newest ? fmtVal(type, newest.value) : '—'}</span><span class="s ${isReady(type, newest) ? 'good' : ''}">${esc(tierLine || dateLine)}</span></a>`;
 }
 
+/** One Combine with its total. */
 const combineRow = ({ tot: total, date, br: bracket }) =>
   `<div class="hrow"><div class="t"><b>${total} / ${COMBINE_MAX}</b><span>${fmtDate(date)} · ${bracket === 'F' ? 'Female' : 'Male'} bracket</span></div></div>`;
 

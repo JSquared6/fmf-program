@@ -54,6 +54,19 @@ const UNNAMED_NUMBER = {
   message: 'Say what this number is: give it a name at the top of the file.',
 };
 
+/** Every function that has a name has a doc comment. One passed straight to another function, as in list.map(…), doesn't. */
+const EVERY_FUNCTION_DOCUMENTED = [
+  'error',
+  {
+    require: { FunctionDeclaration: true, MethodDefinition: true, ClassDeclaration: true },
+    contexts: ['VariableDeclarator', 'Property', 'AssignmentExpression'].map(
+      parent => `${parent} > :matches(ArrowFunctionExpression, FunctionExpression)`,
+    ),
+    checkGetters: true,
+    checkSetters: true,
+  },
+];
+
 export default [
   {
     ignores: [
@@ -116,16 +129,7 @@ export default [
           message: "Older iPhones can't read a regular expression with a lookbehind.",
         },
       ],
-      'jsdoc/require-jsdoc': [
-        'error',
-        {
-          require: { FunctionDeclaration: false },
-          contexts: [
-            'ExportNamedDeclaration > FunctionDeclaration',
-            'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression',
-          ],
-        },
-      ],
+      'jsdoc/require-jsdoc': EVERY_FUNCTION_DOCUMENTED,
       'jsdoc/check-param-names': 'error',
       'jsdoc/check-tag-names': 'error',
       'jsdoc/check-types': 'error',
@@ -147,6 +151,11 @@ export default [
     languageOptions: { sourceType: 'script', globals: { Gate: 'off' } },
   },
   { files: ['sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
+  {
+    files: ['tools/**'],
+    plugins: { jsdoc },
+    rules: { 'jsdoc/require-jsdoc': EVERY_FUNCTION_DOCUMENTED },
+  },
   {
     files: ['tests/**', 'tools/**', '*.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

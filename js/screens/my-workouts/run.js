@@ -29,8 +29,10 @@ import { askTyped } from '../session/typed-sets.js';
 const LETTERS = 26;
 const RUNS_SHOWN = 5;
 
+/** The word on a switch. */
 const onOff = isOn => (isOn ? 'On' : 'Off');
 
+/** One exercise of the workout, with its sets. */
 function exerciseHTML(item, index, sid, ctx) {
   const key = blockKey({}, index % LETTERS);
   const { name, sets, reps, load, rest } = item;
@@ -74,11 +76,13 @@ export function viewMyRun(routineId) {
     ${historyHTML(routineId)}`;
 }
 
+/** Turns a setting on or off. */
 function toggleSetting(setting) {
   state.settings[setting] = !state.settings[setting];
   save();
 }
 
+/** Marks the workout as done, and goes back to the list. */
 function finishRun(run) {
   run.done = true;
   save();
@@ -91,19 +95,23 @@ function finishRun(run) {
 
 /** What the buttons do, by id. */
 const BUTTONS = {
+  /** Keeps the screen on, or lets it go off again. */
   awake() {
     toggleSetting('keepAwake');
     if (state.settings.keepAwake) Awake.on('page');
     else Awake.off('page');
     render();
   },
+  /** Whether checking a set starts the rest timer. */
   autorest() {
     toggleSetting('autoRest');
     render();
   },
+  /** Finishes the workout, after asking about sets that were typed but not checked. */
   runDone: run => askTyped(RUN_PREFIX + run.id, $('#view'), () => finishRun(run)),
 };
 
+/** Handles a tap on any button of the workout. */
 function tapInRun(run, button) {
   const { hold, f: field } = button.dataset;
   if (hold !== undefined) holdTimer(button);

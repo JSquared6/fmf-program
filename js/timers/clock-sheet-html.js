@@ -31,7 +31,9 @@ const TIMER_TYPES = {
 /** Which field of a setup the Time box holds, by mode. */
 const TIME_FIELD = { every: 'every', int: 'work', up: 'cap' };
 
+/** The form that changes the timer. */
 function timerEditor(cfg) {
+  /** A time of this timer, or the usual one when it isn't set. */
   const seconds = (field, otherwise) => esc(cfg[field] != null ? mmss(cfg[field]) : otherwise);
   const buttons = Object.entries(TIMER_TYPES).map(
     ([mode, name]) =>

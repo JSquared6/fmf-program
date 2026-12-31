@@ -27,9 +27,11 @@ const TOUR_STEPS = 5;
 const SCREEN_OPENS_MS = 500;
 const VERSION_PARTS = 3;
 
+/** The picture next to one piece of news. */
 const newsIcon = name =>
   `<span class="wn-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${own(NEWS_ICONS, name) ? NEWS_ICONS[name] : NEWS_ICONS.plus}</svg></span>`;
 
+/** The list of what a version brought. */
 const newsItems = items =>
   items
     .map(
@@ -40,6 +42,7 @@ const newsItems = items =>
 
 /** Compares version numbers part by part, so 1.10.0 is newer than 1.9.2. @returns {number} above 0 when `one` is newer */
 function compareVersions(one, other) {
+  /** A version's numbers, so that 1.10 counts as newer than 1.9. */
   const partsOf = version =>
     String(version)
       .split('.')
@@ -58,12 +61,14 @@ const releases = () =>
     compareVersions(b.version, a.version),
   );
 
+/** True when the version has a tour. */
 const hasTour = ({ tour }) => !!tour?.length;
 
 /** Called once at each launch, after the opening animation. @returns {boolean} true when the sheet is showing */
 export function maybeWhatsNew() {
   const { settings } = state;
   const { lastSeenVersion: lastSeen, welcomed, guideSeen } = settings;
+  /** Notes that this version's news was seen, so it opens once. */
   const rememberVersion = () => {
     if (settings.lastSeenVersion === APP_VERSION) return;
     settings.lastSeenVersion = APP_VERSION;
@@ -83,6 +88,7 @@ export function maybeWhatsNew() {
   return true;
 }
 
+/** The sheet with the news of every version the user hasn't seen. */
 function whatsNewSheet(unseen) {
   const items = unseen.flatMap(release => release.items).slice(0, ITEMS_SHOWN);
   const withTour = unseen.filter(
@@ -108,10 +114,12 @@ function whatsNewSheet(unseen) {
 function runNewsTour(versions) {
   const steps = versions.flatMap(release => release.tour).slice(0, TOUR_STEPS);
   const address = versions[0].screen || '#train';
+  /** Notes that these versions' tours were seen, so they are not offered again. */
   const markSeen = () => {
     for (const { version } of versions) state.settings.toursSeen[version] = true;
     save();
   };
+  /** Starts the tour. When nothing on the screen can be pointed at, it counts as seen. */
   const begin = () => {
     if (!startTour('whatsnew', steps, markSeen)) markSeen();
   };
@@ -122,6 +130,7 @@ function runNewsTour(versions) {
   }
 }
 
+/** One version on the page with all releases. */
 const releaseCard = release =>
   `<div class="card stack mt10"><b>Version ${esc(release.version)}</b><ul class="wn-list">${newsItems(release.items)}</ul>
       ${hasTour(release) ? `<button class="linkbtn" data-replay="${esc(release.version)}">Replay tour</button>` : ''}</div>`;

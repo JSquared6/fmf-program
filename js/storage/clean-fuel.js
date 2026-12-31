@@ -16,6 +16,7 @@ const TENTHS = 10;
 const roundFood = (number, limit) =>
   limit === 'cal' ? Math.round(number) : Math.round(number * TENTHS) / TENTHS;
 
+/** A number from an old meal, or null when it can't be one. */
 function cleanFoodNumber(value, limit) {
   if (value === '' || value == null || typeof value === 'object' || typeof value === 'boolean')
     return null;
@@ -25,6 +26,7 @@ function cleanFoodNumber(value, limit) {
     : null;
 }
 
+/** An old meal with its damaged numbers taken out, or null when none is left. */
 function cleanMeal(saved) {
   if (!Array.isArray(saved)) return null;
   const meal = MEAL_LIMITS.map((limit, i) => cleanFoodNumber(saved[i], limit));

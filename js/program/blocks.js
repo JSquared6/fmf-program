@@ -65,12 +65,14 @@ export const oneLift = (title, { sets, reps, load = YOUR_CHOICE, rpe = '', rest,
   ...(note && { note }),
 });
 
+/** A block of lines with its minutes in the title, where the timer and the day's length look for them. */
 const timedBlock = (name, minutes, lines) => ({
   title: `${name} (${minutes} min)`,
   type: 'block',
   lines,
 });
 
+/** Puts "Station 1:", "Station 2:" and so on before the lines. */
 const numberStations = stations => stations.map((station, i) => `Station ${i + 1}: ${station}`);
 
 /** 30 s on, 30 s off, one station a minute. js/training/lighter-block.js shortens it by its first line. */

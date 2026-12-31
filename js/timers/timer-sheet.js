@@ -14,6 +14,7 @@ const SECOND_TAP_MS = 3000; // how long a button waits for the tap that confirms
 
 /** "Change the timer" as a setup, or null without a time. A stopwatch needs none: its time is a cap. */
 function readEditor() {
+  /** What is typed in a box of the form. */
   const field = name => $(`#btEdit [data-e=${name}]`).value;
   const mode = $('#btEdit [aria-pressed="true"]')?.dataset.m || 'up';
   const time = parseTime(field('time'), true) || 0;
@@ -30,21 +31,27 @@ function readEditor() {
 
 /** What the sheet's buttons do, by id. */
 const SHEET_BUTTONS = {
+  /** Starts or pauses. */
   btPlay() {
     Haptic.tap();
     Clock.play();
   },
+  /** Finishes a rep. */
   btLap() {
     Haptic.tap();
     Clock.lap();
   },
+  /** Goes to the next part. */
   btSkip: () => Clock.skip(),
+  /** Back to the start, after a second tap. */
   btReset: button => confirmTap(button, 'Tap again to reset', Clock.reset),
+  /** Closes the timer, after a second tap. */
   btEnd: button =>
     confirmTap(button, 'Tap again to close', () => {
       Clock.close();
       closeSheet();
     }),
+  /** Starts the timer that was typed in. */
   btApply() {
     const setup = readEditor();
     if (setup) Clock.start(setup, state.bt.label);
@@ -69,8 +76,10 @@ $('#btBarPlay').addEventListener('click', () => {
   if (state.bt) SHEET_BUTTONS.btPlay();
 });
 
+/** True when a timer was started and is not done. */
 const isUnderWay = () => !!state.bt?.startedAt && !state.bt.done;
 
+/** Sets the stop button to "tap again", or back. */
 function setStopArmed(button, isArmed) {
   if (isArmed) button.dataset.armed = '1';
   else delete button.dataset.armed;
@@ -103,6 +112,7 @@ function readButton(button) {
   }
 }
 
+/** True when this is the timer that is already open. */
 const isSameTimer = (label, cfg) =>
   state.bt.label === label && JSON.stringify(state.bt.cfg) === JSON.stringify(cleanCfg(cfg));
 

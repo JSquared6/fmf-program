@@ -46,6 +46,7 @@ const SAME_DRAWING = {
   'Triceps-Focused Dip': 'Dip',
 };
 
+/** The drawing for a movement, or null. Some movements share one. */
 function drawingFor(title) {
   const name = own(SAME_DRAWING, title) ? SAME_DRAWING[title] : title;
   return own(DRAWINGS, name) ? DRAWINGS[name] : null;
@@ -67,6 +68,7 @@ const LARGEST_LABEL = 12;
 const LABEL_SIZE_ALONE = 7.8;
 const LABEL_SIZE_GRID = 9.2;
 
+/** How large the label under a figure is, so it stays readable however many figures there are. */
 function labelSize(count, width) {
   if (count === 1) return LABEL_SIZE_ALONE;
   if (count === 4) return LABEL_SIZE_GRID;

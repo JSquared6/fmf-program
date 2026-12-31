@@ -17,6 +17,7 @@ const EFFORT_WORDS = {
   10: { word: 'All out', talk: 'no talking' },
 };
 
+/** What an effort feels like. Numbers outside the table get its nearest end. */
 const wordsFor = rpe => EFFORT_WORDS[Math.min(ALL_OUT, Math.max(EASIEST_WITH_WORDS, rpe))];
 
 /** How many reps are left at an effort: 7 to 8 gives "2–3 reps". */

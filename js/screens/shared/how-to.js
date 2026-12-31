@@ -68,7 +68,9 @@ function pickFlow(kind, isQuick) {
 }
 
 const OPENERS = {
+  /** The page of a movement. */
   ex: value => showExercise(+value),
+  /** The page of a mobility flow. */
   flow: value => showFlow(+value),
   qflow: showQuickFlow,
   prog: showProgress,

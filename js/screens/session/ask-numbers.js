@@ -51,6 +51,7 @@ const LIFT_VERBS = {
 
 /** Male or Female, for the loads that differ. */
 function bracketButtons() {
+  /** One half of the gender question. */
   const button = (bracket, label) =>
     `<button type="button" data-askg="${bracket}" aria-pressed="${state.settings.bracket === bracket}">${label}</button>`;
   return `<div class="seg" role="group" aria-label="Loads for">${button('M', 'Male')}${button('F', 'Female')}</div>`;

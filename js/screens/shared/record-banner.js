@@ -33,6 +33,7 @@ export const Record = {
     Record.hideTimer = setTimeout(Record.hide, SHOWN_MS);
   },
 
+  /** Takes the banner away. */
   hide() {
     clearTimeout(Record.hideTimer);
     $('#record')?.classList.remove('on');

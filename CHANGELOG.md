@@ -4,6 +4,13 @@ Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, r
 Each release raises `APP_VERSION` in `js/config.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 File names in older entries are the ones of that time. Since v1.33.0 the code is in folders: see `docs/CODEBASE-MAP.md`.
 
+## v1.33.1 (2026-12-31): Every Function Explained
+
+Only comments changed in the app's code: nothing looks or works differently, and What's New says so.
+
+- **Every function with a name has a doc comment,** also the ones used inside one file. About 600 were missing.
+- **`npm run lint` refuses a new function without one.** A function passed straight to another, as in `list.map(…)`, needs none.
+
 ## v1.33.0 (2026-12-31): Code a Person Can Maintain
 
 No change to the saved data layout (still schema 6), and the screens stay as they were.

@@ -49,29 +49,35 @@ export function setTipDue(isDue) {
   tipDue = isDue;
 }
 
+/** Apple's share button, so the user knows what to look for. */
 const shareIcon = (className, label) =>
   `<svg viewBox="0 0 24 24"${className} aria-label="${label}" role="img"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const plusIcon =
   '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
+/** True in Safari. The other browsers on an iPhone name themselves. */
 const isSafari = () =>
   /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
 
+/** The steps on an iPhone or iPad. */
 const iosSteps =
   () => `${isSafari() ? '' : '<li><b>Open this page in Safari</b> first (copy the link, paste it in Safari).</li>'}
       <li>Tap ${shareIcon(' class="ico"', 'Share icon')} <b>Share</b> at the bottom of Safari (top right on iPad).</li>
       <li>Scroll down and tap ${plusIcon} <b>Add to Home Screen</b>.</li>
       <li>Tap <b>Add</b>. Then open FMF Program from your home screen.</li>`;
 
+/** The steps on Android: the browser's own prompt, or its menu. */
 const androidSteps = () =>
   canInstall()
     ? `<li>Tap <b>Install app</b> below.</li><li>Open FMF Program from your home screen or app drawer.</li>`
     : `<li>Tap <b>⋮</b> at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. Then open FMF Program from your home screen.</li>`;
 
+/** The steps on a computer. */
 const computerSteps = () =>
   `<li>Open this link on your phone for the full app.</li><li>On a computer, click the install icon at the right end of the address bar (Chrome or Edge).</li>`;
 
+/** The steps for this device. */
 function installSteps(isAndroid) {
   if (isIOS()) return iosSteps();
   return isAndroid ? androidSteps() : computerSteps();
@@ -116,6 +122,7 @@ export function firstTip(isAsked) {
 
 const dismissButton = '<button class="x" data-dismiss aria-label="Dismiss">✕</button>';
 
+/** True for a while after the user closed the banner. */
 function isDismissed() {
   const day = state.settings.installDismissed;
   return !!day && Date.now() - new Date(day).getTime() < HIDE_BANNER_DAYS * DAY_MS;

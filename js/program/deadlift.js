@@ -58,6 +58,7 @@ function addHexBarNotes() {
       block.note = block.note ? `${block.note} ${NO_RECENT_MAX}` : NO_RECENT_MAX;
 }
 
+/** The deadlift in the book's texts about tests. */
 function changeTestTexts() {
   replaceText(TY.tests, 'minor', [
     ['**1RM: Squat, Bench, Hex Bar**', '**1RM: Squat, Bench, Deadlift, Hex Bar**'],
@@ -72,6 +73,7 @@ function changeTestTexts() {
   ]);
 }
 
+/** The deadlift in the glossary. */
 function changeGlossary() {
   for (const entry of TY.glossary) {
     if (entry.term === 'Strength Ladder') entry.definition = toDeadlift(entry.definition);
@@ -104,6 +106,7 @@ function changeSubstitutions() {
   ]);
 }
 
+/** Says on the hex bar's page which cycles use it, now that the Strength cycle has the deadlift. */
 function changeHexBarPage() {
   const page = TY.exercises[pageIndex('Hex Bar Deadlift')];
   if (!page) return;

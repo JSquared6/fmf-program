@@ -22,6 +22,7 @@ export const MORE_SECTIONS = {
     title: 'Additional Workouts',
     sub: 'Travel, extra work, and Gut Checks',
     icon: 'dumbbell',
+    /** The workouts outside the program. */
     items: () => [
       {
         href: '#lib/hotel',
@@ -47,6 +48,7 @@ export const MORE_SECTIONS = {
     title: 'Learn the Movements',
     sub: 'Exercise guide, flows, substitutions',
     icon: 'book',
+    /** The pages about movements. */
     items: () => [
       { href: '#ex', title: 'Exercise Guide', sub: 'How to do every movement in the program' },
       {
@@ -61,6 +63,7 @@ export const MORE_SECTIONS = {
     title: 'Program Info',
     sub: 'How it works, tests, nutrition, glossary',
     icon: 'info',
+    /** The pages about the program, and the book. */
     items: () => [
       {
         href: '#guide',
@@ -85,7 +88,12 @@ export const MORE_SECTIONS = {
       },
     ],
   },
-  manuals: { title: 'Gym Manuals', view: () => viewManuals() }, // opened from the book buttons at the bottom of More
+  manuals: {
+    title: 'Gym Manuals',
+
+    /** A page of its own instead of a list. */
+    view: () => viewManuals(),
+  }, // opened from the book buttons at the bottom of More
 };
 
 const MENU_ICONS = {
@@ -109,9 +117,11 @@ const rowContent = (icon, title, detail) =>
 
 const chevron = '<span class="chev">›</span>';
 
+/** One row of the More menu. */
 const menuLink = (href, icon, title, detail) =>
   `<a class="li" href="${href}">${rowContent(icon, title, detail)}${chevron}</a>`;
 
+/** A section's page: its title and its links. */
 function sectionHTML({ title, items }) {
   const rows = items().map(
     item =>
@@ -121,6 +131,7 @@ function sectionHTML({ title, items }) {
     <div class="list mlist">${rows.join('')}</div>`;
 }
 
+/** The profile's row, with the name if there is one. */
 function profileLink() {
   const { preferred, first, last } = state.profile;
   const name = preferred || [first, last].filter(Boolean).join(' ');
@@ -129,6 +140,7 @@ function profileLink() {
     : menuLink('#settings/profile', 'me', 'Your profile', 'Add your name and details (optional)');
 }
 
+/** The install button. Without the browser's own prompt it shows the steps, and in the installed app there is none. */
 function installLink() {
   if (isStandalone()) return '';
   return canInstall()
@@ -136,6 +148,7 @@ function installLink() {
     : '<button class="linkbtn" id="mTip">How to save it as an app</button>';
 }
 
+/** The whole More menu. */
 function menuHTML() {
   const count = state.routines.length;
   const myWorkouts = count

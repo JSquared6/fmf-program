@@ -7,15 +7,20 @@
 /** Remembers, for this tab, that the welcome page had its turn. */
 const GATE_KEY = 'fmf-gate';
 
+/** True for the app opened from the home screen. */
 const isHomeScreenApp = () =>
   matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
+/** True when another page shows the app inside itself. */
 const isInFrame = () => window.top !== window.self;
 
+/** True on the website with a connection. Opened from a file or offline, there is no welcome page to go to. */
 const isOnlineSite = () => /^https?:$/.test(location.protocol) && navigator.onLine;
 
+/** True when the address asks for the app itself (?app). */
 const wantsApp = () => new URLSearchParams(location.search).has('app');
 
+/** True when the address names no screen but the first. */
 const isAtFirstScreen = () => ['', '#', '#train'].includes(location.hash);
 
 const Gate = {

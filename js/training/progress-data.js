@@ -48,11 +48,13 @@ function getOrAdd(map, key, create) {
   return map.get(key);
 }
 
+/** True for a real day that isn't in the future. */
 const isPastDay = day => isDay(day) && day <= today();
 
 /** Every [day, session id] with a check mark or logged sets, each once. */
 function workoutDays() {
   const byDay = new Map();
+  /** Counts a session once on its day, however often it is found. */
   const add = (day, id) => isPastDay(day) && getOrAdd(byDay, day, () => new Set()).add(id);
   for (const id of Object.keys(state.done)) if (own(SESS, id)) add(state.done[id], id);
   for (const id of Object.keys(state.logs))
@@ -76,6 +78,7 @@ function finishedByDay() {
 /** Training time and calories of each day, from workouts, runs and rucks. */
 function trainingByDay() {
   const byDay = new Map();
+  /** Adds a workout's time and calories to its day. Without a weigh-in only the time counts. */
   const add = (day, seconds, burn) => {
     const total = getOrAdd(byDay, day, () => ({ sec: 0, kcal: 0, n: 0, need: false }));
     total.sec += safeNum(seconds) || 0;
@@ -115,20 +118,26 @@ export function dashData() {
   return { done, train, body, first: days[0] ?? null };
 }
 
+/** The average of a day's weigh-ins, or null. */
 const averageOf = (dashboard, day, measure) => mean(dashboard.body.get(day)?.[measure] ?? []);
 
 const DAY_VALUES = {
+  /** The sessions done that day. */
   sessions: (day, { done }) => done.get(day) || 0,
+  /** The hours trained that day. */
   time: (day, { train }) => (train.get(day)?.sec ?? 0) / SECONDS_PER_HOUR,
+  /** The calories of that day. Null when they can't be worked out, which is not the same as 0. */
   burn: (day, { train }) => {
     const total = train.get(day);
     if (!total) return 0;
     return total.n || !total.need ? total.kcal : null;
   },
+  /** The bodyweight in the user's unit. */
   bw: (day, dashboard) => {
     const pounds = averageOf(dashboard, day, 'bw');
     return pounds == null ? null : +showW(pounds);
   },
+  /** The waist. */
   waist: (day, dashboard) => averageOf(dashboard, day, 'waist'),
 };
 
@@ -187,6 +196,7 @@ function waistValue(inches) {
 export function seriesOf(metric, range, grouping, dashboard) {
   const { sum: isSum } = METRIC[metric];
   const isDailyWeight = metric === 'bw' && grouping === 'd';
+  /** One point for a group of days: a total, or an average. */
   const valueOf = (values, day) => {
     if (!values.length) return null;
     if (isDailyWeight) return bw7(day, dashboard); // the 7-day average, on days with a weigh-in

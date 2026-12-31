@@ -23,6 +23,7 @@ const BLOCK_LETTER = /^[A-Z]{1,2}$/;
 
 /** A run or ruck from Quick log, with its fields in the order a save writes them. */
 function cleanCardioRecord(saved) {
+  /** True for a number, also one saved as text, within its limits. */
   const inLimits = (value, limits) => isNumberIn(+value, ...limits);
   const record = saved.id != null ? { id: saved.id } : {};
   record.date = saved.date;
@@ -39,6 +40,7 @@ function cleanCardioRecord(saved) {
   return record;
 }
 
+/** The runs and rucks that have a date, a distance and a time. */
 const cleanCardio = list =>
   list
     .filter(record => record.del !== true && isDay(record.date))
@@ -48,6 +50,7 @@ const cleanCardio = list =>
 
 /** Bodyweight and waist check-ins with at least one real number. */
 function cleanBody(list) {
+  /** A bodyweight or a waist, or null when it can't be one. */
   const measure = (value, limit) => {
     const number = value === '' || value == null ? NaN : +value;
     return isFinite(number) && number > 0 && inRange(number, limit) ? number : null;
@@ -61,6 +64,7 @@ function cleanBody(list) {
     .filter(entry => (entry.bw || entry.waist) && isDay(entry.date));
 }
 
+/** The tests of a kind we know, with a date and a possible result. */
 const cleanTests = list =>
   list
     .filter(test => own(TESTS, test.type) && isDay(test.date))
@@ -75,6 +79,7 @@ function editorText(value) {
     : '';
 }
 
+/** An exercise of a user's own workout, with sets within the limits. */
 function cleanRoutineItem(item) {
   const { fewest, usual, most } = ROUTINE_SETS;
   return {
@@ -106,6 +111,7 @@ const cleanRuns = list =>
     .filter(run => isSafeId(run.id) && isSafeId(run.rid) && isDay(run.date))
     .map(run => ('notes' in run ? { ...run, notes: editorText(run.notes) } : run));
 
+/** The lifts logged outside a session. */
 const cleanExtraLifts = list =>
   list
     .filter(lift => typeof lift.name === 'string' && lift.name)
@@ -125,10 +131,12 @@ const cleanCombine = (list, usualBracket) =>
 
 /** What every record list needs: not too long, safe ids, a real last-changed time, no deleted records. */
 function cleanRecordBasics(list) {
+  /** Gives a record a new id when its own isn't safe to put in HTML. */
   const withSafeId = record => {
     if ('id' in record && !isSafeId(record.id)) record.id = uid();
     return record;
   };
+  /** Removes a changed-at time that isn't a real one. */
   const withRealTime = record => {
     if (!('u' in record) || isMoment(record.u)) return record;
     const { u: _damaged, ...rest } = record;
@@ -149,6 +157,7 @@ export function cleanRecordLists(state) {
     extra: cleanExtraLifts,
     runs: cleanRuns,
     tests: cleanTests,
+    /** The bracket fills in for Combines from before it was saved with them. */
     combine: list => cleanCombine(list, state.settings.bracket),
     routines: cleanRoutines,
     cardio: cleanCardio,

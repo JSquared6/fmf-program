@@ -20,12 +20,14 @@ import { settingsHTML } from './settings-html.js';
 /** @param {string} [page] 'profile' */
 export const viewSettings = page => (page === 'profile' ? viewProfile() : settingsHTML());
 
+/** Runs something on a tap, if the button is there. */
 const onClick = (id, action) => $(id)?.addEventListener('click', action);
 
 /** A button that asks for a second tap first. */
 const onSecondTap = (id, question, action) =>
   onClick(id, event => confirmTap(event.currentTarget, question, action));
 
+/** The cards that change a setting. */
 function wirePreferences() {
   const { settings } = state;
   wireChoice('#setU', units => {
@@ -42,6 +44,7 @@ function wirePreferences() {
     save();
     render();
   });
+  /** Saves a checkbox in the settings when it changes. */
   const wireCheckbox = (id, name, then) =>
     $(id).addEventListener('change', ({ target }) => {
       settings[name] = target.checked;
@@ -64,9 +67,11 @@ function wirePreferences() {
   });
 }
 
+/** The buttons for export, import and undo. */
 function wireBackup() {
   /** @type {'replace'|'merge'} */
   let importMode = 'replace';
+  /** Opens the phone's file picker, for a replace or a merge. */
   const pickFile = mode => {
     importMode = mode;
     $('#impFile').click();
@@ -83,12 +88,14 @@ function wireBackup() {
   onSecondTap('#undoImp', 'Tap again to undo the import', undoImport);
 }
 
+/** Clears every check mark. The logs stay. */
 function clearCheckMarks() {
   clearAllDone();
   save();
   toast('All check marks cleared');
 }
 
+/** Deletes everything, also the data kept to undo an import. */
 function eraseEverything() {
   setState(BLANK());
   save();
@@ -98,6 +105,7 @@ function eraseEverything() {
   go('#train');
 }
 
+/** The buttons that clear or erase. Each needs a second tap. */
 function wireStartOver() {
   onClick('#addSample', loadSample);
   onSecondTap('#clrSample', 'Tap again to remove the sample', clearSample);

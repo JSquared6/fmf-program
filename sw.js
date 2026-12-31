@@ -1,7 +1,7 @@
 /* The service worker: saves the app's files on the phone, so it opens and works with no signal after the first visit.
    Raise VERSION together with APP_VERSION (js/config.js) whenever any file changes, or phones keep the old copy.
    The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed. */
-const VERSION = 'fmf-v1.33.0';
+const VERSION = 'fmf-v1.33.1';
 /* The book and the gym manuals have caches of their own, so an update of the app doesn't download them again. Raise the number
    when one of the files changes. js/screens/more/manuals.js saves the manuals, and has the same name in MANUAL_CACHE. */
 const BOOK = 'fmf-book-v3';
@@ -285,8 +285,13 @@ async function appPage(request) {
 
 /* ---------- Answering requests: the saved copy first, then the network ---------- */
 
+/** True for a file of the book. */
 const isBook = request => new URL(request.url).pathname.includes('/book/');
+
+/** True for a gym manual. */
 const isManual = request => new URL(request.url).pathname.includes('/manuals/');
+
+/** True when a page is opened, not a file inside one. */
 const isPage = request => request.mode === 'navigate';
 
 /** Looks only in this app's caches, never in another app's on the same site. */
@@ -308,6 +313,7 @@ function saveCopy(request, response) {
     .catch(() => {});
 }
 
+/** What to show without a connection when nothing is saved. */
 function offlineAnswer(request) {
   if (!isPage(request)) return Response.error();
   if (isManual(request)) return notSavedPage('this manual', 'download');
@@ -317,6 +323,7 @@ function offlineAnswer(request) {
 const HTTP_OK = 200; // a whole file: part of one (206) can't be saved
 const HTTP_NOT_FOUND = 404;
 
+/** Answers from the saved files first, then from the network. */
 async function answer(request) {
   const saved = await findSaved(request);
   if (saved) return saved;

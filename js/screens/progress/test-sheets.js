@@ -61,12 +61,15 @@ function resultBox(type) {
     : { label: 'Distance (inches or 7-3)', example: '7-3' };
 }
 
+/** One half of the gender question. */
 const genderButton = (key, label) =>
   `<button type="button" data-v="${key}" aria-pressed="${state.settings.bracket === key}">${label}</button>`;
 
+/** The gender question. The tiers depend on it. */
 const genderQuestion = () =>
   `<div class="f"><span>Gender</span><div class="seg" id="tG">${genderButton('M', 'Male')}${genderButton('F', 'Female')}</div><span class="muted fs12">Sets your tiers. Asked once.</span></div>`;
 
+/** The form for a test. */
 function formHTML(picked) {
   const options = Object.entries(TESTS).map(
     ([type, { label }]) =>
@@ -98,6 +101,7 @@ function fitForm() {
 const FEET_AND_INCHES = /^(\d+)\s*[-' ]\s*(\d+)/; // 7-3, 7'3 or 7 3
 const BARE_SECONDS = /^\d{1,3}$/;
 
+/** A distance in inches, typed as centimeters, as feet and inches, or as inches. */
 function typedInches(text) {
   if (isKg()) return parseFloat(text) / CM_PER_INCH;
   const match = text.match(FEET_AND_INCHES);

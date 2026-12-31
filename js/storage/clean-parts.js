@@ -7,8 +7,11 @@ import { isIdText, isMoment, keepEntries, oneOf } from './checks.js';
 
 // Weights keep 2 decimals; reps and seconds are whole numbers (so nothing like "3e-323 reps" can ever show).
 const SET_NORM = {
+  /** Pounds, with two decimals. */
   weight: number => +number.toFixed(2) || 0,
+  /** Whole reps. */
   reps: number => Math.round(number) || 0,
+  /** Whole seconds. */
   time: number => Math.round(number) || 0,
 };
 

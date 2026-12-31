@@ -147,7 +147,7 @@ Tips that show the first time someone opens a screen are in `js/screens/welcome/
 - **Plain words.** Names say what a thing is: `hasOpenSets`, not `chk2`. Yes or no names start with `is`, `has` or `can`. The saved data has short names (`w`, `r`, `t`): they can't change any more, and `js/store/state.js` explains them.
 - **No unexplained numbers.** A number gets a name at the top of its file, with its unit: `const REDRAW_MS = 250;`. 0, 1, 2, 10 and 100 may stay as they are, and tables of data too.
 - **Small functions,** at most 50 lines. Small files, at most 400.
-- **Comments say why,** or what a caller must know. Every exported function has a `/** … */` comment with its types where they aren't obvious. `npm run typecheck` checks them.
+- **Comments say why,** or what a caller must know. Every function with a name has a `/** … */` comment, internal ones too, with its types where they aren't obvious. `npm run lint` refuses one without it, and `npm run typecheck` checks the types. A function passed straight to another, as in `list.map(…)`, needs none.
 - **Tables over code.** When something comes in kinds, it is a list or an object that a new kind can be added to.
 - **One place for each rule.** Before you write a helper, look in `js/lib/` and `js/store/units.js`.
 - **Older iPhones** (iOS 14) run this. ESLint refuses the newer functions we met so far. When in doubt, look it up on [caniuse.com](https://caniuse.com).

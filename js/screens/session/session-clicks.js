@@ -123,6 +123,7 @@ function askAgain(_id, button) {
   form.querySelector('input').focus();
 }
 
+/** Clears the session's check marks, after a second tap. */
 function resetSession(id, button) {
   confirmTap(button, 'Tap again to reset', () => {
     delete state.done[id];
@@ -135,13 +136,18 @@ function resetSession(id, button) {
 
 /** What a tap does, by the data attribute of what was tapped. */
 const TAPS = {
+  /** Shows the session's own track on Train. */
   back: id => setTrainTrack(SESS[id].track), // Train opens on this session's cycle. The router goes back
   bd: tapBlockTick,
+  /** The answer to "How do you feel today?". */
   feel: (id, { dataset }) => tapFeel(id, dataset.feel),
+  /** Starts the timer of a hold. */
   hold: (_id, button) => holdTimer(button),
   tok: tapTestCheck,
   f: tapSetCheck,
+  /** Asks for the number a weight is worked out from. */
   num: (id, { dataset }) => numSheet(dataset.num, id),
+  /** Saves the numbers asked for at the top. */
   askok: (id, button) => askSave(button.closest('.ask'), id),
   askg: pickBracket,
   reask: askAgain,
@@ -149,8 +155,11 @@ const TAPS = {
 
 /** What the buttons that are there only once do, by their id. */
 const BUTTONS = {
+  /** The large button at the bottom. */
   mainAct: id => mainAct(id),
+  /** Finishes early, after asking about sets that were typed but not checked. */
   early: id => askTyped(id, $('#view'), () => finishEarly(id)),
+  /** The session's menu. */
   sMenu: id => sessionMenu(id),
   undo: resetSession,
 };

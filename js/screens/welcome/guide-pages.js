@@ -6,6 +6,7 @@ import { TRACKS } from '../../program/sessions.js';
 /** The seven training cycles, without the On-Ramp and the Entry Week. */
 export const cycles = () => TRACKS.filter(track => /^c\d/.test(track.key));
 
+/** The tests of one moment, each on its own line. */
 const dayRows = rows => rows.map(row => `<div>${row}</div>`).join('');
 
 /** The cells of a row of a Markdown table. */
@@ -36,16 +37,20 @@ function calendar() {
   });
 }
 
+/** When a test comes, and which ones. */
 const calendarRow = ({ when, tests }) =>
   `<div class="card ob-calrow"><b class="ob-when">${esc(when)}</b><div class="ob-days">${dayRows(tests)}</div></div>`;
 
+/** True for the lighter week that closes a cycle. */
 const isTransition = week => week.type === 'transition_week';
 
+/** One cycle and its weeks. */
 function cycleRow({ name, weeks }) {
   const training = weeks.filter(week => !isTransition(week)).length;
   return `<div class="ob-cyc"><b>${esc(name)}</b><span>${plural(training, 'week')}${weeks.some(isTransition) ? ' <i>+ Transition Week</i>' : ''}</span></div>`;
 }
 
+/** Page 1: where to start. */
 const startPage = () => `
       <h2>On-Ramp or Entry Week?</h2>
       <p>The Entry Week assumes you can already do all three:</p>
@@ -58,6 +63,7 @@ const startPage = () => `
           <p>Day one of the 52-week program. You test everything, and your numbers set every load that follows.</p></div>
       </div>`;
 
+/** Page 2: why the Entry Week is a week of tests. */
 function entryPage() {
   const entryWeek = calendar().find(({ when }) => /entry/i.test(when));
   return `
@@ -67,6 +73,7 @@ function entryPage() {
       <p class="hint">Do the tests honestly, even the bad ones. A low number now means a bigger PR later, and loads that fit you.</p>`;
 }
 
+/** Page 3: the cycles. */
 const cyclesPage = () => `
       <h2>Seven cycles, each ending in a Transition Week</h2>
       <p>After the Entry Week come seven training cycles. Each one builds on the last.</p>
@@ -75,12 +82,14 @@ const cyclesPage = () => `
         <p class="m0">It closes the cycle you finished: you <b>test</b> what it built, take that cycle's <b>Gut Check</b>, then <b>recover</b> before the next cycle starts on Monday.</p>
         <div class="ob-days"><div><b>Mon</b> Phantoms Combine</div><div><b>Tue</b> Push-ups, sit-ups, 2-mile</div><div><b>Wed</b> Gut Check</div><div><b>Thu–Fri</b> Recover (Friday Strength Check after the first two cycles)</div></div></div>`;
 
+/** Page 4: when the tests are. */
 const whenPage = () => `
       <h2>When you test</h2>
       <p>The <b>Phantoms Combine</b> opens the program, closes every cycle, and closes the program. A few lifts and sprints are tested inside the cycles where they matter. The app puts every test on the right day, and your results feed the worked-out weights.</p>
       <div class="ob-cal">${calendar().map(calendarRow).join('')}</div>
       <p class="muted ob-small">You can log a test any time under <b>Progress</b>, for example if you already know your 1RM.</p>`;
 
+/** Page 5: the workouts outside the program. */
 const beyondPage = () => `
       <h2>Beyond the 52 weeks</h2>
       <p>Three libraries sit outside the program. None of them replace a program session.</p>

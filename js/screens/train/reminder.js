@@ -20,6 +20,7 @@ const QUIET_KEY = 'fmf-quiet'; // kept on this phone, so closing the app doesn't
 /** Until when no reminder shows. */
 let quietUntil = savedQuiet();
 
+/** Until when the reminders are quiet. A time too far ahead is not one we wrote, so it counts as none. */
 function savedQuiet() {
   try {
     const until = +localStorage.getItem(QUIET_KEY);
@@ -29,6 +30,7 @@ function savedQuiet() {
   }
 }
 
+/** Shows no reminder for a while. */
 function beQuiet() {
   quietUntil = Date.now() + QUIET_MS;
   try {
@@ -51,6 +53,7 @@ function needsTests() {
 const lastWeighDay = () =>
   state.body.reduce((latest, { date }) => (date > latest ? date : latest), '');
 
+/** True when the last weigh-in is too long ago. */
 function needsWeighIn() {
   const { remindWeigh, remindWeighDays } = state.settings;
   return remindWeigh && daysSince(lastWeighDay()) >= remindWeighDays;
@@ -74,10 +77,13 @@ const REMINDERS = [
     key: 'assess',
     isDue: needsTests,
     title: 'No test results yet',
+    /** Why the tests matter. */
     detail: () => 'Your weights are worked out from them.',
     button: 'Log a test',
+    /** Opens the test form. */
     act: () => testForm(),
     hide: "Dismiss: I won't be reminded again",
+    /** Closed for good, not only for today. */
     dismiss: () => {
       state.settings.assessDismissed = true;
       toast('Got it. Log tests any time with the ＋ button.');
@@ -87,8 +93,10 @@ const REMINDERS = [
     key: 'backup',
     isDue: backupDue,
     title: 'Back up your training',
+    /** Why it is time for a backup. */
     detail: () => (state.settings.lastBackup ? backupReason() : 'It lives only on this phone.'),
     button: 'Back up',
+    /** Makes the backup. */
     act: () => exportData(),
     hide: 'Hide until tomorrow',
   },
@@ -96,16 +104,19 @@ const REMINDERS = [
     key: 'weigh',
     isDue: needsWeighIn,
     title: 'Weigh-in due',
+    /** When the last weigh-in was, or why it matters. */
     detail: () =>
       lastWeighDay()
         ? `Last one ${fmtDate(lastWeighDay())}.`
         : 'Some of your weights are worked out from it.',
     button: 'Weigh in',
+    /** Opens the weigh-in form. */
     act: () => weighSheet(),
     hide: 'Hide until tomorrow',
   },
 ];
 
+/** The reminders to show now. A new user, the sample and anything closed today get none. */
 function dueReminders() {
   const { welcomed, sample: isSample, nudged } = state.settings;
   if (!welcomed || isSample) return [];

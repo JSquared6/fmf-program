@@ -37,8 +37,10 @@ function bodyChart(measure, range, dashboard) {
   return trendChart(points, { dp: 1, unit: ` ${unit}`, plain: true });
 }
 
+/** A grey line that says what to do. */
 const hint = text => `<p class="muted m0">${text}</p>`;
 
+/** The weight card: the newest weigh-in and its chart. */
 function weightCard(range, dashboard) {
   const last = lastOf('bw');
   const count = weighIns(range, dashboard, 'bw').length;
@@ -58,6 +60,7 @@ function waistChange(entries) {
   return `${change < 0 ? 'Down' : 'Up'} ${trimN(Math.abs(change))} ${lengthUnit()}`;
 }
 
+/** The waist to height ratio, in words. */
 function ratioText(waist, height) {
   const ratio = waist && height ? whtr(waist, height) : null;
   if (ratio == null) return '<span class="muted">Waist to height</span>';
@@ -65,6 +68,7 @@ function ratioText(waist, height) {
   return `Waist to height <b>${fmtRatio(ratio)}</b> <span class="${ratio < TOP_SCORE_BELOW ? 'c-ok' : 'muted'}">${esc(band)}</span>`;
 }
 
+/** The waist card: the newest measurement, the ratio and the chart. */
 function waistCard(range, dashboard) {
   const last = lastOf('waist');
   const height = heightIn();
@@ -78,9 +82,11 @@ function waistCard(range, dashboard) {
       <div class="bd-f"><span>${ratioText(last?.waist, height)}</span><button class="linkbtn" id="htBtn">${height ? `Height ${fmtHeight(height)}` : 'Add your height'}</button></div></section>`;
 }
 
+/** One weigh-in. A tap opens it. */
 const weighInRow = ({ id, date, bw: weight, waist }) =>
   `<button class="slot wi" data-wi="${esc(id)}"><span>${esc(fmtDate(date))}</span><span class="num">${weight ? esc(fmtW(weight)) : '—'}</span><span class="num">${waist ? `${esc(showLen(waist))} ${lengthUnit()}` : '—'}</span><i aria-hidden="true">›</i></button>`;
 
+/** The weigh-ins, newest first. It starts short, with a button for the rest. */
 function weighInList() {
   const entries = [...state.body].sort((a, b) => b.date.localeCompare(a.date));
   if (!entries.length) return '';

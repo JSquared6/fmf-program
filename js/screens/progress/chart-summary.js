@@ -9,6 +9,7 @@ import { fmtRatio, heightIn, whtr, whtrBand } from '../../training/standards.js'
 
 const KCAL_STEP = 10; // an estimate: shown to the nearest 10
 
+/** How many of the planned sessions were done. */
 function sessionsSummary(range, dashboard) {
   const done = sumOver('sessions', range, dashboard);
   const planned = weekdays(range);
@@ -19,8 +20,10 @@ function sessionsSummary(range, dashboard) {
   };
 }
 
+/** The line for a range without timed workouts. */
 const noWorkouts = range => `No timed workouts in ${RANGE_WORDS[range.k]}`;
 
+/** The hours trained, in all and for each week. */
 function timeSummary(range, dashboard) {
   const hours = sumOver('time', range, dashboard);
   return {
@@ -32,6 +35,7 @@ function timeSummary(range, dashboard) {
   };
 }
 
+/** The estimated calories for each week, or that a weigh-in is missing. */
 function burnSummary(range, dashboard) {
   const { kcal, workouts, needsWeighIn } = burnOver(range, dashboard);
   const perWeek = Math.round(kcal / weeksIn(range) / KCAL_STEP) * KCAL_STEP;
@@ -42,6 +46,7 @@ function burnSummary(range, dashboard) {
 
 const STEADY = 0.05; // rounds to 0.0
 
+/** The 7-day average, and how much it changed. */
 function bodyweightSummary(range, dashboard) {
   const entries = weighIns(range, dashboard, 'bw');
   if (!entries.length)
@@ -60,6 +65,7 @@ function bodyweightSummary(range, dashboard) {
   };
 }
 
+/** The newest waist measurement, and its ratio to the height. */
 function waistSummary(range, dashboard) {
   const entries = weighIns(range, dashboard, 'waist');
   if (!entries.length)

@@ -45,6 +45,7 @@ function repsAndEffort(exercise, kind, rule) {
 const testTimer = seconds =>
   `<div class="blk-timer">${timerBtn({ mode: 'down', secs: seconds, label: `${mmss(seconds)} test` }, '2-minute timer')}<span class="muted">Counts down ${mmss(seconds)}</span></div>`;
 
+/** A small line under the exercise. */
 const subLine = html => `<div class="ex-sub">${html}</div>`;
 
 /**

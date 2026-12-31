@@ -4,6 +4,8 @@ import { byId, html } from './elements.js';
 
 const MOST_POINTS = 6;
 const TIME_STEP = 5; // seconds
+
+/** For events where men and women have the same lines. */
 const SAME_FOR_BOTH = bands => ({ M: bands, F: bands });
 
 /**
@@ -65,20 +67,24 @@ const EVENTS = [
 
 const SECONDS_PER_MINUTE = 60;
 
+/** Seconds as m:ss. */
 const clockText = seconds =>
   `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 
+/** Reps with the right word. */
 const repsText = reps => `${reps} ${reps === 1 ? 'rep' : 'reps'}`;
 
 /** More points are always to the right, so a timed slider runs from slow to fast. The same sum turns it back into a time.
     @param {CombineEvent} event @param {number} value */
 const flipTime = ({ isTimed, range }, value) => (isTimed ? range[0] + range[1] - value : value);
 
+/** The slider of an event. */
 const sliderOf = i => byId(`ev${i}`);
 
 /** @type {'M'|'F'} whose table is showing */
 let sex = 'M';
 
+/** The points for a result. The bands go from the most points down. */
 function pointsFor({ isTimed, bands }, value) {
   const band = bands[sex].findIndex(line => (isTimed ? value < line : value >= line));
   return band < 0 ? 0 : MOST_POINTS - band;
@@ -111,6 +117,7 @@ function advice(points) {
   return `Your score sheet points at ${names}. That's where the next points are.`;
 }
 
+/** Shows the total, and what to work on. */
 function updateScore() {
   const points = EVENTS.map(scoreEvent);
   byId('tot').textContent = points.reduce((sum, value) => sum + value, 0);

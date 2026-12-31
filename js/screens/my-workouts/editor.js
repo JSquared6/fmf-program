@@ -14,6 +14,7 @@ const LETTERS = 26;
 const MOST_SETS = 10;
 const LONGEST_NAME = 60;
 
+/** A workout with one empty exercise, not saved yet. */
 const newWorkout = () => ({ id: uid(), name: '', notes: '', items: [blankItem()] });
 
 /** @param {string} id a workout, or 'new' */
@@ -33,8 +34,10 @@ export function viewMyEdit(id) {
   </form>`;
 }
 
+/** The cards of all exercises. */
 const itemCards = () => draft.items.map(itemCard).join('');
 
+/** The card of one exercise: its letter, its boxes, and the buttons to move or remove it. */
 function itemCard(item, index, items) {
   const letter = String.fromCharCode('A'.charCodeAt(0) + (index % LETTERS));
   const isLast = index === items.length - 1;
@@ -64,6 +67,7 @@ function exerciseField({ name, _custom: isMarkedCustom }) {
     ${guide == null ? '' : `<button type="button" class="ex-link fs13 how" data-ex="${guide}">How to do it</button>`}</div>`;
 }
 
+/** Draws the exercises again after one was added, moved or removed. */
 function redrawItems() {
   const list = $('#rItems');
   if (!list) return; // the picker was still open when the user left the editor
@@ -71,6 +75,7 @@ function redrawItems() {
   paint(list);
 }
 
+/** Moves an exercise up (-1) or down (1). */
 function moveItem(from, step) {
   const { items } = draft;
   const to = from + step;
@@ -78,12 +83,14 @@ function moveItem(from, step) {
   redrawItems();
 }
 
+/** Removes an exercise. The last one is replaced by an empty one. */
 function removeItem(index) {
   draft.items.splice(index, 1);
   if (!draft.items.length) draft.items.push(blankItem());
   redrawItems();
 }
 
+/** Handles a tap on an exercise's buttons. */
 function onItemTap(event) {
   const button = event.target.closest('button');
   if (!button) return;
@@ -94,6 +101,7 @@ function onItemTap(event) {
   else if (isRemove !== undefined) removeItem(index);
 }
 
+/** A number of sets within the limits, as text. Nonsense gives the usual number. */
 const setCount = typed =>
   String(Math.min(MOST_SETS, Math.max(1, parseInt(typed, 10) || +blankItem().sets)));
 
@@ -109,6 +117,7 @@ const namedItems = () =>
     }))
     .filter(item => item.name);
 
+/** Checks and saves the workout. Exercises without a name are left out. */
 function saveWorkout() {
   const name = draft.name.trim();
   if (!name) {
@@ -128,12 +137,14 @@ function saveWorkout() {
   leaveEditor('Workout saved');
 }
 
+/** Deletes a workout and every run of it. */
 function deleteWorkout(id) {
   state.routines = state.routines.filter(workout => workout.id !== id);
   state.runs = state.runs.filter(run => run.rid !== id);
   leaveEditor('Workout deleted');
 }
 
+/** Saves, closes the editor, and goes back to My Workouts. */
 function leaveEditor(message) {
   save();
   setDraft(null);

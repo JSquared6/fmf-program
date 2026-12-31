@@ -5,6 +5,7 @@ import { state } from '../store/state.js';
 const MARK_SHOWN_MS = 2200; // while the logo draws itself
 const FLY_MS = 680; // while it flies to the top bar; both as long as the animations in the style sheet
 
+/** Resolves after this long. */
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 /** Middle of an element on the screen. */

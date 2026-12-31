@@ -46,6 +46,7 @@ function movements() {
     });
 }
 
+/** The buttons of one filter: the muscles or the equipment. */
 const filterChips = key =>
   `<div class="chips" role="group" aria-label="${FILTERS[key].label}">${FILTERS[key].choices
     .map(
@@ -54,6 +55,7 @@ const filterChips = key =>
     )
     .join('')}</div>`;
 
+/** One movement in the list. Its data attributes hold what the search and the filters look at. */
 function movementRow({ index, title, mus: muscles = [], eq: equipment = [] }) {
   const searched = `${title} ${muscles.join(' ')} ${equipment.join(' ')}`.toLowerCase();
   const detail = [muscles.join(', '), equipment.join(', ')].filter(Boolean).join(' · ');
@@ -78,8 +80,10 @@ export function viewExercises() {
     <a class="li mt14" href="#info/subs"><div class="t"><b>Equipment Substitutions</b><span>Missing a hex bar, cables, kettlebells, a sandbag, or a vest?</span></div><span class="chev">›</span></a>`;
 }
 
+/** Shows only the movements that fit the search and both filters. */
 function applyFilter() {
   const words = filter.q.toLowerCase().trim();
+  /** True when the row has the picked tag, or when nothing is picked. */
   const hasTag = (row, key) => !filter[key] || row.dataset[key].split('|').includes(filter[key]);
   let count = 0;
   $$('#exList .li').forEach(row => {

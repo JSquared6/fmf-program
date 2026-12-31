@@ -1,7 +1,7 @@
 /* The service worker: saves the app's files on the phone, so it opens and works with no signal after the first visit.
    Raise VERSION together with APP_VERSION (js/config.js) whenever any file changes, or phones keep the old copy.
    The welcome page (welcome/) is not in ASSETS: only new visitors in a browser see it, before any of this is installed. */
-const VERSION = 'fmf-v1.33.1';
+const VERSION = 'fmf-v1.33.2';
 /* The book and the gym manuals have caches of their own, so an update of the app doesn't download them again. Raise the number
    when one of the files changes. js/screens/more/manuals.js saves the manuals, and has the same name in MANUAL_CACHE. */
 const BOOK = 'fmf-book-v3';

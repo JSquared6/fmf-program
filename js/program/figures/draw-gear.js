@@ -20,6 +20,24 @@ const straight = (className, [x1, y1], [x2, y2]) =>
 const ringWithHub = (center, radius, hub) =>
   circle('fg-r', center, radius) + circle('fg-g', center, hub);
 
+/* Sizes, in the units of a pose */
+const BARBELL = { plate: 9.5, bar: 2.5 };
+const EZ_BAR = { plate: 6, bar: 2 };
+const PLATE = { edge: 7, hole: 2 };
+const AB_WHEEL = 5.5;
+const BALL = { radius: 7, inFront: 3 }; // of the hands
+const SANDBAG = { width: 20, height: 12, corner: 5 };
+const STICK = 3;
+const DOT = 3;
+const PULLEY = 2.5;
+const CONE = { top: 78, halfWidth: 6, height: 13 };
+const WEIGHT_BELT = { chainFrom: 2, chain: 12, plateAt: 21, plate: 7 }; // down from the hip
+const BENCH_CORNER = 4;
+const BOX_CORNER = 1;
+const LOWER_IN_HANDS = 3;
+const ABOVE_HANDS = 6;
+const CROSSED_PULLEYS = { right: [94, -6], left: [6, -6] };
+
 const DUMBBELL = { half: 5, end: 6, plate: 3.5 };
 
 /** @param {number[]} place */
@@ -75,13 +93,13 @@ function oneKettlebell({ hands: [near], shoulder }) {
 /** What is drawn at the hands, in front of the body. Each gets the drawn body: { hands, feet, shoulder, hip }. */
 const IN_HANDS = {
   /** A barbell from its end: the plate, with the bar in the middle. */
-  barbell: ({ hands: [near] }) => ringWithHub(near, 9.5, 2.5),
+  barbell: ({ hands: [near] }) => ringWithHub(near, BARBELL.plate, BARBELL.bar),
   /** An EZ bar from its end, with smaller plates. */
-  ezBar: ({ hands: [near] }) => ringWithHub(near, 6, 2),
+  ezBar: ({ hands: [near] }) => ringWithHub(near, EZ_BAR.plate, EZ_BAR.bar),
   /** A plate held in both hands. */
-  plate: ({ hands }) => ringWithHub(middleOf(hands), 7, 2),
+  plate: ({ hands }) => ringWithHub(middleOf(hands), PLATE.edge, PLATE.hole),
   /** An ab wheel. */
-  wheel: ({ hands: [near] }) => circle('fg-r', near, 5.5),
+  wheel: ({ hands: [near] }) => circle('fg-r', near, AB_WHEEL),
   /** A barbell from the front, over the whole width. */
   barFromFront: ({ hands }) => barFromFront(hands),
   /** A band pulled apart between the hands. */
@@ -94,34 +112,36 @@ const IN_HANDS = {
   /** A dumbbell on its end, held in both hands. */
   uprightDumbbell: ({ hands }) => uprightDumbbellAt(middleOf(hands)),
   /** The same dumbbell, a little lower in the hands. */
-  uprightDumbbellLow: ({ hands }) => uprightDumbbellAt(moved(middleOf(hands), 0, 3)),
+  uprightDumbbellLow: ({ hands }) => uprightDumbbellAt(moved(middleOf(hands), 0, LOWER_IN_HANDS)),
   kettlebell: oneKettlebell,
   /** The near one of two kettlebells. The far one is drawn behind the body. */
   kettlebells: ({ hands: [near] }) => kettlebellAt(near),
   /** A kettlebell in the far hand. */
   kettlebellInOtherHand: ({ hands: [, far] }) => kettlebellAt(far),
   /** A kettlebell held upside down, above both hands. */
-  kettlebellAboveHands: ({ hands }) => kettlebellAt(moved(middleOf(hands), 0, -6)),
+  kettlebellAboveHands: ({ hands }) => kettlebellAt(moved(middleOf(hands), 0, -ABOVE_HANDS)),
   /** A medicine ball just in front of the hands. */
-  ball: ({ hands }) => circle('fg-g', moved(middleOf(hands), 3, 0), 7),
+  ball: ({ hands }) => circle('fg-g', moved(middleOf(hands), BALL.inFront, 0), BALL.radius),
   /** A sandbag in both hands. */
   sandbag: ({ hands }) => {
     const [x, y] = middleOf(hands);
-    return `<rect class="fg-g" x="${round1(x - 10)}" y="${round1(y - 6)}" width="20" height="12" rx="5"/>`;
+    const { width, height, corner } = SANDBAG;
+    return `<rect class="fg-g" x="${round1(x - width / 2)}" y="${round1(y - height / 2)}" width="${width}" height="${height}" rx="${corner}"/>`;
   },
   /** A stick from its end. */
-  stick: ({ hands }) => circle('fg-g', middleOf(hands), 3),
+  stick: ({ hands }) => circle('fg-g', middleOf(hands), STICK),
   /** A plate on a chain, hanging from the hip. */
   weightBelt: ({ hip: [x, y] }) =>
-    `<path class="fg-c" d="M${round1(x)} ${round1(y + 2)}v12"/>${circle('fg-r', [x, y + 21], 7)}`,
+    `<path class="fg-c" d="M${round1(x)} ${round1(y + WEIGHT_BELT.chainFrom)}v${WEIGHT_BELT.chain}"/>${circle('fg-r', [x, y + WEIGHT_BELT.plateAt], WEIGHT_BELT.plate)}`,
 };
 
 /** What stands in front of the body, at a place of its own. */
 const IN_FRONT = {
   /** A small ball or marker at a fixed place. */
-  dot: (_body, x, y) => circle('fg-g', [x, y], 3),
+  dot: (_body, x, y) => circle('fg-g', [x, y], DOT),
   /** A cone on the floor. */
-  cone: (_body, x) => `<path class="fg-g" d="M${x} 78l6 13h-12z"/>`,
+  cone: (_body, x) =>
+    `<path class="fg-g" d="M${x} ${CONE.top}l${CONE.halfWidth} ${CONE.height}h-${CONE.halfWidth * 2}z"/>`,
 };
 
 const HANDS_APART = 4; // closer together, two kettlebells look like one
@@ -155,20 +175,20 @@ const BEHIND = {
     `<path class="fg-pad" d="M${left} ${y}H${right}"/><path class="fg-p" d="M${left + BENCH_LEG} ${y}V${BELOW_FLOOR}M${right - BENCH_LEG} ${y}V${BELOW_FLOOR}"/>`,
   /** A bench seen from above. */
   benchFromAbove: (_body, x, y, width, height) =>
-    `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${height}" rx="4"/>`,
+    `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${height}" rx="${BENCH_CORNER}"/>`,
   /** A box that stands on the floor. */
   box: (_body, x, y, width) =>
-    `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${BELOW_FLOOR - y}" rx="1"/>`,
+    `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${BELOW_FLOOR - y}" rx="${BOX_CORNER}"/>`,
   /** A post from the floor to the top of the frame. */
   post: (_body, x) => `<path class="fg-p" d="M${x} ${TOP_OF_FRAME}V${BELOW_FLOOR}"/>`,
   /** A cable from its pulley to the hands. */
   cable: ({ hands }, x, y) =>
-    straight('fg-c', [x, y], middleOf(hands)) + circle('fg-g', [x, y], 2.5),
+    straight('fg-c', [x, y], middleOf(hands)) + circle('fg-g', [x, y], PULLEY),
   /** A band from where it is tied to the hands. */
   band: ({ hands }, x, y) => straight('fg-e', [x, y], middleOf(hands)),
   /** Two cables that cross, each from its own top corner. */
   crossedCables: ({ hands: [near, far] }) =>
-    straight('fg-c', [94, -6], near) + straight('fg-c', [6, -6], far),
+    straight('fg-c', CROSSED_PULLEYS.right, near) + straight('fg-c', CROSSED_PULLEYS.left, far),
   /** The far one of two kettlebells, left out when the near one would cover it. */
   kettlebells: ({ hands: [near, far] }) =>
     Math.hypot(far[0] - near[0], far[1] - near[1]) > HANDS_APART ? kettlebellAt(far) : '',

@@ -36,13 +36,14 @@ function repsLeft(lowRpe, highRpe) {
 export function effort(rpe, wording = 'word') {
   const match = /^(\d+)(?:[–-](\d+))?(.*)$/.exec(String(rpe ?? '').trim());
   if (!match) return String(rpe ?? '');
-  const low = +match[1];
-  const high = +(match[2] || match[1]);
+  const [, first, last, rest] = match;
+  const low = +first;
+  const high = +(last || first);
   const { word, talk } = wordsFor(high);
   let detail = '';
   if (wording === 'pace') detail = `: ${talk}`;
   if (wording === 'reps' && high < ALL_OUT) detail = `: ${repsLeft(low, high)} left`;
-  return word + detail + match[3];
+  return word + detail + rest;
 }
 
 /** The style of words an exercise needs. Reps left in the tank only mean something for sets of reps. */

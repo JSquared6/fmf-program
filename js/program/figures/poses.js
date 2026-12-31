@@ -39,18 +39,17 @@
 
 /* ---------- One pose ---------- */
 
-/** @param {number} x @param {number} y @param {number} lean @param {number[]} hands @param {number[]} feet @returns {Pose} */
-export const fromSide = (x, y, lean, hands, feet, more) => ({ x, y, lean, hands, feet, ...more });
+/* A pose is drawn from the side, unless it says isFront. */
 
-/** The same from the front: the person faces you. The first hand and foot are the ones on the left of the drawing. */
-export const fromFront = (x, y, lean, hands, feet, more) => ({
-  ...fromSide(x, y, lean, hands, feet, more),
-  isFront: true,
-});
+/** A pose from the front: the person faces you. The first hand and foot are the ones on the left of the drawing. @param {Pose} pose @returns {Pose} */
+export const fromFront = pose => ({ ...pose, isFront: true });
 
-export const FEET = [51, 90, 49, 90];
-export const FEET_APART = [46, 90, 54, 90];
-export const FEET_WIDE = [37, 90, 63, 90];
+const FLOOR = 90;
+
+/* Where the feet are */
+export const FEET = [51, FLOOR, 49, FLOOR];
+export const FEET_APART = [46, FLOOR, 54, FLOOR];
+export const FEET_WIDE = [37, FLOOR, 63, FLOOR];
 
 /* Where the hands hold a weight, standing */
 export const AT_SHOULDERS = [55, 32];
@@ -58,56 +57,152 @@ export const ON_BACK = [45, 32];
 export const OVERHEAD = [52, 4];
 export const AT_HIPS = [52, 52];
 
+/* Which way the feet point, when they aren't flat on the floor */
+const TOES_BACK = { footAngle: 180 }; // on the knees
+const ON_TOES = { footAngle: 80 };
+const ON_BACK_TOES = { footAngle: [0, 60] }; // only the back foot
+const FEET_ON_EDGE = { footAngle: -30 };
+const FEET_HANG = { footAngle: 90 };
+
+/** Where the hips are, and how far the torso leans, in the poses below. */
+const HIPS = {
+  standing: { x: 50, y: 52, lean: 0 },
+  squatting: { x: 35, y: 74, lean: 34 },
+  hinged: { x: 37, y: 57, lean: 78 },
+  kneeling: { x: 50, y: 71, lean: 0 },
+  onFours: { x: 40, y: 71, lean: 78 },
+  highPlank: { x: 47.5, y: 72.8, lean: 73 },
+  lowPlank: { x: 48, y: 82, lean: 89 },
+  sidePlank: { x: 51, y: 81, lean: 78 },
+  onBack: { x: 56, y: 86, lean: -90 },
+  running: { x: 50, y: 50, lean: 10 },
+  onBench: { x: 58, y: 65, lean: -90 },
+  seated: { x: 46, y: 68, lean: 0 },
+  onIncline: { x: 52, y: 70, lean: -45 },
+  chestDown: { x: 42, y: 62, lean: 48 },
+  hanging: { x: 50, y: 41, lean: 0 },
+  pulledUp: { x: 50, y: 24, lean: 0 },
+  carrying: { x: 50, y: 52, lean: 2 },
+};
+
+/** Where the feet are in those poses, when they aren't at FEET. */
+const FEET_WHEN = {
+  split: [66, FLOOR, 26, 86],
+  kneeling: [31, FLOOR],
+  onFours: [21, FLOOR],
+  highPlank: [11, 84],
+  lowPlank: [10, 84],
+  sidePlank: [14, 87],
+  onBack: [74, FLOOR],
+  onBench: [72, FLOOR],
+  seated: [62, FLOOR],
+  onIncline: [70, FLOOR],
+  chestDown: [24, FLOOR],
+  hanging: [47, 79, 53, 79],
+  pulledUp: [47, 61, 53, 61],
+};
+
+/** Where the hands are in those poses, when the drawing doesn't say. */
+const HANDS_WHEN = {
+  onFours: [63, FLOOR],
+  plank: [70, FLOOR],
+  sidePlank: [86, 89, 76, 53],
+  lyingFromAbove: [18, 31, 82, 31],
+};
+
 /** Standing, from the side. */
-export const stand = hands => fromSide(50, 52, 0, hands, FEET);
+export const stand = hands => ({ ...HIPS.standing, hands, feet: FEET });
 /** Standing, from the front. */
-export const standFacing = (hands, more) => fromFront(50, 52, 0, hands, FEET_APART, more);
+export const standFacing = (hands, more) =>
+  fromFront({ ...HIPS.standing, hands, feet: FEET_APART, ...more });
 /** The bottom of a squat, from the side. */
-export const squat = hands => fromSide(35, 74, 34, hands, FEET);
+export const squat = hands => ({ ...HIPS.squatting, hands, feet: FEET });
 /** Bent over at the hips, back flat: the bottom of a deadlift, and most rows. */
-export const hinge = hands => fromSide(37, 57, 78, hands, FEET);
-/** On one knee, or in a lunge. @param {number} y of the hips */
-export const splitStance = (y, hands) =>
-  fromSide(50, y, 0, hands, [66, 90, 26, 86], { footAngle: [0, 60] });
+export const hinge = hands => ({ ...HIPS.hinged, hands, feet: FEET });
+/** On one knee, or in a lunge. @param {{ hipsAt: number, hands: number[] }} place hipsAt: the y of the hips */
+export const splitStance = ({ hipsAt, hands }) => ({
+  ...HIPS.standing,
+  y: hipsAt,
+  hands,
+  feet: FEET_WHEN.split,
+  ...ON_BACK_TOES,
+});
 /** Tall on both knees. */
-export const kneel = hands => fromSide(50, 71, 0, hands, [31, 90], { footAngle: 180 });
-/** On hands and knees. @param {Partial<Pose>} [pose] */
-export const onFours = ({ hands = [63, 90], feet = [21, 90], ...more } = {}) =>
-  fromSide(40, 71, 78, hands, feet, { footAngle: 180, ...more });
+export const kneel = hands => ({
+  ...HIPS.kneeling,
+  hands,
+  feet: FEET_WHEN.kneeling,
+  ...TOES_BACK,
+});
+/** On hands and knees. @param {Partial<Pose>} [changes] */
+export const onFours = changes => ({
+  ...HIPS.onFours,
+  hands: HANDS_WHEN.onFours,
+  feet: FEET_WHEN.onFours,
+  ...TOES_BACK,
+  ...changes,
+});
 /** A plank on straight arms: the top of a push-up. */
-export const plankHigh = (hands = [70, 90]) =>
-  fromSide(47.5, 72.8, 73, hands, [11, 84], { footAngle: 80 });
+export const plankHigh = (hands = HANDS_WHEN.plank) => ({
+  ...HIPS.highPlank,
+  hands,
+  feet: FEET_WHEN.highPlank,
+  ...ON_TOES,
+});
 /** The bottom of a push-up. */
-export const plankLow = (hands = [70, 90]) =>
-  fromSide(48, 82, 89, hands, [10, 84], { footAngle: 80 });
-/** On one elbow and the side of the feet. */
-export const sidePlank = more =>
-  fromSide(51, 81, 78, [86, 89, 76, 53], [14, 87], { footAngle: -30, ...more });
+export const plankLow = (hands = HANDS_WHEN.plank) => ({
+  ...HIPS.lowPlank,
+  hands,
+  feet: FEET_WHEN.lowPlank,
+  ...ON_TOES,
+});
+/** On one elbow and the side of the feet. @param {Partial<Pose>} [changes] */
+export const sidePlank = changes => ({
+  ...HIPS.sidePlank,
+  hands: HANDS_WHEN.sidePlank,
+  feet: FEET_WHEN.sidePlank,
+  ...FEET_ON_EDGE,
+  ...changes,
+});
 /** On the back, on the floor. */
-export const onBack = (hands, feet = [74, 90], more) => fromSide(56, 86, -90, hands, feet, more);
-/** Lying down, seen from above. */
-export const lyingFromAbove = (feet, more) => fromFront(50, 52, 0, [18, 31, 82, 31], feet, more);
-/** Mid-stride, facing right. */
-export const runner = more => ({
-  ...fromSide(50, 50, 10, [70, 36, 38, 44], [66, 74, 28, 78], { footAngle: [10, 60] }),
+export const onBack = (hands, feet = FEET_WHEN.onBack, more = {}) => ({
+  ...HIPS.onBack,
+  hands,
+  feet,
   ...more,
 });
+/** Lying down, seen from above. */
+export const lyingFromAbove = (feet, more) =>
+  fromFront({ ...HIPS.standing, hands: HANDS_WHEN.lyingFromAbove, feet, ...more });
+
+/** The two halves of a stride. */
+const STRIDE = {
+  one: { hands: [70, 36, 38, 44], feet: [66, 74, 28, 78], footAngle: [10, 60] },
+  other: { hands: [38, 44, 70, 36], feet: [28, 78, 66, 74], footAngle: [60, 10] },
+};
+/** Mid-stride, facing right. @param {Partial<Pose>} [changes] */
+export const runner = changes => ({ ...HIPS.running, ...STRIDE.one, ...changes });
 
 /* On a bench: the pose, and the bench to go with it */
 /** Lying on a flat bench (BENCH). */
-export const onBench = (hands, more) => fromSide(58, 65, -90, hands, [72, 90], more);
+export const onBench = (hands, more = {}) => ({
+  ...HIPS.onBench,
+  hands,
+  feet: FEET_WHEN.onBench,
+  ...more,
+});
 export const BENCH = [['bench', 20, 66, 70]];
 /** Sitting on a bench (SEAT). */
-export const seated = hands => fromSide(46, 68, 0, hands, [62, 90]);
+export const seated = hands => ({ ...HIPS.seated, hands, feet: FEET_WHEN.seated });
 export const SEAT = [['bench', 34, 60, 73]];
 /** Leaning back on an incline bench (INCLINE_BENCH). */
-export const onIncline = hands => fromSide(52, 70, -45, hands, [70, 90]);
+export const onIncline = hands => ({ ...HIPS.onIncline, hands, feet: FEET_WHEN.onIncline });
 export const INCLINE_BENCH = [
   ['pad', 28, 53, 53, 78],
   ['line', 47, 76, 47, 91],
 ];
 /** Lying with the chest on an incline bench (CHEST_DOWN_BENCH). */
-export const chestDown = hands => fromSide(42, 62, 48, hands, [24, 90]);
+export const chestDown = hands => ({ ...HIPS.chestDown, hands, feet: FEET_WHEN.chestDown });
 export const CHEST_DOWN_BENCH = [
   ['pad', 47, 70, 70, 49],
   ['line', 60, 60, 60, 91],
@@ -115,16 +210,24 @@ export const CHEST_DOWN_BENCH = [
 
 /* On a pull-up bar */
 const BAR_GRIP = [32, -6, 68, -6];
-/** Hanging from the bar (PULL_UP_BAR), from the front. */
-export const hang = more => ({
-  ...fromFront(50, 41, 0, BAR_GRIP, [47, 79, 53, 79], { footAngle: 90 }),
-  ...more,
-});
-/** Chin over the bar. */
-export const pulledUp = more => ({
-  ...fromFront(50, 24, 0, BAR_GRIP, [47, 61, 53, 61], { footAngle: 90 }),
-  ...more,
-});
+/** Hanging from the bar (PULL_UP_BAR), from the front. @param {Partial<Pose>} [changes] */
+export const hang = changes =>
+  fromFront({
+    ...HIPS.hanging,
+    hands: BAR_GRIP,
+    feet: FEET_WHEN.hanging,
+    ...FEET_HANG,
+    ...changes,
+  });
+/** Chin over the bar. @param {Partial<Pose>} [changes] */
+export const pulledUp = changes =>
+  fromFront({
+    ...HIPS.pulledUp,
+    hands: BAR_GRIP,
+    feet: FEET_WHEN.pulledUp,
+    ...FEET_HANG,
+    ...changes,
+  });
 export const PULL_UP_BAR = [
   ['line', 14, -6, 86, -6],
   ['line', 14, -6, 14, 91],
@@ -162,38 +265,52 @@ export const seenFromAbove = labels => ({ isFromAbove: true, labels });
 
 export const pushUp = down(plankHigh(), plankLow());
 
+const LUNGE_HIPS = 70; // how far down the hips go
+
 /** Standing, then down in a lunge. */
 export const lunge = (topHands, bottomHands, gear) =>
-  down(stand(topHands), splitStance(70, bottomHands), gear);
+  down(stand(topHands), splitStance({ hipsAt: LUNGE_HIPS, hands: bottomHands }), gear);
+
+const HANDS_ON_BAR = [52, -6]; // the bar from its end
+const BAR_ON_POST = [
+  ['dot', ...HANDS_ON_BAR],
+  ['line', ...HANDS_ON_BAR, 52, -16],
+];
+const LEG_RAISE = {
+  start: { ...HIPS.hanging, feet: [51, 79], footAngle: 70 },
+  legsUp: { x: 48, y: 40, lean: -14 },
+  hipsUp: { x: 48, lean: -30 },
+};
 
 /** Legs up while hanging. @param {number[]} feet at the top @param {number} [hipsUp] the y of the hips at the top, when they rise */
 export const legRaise = (feet, hipsUp) =>
   pair(
-    fromSide(50, 41, 0, [52, -6], [51, 79], { footAngle: 70 }),
-    fromSide(48, hipsUp || 40, hipsUp ? -30 : -14, [52, -6], feet),
-    [
-      ['dot', 52, -6],
-      ['line', 52, -6, 52, -16],
-    ],
+    { ...LEG_RAISE.start, hands: HANDS_ON_BAR },
+    {
+      ...(hipsUp ? { ...LEG_RAISE.hipsUp, y: hipsUp } : LEG_RAISE.legsUp),
+      hands: HANDS_ON_BAR,
+      feet,
+    },
+    BAR_ON_POST,
   );
+
+/** The two steps of a walk. */
+const STEP = {
+  one: { feet: [62, 89, 38, 88], footAngle: [-10, 40] },
+  other: { feet: [40, 88, 60, 89], footAngle: [40, -10] },
+};
 
 /** Two steps with a load in the hands. */
 export const carry = (hands, gear) =>
-  pair(
-    fromSide(50, 52, 2, hands, [62, 89, 38, 88], { footAngle: [-10, 40] }),
-    fromSide(50, 52, 2, hands, [40, 88, 60, 89], { footAngle: [40, -10] }),
-    gear,
-    { labels: ['Step', 'Step'] },
-  );
+  pair({ ...HIPS.carrying, hands, ...STEP.one }, { ...HIPS.carrying, hands, ...STEP.other }, gear, {
+    labels: ['Step', 'Step'],
+  });
+
+const SPRINT_LEAN = 14;
 
 export const sprint = pair(
-  runner({ lean: 14 }),
-  runner({
-    lean: 14,
-    hands: [38, 44, 70, 36],
-    feet: [28, 78, 66, 74],
-    footAngle: [60, 10],
-  }),
+  runner({ lean: SPRINT_LEAN }),
+  runner({ lean: SPRINT_LEAN, ...STRIDE.other }),
   [],
   { labels: ['Stride', 'Stride'] },
 );

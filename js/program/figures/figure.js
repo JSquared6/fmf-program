@@ -67,11 +67,17 @@ const LABEL_SIZE = 14;
 const LARGEST_LABEL = 12;
 const LABEL_SIZE_ALONE = 7.8;
 const LABEL_SIZE_GRID = 9.2;
+const LABEL_GAP = 2; // under the floor
+
+const GRID = { poses: 4, columns: 2 }; // four poses go in a square
+
+const POSE_MIDDLE = 50;
+const FLOOR = '<path class="fg-floor" d="M-2 92.5H102"/>'; // a little wider than the pose
 
 /** How large the label under a figure is, so it stays readable however many figures there are. */
 function labelSize(count, width) {
   if (count === 1) return LABEL_SIZE_ALONE;
-  if (count === 4) return LABEL_SIZE_GRID;
+  if (count === GRID.poses) return LABEL_SIZE_GRID;
   return round1(Math.min(LARGEST_LABEL, (LABEL_SIZE * width) / SHOWN_WIDTH));
 }
 
@@ -100,16 +106,16 @@ export function figure(title) {
   const { gear, labels, isFromAbove } = drawing;
   const poses = drawing.poses.map(pose => drawPose(pose, gear));
   const count = poses.length;
-  const columns = count === 4 ? 2 : count; // four poses go in a square
+  const columns = count === GRID.poses ? GRID.columns : count;
   const width = columns * POSE_WIDTH;
   const top = topOf(poses, gear);
   const rowHeight = ROW_BOTTOM - top;
   const fontSize = labelSize(count, width);
-  const floor = isFromAbove ? '' : '<path class="fg-floor" d="M-2 92.5H102"/>';
+  const floor = isFromAbove ? '' : FLOOR;
   const art = poses.map(({ svg }, i) => {
     const x = (i % columns) * POSE_WIDTH + POSE_LEFT;
     const y = Math.floor(i / columns) * rowHeight;
-    return `<g transform="translate(${x} ${y})">${floor}${svg}<text x="50" y="${FLOOR_LINE + fontSize + 2}" font-size="${fontSize}" text-anchor="middle">${esc(labels[i] || '')}</text></g>`;
+    return `<g transform="translate(${x} ${y})">${floor}${svg}<text x="${POSE_MIDDLE}" y="${FLOOR_LINE + fontSize + LABEL_GAP}" font-size="${fontSize}" text-anchor="middle">${esc(labels[i] || '')}</text></g>`;
   });
   const spoken = `Drawing of ${title}: ${labels.slice(0, count).join(', then ').toLowerCase()}`;
   const height = Math.ceil(count / columns) * rowHeight;

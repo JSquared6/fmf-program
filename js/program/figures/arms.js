@@ -1,7 +1,6 @@
 import {
   BENCH,
   down,
-  fromSide,
   INCLINE_BENCH,
   onBench,
   onIncline,
@@ -20,16 +19,16 @@ export const ARMS = {
     ['line', 57, -10, 57, 91],
   ]),
   'Cable Curl': pair(
-    fromSide(42, 52, 0, [50, 51], [44, 90]),
-    fromSide(42, 52, 0, [52, 32], [44, 90]),
+    { x: 42, y: 52, lean: 0, hands: [50, 51], feet: [44, 90] },
+    { x: 42, y: 52, lean: 0, hands: [52, 32], feet: [44, 90] },
     [
       ['post', 86],
       ['cable', 86, 86],
     ],
   ),
   'Behind-the-Head Cable Curl': pair(
-    fromSide(54, 52, 0, [35, 14], [56, 90], { elbow: 1 }),
-    fromSide(54, 52, 0, [49, 17], [56, 90], { elbow: 1 }),
+    { x: 54, y: 52, lean: 0, hands: [35, 14], feet: [56, 90], elbow: 1 },
+    { x: 54, y: 52, lean: 0, hands: [49, 17], feet: [56, 90], elbow: 1 },
     [
       ['post', 14],
       ['cable', 14, -6],
@@ -41,23 +40,23 @@ export const ARMS = {
     ...INCLINE_BENCH,
   ]),
   'Preacher Curl': pair(
-    fromSide(36, 66, 14, [60, 58], [50, 90]),
-    fromSide(36, 66, 14, [52, 38], [50, 90]),
+    { x: 36, y: 66, lean: 14, hands: [60, 58], feet: [50, 90] },
+    { x: 36, y: 66, lean: 14, hands: [52, 38], feet: [50, 90] },
     ['ezBar', ['pad', 47, 48, 62, 64], ['line', 55, 58, 55, 91], ['bench', 24, 44, 71]],
   ),
   'EZ-Bar Skull Crusher': down(onBench([35, 41]), onBench([22, 54]), ['ezBar', ...BENCH]),
   'Kettlebell Skull Crusher': down(onBench([35, 41]), onBench([22, 54]), ['kettlebell', ...BENCH]),
   'Overhead Cable Extension': pair(
-    fromSide(44, 54, 18, [38, 22], [54, 90, 34, 88], { elbow: -1 }),
-    fromSide(44, 54, 18, [68, 14], [54, 90, 34, 88]),
+    { x: 44, y: 54, lean: 18, hands: [38, 22], feet: [54, 90, 34, 88], elbow: -1 },
+    { x: 44, y: 54, lean: 18, hands: [68, 14], feet: [54, 90, 34, 88] },
     [
       ['post', 12],
       ['cable', 12, 10],
     ],
   ),
   'Rope Pushdown': pair(
-    fromSide(44, 53, 6, [57, 36], [46, 90]),
-    fromSide(44, 53, 6, [51, 53], [46, 90]),
+    { x: 44, y: 53, lean: 6, hands: [57, 36], feet: [46, 90] },
+    { x: 44, y: 53, lean: 6, hands: [51, 53], feet: [46, 90] },
     [
       ['post', 78],
       ['cable', 66, -10],
@@ -65,8 +64,8 @@ export const ARMS = {
     ],
   ),
   'Bar Pushdown': pair(
-    fromSide(44, 53, 6, [57, 36], [46, 90]),
-    fromSide(44, 53, 6, [51, 53], [46, 90]),
+    { x: 44, y: 53, lean: 6, hands: [57, 36], feet: [46, 90] },
+    { x: 44, y: 53, lean: 6, hands: [51, 53], feet: [46, 90] },
     [
       ['post', 78],
       ['cable', 66, -10],
@@ -74,8 +73,8 @@ export const ARMS = {
     ],
   ),
   'Single-Arm Cable Extension': pair(
-    fromSide(44, 53, 6, [57, 36, 46, 53], [46, 90]),
-    fromSide(44, 53, 6, [51, 53, 46, 53], [46, 90]),
+    { x: 44, y: 53, lean: 6, hands: [57, 36, 46, 53], feet: [46, 90] },
+    { x: 44, y: 53, lean: 6, hands: [51, 53, 46, 53], feet: [46, 90] },
     [
       ['post', 78],
       ['cable', 66, -10],

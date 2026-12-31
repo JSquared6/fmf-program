@@ -47,10 +47,10 @@ const TOO_NEW = [
   message: `Older iPhones don't have .${method}(). Use ${instead}.`,
 }));
 
-/** A number inside a function that isn't 0, 1, 2, 10 or 100, and has no name. Tables (lists and objects) are fine. */
+/** A number inside a function that isn't 0, 1, 2 or 100, and has no name. Lists, and objects that name it, are fine. */
 const UNNAMED_NUMBER = {
   selector:
-    ':function :matches(BinaryExpression, CallExpression, ConditionalExpression, LogicalExpression, AssignmentExpression, ReturnStatement, UnaryExpression) > Literal[raw=/^(?!(?:0|1|2|10|100)$)[.\\d]/]',
+    ':function :matches(BinaryExpression, CallExpression, ConditionalExpression, LogicalExpression, AssignmentExpression, ReturnStatement, UnaryExpression) > Literal[raw=/^(?!(?:0|1|2|100)$)[.\\d]/]',
   message: 'Say what this number is: give it a name at the top of the file.',
 };
 
@@ -134,11 +134,6 @@ export default [
       'jsdoc/check-tag-names': 'error',
       'jsdoc/check-types': 'error',
     },
-  },
-  {
-    // Tables of workouts and drawings, where a number is a rep, a weight or a place
-    files: ['js/program/**/*.js'],
-    rules: { 'no-restricted-syntax': ['error', ...TOO_NEW] },
   },
   {
     // Made-up numbers for the sample

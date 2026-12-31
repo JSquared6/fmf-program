@@ -1,6 +1,7 @@
 import { Haptic } from '../device/sound.js';
 import { $, $$ } from '../lib/dom.js';
 import { confirmTap, toast } from '../lib/feedback.js';
+import { wholeNumberIn } from '../lib/numbers.js';
 import { mmss, parseTime } from '../lib/time.js';
 import { cleanCfg } from '../program/timer-config.js';
 import { state } from '../store/state.js';
@@ -19,7 +20,7 @@ function readEditor() {
   const mode = $('#btEdit [aria-pressed="true"]')?.dataset.m || 'up';
   const time = parseTime(field('time'), true) || 0;
   const rest = parseTime(field('rest'), true) || 0;
-  const rounds = Math.max(1, Math.min(MOST_ROUNDS, parseInt(field('rounds')) || 1));
+  const rounds = Math.max(1, Math.min(MOST_ROUNDS, wholeNumberIn(field('rounds')) || 1));
   if (mode === 'up') return { mode, cap: time > 0 ? time : null, label: 'Stopwatch' };
   if (!(time > 0)) return null;
   if (mode === 'down') return { mode, secs: time, label: `${mmss(time)} countdown` };

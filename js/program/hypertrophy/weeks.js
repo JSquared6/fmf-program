@@ -117,7 +117,7 @@ function wednesdayBlocks(was, { sidePlank, wednesdaySprints }) {
 /** Puts the seven weeks in the program. */
 export function applyHypertrophyWeeks() {
   WEEKS.forEach((plan, i) => {
-    const week = cycleOf(1).weeks[i];
+    const week = cycleOf('Hypertrophy').weeks[i];
     week.notes = [plan.note];
     week.running = `about ${plan.miles} miles, up to ${plan.withOptionalRuns} with the optional runs`;
     changeDay(week, 'Monday', was => ({ blocks: trainingDay(was, MONDAY[i]) }));

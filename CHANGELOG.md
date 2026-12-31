@@ -4,6 +4,14 @@ Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, r
 Each release raises `APP_VERSION` in `js/config.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
 File names in older entries are the ones of that time. Since v1.33.0 the code is in folders: see `docs/CODEBASE-MAP.md`.
 
+## v1.33.2 (2026-12-31): Every Number Has a Name
+
+Nothing looks or works differently: all 268 drawings are the same to the last character.
+
+- **The numbers left inside functions have names.** Most were places in the exercise drawings (`js/program/figures/`). A pose is now written with labels, `{ x: 46, y: 71, lean: 34, hands: [66, 84], feet: [27, 90] }`, in place of five numbers in a row.
+- **Cycles are asked for by name,** `cycleOf('Strength')`, not by number.
+- **`npm run lint` checks numbers in `js/program/` too,** and 10 needs a name as well. Only the sample data is left out.
+
 ## v1.33.1 (2026-12-31): Every Function Explained
 
 Only comments changed in the app's code: nothing looks or works differently, and What's New says so.

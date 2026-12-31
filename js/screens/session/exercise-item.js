@@ -1,4 +1,5 @@
 import { esc } from '../../lib/dom.js';
+import { wholeNumberIn } from '../../lib/numbers.js';
 import { own } from '../../lib/objects.js';
 import { mmss } from '../../lib/time.js';
 import { REAR_DELT } from '../../program/flows/flow-list.js';
@@ -25,7 +26,7 @@ const perSet = text =>
 function setCount(sid, key, rounds, ctx) {
   const most = /^\d+$/.test(rounds) ? MOST_SETS : MOST_SETS_UNCLEAR;
   const loggedSets = ctx.light && own(state.logs, sid) ? (state.logs[sid][key] || []).length : 0;
-  return Math.min(most, Math.max(parseInt(rounds) || USUAL_SETS, loggedSets));
+  return Math.min(most, Math.max(wholeNumberIn(rounds) || USUAL_SETS, loggedSets));
 }
 
 /** The reps and the effort of an exercise, in words. `rule` is the reps with the user's own number, when they're a share of a test. */

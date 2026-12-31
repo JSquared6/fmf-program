@@ -1,4 +1,5 @@
 import { today } from '../lib/dates.js';
+import { wholeNumberIn } from '../lib/numbers.js';
 import { own } from '../lib/objects.js';
 import { SECONDS_PER_HOUR, SECONDS_PER_MINUTE, SECOND_MS } from '../lib/time.js';
 import { SESS } from '../program/sessions.js';
@@ -241,7 +242,7 @@ function blockPlanSec(block, kind) {
   if (minutes) return minutes * SECONDS_PER_MINUTE;
   const distance = plannedDistanceSeconds(String(block.distance_or_time || ''), block.rest);
   if (distance != null) return distance;
-  const rounds = Math.max(1, parseInt(block.rounds || block.sets, 10) || 1);
+  const rounds = Math.max(1, wholeNumberIn(block.rounds || block.sets) || 1);
   const exercises = Array.isArray(block.exercises) ? block.exercises.length : 1;
   const setSeconds = kind === 'sprint' ? SPRINT_REP_SECONDS : PLANNED_SET_SECONDS;
   return rounds * (setSeconds * exercises + restSec(block.rest));

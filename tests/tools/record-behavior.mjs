@@ -54,11 +54,16 @@ const freezeTime = w =>
   };
 })()`);
 
+/** Blanks out the app's version in a text: a higher number alone is not a difference. */
+function withoutVersion(app) {
+  const version = app.w.eval('APP_VERSION');
+  return text => text.split(version).join('x.y.z');
+}
+
 /** One line of the record: the step, the page's HTML, and everything saved. */
 function note(run, step, what, app) {
   const { document: doc } = app.w;
-  const version = app.w.eval('APP_VERSION'); // a higher version number alone is not a difference
-  const sameVersion = text => text.split(version).join('x.y.z');
+  const sameVersion = withoutVersion(app);
   const typed = [...doc.querySelectorAll('input, select, textarea')]
     .map(e => (e.type === 'checkbox' ? e.checked : e.value))
     .join('|');
@@ -192,7 +197,7 @@ async function wander(seed) {
     note(`tap${seed}`, step, what, app);
   }
   await app.flush();
-  lines.push(`tap${seed} saved ${hash(JSON.stringify(app.lsDump()))}`);
+  lines.push(`tap${seed} saved ${hash(withoutVersion(app)(JSON.stringify(app.lsDump())))}`);
   app.close();
 }
 

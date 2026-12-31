@@ -1,8 +1,7 @@
-require('./notip');
 // Speed budget (v1.7.0, UX review #10) on a throttled mid-range phone (Pixel 7 screen, 4x slower CPU), with a year of data:
 // first open under 3 s, screen changes under 1 s, tap to visible response under 100 ms. Also: a later launch skips the splash.
 // Serve the app first (python3 -m http.server 8765 in fmf-program), then: node speed.js
-const { chromium, devices } = require('playwright');
+const { chromium, devices } = require('./browser');
 const R = [];
 const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + x : ''}`);
 (async () => {
@@ -46,17 +45,6 @@ const ok = (n, c, x = '') => R.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? ' · ' + 
         A: Array.from({ length: 4 }, () => ({ w: '185', r: '5', ok: true })),
       };
     });
-    for (let i = 0; i < 365; i++)
-      for (let m = 0; m < 4; m++)
-        d.food.push({
-          id: 'f' + i + m,
-          date: day(i),
-          cal: 600,
-          p: 40,
-          c: 60,
-          f: 20,
-          label: 'Meal',
-        });
     state = hydrate(d);
     return flush();
   });

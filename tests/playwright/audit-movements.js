@@ -1,6 +1,5 @@
-require('./notip');
 // Lists what every movement in the program logs, and which blocks get a timer, so a person can review them.
-const { chromium } = require('playwright');
+const { chromium } = require('./browser');
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -45,30 +44,9 @@ const fs = require('fs');
         }
       });
     }
-    const lib = [];
-    ['gut', 'hotel', 'wod'].forEach(k =>
-      LIBS[k].data().groups.forEach(g =>
-        g.items.forEach(it => {
-          const d = document.createElement('div');
-          d.innerHTML = libTimers(it, k);
-          lib.push(
-            `${k} · ${it.title}: ` +
-              [...d.querySelectorAll('.blk-timer')]
-                .map(
-                  x =>
-                    x.querySelector('span:not(.muted)')?.textContent +
-                    ' → ' +
-                    x.querySelector('.muted').textContent,
-                )
-                .join(' || '),
-          );
-        }),
-      ),
-    );
     return {
       items: [...items].map(([k, v]) => [v.kind, k, v.n]),
       blocks: [...blocks].map(([k, v]) => [k, v.t, v.n]),
-      lib,
     };
   });
   const byKind = {};
@@ -89,7 +67,6 @@ const fs = require('fs');
       .map(([k, t, n]) => `- ${n}× ${k} → ${t}`)
       .join('\n') +
     '\n\n';
-  out += `# Library Timers (${r.lib.length})\n` + r.lib.map(x => '- ' + x).join('\n') + '\n';
   fs.writeFileSync(process.argv[2] || 'movement-audit.md', out);
   console.log(
     Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, v.length])),

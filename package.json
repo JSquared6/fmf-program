@@ -8,12 +8,17 @@
   },
   "scripts": {
     "start": "python3 -m http.server 8765",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run lists:check && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
     "lists": "node tools/file-lists.mjs",
+    "lists:check": "node tools/file-lists.mjs --check",
     "test": "vitest run --root tests",
+    "fuzz": "vitest run --root tests --config vitest.fuzz.config.js",
     "compare": "node tests/tools/compare-behavior.mjs",
-    "fuzz": "vitest run --root tests --config vitest.fuzz.config.js"
+    "docs": "typedoc"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

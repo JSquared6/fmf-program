@@ -4,7 +4,7 @@
 const path = require('path'),
   fs = require('fs'),
   http = require('http');
-const { chromium } = require('playwright-core');
+const { chromium } = require('../../playwright/browser');
 const APP = process.env.APP || path.resolve(__dirname, '../../..');
 const T = {
   '.html': 'text/html',
@@ -38,7 +38,7 @@ const srv = http
   .listen(0, '127.0.0.1', async () => {
     const base = `http://127.0.0.1:${srv.address().port}/fmf-program/`;
     const b = await chromium.launch({
-      executablePath: process.env.CHROME || '/usr/bin/google-chrome',
+      showTips: true,
       headless: true,
     });
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });

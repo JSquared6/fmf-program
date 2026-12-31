@@ -11,7 +11,7 @@
 const http = require('http'),
   fs = require('fs'),
   path = require('path');
-const { chromium } = require('playwright-core');
+const { chromium } = require('../../playwright/browser');
 
 const arg = (k, d) => {
   const i = process.argv.indexOf('--' + k);
@@ -616,7 +616,7 @@ async function runDevice(browser, base, dev, chains, seedBase, files) {
     ),
     W('future.json', JSON.stringify({ schemaVersion: 99, data: { done: {}, tests: [] } })),
   ];
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  const browser = await chromium.launch({ showTips: true, executablePath: CHROME, headless: true });
   const per = Math.ceil(CHAINS / DEVICES.length);
   const results = await Promise.all(
     DEVICES.map((d, i) => runDevice(browser, base, d, per, SEED * 1000 + i, files)),

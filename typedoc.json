@@ -1,0 +1,23 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "FMF Program: code reference",
+  "tsconfig": "tsconfig.json",
+  "entryPoints": [
+    "js/**/*.js"
+  ],
+  "exclude": [
+    "js/gate.js"
+  ],
+  "out": "docs/api",
+  "readme": "docs/ARCHITECTURE.md",
+  "projectDocuments": [
+    "CONTRIBUTING.md",
+    "docs/CODEBASE-MAP.md"
+  ],
+  "excludeExternals": true,
+  "includeVersion": false,
+  "sort": [
+    "source-order"
+  ],
+  "treatWarningsAsErrors": true
+}

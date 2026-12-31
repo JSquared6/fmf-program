@@ -63,6 +63,7 @@ export async function registerSW() {
   } catch {
     return; // private mode, or no space: the app works while there's a signal
   }
+  if (!registration) return; // service workers are switched off in this browser
   watchForUpdate();
   checkWhenBack();
   // the first install fires this too, so it reloads only when the user asked for the update

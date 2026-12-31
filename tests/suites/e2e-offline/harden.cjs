@@ -3,7 +3,7 @@
 const path = require('path'),
   fs = require('fs'),
   http = require('http');
-const { chromium } = require('playwright-core');
+const { chromium } = require('../../playwright/browser');
 const APP = process.env.APP || path.resolve(__dirname, '../../..');
 const T = {
   '.html': 'text/html',
@@ -39,7 +39,7 @@ const srv = http
   .listen(0, '127.0.0.1', async () => {
     const base = `http://127.0.0.1:${srv.address().port}/fmf-program/`;
     const b = await chromium.launch({
-      executablePath: process.env.CHROME || '/usr/bin/google-chrome',
+      showTips: true,
       headless: true,
     });
     const ctx = await b.newContext({
@@ -285,8 +285,12 @@ const srv = http
       window.__noReload = 1;
     });
     swv = '1.6.0-next';
-    await p.evaluate(() => registration.update());
-    await p.waitForFunction(() => registration && registration.waiting, null, { timeout: 15000 });
+    await p.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await p.waitForFunction(
+      async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
+      null,
+      { timeout: 15000 },
+    );
     await p.waitForTimeout(2500);
     ok(
       'new version waiting during a session: banner hidden, page not reloaded',
@@ -308,10 +312,9 @@ const srv = http
     await p.click('#updX');
     await p.waitForTimeout(2500);
     ok('✕ dismisses it for this launch', !(await vis('#updBanner')));
-    await p.evaluate(() => {
-      isPutOff = false;
-      updSync();
-    });
+    await p.reload();
+    await p.waitForSelector('#updBanner:not([hidden])');
+    ok('…and the next launch offers it again', true);
     await Promise.all([p.waitForEvent('load', { timeout: 15000 }), p.click('#updGo')]);
     await p.waitForFunction(() => typeof state === 'object');
     const now = await p.evaluate(async () => (await caches.keys()).join(','));

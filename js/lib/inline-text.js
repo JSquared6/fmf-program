@@ -1,6 +1,6 @@
 import { esc } from './dom.js';
 
-/** The book's inline marks as HTML: **bold**, *italic*, and [links](…) as plain words. The text is made safe first. */
+/** The book's inline marks as HTML: **bold**, *italic*, and links as plain words. The text is made safe first. */
 export function inline(text) {
   return esc(text)
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')

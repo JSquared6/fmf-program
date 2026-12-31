@@ -32,14 +32,14 @@ After the first open, it works with no signal.
 
 The full book ships inside the app, in the `book/` folder:
 
-- `book/FMF-Program.pdf`: opens from **Read the Book (PDF)** on the home screen and the More tab.
-- `book/FMF-Program.epub`: downloads from **Download for Kindle or Apple Books (EPUB)**. The **How to open it on Kindle** button walks people through Send to Kindle (Kindle app, email, or computer) and Apple Books.
+- `book/FMF-Program.pdf`: opens from **Read the book (PDF)** at the bottom of the More tab.
+- `book/FMF-Program.epub`: downloads from **Download EPUB** next to it. **How to open the EPUB on Kindle or Apple Books** explains the rest.
 
 The book isn't part of the first download, so installing the app stays fast. Each file is saved on the phone the first time it's opened, and then it works offline. It lives in its own cache, so app updates don't download the book again.
 
 The app link is public, so anyone with the link can download the book.
 
-**After a book change:** `bash _build/dist.sh` copies the new PDF and EPUB into `pwa/book/`. To make phones fetch the new book, raise `BOOK` in `sw.js` (for example `fmf-book-v1` → `fmf-book-v2`) as well as `VERSION`.
+The book is made outside this repository. [CONTRIBUTING.md](CONTRIBUTING.md#replace-the-book-or-a-gym-manual) says how to put a new edition in the app.
 
 ## For Developers
 
@@ -69,17 +69,13 @@ There is no build step: the files in this repository are the files the phone run
 | `index.html` | The page: launch animation, tab bar, timer bars, update banner |
 | `styles.css` | Look and layout, see [DESIGN.md](DESIGN.md) |
 | `js/` | The app, one folder per layer: `app`, `screens`, `timers`, `ui`, `device`, `training`, `storage`, `program`, `store`, `lib` |
-| `data.js` | The whole program, made from the book by `_build/export_pwa.py`. Never edit it by hand: change the program in `js/program/` |
+| `data.js` | The whole program, made from the book by a script that is not in this repository. Never edit it by hand: change the program in `js/program/` |
 | `sw.js` | The service worker: saves the app's files on the phone for offline use |
 | `welcome/` | The welcome page for new visitors, with its own CSS, scripts, fonts and pictures |
 | `book/`, `manuals/` | The book (PDF and EPUB) and the eight gym manuals (PDF) |
 | `manifest.json`, `icons/` | Home-screen name, colors, and icons |
 | `vendor/qrcode.js` | The QR code maker (MIT) |
 | `tests/`, `tools/`, `docs/`, `plans/` | Not part of the app: phones never load them |
-
-## Rebuilding After a Book Change
-
-From the book folder: `bash _build/build.sh`, `bash _build/dist.sh` (it runs the app export too), then bump `VERSION` in `sw.js` and upload the `pwa` folder's changed files.
 
 ## Data and Privacy
 

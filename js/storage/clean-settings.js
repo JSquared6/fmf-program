@@ -13,6 +13,10 @@ const FIVE_REP_WEIGHTS = { low: 5, high: 1000 }; // pounds
 
 // To add a saved setting: give it a default in js/store/defaults.js, and a line here that says which values are allowed.
 const YES_NO_SETTINGS = {
+  welcomed: false,
+  sample: false,
+  autoRest: true,
+  keepAwake: true,
   guideSeen: false,
   tips: true,
   assessDismissed: false,
@@ -47,6 +51,8 @@ export function cleanSettings(settings) {
   settings.maint = numText(settings.maint, 'cal', Math.round);
   if (!own(SESS, settings.from)) settings.from = '';
   if (!isDay(settings.lastBackup)) settings.lastBackup = '';
+  if (!isDay(settings.installDismissed)) settings.installDismissed = '';
+  if (typeof settings.protein !== 'string') settings.protein = 'book';
   const lastSeen = settings.lastSeenVersion;
   settings.lastSeenVersion =
     typeof lastSeen === 'string' && VERSION_PATTERN.test(lastSeen) ? lastSeen : '';

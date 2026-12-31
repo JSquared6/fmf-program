@@ -3,9 +3,9 @@ import { own } from '../lib/objects.js';
 import { parseTime } from '../lib/time.js';
 import { trackOf } from '../program/sessions.js';
 import { state } from '../store/state.js';
+import { e1rm } from './records.js';
 
 const FIVE_REPS = 5;
-const EPLEY_REPS = 30; // Epley's formula: one-rep max = weight × (1 + reps / 30)
 
 /** Sorts records newest first: by day, and on the same day the one entered last. */
 export const byDate = (one, two) =>
@@ -40,7 +40,7 @@ export function oneRM(lift) {
 
 /** An estimated max from the weight the user said they can lift for 5 reps, or null. */
 const estMax = lift =>
-  own(state.settings.est, lift) ? state.settings.est[lift] * (1 + FIVE_REPS / EPLEY_REPS) : null;
+  own(state.settings.est, lift) ? e1rm(state.settings.est[lift], FIVE_REPS) : null;
 
 /** What suggested loads are worked out from: a tested one-rep max, or until there is one, an estimate. Pounds, or null. */
 export const maxFor = lift => oneRM(lift) || estMax(lift);

@@ -14,7 +14,7 @@ export const bookButtons = () =>
 /** Step by step: the EPUB into Kindle (Send to Kindle) or Apple Books. */
 function kindleHelp() {
   sheet(`${sheetHead('Open the Book on Kindle')}
-    <p class="m0">First tap <b>Download for Kindle or Apple Books (EPUB)</b>. Then use whichever way is easiest:</p>
+    <p class="m0">First tap <b>Download EPUB</b>. Then use whichever way is easiest:</p>
     <div class="card stack"><b>From your phone (Kindle app)</b>
       <ol class="lines"><li>Find the downloaded <b>FMF-Program.epub</b> (iPhone: the Files app, Downloads. Android: Files or Downloads).</li>
       <li>Tap <b>Share</b> and choose the <b>Kindle</b> app.</li>

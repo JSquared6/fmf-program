@@ -201,6 +201,10 @@ describe('exercise pictures', () => {
     expect(r.missing).toEqual([]);
     expect(r.broken).toEqual([]);
   });
+  it('every page the app adds to the book has one, also when no workout uses it yet', () => {
+    const missing = app.get('PAGES.map(page => page.title).filter(title => !figure(title))');
+    expect(missing).toEqual([]);
+  });
   it('sits at the top of the page, with words for a screen reader', () => {
     fresh('entry');
     app.get("showExercise(TY.exercises.findIndex(e => e.title === 'Back Squat'))");

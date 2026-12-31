@@ -64,6 +64,18 @@ describe('wrong field types and boundary values', () => {
     expect(renderErrors(await app.visitAll())).toEqual([]);
   });
 
+  test('every setting is checked: one with a value it can not have goes back to its default', async () => {
+    app = await populated();
+    const settings = app.get(`((wrong) => {
+      const clean = BLANK().settings;
+      const names = Object.keys(clean);
+      const found = hydrate({ ...BLANK(), settings: Object.fromEntries(names.map(name => [name, wrong])) }).settings;
+      return names.filter(name => JSON.stringify(found[name]) !== JSON.stringify(clean[name]));
+    })({ wrong: 'value' })`);
+    // a name here means: say which values it may have, in js/storage/clean-settings.js
+    expect(settings).toEqual([]);
+  });
+
   test('negative, NaN and Infinity food/body numbers are dropped', async () => {
     app = await populated();
     const s = app.snapshot();

@@ -187,7 +187,7 @@ describe('moving a v1.6.3 save into the new layout (schema 3 → 4)', () => {
     expect(meta.fuel).toEqual([]);
     for (const [k, c] of Object.entries(chunks)) {
       for (const f of c.fuel || []) expect(mkey(f.date)).toBe(k);
-      for (const [id, d] of Object.entries(c.done || {})) expect(mkey(d)).toBe(k);
+      for (const d of Object.values(c.done || {})) expect(mkey(d)).toBe(k);
       for (const o of Object.values(c.logs || {})) expect(mkey(o._date)).toBe(k);
     }
   });

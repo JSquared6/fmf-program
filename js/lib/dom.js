@@ -23,6 +23,7 @@ function cssPercent(value) {
 /**
  * Applies the sizes written as data attributes (data-pct: width, data-left: position, data-cols: number of columns).
  * They are set through the CSSOM because the page's Content Security Policy allows no inline styles.
+ * @param {Document|Element} [root]
  */
 export function paint(root = document) {
   root.querySelectorAll('[data-pct]').forEach(el => {
@@ -34,7 +35,7 @@ export function paint(root = document) {
   root.querySelectorAll('[data-cols]').forEach(el => {
     const columns = +el.dataset.cols;
     if (Number.isInteger(columns) && columns > 0 && columns <= MOST_COLUMNS)
-      el.style.setProperty('--cols', columns);
+      el.style.setProperty('--cols', String(columns));
   });
 }
 

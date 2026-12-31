@@ -92,6 +92,7 @@ function profileRow() {
   return `<a class="li" href="#settings/profile"><div class="t"><b>Your profile</b><span>${preferred ? `${esc(preferred)} · ` : ''}Name, birthday, gender, height</span></div><span class="chev">›</span></a>`;
 }
 
+/** The whole of #settings. */
 export function settingsHTML() {
   const { settings } = state;
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Settings</h2></div>

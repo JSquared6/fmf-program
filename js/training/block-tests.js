@@ -6,6 +6,7 @@ import { state } from '../store/state.js';
    A test block ("2-Minute Push-Ups", "2-Mile Run", "Back Squat 1RM", a hard set of 3) gets a box. What is typed goes to the same place as
    Log a test (state.tests), with sid = this session, so the box shows it again and typing over it corrects it instead of adding a second result.
    Times and feet take two boxes: number pads have no colon. */
+/** @type {[RegExp, string][]} the title of a block, and its test in TESTS */
 const TEST_BLOCKS = [
   [/^2-Minute Push-Ups/, 'pushups'],
   [/^2-Minute Sit-Ups/, 'situps'],
@@ -22,6 +23,7 @@ const TEST_BLOCKS = [
   [/^Hex Bar Deadlift 1RM/, 'hex'],
 ];
 
+/** @type {[string, RegExp][]} */
 const LIFT_NAMES = [
   ['squat', /Back Squat/],
   ['bench', /Bench Press/],

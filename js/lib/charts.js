@@ -23,6 +23,7 @@ const HEADROOM = 1.08; // so the highest bar doesn't touch the top
 const PADDING = 0.15; // above and below a line, as a share of its height
 const FLAT_LINE_PADDING = 0.02; // for a line without any height, as a share of its value
 const LEAST_PADDING = 0.5;
+const MOST_ROUNDED = 0.25; // the corner of a thin bar, as a part of its width
 const CLOSE_TOGETHER = 4; // a range this small needs a decimal on its ticks
 
 /** A coordinate as text, short enough to keep the SVG small. */
@@ -112,7 +113,7 @@ export function barChart(points, options = {}) {
     const value = safeNum(v);
     if (value == null) return '';
     const height = Math.max(value > 0 ? THINNEST_BAR : 0, yOf(0) - yOf(value));
-    const corner = Math.min(2, width / 4);
+    const corner = Math.min(2, width * MOST_ROUNDED);
     return `<rect x="${at(xOf(i) - width / 2)}" y="${at(yOf(0) - height)}" width="${at(width)}" height="${at(height)}" rx="${at(corner)}" class="br${isBright ? ' hi' : ''}"><title>${esc(label)}: ${esc(fmtNum(value, decimals))}${esc(unit)}</title></rect>`;
   });
   const grid = [0, top / 2, top].map(value => gridLine(yOf(value), tickText(value)));

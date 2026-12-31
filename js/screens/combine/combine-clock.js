@@ -24,7 +24,11 @@ export function clkElapsed() {
 
 const isTicking = () => state.clock.start !== null;
 
-/** Puts words and the bar in the clock card. @param {number} share how far the block is, 0 to 1 */
+/**
+ * Puts words and the bar in the clock card.
+ * @param {{ block: string, event: string, left?: string, share: number, button: string }} texts share: how far the block is,
+ *   0 to 1
+ */
 function showClock({ block, event, left = '', share, button }) {
   $('#clkBlock').textContent = block;
   $('#clkEvent').textContent = event;

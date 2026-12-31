@@ -52,7 +52,7 @@ export function showQuickFlow(name) {
     ${flow.steps ? '' : '<p class="m0">Three movements, one round.</p>'}${md(flowMd(flow, true))}`);
 }
 
-/** The list of one kind of flow. @param {'Hip'|'Upper'|'Run'|'Deep'} kind @param {boolean} isQuick one round only */
+/** The list of one kind of flow. @param {string} kind Hip, Upper, Run or Deep @param {boolean} isQuick one round only */
 function pickFlow(kind, isQuick) {
   const flows = FLOWS.filter(flow => flow.kind === kind);
   if (!flows.length) return;

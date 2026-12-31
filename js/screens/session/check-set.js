@@ -135,7 +135,7 @@ function readRow(row, logged, isTyping) {
   return { w: weight, r: reps, t: isTime ? seconds : '' }; // a half-typed time waits until it reads like 0:45
 }
 
-/** The logged sets of an exercise, up to and including set `index`: no gaps when set 3 is logged before set 2. */
+/** The logged sets of an exercise, up to and including set `index`: no gaps when set 3 is logged before set 2. @param {DOMStringMap} box @param {number} index */
 function openSets({ sid, key, name }, index) {
   const log = (state.logs[sid] = state.logs[sid] || {});
   log._names = log._names || {};

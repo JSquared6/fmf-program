@@ -45,6 +45,7 @@ async function copyLink(url) {
   toast('Link copied');
 }
 
+/** Shares a link to the app with the phone's own share sheet, or shows a QR code and the link. */
 export async function share() {
   const url = appAddress();
   if (await sharedByPhone(url)) return;

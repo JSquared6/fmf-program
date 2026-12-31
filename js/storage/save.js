@@ -38,6 +38,7 @@ function askPersistWhenUseful() {
 
 /** What changed since the last save: months to write and months that are now empty. Also remembers it in Store. */
 function changedMonths(chunks, months, savedAt) {
+  /** @type {[string, object, string][]} */
   const puts = [];
   for (const month of months) {
     const json = JSON.stringify(chunks[month]);
@@ -70,7 +71,7 @@ function oldSpareMonths(spare) {
       const month = key.replace(/^fmf-/, '');
       if (/^fmf-m-/.test(key) && !spare.has(month)) months.push(month);
     }
-  } catch (e) {
+  } catch (error) {
     // localStorage is blocked: there is no spare copy to tidy
   }
   return months;

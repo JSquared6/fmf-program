@@ -20,16 +20,19 @@ const NUMBER_WORDS = {
 const USUAL_TABATA_BREAK = 60; // seconds between Tabatas when the text doesn't say
 const USUAL_INTERVAL_REST = 120; // seconds
 
+/** @type {TimerConfig} */
 const STOPWATCH = { mode: 'up', label: 'Stopwatch' };
 
 const minutesToSeconds = minutes => +minutes * SECONDS_PER_MINUTE;
 
+/** @returns {TimerConfig} */
 const forTime = minutes => ({
   mode: 'up',
   cap: minutesToSeconds(minutes),
   label: `For time · ${minutes} min cap`,
 });
 
+/** @returns {TimerConfig} */
 const countdown = minutes => ({
   mode: 'down',
   secs: minutesToSeconds(minutes),
@@ -47,7 +50,7 @@ function secsIn(text) {
   return seconds ? +seconds[1] : null;
 }
 
-/** Tabatas: "8 rounds of 20 s work and 10 s rest", with how many Tabatas and the rest between them when it says so. */
+/** Tabatas: "8 rounds of 20 s work and 10 s rest", with how many Tabatas and the rest between them when it says so. @returns {TimerConfig|null} */
 function tabata(text) {
   const match = text.match(/(\d+) rounds? of (\d+) s(?:ec)? work and (\d+) s(?:ec)? rest/);
   if (!match) return null;
@@ -66,7 +69,7 @@ function tabata(text) {
   };
 }
 
-/** "30 s on, 30 s off × 4" or "30 s on, 30 s off, 4 rounds". */
+/** "30 s on, 30 s off × 4" or "30 s on, 30 s off, 4 rounds". @returns {TimerConfig|null} */
 function onAndOff(text) {
   const match = text.match(/(\d+) s(?:ec)? on[, /]+(\d+) s(?:ec)? off\D{0,12}(\d+)/);
   if (!match) return null;
@@ -74,7 +77,7 @@ function onAndOff(text) {
   return { mode: 'int', work: +on, rest: +off, rounds: +rounds, label: `${on} on / ${off} off` };
 }
 
-/** "Every minute on the minute for 12 min" or "EMOM 12". */
+/** "Every minute on the minute for 12 min" or "EMOM 12". @returns {TimerConfig|null} */
 function everyMinute(text) {
   const match =
     text.match(/every minute on the minute for (\d+) min/) || text.match(/\bemom\s*(\d+)/);
@@ -82,7 +85,7 @@ function everyMinute(text) {
   return { mode: 'every', every: SECONDS_PER_MINUTE, rounds: +match[1], label: `EMOM ${match[1]}` };
 }
 
-/** "Start a round every 2 min 30 s", "start one every 30 s, for 10 min", "every 3 min, for 6 rounds". */
+/** "Start a round every 2 min 30 s", "start one every 30 s, for 10 min", "every 3 min, for 6 rounds". @returns {TimerConfig|null} */
 function everyInterval(text, options) {
   const match = text.match(
     /every ((?:\d+\s*min(?:utes?)?\s*\d+\s*s)|(?:\d+:\d{2})|(?:\d+\s*(?:min(?:utes?)?|s(?:ec)?)))/,
@@ -99,7 +102,7 @@ function everyInterval(text, options) {
     : null;
 }
 
-/** Tempo work: "3 × 5 min" with a rest. */
+/** Tempo work: "3 × 5 min" with a rest. @returns {TimerConfig|null} */
 function timedReps(text, options) {
   const match = text.match(/(\d+) × (\d+(?:\.\d+)?) ?min\b/);
   if (!match || !options.rest) return null;
@@ -113,7 +116,7 @@ function timedReps(text, options) {
   };
 }
 
-/** Runs: "6 × 400m" with a rest, timed lap by lap. */
+/** Runs: "6 × 400m" with a rest, timed lap by lap. @returns {TimerConfig|null} */
 function laps(text, options) {
   const match = text.match(/(\d+) × (\d+ ?(?:m|yd)\b|\d+(?:\.\d+)? mile)/);
   if (!match || !(options.rest || /interval|repeat|sprints?\b/.test(text))) return null;
@@ -126,13 +129,13 @@ function laps(text, options) {
   };
 }
 
-/** "15-minute time cap". */
+/** "15-minute time cap". @returns {TimerConfig|null} */
 function timeCap(text) {
   const match = text.match(/(\d+)[- ]min(?:ute)?s? (?:time )?cap/);
   return match && forTime(match[1]);
 }
 
-/** A fixed window: AMRAP, most reps in N minutes, an N-minute test, a grind. */
+/** A fixed window: AMRAP, most reps in N minutes, an N-minute test, a grind. @returns {TimerConfig|null} */
 function fixedWindow(text) {
   const match = text.match(
     /(\d+)[- ]min(?:ute)?s? amrap|amrap (?:in )?(\d+)|as many (?:rounds|reps) as possible in (\d+) min|max (?:reps|snatches|rounds)[^.]*? in (\d+) min|(\d+)-minute|^(\d+) min, steady/,
@@ -148,7 +151,7 @@ const untimedWork = text =>
     ? STOPWATCH
     : null;
 
-/** Steady time: "22 min", "60 min", "20–30 min". */
+/** Steady time: "22 min", "60 min", "20–30 min". @returns {TimerConfig|null} */
 function steadyTime(text, options) {
   const match = options.timeOnly && text.match(/^(\d+)(?:[–-]\d+)? ?min\b/);
   return match ? countdown(match[1]) : null;

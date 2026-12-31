@@ -23,6 +23,7 @@ function heightText({ height }) {
   return isKg() ? String(Math.round(height * CM_PER_INCH)) : trimN(height);
 }
 
+/** #settings/profile: name, age, height and goals. */
 export function viewProfile() {
   const { profile } = state;
   const { preferred, first, middle, last, birthday } = profile;
@@ -67,6 +68,7 @@ function saveProfile(event) {
   go('#more');
 }
 
+/** Makes #settings/profile work. Every field saves when it changes. */
 export function wireProfile() {
   $('#pBday').addEventListener('input', ({ target }) => {
     $('#pAge').textContent = ageText(target.value);

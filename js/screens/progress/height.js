@@ -9,6 +9,7 @@ import { render } from '../../ui/router.js';
 import { closableHead, closeSheet, sheet } from '../../ui/sheet.js';
 /* The user's height: how it's shown and typed, and the sheet to change it. Stored in inches. */
 
+/** The grey example in an empty height box. */
 export const heightExample = () => (isKg() ? '178' : '70');
 
 /** A height as people say it: "178 cm", or feet and inches to the half inch. */

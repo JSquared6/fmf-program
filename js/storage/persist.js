@@ -44,7 +44,7 @@ export async function askPersist() {
   try {
     if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted()))
       await navigator.storage.persist();
-  } catch (e) {
+  } catch (error) {
     // a browser that can't promise it still saves as usual
   }
 }
@@ -55,7 +55,7 @@ export function askPersistAgain() {
   askPersist();
 }
 
-/** "2.0 GB, 51.3 MB used by the app and the book", or null when the browser doesn't say. */
+/** "2.0 GB, 51.3 MB used by the app and the book", or null when the browser doesn't say. @param {StorageEstimate} estimate */
 function spaceText({ quota, usage }) {
   if (!isFinite(quota) || quota <= 0) return null;
   const room =
@@ -79,7 +79,7 @@ export async function storageStatus() {
         ? "Yes. The browser won't clear it to make room."
         : 'Not yet. Keep backing up.';
     if (storage.estimate) status.use = spaceText(await storage.estimate()) || UNKNOWN;
-  } catch (e) {
+  } catch (error) {
     // keep "Unknown": this is only information
   }
   return status;

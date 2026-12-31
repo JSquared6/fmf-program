@@ -36,6 +36,7 @@ function combineSession() {
   return current && isCombineDay(current.id) && !isDone(current.id) ? current.id : null;
 }
 
+/** #combine: the clock, the score boxes and the rules. */
 export function viewCombine() {
   state.cbDraft = state.cbDraft || blankDraft();
   return combineHTML(state.settings.bracket, state.cbDraft, combineSession());
@@ -123,6 +124,7 @@ function onTap(event) {
   } else BUTTONS[button.id]?.(button);
 }
 
+/** Makes the controls of #combine work. */
 export function wireCombine() {
   const view = $('#view');
   underTopBar($('#clkCard'));

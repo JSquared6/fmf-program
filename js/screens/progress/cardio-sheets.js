@@ -49,7 +49,7 @@ function formHTML(kind) {
     <button class="btn primary wide">Save</button></form>`;
 }
 
-/** Reads the form. @returns {{ run: object }|{ problem: string }} */
+/** Reads the form. @returns {{ run?: any, problem?: string }} the run, or what is wrong with it */
 function readForm(kind) {
   const distance = +typedNumber($('#cDist').value);
   const miles = isKg() ? distance / KM_PER_MILE : distance;

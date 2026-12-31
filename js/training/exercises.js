@@ -263,8 +263,8 @@ const EX_PICK = [
     g: 'Mobility',
     list: [
       ...new Set([
-        ...FLOWS.map(f => `${flowName(f)}: ${f.sub}`),
-        ...FLOWS.flatMap(f => (f.moves || []).map(m => m.name)),
+        ...FLOWS.map(flow => `${flowName(flow)}: ${flow.sub}`),
+        ...FLOWS.flatMap(({ moves = [] }) => moves.map(({ name }) => name)),
         'Weekend Mobility Routine=The Weekend Routine (15 Minutes)',
         'Cobra',
         'Deep Squat Hold',

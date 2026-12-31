@@ -45,12 +45,12 @@ function cleanField(name, value) {
  * A timer setup, checked, or null when it isn't one. Text from a custom workout ("EMOM 999999999") or a damaged backup can't
  * freeze the phone. Checking twice gives the same result and keeps the order of the fields, so a saved timer reads back
  * exactly as it was.
- * @param {unknown} setup
+ * @param {any} setup
  * @returns {TimerConfig|null}
  */
 export function cleanCfg(setup) {
   if (!setup || typeof setup !== 'object' || !MODES.includes(setup.mode)) return null;
-  const clean = {};
+  const clean = /** @type {TimerConfig} */ ({});
   for (const name of Object.keys(setup)) {
     const value = cleanField(name, setup[name]);
     if (value !== undefined) clean[name] = value;
@@ -106,7 +106,7 @@ const SEGMENTS_BY_MODE = {
 
 /**
  * The stretches a timer runs through, in order. Empty for something that isn't a timer setup.
- * @param {unknown} setup
+ * @param {any} setup
  * @returns {Segment[]}
  */
 export function buildSegs(setup) {

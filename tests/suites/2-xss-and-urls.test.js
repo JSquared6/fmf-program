@@ -48,7 +48,7 @@ function poisonText(s, p) {
   });
   for (const k of Object.keys(s.notes)) s.notes[k] = 'Session note ' + p;
   for (const o of Object.values(s.logs))
-    for (const [k, v] of Object.entries(o))
+    for (const v of Object.values(o))
       if (Array.isArray(v))
         v.forEach(x => {
           x.r = String(x.r) + p;

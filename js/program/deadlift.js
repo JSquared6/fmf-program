@@ -116,6 +116,7 @@ function changeHexBarPage() {
   ]);
 }
 
+/** Makes the conventional deadlift the main hinge lift of the Strength cycle, and says so on the pages about it. */
 export function useDeadlift() {
   changeStrengthCycle();
   changeTests();

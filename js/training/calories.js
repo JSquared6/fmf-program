@@ -64,7 +64,8 @@ const burnKcal = (met, pounds, seconds) => (met * pounds * KG_PER_LB * seconds) 
 
 const roundKcal = kcal => Math.round(kcal / KCAL_STEP) * KCAL_STEP;
 
-const DIRT_ROAD = 1.1; // Pandolf's terrain factor
+/** The factors of Pandolf's equation: standing still, the load, the speed, and the ground. */
+const PANDOLF = { stand: 1.5, load: 2.0, speed: 1.5, dirtRoad: 1.1 };
 const RUCK_MET_RANGE = { low: 4.0, high: 8.0 }; // the Compendium's loaded marches
 
 /** Calories for a walk with a pack, by Pandolf's equation (1977) on level ground, kept inside the Compendium's range. */
@@ -72,8 +73,8 @@ function pandolfKcal(pounds, packPounds, seconds, miles) {
   const body = pounds * KG_PER_LB;
   const load = (packPounds || 0) * KG_PER_LB;
   const speed = (miles * METERS_PER_MILE) / seconds;
-  const standing = 1.5 * body + 2.0 * (body + load) * (load / body) ** 2;
-  const walking = DIRT_ROAD * (body + load) * (1.5 * speed * speed);
+  const standing = PANDOLF.stand * body + PANDOLF.load * (body + load) * (load / body) ** 2;
+  const walking = PANDOLF.dirtRoad * (body + load) * (PANDOLF.speed * speed * speed);
   const kcal = ((standing + walking) * seconds) / JOULES_PER_KCAL;
   const { low, high } = RUCK_MET_RANGE;
   return Math.min(burnKcal(high, pounds, seconds), Math.max(burnKcal(low, pounds, seconds), kcal));
@@ -164,8 +165,8 @@ function burnBlocks(sid) {
  * What one workout burned.
  * @param {string} sid
  * @param {string} [day] the day it was done, if known
- * @returns {{ kcal: number, sec: number, blocks: number }|{ need: 'bw', sec: number }|null} `need` without a weigh-in; null
- *   when no block has a time
+ * @returns {{ sec: number, kcal?: number, blocks?: number, need?: 'bw' }|null} `need` in place of the calories without a
+ *   weigh-in; null when no block has a time
  */
 export function workoutBurn(sid, day) {
   const log = own(state.logs, sid) ? state.logs[sid] : null;
@@ -186,7 +187,7 @@ export function workoutBurn(sid, day) {
   return pounds ? { kcal: roundKcal(kcal), sec: seconds, blocks } : { need: 'bw', sec: seconds };
 }
 
-/** What a run or ruck from the Log button burned: { kcal, sec }, or { need: 'bw' } without a weigh-in. */
+/** What a run or ruck from the Log button burned. @returns {{ kcal?: number, sec?: number, need?: 'bw' }} `need` without a weigh-in */
 export function cardioBurn({ kind, date, pack, sec: seconds, mi: miles }) {
   const pounds = bwOn(date);
   if (!pounds) return { need: 'bw' };

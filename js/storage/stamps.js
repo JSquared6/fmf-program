@@ -38,6 +38,8 @@ function tombsForGone(seen, now) {
 
 /**
  * Sets last-changed times, ids and tombstones just before a save. Changes `state` itself.
+ * @param {object} state
+ * @param {number} now
  * @param {boolean} [isNew] a whole new state (import, erase, sample): no tombstones for what it replaced
  */
 export function stamp(state, now, isNew) {
@@ -70,7 +72,7 @@ export function stamp(state, now, isNew) {
 
   if (!replaced) state.tombs.push(...tombsForGone(seen, now));
   // a record that came back needs no tombstone
-  if (state.tombs && state.tombs.length)
+  if (state.tombs?.length)
     state.tombs = state.tombs.filter(tomb => !seen.has(recordKey(tomb.k, tomb.id)));
   lastSave.state = state;
   lastSave.seen = seen;

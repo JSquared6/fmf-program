@@ -1,5 +1,4 @@
 // Backup fuzzing shared by several worker files (each file gets its own app and its own share of the runs).
-import { expect } from 'vitest';
 import {
   fc,
   fuzzApp,

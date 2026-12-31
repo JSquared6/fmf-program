@@ -526,7 +526,7 @@ const cp = v =>
       : v;
 export function mutate(base, muts) {
   const o = JSON.parse(JSON.stringify(base));
-  let protoAt = [];
+  const protoAt = [];
   for (const m of muts) {
     const all = paths(o).filter(p => p.length);
     if (!all.length) break;

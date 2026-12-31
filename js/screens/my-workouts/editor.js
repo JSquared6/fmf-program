@@ -141,6 +141,7 @@ function leaveEditor(message) {
   go('#my');
 }
 
+/** Makes the editor work. @param {string} id of the workout, or 'new' */
 export function wireEditor(id) {
   onPicked(redrawItems);
   $('#rName').addEventListener('input', ({ target }) => {

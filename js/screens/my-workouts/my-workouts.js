@@ -33,6 +33,7 @@ export function viewMy(mode, id) {
   return mode === 'run' ? viewMyRun(id) : viewList();
 }
 
+/** Makes #my work. @param {string} [mode] 'edit' or 'run' @param {string} [id] of the workout */
 export function wireMyWorkouts(mode, id) {
   if (mode === 'edit') wireEditor(id);
   if (mode === 'run') wireRun(id);

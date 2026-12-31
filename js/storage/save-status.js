@@ -5,6 +5,7 @@ const QUOTA_ERROR_CODES = [22, 1014]; // the numbers older browsers use for the 
 const isQuota = error =>
   !!error && (QUOTA_ERROR_NAMES.includes(error.name) || QUOTA_ERROR_CODES.includes(error.code));
 
+/** @type {(status: 'ok'|'low'|'full'|'failed') => void} */
 let tellSaveStatus = () => {};
 
 /** Calls `listener` after every save with how it went: 'ok', 'low', 'full' or 'failed'. js/app/save-warning.js shows it. */

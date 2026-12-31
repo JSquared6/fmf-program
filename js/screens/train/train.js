@@ -102,6 +102,7 @@ function restartProgram() {
   render();
 }
 
+/** Makes Train work. */
 export function wireTrain() {
   wireInstallBanner();
   wireReminder();

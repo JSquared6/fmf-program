@@ -34,7 +34,7 @@ function rotation() {
   };
 }
 
-/** What the flow is, in one line: "Floor: three movements, one round". */
+/** What the flow is, in one line: "Floor: three movements, one round". @param {import('./flow-list.js').Flow} flow @param {boolean} isQuick */
 function summaryLine({ sub, steps }, isQuick) {
   if (steps) return `${sub}: one linked flow, ${isQuick ? 'two' : 'four'} passes`;
   return `${sub}: ${isQuick ? 'three movements' : 'all five movements'}, one round`;

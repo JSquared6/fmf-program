@@ -35,6 +35,7 @@ export function backupBanner() {
   return `<div class="minor-bar" id="bkBanner"><span><b>Back up your training.</b> ${reason} It lives only on this phone.</span><button class="btn small" data-bk>Back up</button></div>`;
 }
 
+/** Makes the buttons of the backup reminder work. */
 export function wireBackupBanner() {
   $('#bkBanner [data-bk]')?.addEventListener('click', () => exportData());
 }

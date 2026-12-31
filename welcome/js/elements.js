@@ -1,5 +1,6 @@
 /* Builds the page from elements and text, never from strings of HTML. */
 
+/** The element with an id. @returns {any} */
 export const byId = id => document.getElementById(id);
 
 /** Sets the attributes of an element and adds what goes inside. Empty things (null, '', undefined) are left out. */

@@ -105,7 +105,7 @@ const bracketButtons = bracket =>
 
 /**
  * The whole screen.
- * @param {'M'|'F'} bracket
+ * @param {string} bracket 'M' or 'F'
  * @param {Record<string, string>} draft what is typed so far
  * @param {string|null} sid the workout this Combine belongs to, if any
  */

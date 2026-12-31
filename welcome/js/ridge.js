@@ -64,8 +64,17 @@ function ridgeY(x, { width, height }) {
 }
 
 /** Three waves on top of each other, so the hills don't look regular. */
-const roughWave = angleAt =>
-  Math.sin(angleAt(1, 1)) + 0.45 * Math.sin(angleAt(2.3, 2)) + 0.2 * Math.sin(angleAt(5.1, 1));
+const WAVES = [
+  { height: 1, speed: 1, turn: 1 },
+  { height: 0.45, speed: 2.3, turn: 2 },
+  { height: 0.2, speed: 5.1, turn: 1 },
+];
+const roughWave = angle =>
+  WAVES.reduce(
+    (sum, { height, speed, turn }) =>
+      sum + height * Math.sin(angle.along * speed + angle.shift * turn),
+    0,
+  );
 
 /** A filled shape under a line. @param {(x: number) => number} yAt @param {number} step pixels between two points */
 function landUnder(yAt, step, color, { width, height }) {
@@ -78,9 +87,7 @@ function landUnder(yAt, step, color, { width, height }) {
 }
 
 function hills({ y, height: rise, wave, shift, color }, size) {
-  const yAt = x =>
-    size.height * y +
-    size.height * rise * roughWave((speed, turn) => x * wave * speed + shift * turn);
+  const yAt = x => size.height * y + size.height * rise * roughWave({ along: x * wave, shift });
   return landUnder(yAt, HILL_STEP, color, size);
 }
 
@@ -89,6 +96,7 @@ function figuresFor(width) {
   return width < LARGE_SCREEN ? FIGURES.medium : FIGURES.large;
 }
 
+/** @param {any[]} figure its name, and its place from 0 (left) to 1 (right) @param {{ width: number, height: number }} size */
 function figureOnRidge([name, place], size) {
   const scale =
     size.width < SMALL_SCREEN
@@ -124,6 +132,7 @@ function drawRidge() {
   );
 }
 
+/** Draws the ridge, and again whenever its size changes. */
 export function startRidge() {
   new ResizeObserver(drawRidge).observe(byId('ridge'));
   drawRidge();

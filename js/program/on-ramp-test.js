@@ -56,6 +56,7 @@ const bodyweightTests = () =>
     },
   ].map(testExercise);
 
+/** Writes the On-Ramp's strength test as exercises that can be logged, in place of one line of text. */
 export function writeOutOnRampTests() {
   for (const { weekIndex, note } of TEST_WEEKS) {
     const blocks = TY.onramp.weeks[weekIndex]?.days[0].blocks ?? [];

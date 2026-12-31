@@ -60,6 +60,7 @@ function movementRow({ index, title, mus: muscles = [], eq: equipment = [] }) {
   return `<button class="li" data-ex="${index}" data-k="${esc(searched)}" data-mus="${esc(muscles.join('|'))}" data-eq="${esc(equipment.join('|'))}"><div class="t"><b>${esc(title)}</b><span>${esc(detail || 'How to do it')}</span></div><span class="chev">›</span></button>`;
 }
 
+/** #ex: every movement, with a search box. */
 export function viewExercises() {
   if (!isFilterLoaded) {
     isFilterLoaded = true;
@@ -101,6 +102,7 @@ function toggleFilter({ f: key, v: choice }) {
   applyFilter();
 }
 
+/** Makes the search of #ex work. */
 export function wireExercises() {
   applyFilter();
   $('#exQ').addEventListener('input', ({ target }) => {

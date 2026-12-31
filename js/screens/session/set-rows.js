@@ -42,7 +42,7 @@ function lastSetText(kind, set) {
   return weight + reps + time;
 }
 
-/** The line above the sets: what was done the last time. */
+/** The line above the sets: what was done the last time. @param {SetsOptions} options @param {any} last see lastTime() */
 function lastLine({ kind, name, sid, isTest }, last) {
   if (last) {
     const sets = last.sets.filter(Boolean).map(set => lastSetText(kind, set));
@@ -54,6 +54,7 @@ function lastLine({ kind, name, sid, isTest }, last) {
 }
 
 /** The attributes check-set.js reads from the element around the sets. */
+/** @param {SetsOptions} options */
 const boxData = ({ sid, key, name, rest, kind }) =>
   `data-sid="${sid}" data-key="${esc(key)}" data-name="${esc(name)}" data-rest="${esc(rest || '')}" data-kind="${kind}"`;
 

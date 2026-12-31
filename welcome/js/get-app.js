@@ -62,6 +62,7 @@ async function installWithPrompt() {
   }
 }
 
+/** Makes the "Get the app" buttons work. */
 export function startGetApp() {
   const isHomeScreenApp =
     matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

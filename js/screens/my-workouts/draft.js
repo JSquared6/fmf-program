@@ -3,6 +3,7 @@
 /** @type {{ id: string, name: string, notes: string, items: object[], _for: string }|null} _for: the address it was opened with */
 export let draft = null;
 
+/** Starts editing a workout, or stops with null. */
 export function setDraft(workout) {
   draft = workout;
 }

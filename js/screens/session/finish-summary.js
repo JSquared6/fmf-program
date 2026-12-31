@@ -44,7 +44,7 @@ function statsHTML(id, results, setCount) {
   const burn = workoutBurn(id, state.done[id]);
   let minutes = '—';
   if (isQuick) minutes = 'Under 1';
-  else if (duration) minutes = Math.round(duration / MINUTE_MS);
+  else if (duration) minutes = String(Math.round(duration / MINUTE_MS));
   const calories = burn?.kcal && !isQuick ? `~${burn.kcal.toLocaleString('en-US')}` : '—';
   const work =
     results.length && !setCount

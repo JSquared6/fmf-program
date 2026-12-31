@@ -69,6 +69,7 @@ function finishWelcome(start, from = '') {
   go(own(FIRST_SESSION, start) ? FIRST_SESSION[start] : '#train');
 }
 
+/** Makes the first screen work. */
 export function wireWelcome() {
   const onClick = (id, action) => $(id)?.addEventListener('click', action);
   onClick('#obPick', event => {

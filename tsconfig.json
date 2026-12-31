@@ -1,0 +1,17 @@
+{
+  // Type checking only (npm run typecheck): the types are read from the JSDoc comments, and nothing is written or built.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2021", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true // types.d.ts gives event.target more than the browser's own types do
+  },
+  "include": ["js", "welcome/js", "types.d.ts"],
+  "exclude": ["js/gate.js", "welcome/js/drawings.js", "welcome/js/program-copy.js"]
+}

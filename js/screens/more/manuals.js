@@ -87,6 +87,7 @@ function manualRow({ number, name, sub, file, pages, kb }) {
       <a class="btn small" href="manuals/${esc(file)}" download="${esc(file)}" data-manual aria-label="Download ${title} (PDF)">Download</a></div>`;
 }
 
+/** The gym manuals at the bottom of More, each with a button to download it. */
 export const viewManuals = () =>
   `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Gym Manuals</h2><p>One manual per cycle, ready to print and carry. Each has every week of the cycle, blank logs and a test sheet.</p></div>
     <div class="list mlist">${MANUALS.map(manualRow).join('')}</div>
@@ -97,6 +98,7 @@ export const viewManuals = () =>
       <li>Bind or punch the <b>left short edge</b>. The margin is wider there.</li></ol>
       <p class="muted m0 fs13">Only need a few pages? Print a page range. The weekly logs are near the back.</p></div>`;
 
+const HTTP_OK = 200; // the whole file, never a part of it
 const MANUAL_CACHE = 'fmf-manuals-v2'; // as MANUALS in sw.js
 
 const NO_SIGNAL = 'This manual saves to this phone the first time you download it with a signal.';
@@ -119,7 +121,7 @@ async function fetchManual(url) {
       navigator.onLine ? 'The download failed. Check your signal and try again.' : NO_SIGNAL,
     );
   }
-  if (response.status !== 200)
+  if (response.status !== HTTP_OK)
     throw new Error('This manual is not available right now. Try again later.');
   return response;
 }

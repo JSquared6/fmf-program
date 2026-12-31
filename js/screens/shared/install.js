@@ -44,6 +44,7 @@ window.addEventListener('appinstalled', () => {
 /** True when the tip should show on the next screen: after the first question is answered, never over it. */
 export let tipDue = false;
 
+/** Sets tipDue. */
 export function setTipDue(isDue) {
   tipDue = isDue;
 }
@@ -132,6 +133,7 @@ export function installBanner() {
     <span>Full screen, and it works with no signal.</span></div>${dismissButton}</div>`;
 }
 
+/** Makes the buttons of the install tip work. */
 export function wireInstallBanner() {
   const banner = $('#instBanner');
   banner?.addEventListener('click', async event => {

@@ -7,8 +7,7 @@ afterEach(() => {
   apps = [];
 });
 const keep = a => (apps.push(a), a);
-const $ = (app, s) => app.w.document.querySelector(s),
-  $$ = (app, s) => [...app.w.document.querySelectorAll(s)];
+const $ = (app, s) => app.w.document.querySelector(s);
 async function show(app, hash) {
   app.w.location.hash = hash;
   await sleep(10);

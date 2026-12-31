@@ -68,6 +68,7 @@ export function viewLib(library, groupIndex, itemIndex) {
     ${shown.join('')}`;
 }
 
+/** Makes one workout of the library work: its timers and the button that marks it done. */
 export function wireLibrary(library, groupIndex, itemIndex) {
   $('#libDone')?.addEventListener('click', () => {
     const key = workoutKey(library, groupIndex, itemIndex);

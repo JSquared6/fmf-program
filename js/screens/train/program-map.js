@@ -105,6 +105,7 @@ function resetOpenTrack() {
   render();
 }
 
+/** Makes #map work: its row of cycles, the notes of each week, and clearing the check marks of a cycle. */
 export function wireMap() {
   const row = $('.cycles');
   centerOpenTab(row);

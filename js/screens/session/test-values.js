@@ -32,12 +32,13 @@ export function testShown({ type, value, from3 }) {
 }
 
 /** Minutes and seconds, or "13:05" typed in the first box. More than 59 seconds is a mistake. */
+/** @param {string[]} texts @param {number[]} numbers */
 function readTime(texts, [minutes, seconds]) {
   if (texts[0].includes(':')) return parseTime(texts[0]) ?? NaN;
   return minutes && seconds > MOST_SECONDS ? NaN : minutes * SECONDS_PER_MINUTE + seconds;
 }
 
-/** Feet and inches, or centimetres. 12 inches or more beside feet is a mistake. */
+/** Feet and inches, or centimetres. 12 inches or more beside feet is a mistake. @param {number[]} numbers */
 function readLength([first, inches]) {
   if (isKg()) return first / CM_PER_INCH;
   return inches >= INCHES_PER_FOOT && first ? NaN : first * INCHES_PER_FOOT + inches;

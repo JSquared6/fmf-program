@@ -32,8 +32,8 @@ export function parseTime(typed, bareSeconds) {
   const withColon = text.match(/^(\d{1,3})[:.](\d{1,2})$/);
   if (withColon) return +withColon[1] * SECONDS_PER_MINUTE + +withColon[2];
   if (/^\d{3,4}$/.test(text)) {
-    const digits = text.padStart(4, '0');
-    return +digits.slice(0, 2) * SECONDS_PER_MINUTE + +digits.slice(2);
+    // 320 is 3:20
+    return +text.slice(0, -2) * SECONDS_PER_MINUTE + +text.slice(-2);
   }
   if (/^\d{1,2}$/.test(text)) return bareSeconds ? +text : +text * SECONDS_PER_MINUTE;
   return NaN;

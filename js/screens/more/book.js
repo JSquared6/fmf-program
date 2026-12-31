@@ -31,6 +31,7 @@ function kindleHelp() {
 }
 
 /** Leaves for another address. A variable, so tests can watch it. */
+// eslint-disable-next-line prefer-const -- the tests replace it
 let openURL = url => {
   location.href = url;
 };

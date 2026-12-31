@@ -32,7 +32,7 @@ function savedQuiet() {
 function beQuiet() {
   quietUntil = Date.now() + QUIET_MS;
   try {
-    localStorage.setItem(QUIET_KEY, quietUntil);
+    localStorage.setItem(QUIET_KEY, String(quietUntil));
   } catch {
     // storage is blocked: quiet until the app closes
   }
@@ -112,6 +112,7 @@ function dueReminders() {
   return REMINDERS.filter(({ key, isDue }) => nudged[key] !== today() && isDue());
 }
 
+/** The one reminder that shows on Train, as HTML: the first that is due, else the install tip, else nothing. */
 export function reminder() {
   if (Date.now() < quietUntil) return '';
   const [due] = dueReminders();
@@ -119,6 +120,7 @@ export function reminder() {
   return `<div class="nudge" data-k="${due.key}"><div class="t"><b>${due.title}</b><span>${due.detail()}</span></div><button class="btn small" data-act>${due.button}</button><button class="x" data-hide aria-label="${due.hide}">✕</button></div>`;
 }
 
+/** @param {Reminder} reminder */
 function hideReminder({ key, dismiss }) {
   beQuiet();
   if (dismiss) dismiss();
@@ -127,6 +129,7 @@ function hideReminder({ key, dismiss }) {
   render();
 }
 
+/** Makes the buttons of the reminder work. */
 export function wireReminder() {
   const box = $('.nudge');
   if (!box) return;

@@ -132,6 +132,7 @@ function replaceFacePullPage() {
   replaceText(TY, 'subs', [[/^\| Face pull \|.*\n/m, '']]); // it needs no cable, so there is nothing to swap
 }
 
+/** Puts the flows of this folder in the program: their pages, their texts, and the names in the workouts. */
 export function loadFlows() {
   splitRotationPage();
   addMovePages();

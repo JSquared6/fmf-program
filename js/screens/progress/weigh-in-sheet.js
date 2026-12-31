@@ -72,7 +72,7 @@ function storedValue(typed, stored, show, convert) {
   return stored != null && typed === show(stored) ? stored : +convert(typed);
 }
 
-/** Reads the form. @returns {{ entry: object, height: string }|{ problem: string }} */
+/** Reads the form. @returns {{ entry?: object, height?: string, problem?: string }} the weigh-in, or what is wrong with it */
 function readWeighIn(current) {
   const weight = typedNumber($('#bW').value);
   const waist = typedNumber($('#bWa').value);
@@ -93,6 +93,7 @@ function readWeighIn(current) {
   return { entry, height };
 }
 
+/** @param {object|null} current the weigh-in to correct @param {{ entry?: object, height?: string }} typed */
 function saveWeighIn(current, { entry, height }) {
   if (height) state.profile.height = height;
   if (current)

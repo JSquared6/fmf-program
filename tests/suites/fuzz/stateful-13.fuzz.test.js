@@ -3,5 +3,5 @@ import { test } from 'vitest';
 import { runStateful } from './lib/stateful.js';
 import { scale } from './lib/app.js';
 test('stateful workout model (worker 13)', async () => {
-  await runStateful(scale(500), 's13');
+  await runStateful(scale(500));
 });

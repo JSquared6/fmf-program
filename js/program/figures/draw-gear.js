@@ -5,11 +5,14 @@ import { round1 } from './draw-body.js';
 const BELOW_FLOOR = 91; // posts and legs end on the floor line
 const TOP_OF_FRAME = -14;
 
+/** A place in the drawing is [x, y]. @param {number[][]} places two of them */
 const middleOf = ([one, other]) => [(one[0] + other[0]) / 2, (one[1] + other[1]) / 2];
 
+/** @param {string} className @param {number[]} center @param {number} radius */
 const circle = (className, [x, y], radius) =>
   `<circle class="${className}" cx="${round1(x)}" cy="${round1(y)}" r="${radius}"/>`;
 
+/** @param {string} className @param {number[]} from @param {number[]} to */
 const straight = (className, [x1, y1], [x2, y2]) =>
   `<path class="${className}" d="M${round1(x1)} ${round1(y1)}L${round1(x2)} ${round1(y2)}"/>`;
 
@@ -19,11 +22,13 @@ const ringWithHub = (center, radius, hub) =>
 
 const DUMBBELL = { half: 5, end: 6, plate: 3.5 };
 
+/** @param {number[]} place */
 function dumbbellAt([x, y]) {
   const { half, end, plate } = DUMBBELL;
   return `<path class="fg-q" d="M${round1(x - half)} ${round1(y)}H${round1(x + half)}"/><path class="fg-w" d="M${round1(x - end)} ${round1(y - plate)}v${plate * 2}M${round1(x + end)} ${round1(y - plate)}v${plate * 2}"/>`;
 }
 
+/** @param {number[]} place */
 function uprightDumbbellAt([x, y]) {
   const { half, end, plate } = DUMBBELL;
   return `<path class="fg-q" d="M${round1(x)} ${round1(y - half)}V${round1(y + half)}"/><path class="fg-w" d="M${round1(x - plate)} ${round1(y - end)}h${plate * 2}M${round1(x - plate)} ${round1(y + end)}h${plate * 2}"/>`;
@@ -31,12 +36,14 @@ function uprightDumbbellAt([x, y]) {
 
 const KETTLEBELL = { halfHandle: 3, handleBottom: 4, handleTop: -5, belly: 8, radius: 5 };
 
+/** @param {number[]} hand */
 function kettlebellAt([x, y]) {
   const { halfHandle, handleBottom, handleTop, belly, radius } = KETTLEBELL;
   const bottom = round1(y + handleBottom);
   return `<path class="fg-q" d="M${round1(x - halfHandle)} ${bottom}Q${round1(x)} ${round1(y + handleTop)} ${round1(x + halfHandle)} ${bottom}"/>${circle('fg-g', [x, y + belly], radius)}`;
 }
 
+/** @param {number[]} place @param {number} dx @param {number} dy */
 const moved = ([x, y], dx, dy) => [x + dx, y + dy];
 
 const isSamePoint = (one, other) => one[0] === other[0] && one[1] === other[1];
@@ -44,6 +51,7 @@ const isSamePoint = (one, other) => one[0] === other[0] && one[1] === other[1];
 /** A bar from the front goes this far past the hands. */
 const BAR_PAST_HANDS = 10;
 
+/** @param {number[][]} hands */
 function barFromFront([left, right]) {
   const slope = (left[1] - right[1]) / (right[0] - left[0]);
   return straight(

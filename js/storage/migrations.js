@@ -118,7 +118,7 @@ function foodListToDays(data) {
   for (const food of Array.isArray(data.food) ? data.food : []) {
     try {
       addFoodToDay(days, food);
-    } catch (e) {
+    } catch (error) {
       // a damaged entry is skipped, never the whole list
     }
   }
@@ -175,7 +175,7 @@ export function migrate(data) {
   while (version < SCHEMA_VERSION && MIGRATIONS[version]) {
     try {
       MIGRATIONS[version](data);
-    } catch (e) {
+    } catch (error) {
       // what this step couldn't change is checked again, field by field, by hydrate()
     }
     version++;

@@ -33,6 +33,7 @@ const DAYS = [
   { name: 'Friday', weeks: OLD_FRIDAY, blocksOf: fridayBlocks },
 ];
 
+/** Puts the Hypertrophy cycle of v1.16.0 to v1.26.0 in the program. weeks.js then replaces it, and keeps it for workouts logged back then. */
 export function applyOldHypertrophyWeeks() {
   for (const { name, weeks, blocksOf } of DAYS)
     weeks.forEach((blocks, i) => {

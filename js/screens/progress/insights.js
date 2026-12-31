@@ -21,6 +21,7 @@ export function insightCard(dashboard) {
   );
 }
 
+/** @param {import('./insight-list.js').Insight} insight */
 const readyHTML = ({ id, title, head, line, body = '' }) =>
   `<section class="card stack mt12 ins" data-ins="${id}"><span class="eyebrow">${esc(title)}</span><b class="ins-h">${esc(head)}</b><p class="m0">${esc(line)}</p>${body}</section>`;
 

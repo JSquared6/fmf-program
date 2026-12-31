@@ -113,6 +113,7 @@ function nextMonth(day) {
 
 function monthBuckets(range) {
   const spansYears = range.from.slice(0, YEAR_LENGTH) !== range.to.slice(0, YEAR_LENGTH);
+  /** @type {Intl.DateTimeFormatOptions} */
   const style = spansYears ? { month: 'short', year: '2-digit' } : { month: 'short' };
   const months = [];
   let first = range.from.slice(0, MONTH_LENGTH) + '-01';

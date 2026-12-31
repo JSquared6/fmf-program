@@ -76,7 +76,7 @@ function runTotal(fields) {
 /**
  * Scores a Phantoms Combine.
  * @param {Record<string, string>} fields what was typed: r1 and r2 (800m runs), dl, carry, pp, gu, pu
- * @param {'M'|'F'} bracket
+ * @param {string} bracket 'M' or 'F'
  * @returns {{ p: Record<string, number|null>, tot: number, vals: Record<string, number|null> }} points per event, the
  *   total, and the results as numbers
  */
@@ -89,6 +89,7 @@ export function cbScore(fields, bracket) {
     gu: typedReps(fields.gu),
     pu: typedReps(fields.pu),
   };
+  /** @type {Record<string, number|null>} */
   const points = {};
   for (const event of Object.keys(CB.TYPES)) points[event] = cbPoints(event, vals[event], bracket);
   const total = Object.values(points).reduce((sum, value) => sum + (value || 0), 0);

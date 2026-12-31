@@ -9,6 +9,14 @@ const RELEASE_SECONDS = 0.03; // so the end of a note doesn't click
 const UNLOCK_RATE_HZ = 22050;
 
 /** The noise burst and the high tick of click(). */
+/* Seconds, and volumes from 0 to 1 */
+const CHIME = {
+  tone: { seconds: 0.55, volume: 0.16 },
+  octave: { seconds: 0.25, volume: 0.03 },
+  secondAfter: 0.18,
+};
+const CHORD = { strum: 0.05, seconds: 1.3, volume: 0.085 }; // strum: from one string to the next
+
 const CLICK = {
   noiseSeconds: 0.03,
   fade: 4, // how fast the noise dies out: the power of a falling line
@@ -76,7 +84,14 @@ export const Sfx = {
   /** True when a sound would play now. A suspended context would keep the sound and play it late. */
   ready: () => Sfx.on() && Sfx.ctx?.state === 'running',
 
-  /** One note: a fast attack and a fading end. @param {number} delay seconds from now */
+  /**
+   * One note: a fast attack and a fading end.
+   * @param {number} pitch in hertz
+   * @param {number} delay seconds from now
+   * @param {number} seconds
+   * @param {number} volume 0 to 1
+   * @param {OscillatorType} [shape]
+   */
   note(pitch, delay, seconds, volume, shape = 'sine') {
     const audio = Sfx.ctx;
     const start = audio.currentTime + delay;
@@ -125,22 +140,21 @@ export const Sfx = {
   chime() {
     if (!Sfx.ready()) return;
     const strike = (pitch, delay) => {
-      Sfx.note(pitch, delay, 0.55, 0.16);
-      Sfx.note(pitch * 2, delay, 0.25, 0.03);
+      Sfx.note(pitch, delay, CHIME.tone.seconds, CHIME.tone.volume);
+      Sfx.note(pitch * 2, delay, CHIME.octave.seconds, CHIME.octave.volume);
     };
     quietly(() => {
       strike(NOTE.A5, 0);
-      strike(NOTE.E6, 0.18);
+      strike(NOTE.E6, CHIME.secondAfter);
     });
   },
 
   /** A warm chord, strummed: a finished workout or a new record. */
   triad() {
     if (!Sfx.ready()) return;
-    const strum = 0.05; // seconds between the strings
     quietly(() =>
       [NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5].forEach((pitch, i) =>
-        Sfx.note(pitch, i * strum, 1.3, 0.085, 'triangle'),
+        Sfx.note(pitch, i * CHORD.strum, CHORD.seconds, CHORD.volume, 'triangle'),
       ),
     );
   },

@@ -33,7 +33,7 @@ function partOr(value, fallback) {
  * Turns whatever was saved, or read from a backup file, into a state the app can trust: old layouts are brought up to date,
  * and anything of the wrong type or outside its limits falls back to the default, so a damaged file can't crash the app.
  * Running it twice gives the same result as running it once.
- * @param {unknown} saved
+ * @param {any} saved
  * @returns {import('../store/state.js').State}
  */
 export function hydrate(saved) {

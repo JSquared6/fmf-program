@@ -24,6 +24,7 @@ export function inChrome(address) {
 }
 
 /** True for the installed app on iPhone and iPad. A variable, so tests can set it. */
+// eslint-disable-next-line prefer-const -- the tests replace it
 export let iosApp = () =>
   (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&

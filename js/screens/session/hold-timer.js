@@ -12,6 +12,7 @@ export function holdTimer(button) {
   const seconds = parseTime(timeBox?.dataset.ph || button.dataset.secs, true);
   if (!seconds) return;
   const work = row.closest('.ex')?.querySelector('.ex-sub')?.textContent || '';
+  /** @type {import('../../program/timer-config.js').TimerConfig} */
   const timer = /each side|each leg|each hand/i.test(work)
     ? {
         mode: 'int',

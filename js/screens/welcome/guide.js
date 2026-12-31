@@ -9,6 +9,7 @@ const LAST_PAGE = GUIDE_PAGES.length - 1;
 
 const pageIndex = page => Math.max(0, Math.min(LAST_PAGE, +page || 0));
 
+/** #guide/1 to the last page: the short introduction a new user can go through. @param {string} page */
 export function viewGuide(page) {
   const index = pageIndex(page);
   const { key, title, html } = GUIDE_PAGES[index];
@@ -42,6 +43,7 @@ function wireSwipe(element, onSwipe) {
   });
 }
 
+/** Makes a page of the introduction work. @param {string} page */
 export function wireGuide(page) {
   const index = pageIndex(page);
   const isLast = index === LAST_PAGE;

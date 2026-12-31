@@ -6,7 +6,7 @@ import { state } from '../../store/state.js';
 /**
  * Calls `onPick` with the picked button's data-v.
  * @param {string} id of the row, as "#setU"
- * @param {(value: string) => void} onPick
+ * @param {(value: any) => void} onPick
  */
 export function wireChoice(id, onPick) {
   $(id)?.addEventListener('click', event => {

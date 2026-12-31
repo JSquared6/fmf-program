@@ -131,6 +131,7 @@ export const viewWhatsNew = () =>
   `<button class="back" data-back="#more/info">← Program Info</button><div class="cyc-head"><h2>What's New</h2><p>Every update, newest first.</p></div>
     ${releases().map(releaseCard).join('')}`;
 
+/** Makes the "Replay tour" buttons of #info/new work. */
 export function wireWhatsNew() {
   $('#view').addEventListener('click', event => {
     const version = event.target.closest('[data-replay]')?.dataset.replay;

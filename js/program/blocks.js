@@ -32,6 +32,7 @@ export const STOP_NOTE =
  * @property {number|string} [rpe] how hard, 1 to 10
  * @property {string} [how] a line under the exercise
  */
+/** @typedef {{ rounds: number, rest: string, note?: string }} Rounds */
 
 /** One exercise of a superset. @param {string} name @param {LiftDetails} details */
 export const lift = (name, { reps, load = YOUR_CHOICE, rpe = '', how }) => ({
@@ -42,7 +43,7 @@ export const lift = (name, { reps, load = YOUR_CHOICE, rpe = '', how }) => ({
   ...(how && { how }),
 });
 
-/** Exercises done in turn. @param {{ rounds: number, rest: string, note?: string }} details */
+/** Exercises done in turn. @param {string} title @param {Rounds} rounds @param {object[]} exercises from lift() */
 export const superset = (title, { rounds, rest, note }, exercises) => ({
   title,
   type: 'superset',
@@ -52,7 +53,7 @@ export const superset = (title, { rounds, rest, note }, exercises) => ({
   exercises,
 });
 
-/** One exercise on its own. @param {LiftDetails & { sets: number, rest: string, note?: string }} details */
+/** One exercise on its own. @param {string} title @param {LiftDetails & { sets: number, rest: string, note?: string }} details */
 export const oneLift = (title, { sets, reps, load = YOUR_CHOICE, rpe = '', rest, note }) => ({
   title,
   type: 'exercise',
@@ -80,7 +81,7 @@ export const circuit = (name, { minutes }, stations) =>
     'As many clean reps as you can at each station.',
   ]);
 
-/** The arm circuit from before v1.27.0. */
+/** The arm circuit from before v1.27.0. @param {{ minutes: number, note?: string }} options @param {string[]} stations */
 export const longArmSuperset = ({ minutes, note }, stations) =>
   timedBlock('Long Arm Superset', minutes, [
     `30 s on, 30 s off × ${minutes}. One station a minute, in this order, ${minutes / stations.length} times through.`,
@@ -97,12 +98,14 @@ export const asManyAsPossible = (title, { minutes, what = 'rounds' }, lines) =>
     ...lines,
   ]);
 
+/** Broad jumps and sprints in turn. */
 export const jumpsAndSprints = ({ rounds }) =>
   superset('Glutes & Hamstrings', { rounds, rest: WALK_BACK }, [
     lift('Broad Jump', { reps: 2, load: BODYWEIGHT, rpe: 8 }),
     lift('Sprint (Standing Start)', { reps: '1 × 25 yd', load: BODYWEIGHT, rpe: 9 }),
   ]);
 
+/** Sprints that start lying face down. */
 export const proneSprints = ({ sets }) =>
   oneLift('Acceleration Sprint (Prone Start)', {
     sets,

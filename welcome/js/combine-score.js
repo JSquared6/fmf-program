@@ -8,7 +8,7 @@ const SAME_FOR_BOTH = bands => ({ M: bands, F: bands });
 
 /**
  * M: men, F: women. Times are in seconds.
- * @typedef {object} Event
+ * @typedef {object} CombineEvent
  * @property {string} name
  * @property {string} [shortName] in a sentence
  * @property {boolean} [isTimed] a time, where lower is better, in place of reps
@@ -17,7 +17,7 @@ const SAME_FOR_BOTH = bands => ({ M: bands, F: bands });
  * @property {{ M: number, F: number }} start where the slider stands at first
  * @property {{ M: string, F: string }} [load]
  */
-/** @type {Event[]} */
+/** @type {CombineEvent[]} */
 const EVENTS = [
   {
     name: 'Two 800m runs, added',
@@ -70,7 +70,8 @@ const clockText = seconds =>
 
 const repsText = reps => `${reps} ${reps === 1 ? 'rep' : 'reps'}`;
 
-/** More points are always to the right, so a timed slider runs from slow to fast. The same sum turns it back into a time. */
+/** More points are always to the right, so a timed slider runs from slow to fast. The same sum turns it back into a time.
+    @param {CombineEvent} event @param {number} value */
 const flipTime = ({ isTimed, range }, value) => (isTimed ? range[0] + range[1] - value : value);
 
 const sliderOf = i => byId(`ev${i}`);
@@ -123,6 +124,7 @@ export function showScoringFor(value) {
   updateScore();
 }
 
+/** @param {CombineEvent} event @param {number} i */
 const eventRow = ({ isTimed, range }, i) => {
   const id = `ev${i}`;
   return html(
@@ -141,6 +143,7 @@ const eventRow = ({ isTimed, range }, i) => {
   );
 };
 
+/** Puts the sliders on the page. showScoringFor() then fills them in. */
 export function startScoring() {
   byId('events').replaceChildren(...EVENTS.map(eventRow));
   byId('pips').replaceChildren(...EVENTS.map(() => html('i')));

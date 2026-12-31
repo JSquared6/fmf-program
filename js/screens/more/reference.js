@@ -22,6 +22,7 @@ function flowRows(isShown) {
   return `<div class="list mt10">${rows.join('')}</div>`;
 }
 
+/** The mobility flows, by kind. */
 export function viewFlows() {
   const kinds = FLOW_KINDS.map(
     kind =>
@@ -30,6 +31,7 @@ export function viewFlows() {
   return `${toLearn}${heading('Mobility Flows')}${flowRows(flow => !flow.kind)}${kinds.join('')}`;
 }
 
+/** The glossary, with a search box. */
 export function viewGlossary() {
   const cards = TY.glossary.map(
     ({ term, definition }) =>
@@ -40,6 +42,7 @@ export function viewGlossary() {
   <div class="list" id="gList">${cards.join('')}</div>`;
 }
 
+/** Makes the glossary's search work. */
 export function wireGlossary() {
   $('#gQ').addEventListener('input', ({ target }) => {
     const typed = target.value.toLowerCase().trim();
@@ -62,6 +65,7 @@ const INFO_VIEWS = {
 /** @param {string} [page] a key of INFO_VIEWS */
 export const viewInfo = (page = 'tests') => INFO_VIEWS[page]();
 
+/** Makes a page of Program Info work. @param {string} page the last part of its address */
 export function wireInfo(page) {
   if (page === 'new') wireWhatsNew();
 }

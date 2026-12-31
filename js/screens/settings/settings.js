@@ -65,6 +65,7 @@ function wirePreferences() {
 }
 
 function wireBackup() {
+  /** @type {'replace'|'merge'} */
   let importMode = 'replace';
   const pickFile = mode => {
     importMode = mode;
@@ -113,6 +114,7 @@ async function showStorage() {
   $('#stUse').textContent = use;
 }
 
+/** Makes #settings work, and #settings/profile. @param {string} [page] */
 export function wireSettings(page) {
   if (page === 'profile') {
     wireProfile();

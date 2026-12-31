@@ -160,7 +160,7 @@ function saveTest() {
   return `${TESTS[type].label}: ${fmtVal(type, value)} saved`;
 }
 
-/** Opens the form to log a test. @param {string} type a key of TESTS */
+/** Opens the form to log a test. @param {string} [type] a key of TESTS; without it, the first */
 export function testForm(type) {
   sheet(formHTML(type));
   $('#tG')?.addEventListener('click', event => {

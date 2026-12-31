@@ -596,7 +596,7 @@ function invariants(m, r, step) {
 }
 
 /** Run `runs` random sequences of 50–200 actions against one app instance. */
-export async function runStateful(runs, seedTag) {
+export async function runStateful(runs) {
   const app = await fuzzApp();
   const sids = app.get('Object.keys(SESS)').filter((s, i) => i % 3 === 0 || s.includes('-0-')); // a broad spread of sessions
   const r = { app, w: app.w, sids };

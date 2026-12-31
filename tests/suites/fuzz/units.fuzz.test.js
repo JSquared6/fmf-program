@@ -1,5 +1,5 @@
 // Fast unit properties: every numeric parser and formula, 100,000 random inputs each.
-import { describe, test, expect, beforeAll } from 'vitest';
+import { describe, test, beforeAll } from 'vitest';
 import { fc, fuzzApp, advString, advNumber } from './lib/app.js';
 
 import { scale } from './lib/app.js';

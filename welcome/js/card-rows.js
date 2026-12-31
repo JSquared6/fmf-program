@@ -71,6 +71,7 @@ function wireMouseDrag(row) {
   row.addEventListener('dragstart', event => event.preventDefault());
 }
 
+/** Makes every row of cards work. */
 export function startCardRows() {
   document.querySelectorAll('.arr').forEach(wireArrows);
   document.querySelectorAll('.sw').forEach(wireMouseDrag);

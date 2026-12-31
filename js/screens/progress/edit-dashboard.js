@@ -19,6 +19,7 @@ function metricRow(metric, index, { focus, order }) {
       <span class="grip" aria-hidden="true">≡</span></div>`;
 }
 
+/** #progress/edit: which tiles and lifts show at the top of Progress. */
 export function viewDashEdit() {
   const { dash } = state.settings;
   const rows = dash.order.map((metric, index) => metricRow(metric, index, dash));
@@ -97,6 +98,7 @@ function wireDragging(list) {
   list.addEventListener('pointercancel', drop);
 }
 
+/** Makes #progress/edit work. */
 export function wireDashEdit() {
   const list = $('#dashList');
   list.addEventListener('click', event => {

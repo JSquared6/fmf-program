@@ -55,6 +55,7 @@ const BLOCKS = [
   },
 ];
 
+/** Fills in the cards of the clock. */
 export function startCombineClock() {
   byId('clock').replaceChildren(
     ...BLOCKS.map(({ from, to, name, text, picture }) =>

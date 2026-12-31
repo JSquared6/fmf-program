@@ -167,6 +167,7 @@ export function viewMore(name) {
   return section.view ? section.view() : sectionHTML(section);
 }
 
+/** Makes the buttons of More work. */
 export function wireMore() {
   $('#mTip')?.addEventListener('click', () => firstTip(true));
   $('#mShare')?.addEventListener('click', share);

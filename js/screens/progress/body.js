@@ -90,6 +90,7 @@ function weighInList() {
     ${entries.length > ROWS_SHOWN ? `<button class="slot more" id="wiAll">${more}</button>` : ''}</div>`;
 }
 
+/** #body: weight, waist and height, with every weigh-in. */
 export function viewBody() {
   const dashboard = dashData();
   const range = rangeOf(shownRange, dashboard);
@@ -103,6 +104,7 @@ export function viewBody() {
     ${waistCard(range, dashboard)}${weighInList()}`;
 }
 
+/** Makes #body work. */
 export function wireBody() {
   $('#view').addEventListener('click', event => {
     const button = event.target.closest('button');

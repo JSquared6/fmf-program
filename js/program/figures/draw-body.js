@@ -14,8 +14,7 @@ const SHOULDERS = 8;
 const HIPS = 4;
 const KNEELING_SHIN = 2;
 
-const FLOOR = 90;
-const LOWEST_JOINT = 89; // nothing goes through the floor
+const LOWEST_JOINT = 89; // nothing goes through the floor, at 90
 const LINE_WIDTH = 5;
 
 const TOES_DOWN = 90;
@@ -37,6 +36,9 @@ function twoPoints(numbers) {
 
 /**
  * Bends an arm or a leg of two bones of the same length, so it goes from `from` to `to`. Too far away, it stretches toward it.
+ * @param {number[]} from
+ * @param {number[]} to
+ * @param {number} bone its length
  * @param {number} side 1 or -1: the side the joint bends to
  * @returns {number[][]} the three points: from, the joint, the end
  */
@@ -92,6 +94,8 @@ function frame({ x, y, lean, shrug = 0 }) {
   return { along, hip: [x, y], shoulder, beside, head: above(NECK), above };
 }
 
+/** @typedef {import('./poses.js').Pose} Pose */
+
 const isLeft = side => side === 0;
 const signOf = side => (isLeft(side) ? -1 : 1);
 
@@ -135,7 +139,7 @@ function legOf(pose, { hip, beside }, side) {
   return [...leg, toesOf(pose, leg[2], side)];
 }
 
-/** From the front the torso is a shape; from the side a line, curved when the back is arched. */
+/** From the front the torso is a shape; from the side a line, curved when the back is arched. @param {Pose} pose @param {object} parts from frame() */
 function torsoSVG({ isFront, arch }, { along, hip, shoulder, beside }) {
   if (isFront) {
     const corners = [
@@ -153,6 +157,7 @@ function torsoSVG({ isFront, arch }, { along, hip, shoulder, beside }) {
   return `<path class="fg-b" d="M${hip.map(round1)} Q${control.map(round1)} ${shoulder.map(round1)}"/>`;
 }
 
+/** @type {(0|1)[]} the near one and the far one, or left and right from the front */
 const SIDES = [0, 1];
 
 /** Room to leave above the parts of the body. */

@@ -42,6 +42,7 @@
 /** @param {number} x @param {number} y @param {number} lean @param {number[]} hands @param {number[]} feet @returns {Pose} */
 export const fromSide = (x, y, lean, hands, feet, more) => ({ x, y, lean, hands, feet, ...more });
 
+/** The same from the front: the person faces you. The first hand and foot are the ones on the left of the drawing. */
 export const fromFront = (x, y, lean, hands, feet, more) => ({
   ...fromSide(x, y, lean, hands, feet, more),
   isFront: true,
@@ -57,41 +58,55 @@ export const ON_BACK = [45, 32];
 export const OVERHEAD = [52, 4];
 export const AT_HIPS = [52, 52];
 
+/** Standing, from the side. */
 export const stand = hands => fromSide(50, 52, 0, hands, FEET);
+/** Standing, from the front. */
 export const standFacing = (hands, more) => fromFront(50, 52, 0, hands, FEET_APART, more);
+/** The bottom of a squat, from the side. */
 export const squat = hands => fromSide(35, 74, 34, hands, FEET);
+/** Bent over at the hips, back flat: the bottom of a deadlift, and most rows. */
 export const hinge = hands => fromSide(37, 57, 78, hands, FEET);
 /** On one knee, or in a lunge. @param {number} y of the hips */
 export const splitStance = (y, hands) =>
   fromSide(50, y, 0, hands, [66, 90, 26, 86], { footAngle: [0, 60] });
+/** Tall on both knees. */
 export const kneel = hands => fromSide(50, 71, 0, hands, [31, 90], { footAngle: 180 });
+/** On hands and knees. @param {Partial<Pose>} [pose] */
 export const onFours = ({ hands = [63, 90], feet = [21, 90], ...more } = {}) =>
   fromSide(40, 71, 78, hands, feet, { footAngle: 180, ...more });
+/** A plank on straight arms: the top of a push-up. */
 export const plankHigh = (hands = [70, 90]) =>
   fromSide(47.5, 72.8, 73, hands, [11, 84], { footAngle: 80 });
+/** The bottom of a push-up. */
 export const plankLow = (hands = [70, 90]) =>
   fromSide(48, 82, 89, hands, [10, 84], { footAngle: 80 });
+/** On one elbow and the side of the feet. */
 export const sidePlank = more =>
   fromSide(51, 81, 78, [86, 89, 76, 53], [14, 87], { footAngle: -30, ...more });
 /** On the back, on the floor. */
 export const onBack = (hands, feet = [74, 90], more) => fromSide(56, 86, -90, hands, feet, more);
 /** Lying down, seen from above. */
 export const lyingFromAbove = (feet, more) => fromFront(50, 52, 0, [18, 31, 82, 31], feet, more);
+/** Mid-stride, facing right. */
 export const runner = more => ({
   ...fromSide(50, 50, 10, [70, 36, 38, 44], [66, 74, 28, 78], { footAngle: [10, 60] }),
   ...more,
 });
 
 /* On a bench: the pose, and the bench to go with it */
+/** Lying on a flat bench (BENCH). */
 export const onBench = (hands, more) => fromSide(58, 65, -90, hands, [72, 90], more);
 export const BENCH = [['bench', 20, 66, 70]];
+/** Sitting on a bench (SEAT). */
 export const seated = hands => fromSide(46, 68, 0, hands, [62, 90]);
 export const SEAT = [['bench', 34, 60, 73]];
+/** Leaning back on an incline bench (INCLINE_BENCH). */
 export const onIncline = hands => fromSide(52, 70, -45, hands, [70, 90]);
 export const INCLINE_BENCH = [
   ['pad', 28, 53, 53, 78],
   ['line', 47, 76, 47, 91],
 ];
+/** Lying with the chest on an incline bench (CHEST_DOWN_BENCH). */
 export const chestDown = hands => fromSide(42, 62, 48, hands, [24, 90]);
 export const CHEST_DOWN_BENCH = [
   ['pad', 47, 70, 70, 49],
@@ -100,10 +115,12 @@ export const CHEST_DOWN_BENCH = [
 
 /* On a pull-up bar */
 const BAR_GRIP = [32, -6, 68, -6];
+/** Hanging from the bar (PULL_UP_BAR), from the front. */
 export const hang = more => ({
   ...fromFront(50, 41, 0, BAR_GRIP, [47, 79, 53, 79], { footAngle: 90 }),
   ...more,
 });
+/** Chin over the bar. */
 export const pulledUp = more => ({
   ...fromFront(50, 24, 0, BAR_GRIP, [47, 61, 53, 61], { footAngle: 90 }),
   ...more,
@@ -138,12 +155,14 @@ export const down = (top, bottom, gear) => pair(top, bottom, gear, { labels: ['T
 /** Three or four poses. @param {{ labels: string[] }} more @returns {Drawing} */
 export const steps = (poses, gear, more) => ({ poses, gear, ...more });
 
+/** What to pass as `more` for someone lying down who is seen from above. @param {string[]} labels */
 export const seenFromAbove = labels => ({ isFromAbove: true, labels });
 
 /* ---------- Drawings that more movements share ---------- */
 
 export const pushUp = down(plankHigh(), plankLow());
 
+/** Standing, then down in a lunge. */
 export const lunge = (topHands, bottomHands, gear) =>
   down(stand(topHands), splitStance(70, bottomHands), gear);
 
@@ -158,6 +177,7 @@ export const legRaise = (feet, hipsUp) =>
     ],
   );
 
+/** Two steps with a load in the hands. */
 export const carry = (hands, gear) =>
   pair(
     fromSide(50, 52, 2, hands, [62, 89, 38, 88], { footAngle: [-10, 40] }),

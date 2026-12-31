@@ -12,7 +12,7 @@ const OPEN_LIMIT_MS = 2500; // never hang start-up on a database that doesn't an
 function readLocal(key) {
   try {
     return JSON.parse(localStorage.getItem(LOCAL_PREFIX + key));
-  } catch (e) {
+  } catch (error) {
     return null;
   }
 }
@@ -22,7 +22,7 @@ function removeLocal(keys) {
   for (const key of keys) {
     try {
       localStorage.removeItem(LOCAL_PREFIX + key);
-    } catch (e) {
+    } catch (error) {
       // blocked storage: there is nothing to remove
     }
   }
@@ -41,7 +41,7 @@ function openDatabase() {
       request.onupgradeneeded = () => request.result.createObjectStore(TABLE);
       request.onsuccess = () => finish(request.result);
       request.onerror = request.onblocked = () => finish(null);
-    } catch (e) {
+    } catch (error) {
       finish(null);
     }
   });
@@ -54,7 +54,7 @@ function readDatabase(key) {
       const request = DB.db.transaction(TABLE).objectStore(TABLE).get(key);
       request.onsuccess = () => resolve(request.result ?? null);
       request.onerror = () => resolve(null);
-    } catch (e) {
+    } catch (error) {
       resolve(null);
     }
   });
@@ -88,8 +88,8 @@ class LocalSave {
     for (const key of keys) {
       try {
         localStorage.setItem(LOCAL_PREFIX + key, this.json.get(key));
-      } catch (e) {
-        this.error ||= e;
+      } catch (error) {
+        this.error ||= error;
         allStored = false;
       }
     }
@@ -130,7 +130,7 @@ export const DB = {
         await changeDatabase(table => table.put(JSON.parse(json), key));
         return true;
       }
-    } catch (e) {
+    } catch (error) {
       // no room or no access there: try the other place
     }
     return new LocalSave([[key, value, json]]).put([key]);

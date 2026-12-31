@@ -72,6 +72,7 @@ const NOTE = {
   F: `${MULTIPLES} A 140 lb woman reaches Proven with a 161 lb squat (1.15 × 140). The ruck is 35 lb, and never more than a third of your bodyweight.`,
 };
 
+/** @param {Standard} test @param {'M'|'F'} sex */
 function testRow({ name, note, men, women = men }, sex) {
   const isMultiple = note === BODYWEIGHT || note === HEIGHT;
   const tiers = sex === 'F' ? women : men;

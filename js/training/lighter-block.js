@@ -1,17 +1,18 @@
 // Makes one block of a workout about a third shorter, by changing the numbers in its sets, rounds, minutes and lines.
 
+const SHARE_KEPT = 2 / 3;
 const SHORTEST_TIMED_MIN = 5;
 const MINUTE_STEP = 5;
 
 /** Two thirds of a count, at least 2: 8 → 5, 6 → 4, 5 → 3, 4 → 3, 3 → 2. */
-const twoThirds = count => (count > 2 ? Math.max(2, Math.round((count * 2) / 3)) : count);
+const twoThirds = count => (count > 2 ? Math.max(2, Math.round(count * SHARE_KEPT)) : count);
 
 /** Two thirds of a distance in miles, to the half mile, at least half a mile. */
-const twoThirdsMiles = miles => Math.max(1, Math.round((miles * 4) / 3) / 2);
+const twoThirdsMiles = miles => Math.max(1, Math.round(miles * SHARE_KEPT * 2) / 2);
 
 /** Two thirds of a time in minutes, to 5 minutes. */
 const twoThirdsMinutes = minutes =>
-  Math.max(SHORTEST_TIMED_MIN, Math.round((minutes * 2) / 3 / MINUTE_STEP) * MINUTE_STEP);
+  Math.max(SHORTEST_TIMED_MIN, Math.round((minutes * SHARE_KEPT) / MINUTE_STEP) * MINUTE_STEP);
 
 /** True for sets that climb to a top set: they stay whole. */
 const isRamp = part =>
@@ -75,7 +76,7 @@ function cutDistance(distance) {
   return { text, was };
 }
 
-/** The Long Arm Superset: "30 s on, 30 s off × 30. … 3 times through" its stations. Null when it can't get shorter. */
+/** The Long Arm Superset: "30 s on, 30 s off × 30. … 3 times through" its stations. Null when it can't get shorter. @param {string} title @param {string[]} lines @param {string[]} match */
 function cutStations(title, lines, [, minutes, times]) {
   const fewerTimes = twoThirds(+times);
   if (fewerTimes >= +times) return null;
@@ -93,7 +94,7 @@ function cutStations(title, lines, [, minutes, times]) {
   };
 }
 
-/** Work against the clock: "30 s on, 30 s off × 45. …", "As many rounds as possible in 20 min. …". Null when too short. */
+/** Work against the clock: "30 s on, 30 s off × 45. …", "As many rounds as possible in 20 min. …". Null when too short. @param {string} title @param {string[]} lines @param {string[]} match */
 function cutClock(title, lines, [matched, wording, minutes]) {
   const fewer = twoThirdsMinutes(+minutes);
   if (fewer >= +minutes) return null;

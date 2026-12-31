@@ -30,7 +30,8 @@ import {
  * @property {string} [name] the exercise
  * @property {string} [sid] the session
  * @property {Set<string>} missing numbers the text needed and the app doesn't have
- * @property {Set<string>} askedAny the ones a button in the workout already asks for
+ * @property {Set<string>} [askedAny] the ones a button in the workout already asks for
+ * @property {boolean} [sick] the user is sick today
  * @property {Set<string>} [asked] present when such buttons may be shown
  */
 
@@ -123,7 +124,7 @@ const PACE_TEXTS = {
   },
   '1-mile pace': runPace(({ mile }) => `${mmss(mile)}/mi`),
   '800m pace': runPace(
-    ({ m800 }) => `${mmss(m800)}/mi · 800 in ${mmss(m800 / 2)} · 400 in ${mmss(m800 / 4)}`,
+    ({ m800 }) => `${mmss(m800)}/mi · 800 in ${mmss(m800 / 2)} · 400 in ${mmss(m800 / 2 / 2)}`,
   ),
   'threshold pace': runPace(({ thrLo, thrHi }) => `${mmss(thrLo)}–${mmss(thrHi)}/mi`),
   'current pace': runPace(({ cur }) => `${mmss(cur)}/mi`),

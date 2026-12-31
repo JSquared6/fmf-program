@@ -47,6 +47,11 @@ function takeWhile(lines, matches) {
   return [lines.slice(0, count), lines.slice(count)];
 }
 
+const LISTS = [
+  { tag: 'ul', marker: BULLET },
+  { tag: 'ol', marker: NUMBER },
+];
+
 /** Turns the first block of `lines` into HTML. @returns {[string, string[]]} its HTML, and the lines after it */
 function readBlock(lines, toHTML, itemHTML) {
   const [first] = lines;
@@ -59,10 +64,7 @@ function readBlock(lines, toHTML, itemHTML) {
     const [rows, rest] = takeWhile(lines, line => line.startsWith('|'));
     return [tableHTML(rows, toHTML), rest];
   }
-  for (const [tag, marker] of [
-    ['ul', BULLET],
-    ['ol', NUMBER],
-  ]) {
+  for (const { tag, marker } of LISTS) {
     if (!marker.test(first)) continue;
     const [items, rest] = takeWhile(lines, line => marker.test(line));
     const html = items.map(item => `<li>${itemHTML(item.replace(marker, ''))}</li>`).join('');

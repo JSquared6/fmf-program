@@ -125,6 +125,7 @@ const SAME_MOVEMENT = {
   'Lat Pulldown (Wide Grip)': 'Lat Pulldown',
 };
 
+/** @param {{ how: string, cue?: string, instead?: { when: string, use: string } }} page */
 const pageText = ({ how, cue, instead }) =>
   [
     `- **How to Do It:** ${how}`,

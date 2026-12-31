@@ -4,6 +4,7 @@ import { own } from '../lib/objects.js';
 // They're put right here, once, before anything reads them, so a rebuilt data.js stays right too.
 // To correct a line of the book for the app: add [what it says, what it should say] here.
 
+/** @type {[RegExp, any][]} the text to find, and what to put in its place, as for String.replace() */
 const BOOK_TEXT = [
   [
     /\bEstimate (your|each) 1RM on the Results tab and record (?:it|them) on the Results tab/g,
@@ -33,7 +34,7 @@ const SAME_PAGE = [
 export const proneStart = text =>
   text.replace(/\bGround(?=[ -]Start)/g, 'Prone').replace(/\bground(?=[ -]start)/g, 'prone');
 
-/** Corrects every text in the book's data, at any depth. */
+/** Corrects every text in the book's data, at any depth. @param {any} part */
 function fixBookText(part) {
   for (const [key, value] of Object.entries(part)) {
     if (value && typeof value === 'object') fixBookText(value);

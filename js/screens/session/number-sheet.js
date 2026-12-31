@@ -82,8 +82,8 @@ function saveOnrampTest(typed, number) {
 
 function saveTest(typed, type) {
   const { unit } = TESTS[type];
-  const value = typed && testValue(unit, unit === 'time' ? parseTime(typed) : +typed);
-  if (value == null || value === '') return 'Check the number';
+  const value = testValue(unit, unit === 'time' ? parseTime(typed) : +typed);
+  if (!typed || value == null) return 'Check the number';
   state.tests.push({
     id: uid(),
     ts: Date.now(),

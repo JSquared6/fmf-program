@@ -7,7 +7,18 @@ import { TUESDAY } from './tuesday.js';
 /* The Hypertrophy cycle (Cycle 1). To change what a day trains, edit monday.js, tuesday.js, thursday.js or friday.js. This file
    puts those days in the program, with the week's notes, the Wednesday run and the optional easy run. */
 
-/** Each of the seven training weeks. Miles are for the week; `sidePlank` is Wednesday's, in seconds. */
+/**
+ * @typedef {object} WeekPlan
+ * @property {string} note at the top of the week
+ * @property {number} miles for the week, without the optional runs
+ * @property {number} withOptionalRuns miles with them
+ * @property {number} sidePlank Wednesday's, in seconds
+ * @property {string} friday the name of the session
+ * @property {string} [fridayObjective]
+ * @property {any[]} [wednesdaySprints] in place of Wednesday's intervals, see sprints()
+ */
+
+/** @type {WeekPlan[]} the seven training weeks */
 const WEEKS = [
   {
     note: 'Loads come from your tested maxes. "At least" a share of your bodyweight is a floor: go heavier when the reps are clean.',
@@ -90,7 +101,7 @@ const trainingDay = (was, blocks) => [
   easyRun(),
 ];
 
-/** Wednesday keeps the book's run. Some weeks sprint in place of its intervals, and the side plank grows. */
+/** Wednesday keeps the book's run. Some weeks sprint in place of its intervals, and the side plank grows. @param {{ blocks: any[] }} was the book's day @param {WeekPlan} plan */
 function wednesdayBlocks(was, { sidePlank, wednesdaySprints }) {
   const holdPlank = exercise =>
     exercise.name === 'Side Plank' ? { ...exercise, reps: `${sidePlank} s each side` } : exercise;

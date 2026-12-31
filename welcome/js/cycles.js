@@ -157,7 +157,7 @@ function showCycle(index) {
   const cycle = CYCLES[index];
   document
     .querySelectorAll('#weeks button')
-    .forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    .forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   byId('cPic').replaceChildren(drawing(cycle.drawing, { preserveAspectRatio: 'xMinYMax meet' }));
   byId('cName').textContent = `${cycle.name}, ${cycle.weeks} weeks`;
   byId('cWhat').textContent = cycle.text;
@@ -165,6 +165,7 @@ function showCycle(index) {
   showShares(cycle.minutes);
 }
 
+/** Fills in the year, its first cycle and the Gut Checks. */
 export function startCycles() {
   byId('weeks').replaceChildren(...yearBar());
   byId('mix').replaceChildren(

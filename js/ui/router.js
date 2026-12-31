@@ -248,27 +248,27 @@ document.addEventListener('click', event => {
 });
 
 /* Every link to a screen goes through go(), so links follow the same rules as buttons. */
-document.addEventListener('click', e => {
-  const link = e.target.closest?.('a[href^="#"]');
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href^="#"]');
   if (
     !link ||
-    e.defaultPrevented ||
-    e.button ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.shiftKey ||
+    event.defaultPrevented ||
+    event.button ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
     link.target
   )
     return;
-  e.preventDefault();
+  event.preventDefault();
   go(link.getAttribute('href'));
 });
 
 /* Exercise and flow names inside a sentence are spans, so they wrap: Enter and Space open them, like a button. */
-document.addEventListener('keydown', e => {
-  const isPress = e.key === 'Enter' || e.key === ' ';
-  if (isPress && e.target.matches?.('span.ex-link')) {
-    e.preventDefault();
-    e.target.click();
+document.addEventListener('keydown', event => {
+  const isPress = event.key === 'Enter' || event.key === ' ';
+  if (isPress && event.target.matches?.('span.ex-link')) {
+    event.preventDefault();
+    event.target.click();
   }
 });

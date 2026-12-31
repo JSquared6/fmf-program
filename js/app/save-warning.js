@@ -17,12 +17,14 @@ const MESSAGES = {
 let shownLevel = '';
 let dismissedLevel = '';
 
+/** Shows or hides the banner that says saving fails. */
 function setHidden(isHidden) {
   const banner = $('#saveWarn');
   if (banner) banner.hidden = isHidden;
   updSync(); // the update banner waits while this one shows
 }
 
+/** Shows the banner for one kind of trouble, unless the user closed it or a worse one is up. */
 function warn(level) {
   const isUrgent = level !== 'low';
   const showsWorse = shownLevel && shownLevel !== 'low' && !isUrgent;
@@ -33,6 +35,7 @@ function warn(level) {
   setHidden(false);
 }
 
+/** Takes the banner away once a save works again, and says so after an urgent one. */
 function clearWarning() {
   if (!shownLevel) return;
   const wasUrgent = shownLevel !== 'low';

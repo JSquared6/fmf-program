@@ -22,6 +22,7 @@ export function clkElapsed() {
   return (before || 0) + (start ? (Date.now() - start) / SECOND_MS : 0);
 }
 
+/** True while the Combine's clock runs. */
 const isTicking = () => state.clock.start !== null;
 
 /**
@@ -44,6 +45,7 @@ function announce(block) {
   lastBlock = block;
 }
 
+/** Shows the open event, the time left in it, and what comes next. */
 function showBlock(index, elapsed) {
   const { at, len, name, ev: event } = CB.BLOCKS[index];
   const next = CB.BLOCKS[index + 1];
@@ -79,6 +81,7 @@ export function clockDraw() {
   } else showClock({ block: 'Ready', event: 'Start the 10:00 warm-up', share: 0, button: 'Start' });
 }
 
+/** Starts drawing the clock, and keeps the screen on. */
 function clockRun() {
   clearInterval(ticking);
   ticking = setInterval(clockDraw, REDRAW_MS);
@@ -94,6 +97,7 @@ export function resumeClock() {
   clockDraw();
 }
 
+/** Stops the clock and puts it back to zero. */
 function setToZero() {
   state.clock = { start: null, acc: 0 };
   lastBlock = NOT_STARTED;

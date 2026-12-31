@@ -25,13 +25,19 @@ const QUICK_LOG_ICONS = {
 const DEFAULT_TEST = 'two'; // the 2-mile run
 
 const ACTIONS = {
+  /** The weigh-in form. */
   weigh: () => weighSheet(),
+  /** The form for a run or a ruck. */
   run: () => cardioSheet(),
+  /** The test form. */
   test: () => testForm(DEFAULT_TEST),
+  /** A stopwatch, already running. */
   watch: () => Clock.start({ mode: 'up', label: 'Stopwatch' }, 'Stopwatch'),
+  /** The Combine. */
   combine: () => go('#combine'),
 };
 
+/** One row of the sheet. */
 const quickLogRow = (action, title, detail = '') =>
   `<button class="ql-row" data-ql="${action}"><span class="ql-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${QUICK_LOG_ICONS[action]}</svg></span><span class="t"><b>${title}</b>${detail && `<span>${detail}</span>`}</span></button>`;
 
@@ -44,6 +50,7 @@ function lastWeighIn() {
   return `Last: ${esc(fmtW(last.bw))}, ${when}`;
 }
 
+/** Opens the sheet of the Log tab. */
 function quickLog() {
   sheet(`${sheetHead('Log')}
     <div class="ql">${quickLogRow('weigh', 'Weigh in', lastWeighIn())}

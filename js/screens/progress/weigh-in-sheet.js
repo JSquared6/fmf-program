@@ -24,6 +24,7 @@ import { closableHead, closeSheet, sheet } from '../../ui/sheet.js';
 import { heightInput, heightProblem, readHeight } from './height.js';
 /* The weigh-in sheet: a new one, or an old one to correct. Weight in pounds and waist in inches, whatever the screen shows. */
 
+/** One box of the form, with the last value next to it. */
 function measureBox({ id, label, value, lastTime }) {
   const last = lastTime ? `<span class="last">Last time ${esc(lastTime)}</span>` : '';
   return `<label class="f">${label}<input id="${id}" class="lg" type="text" inputmode="decimal" value="${esc(value)}">${last}</label>`;
@@ -33,6 +34,7 @@ function measureBox({ id, label, value, lastTime }) {
 const heightQuestion = () =>
   `<label class="f" id="bHw">Height (${isKg() ? 'cm' : "inches, or 5'10"})${heightInput('bH')}</label><p class="muted fs14 m0">Asked once. It gives your waist-to-height ratio.</p>`;
 
+/** The form for a new weigh-in, or for one that is being changed. */
 function formHTML(current) {
   const lastWeight = current ? null : lastOf('bw');
   const lastWaist = current ? null : lastOf('waist');
@@ -57,6 +59,7 @@ function formHTML(current) {
     <button class="btn primary wide">Save weigh-in</button>${current ? deleteButton : ''}</form>`;
 }
 
+/** The limits of a box in words, for the message about a wrong number. */
 const rangeText = (limit, show, unit) => {
   const [least, most] = LIMITS[limit];
   return `${show(least)}–${show(most)} ${unit}`;
@@ -107,6 +110,7 @@ function saveWeighIn(current, { entry, height }) {
   render();
 }
 
+/** Deletes a weigh-in and closes the sheet. */
 function deleteWeighIn(id) {
   state.body = state.body.filter(entry => entry.id !== id);
   save();

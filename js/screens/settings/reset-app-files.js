@@ -15,6 +15,7 @@ async function isOnline() {
   }
 }
 
+/** Deletes the saved copies of the app's files. Other apps on this address keep theirs. */
 async function deleteCaches() {
   const names = await caches.keys();
   await Promise.all(
@@ -22,6 +23,7 @@ async function deleteCaches() {
   );
 }
 
+/** Removes this app's service worker, and no other app's. */
 async function removeServiceWorker() {
   const scope = new URL('./', location.href).href;
   const workers = await navigator.serviceWorker.getRegistrations();
@@ -37,6 +39,7 @@ export async function resetCache() {
     toast('No signal. Try again when you are online.');
     return;
   }
+  /** A step that fails doesn't stop the reset. */
   const ignore = () => {}; // a browser without caches or a service worker has nothing to delete
   await deleteCaches().catch(ignore);
   await removeServiceWorker().catch(ignore);

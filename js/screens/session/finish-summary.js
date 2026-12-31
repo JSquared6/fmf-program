@@ -57,11 +57,13 @@ function statsHTML(id, results, setCount) {
   );
 }
 
+/** A card with rows, or nothing without rows. */
 const cardHTML = (title, rows) =>
   rows.length
     ? `<section class="card mt10"><span class="eyebrow">${title}</span><div class="list">${rows.join('')}</div></section>`
     : '';
 
+/** The records of this session. */
 function recordsHTML(id) {
   const rows = [...(sessPRs.get(id) || [])].map(([name, { w: weight, r: reps }]) => {
     const set = weight ? `${esc(showW(weight))} × ${esc(reps)}` : `${esc(reps)} reps`;

@@ -15,11 +15,13 @@ import { blockKey, blockSummary, restText } from './block-names.js';
 import { exItem, lineItem, lineRounds } from './exercise-item.js';
 import { testBox, testLine } from './test-boxes.js';
 
+/** True when the block's exercises are done in turns. */
 const isPaired = block => block.type === 'superset' || block.type === 'circuit';
 
 /** A written line with the user's numbers in it and its exercises as links. */
 const richText = (text, ctx) => linkNames(annotate(text, ctx));
 
+/** The block's note, if it has one. */
 const noteLine = (block, ctx) =>
   block.note ? `<div class="ex-sub">${richText(block.note, ctx)}</div>` : '';
 

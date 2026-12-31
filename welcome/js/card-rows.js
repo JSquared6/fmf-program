@@ -10,22 +10,27 @@ const SETTLE_MS = 450; // the smooth scroll to the nearest card
 /** From the start of one card to the start of the next. */
 const cardStep = row => row.children[0].offsetWidth + CARD_GAP;
 
+/** Makes the arrows above a row of cards work. */
 function wireArrows(arrows) {
   const row = byId(arrows.dataset.for);
   const [previous, next] = arrows.children;
+  /** Shows the arrows only when there is more to see, and turns off the one that leads nowhere. */
   const update = () => {
     const furthest = row.scrollWidth - row.clientWidth;
     arrows.hidden = furthest < AT_THE_END;
     previous.disabled = row.scrollLeft < AT_THE_END;
     next.disabled = row.scrollLeft > furthest - AT_THE_END;
   };
+  /** Scrolls by as many whole cards as fit. 1 is forward, -1 is back. */
   const scrollPage = direction => {
     const step = cardStep(row);
     // the last card has no gap after it; one more pixel makes up for rounding
     const wholeCards = Math.max(1, Math.floor((row.clientWidth + CARD_GAP + 1) / step));
     row.scrollBy({ left: direction * step * wholeCards, behavior: 'smooth' });
   };
+  /** One page back. */
   previous.onclick = () => scrollPage(-1);
+  /** One page forward. */
   next.onclick = () => scrollPage(1);
   row.addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
@@ -33,6 +38,7 @@ function wireArrows(arrows) {
   setTimeout(update);
 }
 
+/** Lets a mouse drag the row, as a finger can. */
 function wireMouseDrag(row) {
   /** @type {{ x: number, scrollLeft: number }|null} where the drag began */
   let from = null;
@@ -61,7 +67,7 @@ function wireMouseDrag(row) {
     row.scrollTo({ left: Math.round(row.scrollLeft / step) * step, behavior: 'smooth' });
     setTimeout(() => (row.style.scrollSnapType = ''), SETTLE_MS);
   });
-  // letting go after a drag is not a click on the card under the mouse
+  /** Letting go after a drag is not a click on the card under the mouse. */
   const skipClickAfterDrag = event => {
     if (!hasMoved) return;
     event.preventDefault();

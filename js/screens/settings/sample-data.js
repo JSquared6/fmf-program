@@ -8,6 +8,7 @@ import { setState, state } from '../../store/state.js';
 import { go } from '../../ui/router.js';
 /* The sample: made-up training data to look around with. Settings loads and removes it. */
 
+/** The date this many days ago. */
 const daysAgo = count => addDays(today(), -count);
 
 const TESTED_DAYS_AGO = 30;
@@ -26,6 +27,7 @@ const SAMPLE_TESTS = {
   snatch: 118,
 };
 
+/** A result for each test. */
 const sampleTests = () =>
   Object.entries(SAMPLE_TESTS).map(([type, value], i) => ({
     id: `s${i}`,
@@ -35,17 +37,20 @@ const sampleTests = () =>
     value,
   }));
 
+/** One Combine. */
 const sampleCombine = bracket => {
   const date = daysAgo(TESTED_DAYS_AGO);
   const results = { r1: '3:20', r2: '3:35', dl: '22', carry: '2:20', pp: '18', gu: '21', pu: '14' };
   return { id: 'sc', date, br: bracket, fields: { date, ...results }, tot: 21 };
 };
 
+/** Two weigh-ins, a week apart. */
 const sampleBody = () => [
   { id: 'sb1', date: daysAgo(14), bw: 186.4, waist: 34.3 },
   { id: 'sb2', date: daysAgo(7), bw: 185, waist: 34 },
 ];
 
+/** A ruck and a run. */
 const sampleRuns = () => [
   { id: 'sk2', date: daysAgo(6), kind: 'ruck', mi: 4, sec: 3300, pack: 45 },
   { id: 'sk1', date: daysAgo(3), kind: 'run', mi: 3.1, sec: 1590 },
@@ -63,6 +68,7 @@ const DONE_SESSIONS = [
 ];
 const FIRST_SESSION_DAYS_AGO = 20;
 
+/** The sessions checked off in the last days. */
 const sampleDone = () =>
   Object.fromEntries(DONE_SESSIONS.map((sid, i) => [sid, daysAgo(FIRST_SESSION_DAYS_AGO - i)]));
 
@@ -79,7 +85,9 @@ const BENCH_WEEKS = [
 ];
 const LAST_SET = { lighter: 10, moreReps: 2 };
 
+/** One bench session: two equal sets, then a lighter one with more reps. */
 function benchLog({ days, pounds, reps }) {
+  /** One checked set. */
   const set = (weight, count) => ({ w: String(weight), r: String(count), ok: true });
   return {
     _date: daysAgo(days),
@@ -92,6 +100,7 @@ function benchLog({ days, pounds, reps }) {
   };
 }
 
+/** A bench session for each week, so the chart has a line. */
 const sampleLogs = () =>
   Object.fromEntries(BENCH_WEEKS.map((week, i) => [`sample-${i}`, benchLog(week)]));
 
@@ -106,6 +115,7 @@ const SAMPLE_WORKOUT = {
   ],
 };
 
+/** Data as if someone trained for some weeks. The user's own settings stay. */
 function buildSample() {
   const sample = BLANK();
   return Object.assign(sample, {
@@ -122,6 +132,7 @@ function buildSample() {
   });
 }
 
+/** Saves, and goes to Train with a message. */
 function showTrain(message) {
   save();
   setTrainTrack(null);

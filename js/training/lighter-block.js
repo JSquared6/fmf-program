@@ -23,6 +23,7 @@ const isRamp = part =>
 const KEPT_TYPES = ['warm_up', 'mobility_flow', 'cool_down', 'test'];
 const KEPT_TITLES = /warm-?up|cool-?down|flow|mobility|walk\b|strides|\(ramp\)/i;
 
+/** True for a block that stays as it is on a lighter day: warm-ups, tests and ramps. */
 const staysWhole = block =>
   KEPT_TYPES.includes(block.type) ||
   KEPT_TITLES.test(String(block.title || '')) ||
@@ -48,9 +49,14 @@ function cutNumber(text, pattern, sayWas) {
 }
 
 const WHOLE_NUMBER = /^()(\d+)($)/;
+
+/** A function that puts a unit after a number. */
 const counted = unit => count => `${count} ${unit}`;
+
+/** For a number that has no unit of its own. */
 const unnamed = () => '';
 
+/** Fewer sets. */
 const cutSets = sets => cutNumber(sets, WHOLE_NUMBER, counted('sets'));
 
 /** "5", "AMRAP, for 5 rounds", "12 min" or "as many as you can in 12 min". A time cap stays. */

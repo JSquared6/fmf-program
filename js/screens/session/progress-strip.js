@@ -33,6 +33,7 @@ export function refreshBlocks(id) {
   const states = blockStates(id);
   const isWorkoutDone = isDone(id);
   const current = states.indexOf(false);
+  /** True for the block the user is at. */
   const isCurrent = index => !isWorkoutDone && index === current;
   sections.forEach((section, i) => drawBlock(section, states[i], isCurrent(i)));
 

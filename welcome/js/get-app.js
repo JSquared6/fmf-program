@@ -15,6 +15,7 @@ const OPEN_IT = 'Open FMF Program from your home screen.';
 /** The browser's install prompt, kept until the button is tapped. It works once. */
 let installPrompt = null;
 
+/** Opens the window with install steps. */
 function showSteps(title, text, steps) {
   byId('howT').textContent = title;
   byId('howP').textContent = text;
@@ -22,6 +23,7 @@ function showSteps(title, text, steps) {
   if (!byId('how').open) byId('how').showModal();
 }
 
+/** Shows the steps for this device. */
 function showInstallSteps() {
   if (isApple)
     showSteps(
@@ -49,6 +51,7 @@ function showInstallSteps() {
     );
 }
 
+/** Opens the browser's own install window. It can be used once. */
 async function installWithPrompt() {
   const prompt = installPrompt;
   installPrompt = null;

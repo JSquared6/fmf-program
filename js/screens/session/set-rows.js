@@ -18,6 +18,7 @@ const KIND_NOTES = {
   w: 'Log the weight you carried',
 };
 
+/** The heading above a column of boxes. */
 const columnName = field => ({ w: weightUnit(), r: 'reps', t: 'time' })[field];
 
 /** Updates the grey suggestions after something was typed in one of the sets. */

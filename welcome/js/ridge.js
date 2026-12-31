@@ -69,6 +69,8 @@ const WAVES = [
   { height: 0.45, speed: 2.3, turn: 2 },
   { height: 0.2, speed: 5.1, turn: 1 },
 ];
+
+/** A rough line, made of several waves. */
 const roughWave = angle =>
   WAVES.reduce(
     (sum, { height, speed, turn }) =>
@@ -86,11 +88,14 @@ function landUnder(yAt, step, color, { width, height }) {
   });
 }
 
+/** One row of hills. */
 function hills({ y, height: rise, wave, shift, color }, size) {
+  /** How far down the top of the hill is at this place. */
   const yAt = x => size.height * y + size.height * rise * roughWave({ along: x * wave, shift });
   return landUnder(yAt, HILL_STEP, color, size);
 }
 
+/** The figures that fit this width. */
 function figuresFor(width) {
   if (width < SMALL_SCREEN) return FIGURES.small;
   return width < LARGE_SCREEN ? FIGURES.medium : FIGURES.large;
@@ -108,6 +113,7 @@ function figureOnRidge([name, place], size) {
   return svg('g', { transform: `translate(${left} ${top}) scale(${scale})` }, shapesOf(name));
 }
 
+/** Draws the ridge at the top of the page, again at each new size. */
 function drawRidge() {
   const box = byId('ridge');
   const size = { width: box.clientWidth, height: box.clientHeight };

@@ -61,6 +61,7 @@ const eventCards = loads => [
   },
 ];
 
+/** The card of one event: its boxes, the points so far, and the rule. */
 function eventCard({ event, blocks, title, boxes, rule }, draft) {
   const timeMark = CB.TYPES[event] === 'time' ? 'data-time ' : '';
   const inputs = boxes.map(
@@ -79,6 +80,7 @@ const EVENT_NAMES = {
   pu: 'Pull-ups',
 };
 
+/** The table with what each number of points takes. */
 function scoringTable(bracket) {
   const rows = Object.entries(EVENT_NAMES).map(([event, name]) => {
     const isTime = CB.TYPES[event] === 'time';
@@ -92,6 +94,7 @@ function scoringTable(bracket) {
   <p class="muted fs12">Below the 1-point line scores 0. Times are "under". Every band except male pull-ups is a first estimate.</p>`;
 }
 
+/** The table with when each event opens and closes. */
 function timeline() {
   const rows = CB.BLOCKS.map(
     ({ at, len, name, ev: event }, i) =>
@@ -100,6 +103,7 @@ function timeline() {
   return `<div class="sec-h"><h2>Timeline</h2></div><div class="tbl"><table id="cbTimeline"><thead><tr><th>Opens</th><th>Closes</th><th>Block</th><th>Event</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
+/** The switch between the male and the female bracket. */
 const bracketButtons = bracket =>
   `<div class="seg mt12" role="group" aria-label="Bracket"><button data-br="M" aria-pressed="${bracket === 'M'}">Male</button><button data-br="F" aria-pressed="${bracket === 'F'}">Female</button></div>`;
 

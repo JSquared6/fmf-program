@@ -48,9 +48,11 @@ const QUESTIONS = {
   goal: { title: 'Goal max', unit: 'weight' },
 };
 
+/** The question for a lift's goal. */
 const goalQuestion = lift =>
   `What one-rep max do you want for the ${LIFT_NAMES[lift] || 'lift'} by the end of this cycle? About 5% above today's max is a good goal.`;
 
+/** The example in the box. For a goal it is a little above the current max. */
 function placeholderFor(unit, lift) {
   if (unit === 'time') return 'm:ss';
   if (unit !== 'weight') return 'reps';
@@ -60,6 +62,7 @@ function placeholderFor(unit, lift) {
 
 /* Each of these saves what was typed, and returns what's wrong with it instead when it can't be saved. */
 
+/** Saves a goal. It gives back what is wrong, or null. */
 function saveGoal(typed, lift) {
   const pounds = +fromW(typed);
   if (!typed || !(pounds > 0) || !inRange(pounds, 'weight')) return 'Check the weight';
@@ -80,6 +83,7 @@ function saveOnrampTest(typed, number) {
   return null;
 }
 
+/** Saves a test result. It gives back what is wrong, or null. */
 function saveTest(typed, type) {
   const { unit } = TESTS[type];
   const value = testValue(unit, unit === 'time' ? parseTime(typed) : +typed);

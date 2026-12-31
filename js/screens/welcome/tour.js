@@ -25,11 +25,14 @@ const TIP_WIDTH = 360;
 const TALL_TARGET = 0.45; // of the screen: only the top part of anything taller gets the ring
 const TOP_BAR = 80; // room for the bar when a target scrolls to the top
 
+/** True when the element can be seen. */
 const isShown = element =>
   element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
 
+/** The first visible element this tip can point at. */
 const findTarget = step => [...document.querySelectorAll(step.target)].find(isShown);
 
+/** True for an element that stays in place when the page scrolls. */
 const isFixed = element => getComputedStyle(element).position === 'fixed';
 
 /** Automated tests set this, to keep the tips away. */
@@ -65,6 +68,7 @@ export function maybeTour() {
   if (!key || tour) return;
   const address = location.hash;
   let checks = 0;
+  /** Starts the tour as soon as nothing else is open. It gives up after some tries, or when the user moves on. */
   const startWhenQuiet = () => {
     if (tour || location.hash !== address || dueTour() !== key) return;
     if (!isBusy()) startTour(key);
@@ -73,6 +77,7 @@ export function maybeTour() {
   setTimeout(startWhenQuiet, FIRST_CHECK_MS);
 }
 
+/** Makes the box with the tip and its buttons. */
 function createBox() {
   const box = document.createElement('div');
   box.id = 'coach';
@@ -131,8 +136,10 @@ export function startTour(key, steps = TOURS[key], onDone = null) {
   return true;
 }
 
+/** True at the last tip. */
 const isLastStep = () => tour.index + 1 >= tour.steps.length;
 
+/** Goes to the next tip, or ends the tour. */
 function nextStep() {
   if (isLastStep()) {
     endTour(true);
@@ -142,8 +149,10 @@ function nextStep() {
   showStep();
 }
 
+/** A title or a text. Some are worked out when they are shown. */
 const textOf = value => (typeof value === 'function' ? value() : value);
 
+/** Shows the current tip. One with nothing to point at is skipped. */
 function showStep() {
   const step = tour.steps[tour.index];
   const target = findTarget(step);
@@ -160,6 +169,7 @@ function showStep() {
   $('#coachNext').focus({ preventScroll: true });
 }
 
+/** Scrolls to just under the top bar. */
 function scrollToTop(target) {
   target.scrollIntoView({ block: 'start', behavior: 'instant' });
   scrollBy(0, -TOP_BAR);
@@ -192,6 +202,7 @@ function boxOf(element, scale) {
   };
 }
 
+/** A size for the style. */
 const px = number => `${number}px`;
 
 /** Puts the ring around the target. @returns {{ top: number, bottom: number }} of the ring */

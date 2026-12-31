@@ -29,6 +29,7 @@ export let route = { name: 'train', args: [] };
 /** @type {Record<string, Screen>} */
 let screens = {};
 
+/** What happens when a screen can't be drawn. app/ puts the error page here. */
 let onScreenError = error => {
   throw error;
 };
@@ -87,6 +88,7 @@ const step = { startedAt: 0, thenGoTo: null, isBounce: false, isSwap: false };
 
 let lastHash = normHash(location.hash);
 
+/** Moves through the browser's history, and notes that we did it. */
 function stepHistory(count) {
   step.startedAt = Date.now();
   history.go(count);
@@ -143,6 +145,7 @@ function readRoute() {
   return { name: 'train', args: [] };
 }
 
+/** Marks the open tab. */
 function markTab(tab) {
   $$('.tabbar a').forEach(link =>
     link.dataset.tab === tab

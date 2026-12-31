@@ -139,6 +139,7 @@ export const Sfx = {
   /** Two clean tones, each with a soft one an octave higher: the rest is over. */
   chime() {
     if (!Sfx.ready()) return;
+    /** One bell stroke: the note, and a softer one an octave above it. */
     const strike = (pitch, delay) => {
       Sfx.note(pitch, delay, CHIME.tone.seconds, CHIME.tone.volume);
       Sfx.note(pitch * 2, delay, CHIME.octave.seconds, CHIME.octave.volume);

@@ -25,6 +25,7 @@ const testExercise = ({ name, reps, how, secs, rest }) => ({
   rest,
 });
 
+/** The On-Ramp's tests that need no weights. */
 const bodyweightTests = () =>
   [
     {

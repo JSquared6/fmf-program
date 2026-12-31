@@ -7,9 +7,11 @@ import { sheet, sheetHead } from '../../ui/sheet.js';
 /** "2026-12-30" as "12/30", short enough for a chart. */
 const monthAndDay = day => day.split('-').slice(1).map(Number).join('/');
 
+/** One record of the exercise. */
 const recordTile = (label, value, detail) =>
   `<div class="stat"><span class="k">${label}</span><span class="v">${value}</span><span class="s">${detail}</span></div>`;
 
+/** A weight in the user's unit, without decimals. */
 const wholeWeight = pounds => Math.round(+showW(pounds));
 
 /** The best of each kind. @param {object} [record] from prTable() */
@@ -36,6 +38,7 @@ export function showProgress(name) {
     days
       .filter(day => day[key])
       .map(day => ({ y: wholeWeight(day[key]), label: monthAndDay(day.date) }));
+  /** The most reps of each day, for the chart of a bodyweight exercise. */
   const repPoints = () => days.map(day => ({ y: day.r, label: monthAndDay(day.date) }));
   const mainChart = isWeighted
     ? `<h3>Estimated 1RM (${weightUnit()})</h3>${historyChart(weightPoints('e'), weightUnit())}`

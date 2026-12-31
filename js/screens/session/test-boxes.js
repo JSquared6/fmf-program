@@ -98,6 +98,7 @@ function removeResult(id, box) {
   toast('Result removed');
 }
 
+/** What to say about a result that can't be read. */
 function mistakeIn(type) {
   const { unit } = TESTS[type];
   if (unit === 'time') return 'Check the time: minutes, then seconds from 0 to 59';

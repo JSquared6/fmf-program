@@ -76,11 +76,13 @@ const KB_PER_MB = 1024;
 const SHOW_MB_FROM = 1000;
 const KB_STEP = 10;
 
+/** A file's size in KB, or in MB when it is large. */
 const sizeText = kb =>
   kb < SHOW_MB_FROM
     ? `${Math.round(kb / KB_STEP) * KB_STEP} KB`
     : `${(kb / KB_PER_MB).toFixed(1)} MB`;
 
+/** One manual in the list, with its download button. */
 function manualRow({ number, name, sub, file, pages, kb }) {
   const title = `Manual ${number}: ${esc(name)}`;
   return `<div class="li man"><div class="t"><b>${title}</b><span>${esc(sub)}</span><span>${pages} pages · ${sizeText(kb)}</span></div>
@@ -112,6 +114,7 @@ async function manualCache() {
   }
 }
 
+/** Fetches a manual, or throws an error with words for the user. */
 async function fetchManual(url) {
   let response;
   try {
@@ -126,6 +129,7 @@ async function fetchManual(url) {
   return response;
 }
 
+/** Keeps a manual on the phone for next time. False when that fails; the download still works. */
 async function keepManual(cache, url, response) {
   try {
     await cache.put(url, response);

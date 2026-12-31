@@ -57,11 +57,15 @@ const JOULES_PER_KCAL = 4184;
 
 const SLOWEST_RUN_MET = 6.0;
 const FASTEST_FIRST = [...RUN_MET].reverse();
+
+/** How hard running at a speed is, in METs. The table goes from fast to slow. */
 const runMet = milesPerHour =>
   FASTEST_FIRST.find(([speed]) => milesPerHour >= speed)?.[1] ?? SLOWEST_RUN_MET;
 
+/** The calories: METs × kilograms × hours. */
 const burnKcal = (met, pounds, seconds) => (met * pounds * KG_PER_LB * seconds) / SECONDS_PER_HOUR;
 
+/** Rounds the estimate, so it doesn't look more exact than it is. */
 const roundKcal = kcal => Math.round(kcal / KCAL_STEP) * KCAL_STEP;
 
 /** The factors of Pandolf's equation: standing still, the load, the speed, and the ground. */
@@ -198,6 +202,7 @@ export function cardioBurn({ kind, date, pack, sec: seconds, mi: miles }) {
   return { kcal: roundKcal(kcal), sec: seconds };
 }
 
+/** A number of calories with a comma in the thousands. */
 const kcalText = kcal => Math.round(kcal).toLocaleString('en-US');
 
 /** "about 1,250 kcal" */

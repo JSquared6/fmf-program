@@ -23,6 +23,7 @@ const TOES_OUT = [160, 20]; // from the front
 /** One decimal is enough for a drawing. */
 export const round1 = number => Math.round(number * 10) / 10;
 
+/** Degrees to radians, for Math.sin and Math.cos. */
 const toRadians = degrees => (degrees * Math.PI) / 180;
 
 /** Both sides from one value, or from a list of two. */
@@ -73,9 +74,11 @@ function limbFromFront(from, to, bone, sideSign, isInward) {
   return isOneOut === !isInward ? one : other;
 }
 
+/** A line through these points. */
 const line = (points, className) =>
   `<polyline class="${className}" points="${points.map(point => point.map(round1).join(',')).join(' ')}"/>`;
 
+/** Lifts a joint that would be drawn under the floor. It changes the joint itself. */
 const keepAboveFloor = joint => {
   joint[1] = Math.min(joint[1], LOWEST_JOINT);
 };
@@ -90,13 +93,17 @@ function frame({ x, y, lean, shrug = 0 }) {
     point[0] + distance * Math.cos(angle),
     point[1] + distance * Math.sin(angle),
   ];
+  /** A point this far from the shoulder, along the line of the trunk. */
   const above = distance => [shoulder[0] + along[0] * distance, shoulder[1] + along[1] * distance];
   return { along, hip: [x, y], shoulder, beside, head: above(NECK), above };
 }
 
 /** @typedef {import('./poses.js').Pose} Pose */
 
+/** True for the near side, or the left one from the front. */
 const isLeft = side => side === 0;
+
+/** Which way a side goes: -1 is left, 1 is right. */
 const signOf = side => (isLeft(side) ? -1 : 1);
 
 /** One arm: shoulder, elbow, hand. @param {0|1} side 0 is the near one, or the left from the front */

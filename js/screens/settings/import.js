@@ -35,11 +35,14 @@ class ImportProblem extends Error {}
 const readAs = (blob, method) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
+    /** The file is read. */
     reader.onload = () => resolve(reader.result);
+    /** The file can't be read. */
     reader.onerror = () => reject(reader.error);
     reader[method](blob);
   });
 
+/** Opens the smaller kind of backup, and stops when it gets larger than any real one. */
 async function unzip(file) {
   if (typeof DecompressionStream !== 'function' || typeof TextDecoderStream !== 'function')
     throw new ImportProblem(
@@ -107,6 +110,7 @@ function importedState({ data, exportedAt }, mode) {
   return imported;
 }
 
+/** Notes that the data from before an import is kept, or that it is gone. */
 function rememberUndo(isKept) {
   try {
     if (isKept) localStorage.setItem(UNDO_KEY, today());

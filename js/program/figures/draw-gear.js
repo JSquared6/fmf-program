@@ -46,6 +46,7 @@ function kettlebellAt([x, y]) {
 /** @param {number[]} place @param {number} dx @param {number} dy */
 const moved = ([x, y], dx, dy) => [x + dx, y + dy];
 
+/** True when both points are the same. */
 const isSamePoint = (one, other) => one[0] === other[0] && one[1] === other[1];
 
 /** A bar from the front goes this far past the hands. */
@@ -65,6 +66,7 @@ function barFromFront([left, right]) {
 const OVERHEAD_FROM = 8; // above the shoulder
 const OVERHEAD_LIFT = 13;
 
+/** A kettlebell in the near hand. Overhead, it rests above the hand instead of hanging under it. */
 function oneKettlebell({ hands: [near], shoulder }) {
   const isOverhead = near[1] < shoulder[1] - OVERHEAD_FROM;
   return kettlebellAt(isOverhead ? moved(near, 0, -OVERHEAD_LIFT) : near);
@@ -72,34 +74,53 @@ function oneKettlebell({ hands: [near], shoulder }) {
 
 /** What is drawn at the hands, in front of the body. Each gets the drawn body: { hands, feet, shoulder, hip }. */
 const IN_HANDS = {
+  /** A barbell from its end: the plate, with the bar in the middle. */
   barbell: ({ hands: [near] }) => ringWithHub(near, 9.5, 2.5),
+  /** An EZ bar from its end, with smaller plates. */
   ezBar: ({ hands: [near] }) => ringWithHub(near, 6, 2),
+  /** A plate held in both hands. */
   plate: ({ hands }) => ringWithHub(middleOf(hands), 7, 2),
+  /** An ab wheel. */
   wheel: ({ hands: [near] }) => circle('fg-r', near, 5.5),
+  /** A barbell from the front, over the whole width. */
   barFromFront: ({ hands }) => barFromFront(hands),
+  /** A band pulled apart between the hands. */
   bandBetweenHands: ({ hands: [near, far] }) => straight('fg-e', near, far),
+  /** One dumbbell, in the near hand. */
   dumbbell: ({ hands: [near] }) => dumbbellAt(near),
+  /** A dumbbell in each hand, or one when both hands are in the same place. */
   dumbbells: ({ hands: [near, far] }) =>
     dumbbellAt(near) + (isSamePoint(near, far) ? '' : dumbbellAt(far)),
+  /** A dumbbell on its end, held in both hands. */
   uprightDumbbell: ({ hands }) => uprightDumbbellAt(middleOf(hands)),
+  /** The same dumbbell, a little lower in the hands. */
   uprightDumbbellLow: ({ hands }) => uprightDumbbellAt(moved(middleOf(hands), 0, 3)),
   kettlebell: oneKettlebell,
-  kettlebells: ({ hands: [near] }) => kettlebellAt(near), // the far one is behind the body
+  /** The near one of two kettlebells. The far one is drawn behind the body. */
+  kettlebells: ({ hands: [near] }) => kettlebellAt(near),
+  /** A kettlebell in the far hand. */
   kettlebellInOtherHand: ({ hands: [, far] }) => kettlebellAt(far),
+  /** A kettlebell held upside down, above both hands. */
   kettlebellAboveHands: ({ hands }) => kettlebellAt(moved(middleOf(hands), 0, -6)),
+  /** A medicine ball just in front of the hands. */
   ball: ({ hands }) => circle('fg-g', moved(middleOf(hands), 3, 0), 7),
+  /** A sandbag in both hands. */
   sandbag: ({ hands }) => {
     const [x, y] = middleOf(hands);
     return `<rect class="fg-g" x="${round1(x - 10)}" y="${round1(y - 6)}" width="20" height="12" rx="5"/>`;
   },
+  /** A stick from its end. */
   stick: ({ hands }) => circle('fg-g', middleOf(hands), 3),
+  /** A plate on a chain, hanging from the hip. */
   weightBelt: ({ hip: [x, y] }) =>
     `<path class="fg-c" d="M${round1(x)} ${round1(y + 2)}v12"/>${circle('fg-r', [x, y + 21], 7)}`,
 };
 
 /** What stands in front of the body, at a place of its own. */
 const IN_FRONT = {
+  /** A small ball or marker at a fixed place. */
   dot: (_body, x, y) => circle('fg-g', [x, y], 3),
+  /** A cone on the floor. */
   cone: (_body, x) => `<path class="fg-g" d="M${x} 78l6 13h-12z"/>`,
 };
 
@@ -108,6 +129,7 @@ const HANDS_APART = 4; // closer together, two kettlebells look like one
 /** The foot plate of a leg press, square to the leg. */
 const SLED = { pastFoot: 7, half: 12 };
 
+/** The foot plate of a leg press sled, square to the leg that pushes it. */
 function sled({ feet: [foot], hip }) {
   const [dx, dy] = [foot[0] - hip[0], foot[1] - hip[1]];
   const length = Math.hypot(dx, dy);
@@ -124,20 +146,30 @@ const BENCH_LEG = 4; // in from the ends
 
 /** What is behind the body. */
 const BEHIND = {
+  /** A thin line: a rope, a wall or a rail. */
   line: (_body, x1, y1, x2, y2) => straight('fg-p', [x1, y1], [x2, y2]),
+  /** A thick line: a pad or a seat. */
   pad: (_body, x1, y1, x2, y2) => straight('fg-pad', [x1, y1], [x2, y2]),
+  /** A bench from the side, with its two legs. */
   bench: (_body, left, right, y) =>
     `<path class="fg-pad" d="M${left} ${y}H${right}"/><path class="fg-p" d="M${left + BENCH_LEG} ${y}V${BELOW_FLOOR}M${right - BENCH_LEG} ${y}V${BELOW_FLOOR}"/>`,
+  /** A bench seen from above. */
   benchFromAbove: (_body, x, y, width, height) =>
     `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${height}" rx="4"/>`,
+  /** A box that stands on the floor. */
   box: (_body, x, y, width) =>
     `<rect class="fg-box" x="${x}" y="${y}" width="${width}" height="${BELOW_FLOOR - y}" rx="1"/>`,
+  /** A post from the floor to the top of the frame. */
   post: (_body, x) => `<path class="fg-p" d="M${x} ${TOP_OF_FRAME}V${BELOW_FLOOR}"/>`,
+  /** A cable from its pulley to the hands. */
   cable: ({ hands }, x, y) =>
     straight('fg-c', [x, y], middleOf(hands)) + circle('fg-g', [x, y], 2.5),
+  /** A band from where it is tied to the hands. */
   band: ({ hands }, x, y) => straight('fg-e', [x, y], middleOf(hands)),
+  /** Two cables that cross, each from its own top corner. */
   crossedCables: ({ hands: [near, far] }) =>
     straight('fg-c', [94, -6], near) + straight('fg-c', [6, -6], far),
+  /** The far one of two kettlebells, left out when the near one would cover it. */
   kettlebells: ({ hands: [near, far] }) =>
     Math.hypot(far[0] - near[0], far[1] - near[1]) > HANDS_APART ? kettlebellAt(far) : '',
   sled,
@@ -150,6 +182,7 @@ const BEHIND = {
  * @returns {{ behind: string, front: string }} what goes behind the body, and what in front of it
  */
 export function drawGear(gear, body) {
+  /** Draws the gear that belongs in this layer, and skips the rest. */
   const draw = kinds =>
     gear
       .map(item => {

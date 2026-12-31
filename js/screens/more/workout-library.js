@@ -13,9 +13,22 @@ import { libraryTimers } from './library-timers.js';
 
 /** The libraries: a name, and where in the book's data its groups are. */
 export const LIBS = {
-  gut: { name: 'Gut Check Library', data: () => TY.gut },
-  hotel: { name: 'Hotel WODs', data: () => TY.hotel },
-  wod: { name: 'WOD Library', data: () => TY.wods },
+  gut: {
+    name: 'Gut Check Library',
+
+    /** The gut checks. Read when asked for, because the book's data loads later. */
+    data: () => TY.gut,
+  },
+  hotel: {
+    name: 'Hotel WODs',
+    /** The hotel workouts. */
+    data: () => TY.hotel,
+  },
+  wod: {
+    name: 'WOD Library',
+    /** The other workouts. */
+    data: () => TY.wods,
+  },
 };
 
 /** One line under a group, saying when it's for. */
@@ -28,6 +41,7 @@ const GROUP_NOTES = {
 /** The key of a workout in state.libDone. */
 const workoutKey = (library, groupIndex, itemIndex) => `${library}-${groupIndex}-${itemIndex}`;
 
+/** The page of one workout, with its timers and when it was done. */
 function viewWorkout(library, groupIndex, itemIndex) {
   const { name, data } = LIBS[library];
   const { group, items } = data().groups[+groupIndex];
@@ -45,6 +59,7 @@ function viewWorkout(library, groupIndex, itemIndex) {
 
 const PURPOSE = /\*\*(?:Expect|Objective):\*\*\s*([^\n]+)/;
 
+/** One group of workouts in a library's list. */
 function groupHTML(library, { group, items }, groupIndex) {
   const note = GROUP_NOTES[group];
   const rows = items.map(({ title, md: text }, itemIndex) => {

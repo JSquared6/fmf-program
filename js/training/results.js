@@ -67,6 +67,7 @@ export function onrampTest(name, sid, before) {
   if (place < 0) return null;
   const sessions = trackOf('onramp').ids;
   const now = sessions.indexOf(sid);
+  /** True for a result from after this session, or from the session itself when it asks for what came before. */
   const isTooLate = id => {
     const at = sessions.indexOf(id);
     return now >= 0 && (before ? at >= now : at > now);

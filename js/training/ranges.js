@@ -85,9 +85,13 @@ export function rangeOf(key, dashboard) {
   return { k, from: start.from, to, days: dayGap(start.from, to) + 1, note: start.note };
 }
 
+/** The later of two days. */
 const later = (one, two) => (one > two ? one : two);
+
+/** The earlier of two days. */
 const earlier = (one, two) => (one < two ? one : two);
 
+/** The weeks in a range, from Monday. The first and the last may be cut short. */
 function weekBuckets(range) {
   const weeks = [];
   let monday = mondayOf(range.from);
@@ -111,6 +115,7 @@ function nextMonth(day) {
     : `${year}-${String(month + 1).padStart(2, '0')}-01`;
 }
 
+/** The months in a range. The name has the year when the range goes past New Year. */
 function monthBuckets(range) {
   const spansYears = range.from.slice(0, YEAR_LENGTH) !== range.to.slice(0, YEAR_LENGTH);
   /** @type {Intl.DateTimeFormatOptions} */

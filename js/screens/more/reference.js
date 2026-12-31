@@ -5,11 +5,15 @@ import { md } from '../../ui/markdown.js';
 import { viewWhatsNew, wireWhatsNew } from './whats-new.js';
 /* The reference pages under More: mobility flows (#flows), the glossary (#glossary), and the texts from the book (#info/<page>). */
 
+/** The back button to a page. */
 const backTo = (hash, name) => `<button class="back" data-back="${hash}">← ${name}</button>`;
 const toLearn = backTo('#more/learn', 'Learn the Movements');
 const toInfo = backTo('#more/info', 'Program Info');
 
+/** The title of a page. */
 const heading = title => `<div class="cyc-head"><h2>${title}</h2></div>`;
+
+/** A card with a text from the book. */
 const bookCard = text => `<div class="card mt10">${md(text)}</div>`;
 
 /** The flows that pass `isShown`, each with its index in TY.flows. */
@@ -52,12 +56,15 @@ export function wireGlossary() {
   });
 }
 
+/** The tests and the testing calendar. */
 const testsPage = () =>
   `${toInfo}${heading('Tests')}${bookCard(TY.tests.minor)}<div class="sec-h"><h2>Testing Calendar</h2></div><div class="card">${md(TY.tests.calendar)}</div>`;
 
 const INFO_VIEWS = {
   new: viewWhatsNew,
+  /** The nutrition guide. */
   nutrition: () => `${toInfo}${heading('Nutrition')}${bookCard(TY.nutrition)}`,
+  /** What to use when equipment is missing. */
   subs: () => `${toLearn}${heading('Equipment Substitutions')}${bookCard(TY.subs)}`,
   tests: testsPage,
 };

@@ -27,6 +27,7 @@ export const weightUnit = () => (isKg() ? 'kg' : 'lb');
 /** The length unit on screen: "cm" or "in". */
 export const lengthUnit = () => (isKg() ? 'cm' : 'in');
 
+/** True when there is no number. */
 const isBlank = value => value === '' || value == null || !isFinite(+value);
 
 /** Stored pounds as the number shown on screen. Blank stays blank. */

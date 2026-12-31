@@ -34,6 +34,7 @@ const backupText = isCompact =>
     isCompact ? 0 : 1,
   );
 
+/** Makes the backup smaller (gzip). */
 async function compress(text) {
   const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
   const bytes = await new Response(stream).arrayBuffer();
@@ -54,6 +55,7 @@ async function backupFile(isSmall) {
   return new File([text], name, { type: JSON_TYPE });
 }
 
+/** Notes when the last backup was made, so the reminder waits. */
 function markBackedUp() {
   state.settings.lastBackup = today();
   state.settings.entriesAtBackup = entryCount();
@@ -83,6 +85,7 @@ const SIZE_UNITS = [
   { name: 'bytes', bytes: 0, decimals: 0 },
 ];
 
+/** A size in bytes, KB or MB. */
 function sizeText(size) {
   const { name, bytes, decimals } = SIZE_UNITS.find(unit => size >= unit.bytes);
   return `${(size / (bytes || 1)).toFixed(decimals)} ${name}`;

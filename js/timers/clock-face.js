@@ -20,6 +20,7 @@ function shownTime(timer, segment, elapsed) {
   return mmss(Math.max(0, Math.ceil(segment.d - elapsed)));
 }
 
+/** The line above the time: ready, paused, done, or what is going on. */
 function statusOf(timer, segment) {
   if (timer.done) return 'Done';
   if (!timer.startedAt) return 'Ready';
@@ -73,6 +74,7 @@ function filledPercent(timer, segment, elapsed) {
   return segment.d ? Math.min(1, elapsed / segment.d) * PERCENT : 0;
 }
 
+/** What comes after this part. */
 function nextText(timer) {
   if (timer.done) return '';
   const next = timer.segs[timer.i + 1];

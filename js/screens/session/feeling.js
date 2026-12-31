@@ -25,6 +25,7 @@ const UNDER_WAY_TEXT = {
 
 const DONE_TEXT = 'Lighter day: about a third less work.';
 
+/** True when it is too late to ask: the session is done or under way. */
 const isPastTheQuestion = id => isDone(id) || sessStarted(id);
 
 /** The one line that is left of the question, with a way back to the full workout until it's finished. */

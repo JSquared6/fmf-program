@@ -33,8 +33,11 @@ import { crashCard } from './crash-card.js';
 
 /* Every screen in the app. To add one: write its view (and wire) function in js/screens/, then add it to SCREENS. The Screen type
    in js/ui/router.js says what each property is for. */
+
+/** True for an address with nothing after the screen's name. */
 const isPlain = args => !args[0];
 
+/** True for a whole number, the way a list's place is written in an address. */
 const isIndex = text => /^\d+$/.test(text);
 
 /** #lib/<library>, #lib/<library>/<group> or #lib/<library>/<group>/<workout> */
@@ -62,6 +65,7 @@ function isProgressPage(args) {
   return own(PROGRESS_PAGES, page) && args.length === 1;
 }
 
+/** The name of a page under Progress: a chart, a test, or one of the fixed pages. */
 function progressPageName([page, id]) {
   if (page === 'chart' && own(METRIC, id)) return METRIC[id].label;
   if (page === 'test' && own(TESTS, id)) return TESTS[id].label;
@@ -98,6 +102,7 @@ const SCREENS = {
     tab: 'train',
     view: viewTrain,
     wire: wireTrain,
+    /** Without a track, Train opens on the current one. */
     isValid: ([track]) => !track || !!trackOf(track),
   },
   map: {
@@ -105,6 +110,7 @@ const SCREENS = {
     tab: 'train',
     view: viewMap,
     wire: wireMap,
+    /** Without a track, the page opens on the current one. */
     isValid: ([track]) => !track || !!trackOf(track),
   },
   s: {
@@ -112,7 +118,9 @@ const SCREENS = {
     tab: 'train',
     view: viewSession,
     wire: wireSession,
+    /** The session must be in the program. */
     isValid: ([id]) => own(SESS, id),
+    /** The name of the session's day. */
     nameFor: ([id]) => own(SESS, id) && SESS[id].day.session,
   },
   welcome: {
@@ -120,6 +128,7 @@ const SCREENS = {
     tab: 'train',
     view: viewWelcome,
     wire: wireWelcome,
+    /** The first page has no number; the others are 0 and 1. */
     isValid: ([page]) => !page || /^[01]$/.test(page),
   },
   progress: progressScreen,
@@ -131,7 +140,9 @@ const SCREENS = {
     tab: 'more',
     view: viewMore,
     wire: wireMore,
+    /** The menu itself, or one of its sections. */
     isValid: ([section]) => !section || own(MORE_SECTIONS, section),
+    /** The section's title. */
     nameFor: ([section]) => own(MORE_SECTIONS, section) && MORE_SECTIONS[section].title,
   },
   lib: {
@@ -140,6 +151,7 @@ const SCREENS = {
     view: viewLib,
     wire: wireLibrary,
     isValid: isLibraryPage,
+    /** The library's name. */
     nameFor: ([library]) => own(LIBS, library) && LIBS[library].name,
   },
   my: {
@@ -154,7 +166,9 @@ const SCREENS = {
     tab: 'more',
     view: viewSettings,
     wire: wireSettings,
+    /** The settings, or the profile page. */
     isValid: ([page]) => !page || page === 'profile',
+    /** The profile page has its own name. */
     nameFor: ([page]) => page === 'profile' && 'Your Profile',
   },
   guide: {
@@ -162,6 +176,7 @@ const SCREENS = {
     tab: 'more',
     view: viewGuide,
     wire: wireGuide,
+    /** The guide has five pages, 0 to 4. */
     isValid: ([page]) => !page || /^[0-4]$/.test(page),
   },
   ex: { name: 'Exercise Guide', tab: 'more', view: viewExercises, wire: wireExercises },
@@ -172,7 +187,9 @@ const SCREENS = {
     tab: 'more',
     view: viewInfo,
     wire: wireInfo,
+    /** Any of the reference pages. */
     isValid: ([page]) => page === undefined || own(INFO_PAGES, page),
+    /** The page's title. An unknown page shows the tests. */
     nameFor: ([page]) => (own(INFO_PAGES, page) ? INFO_PAGES[page] : INFO_PAGES.tests),
   },
 };

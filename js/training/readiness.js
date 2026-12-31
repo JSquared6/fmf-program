@@ -15,6 +15,7 @@ const LIGHT_WEEKS = ['c4-5', 'c5-2', 'c5-3', 'c7-4'];
 /** Titles of the hard runs. */
 export const HARD_RUN = /\dm sprints|interval|repeat|tempo|threshold|race-pace|shuttle/i;
 
+/** True for a block that tests something, under any of its names. */
 const isTestBlock = block =>
   block.type === 'test' ||
   blockTests(block).length > 0 ||
@@ -22,12 +23,14 @@ const isTestBlock = block =>
   /gut check|strength check/i.test(block.title || '') ||
   (block.exercises || []).some(exercise => exercise.test);
 
+/** True for a day with a test. Those are never made lighter. */
 const isTestDay = day =>
   /phantoms combine|gut check|retest|\btest\b/i.test(day.session || '') ||
   day.blocks.some(isTestBlock);
 
 const lighterDays = new WeakMap();
 
+/** The lighter version of a day, or null when it has none: tests, weeks that are light already, and days with nothing to cut. */
 function makeLighterDay({ day, track, wi: weekIndex, week }) {
   const isAlreadyLight =
     ['transition_week', 'final_week'].includes(week.type) ||

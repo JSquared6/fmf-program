@@ -35,12 +35,14 @@ export function mainAct(id) {
   // leaving a block asks about the sets typed in it, finishing asks about the whole workout
   else if (act === 'finish') askTyped(id, $('#view'), () => finishFrom(id, current));
   else if (act === 'next') {
+    /** Goes to the next block that is not done. */
     const goOn = () => goToBlock(id, current, blockSections()[next]);
     if (current) askTyped(id, current, goOn);
     else goOn();
   } else openBlock(id, blockSections()[states.indexOf(false)]);
 }
 
+/** Finishes the session from the main button. The open block counts as done; with nothing logged at all, it asks first. */
 function finishFrom(id, current) {
   if (nothingLogged(id)) {
     finishEarly(id);
@@ -60,6 +62,7 @@ function goToBlock(id, current, next) {
   openBlock(id, next);
 }
 
+/** Opens a block, closes the others, and scrolls to it. */
 function openBlock(id, section) {
   if (state.timer && section) {
     // a rest still running names the first set of the new block

@@ -2,6 +2,7 @@ import { esc } from '../../lib/dom.js';
 import { dashData } from '../../training/progress-data.js';
 import { insightList } from './insight-list.js';
 
+/** The card on the dashboard that opens the insights. */
 const insightCardHTML = (eyebrow, head, line) =>
   `<a class="card insight-card mt12 nodeco cinherit" href="#progress/insights">${eyebrow}<b>${head}</b><span class="muted">${line} ›</span></a>`;
 
@@ -25,6 +26,7 @@ export function insightCard(dashboard) {
 const readyHTML = ({ id, title, head, line, body = '' }) =>
   `<section class="card stack mt12 ins" data-ins="${id}"><span class="eyebrow">${esc(title)}</span><b class="ins-h">${esc(head)}</b><p class="m0">${esc(line)}</p>${body}</section>`;
 
+/** An insight that can't be shown yet, and what it needs. */
 const lockedHTML = ({ id, title, need }) =>
   `<section class="card mt12 ins locked" data-ins="${id}"><span class="eyebrow">${esc(title)}</span><p class="muted m0 mt4">${esc(need)}</p></section>`;
 

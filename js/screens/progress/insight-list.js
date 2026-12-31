@@ -47,6 +47,7 @@ function recompHTML(range, dashboard, currentKey) {
         <div class="rc-chips">${chips.join('')}</div>`;
 }
 
+/** How much the weight changed from the first entry to the last, in pounds. */
 const changeOver = entries => entries[entries.length - 1].lb - entries[0].lb;
 
 /** Bodyweight vs waist, the last 12 weeks. */
@@ -72,6 +73,7 @@ function recompInsight(dashboard) {
 
 const ALL_MAIN_LIFTS = 3;
 
+/** The headline about strength: how many lifts reached their target. */
 function strengthHead(rows) {
   const withTarget = rows.filter(row => row.target);
   const reached = withTarget.filter(row => row.x >= row.target);
@@ -82,6 +84,7 @@ function strengthHead(rows) {
   return `All ${lifts} at Proven or better.`;
 }
 
+/** Lifts as multiples of the bodyweight. */
 function strengthInsight() {
   const rows = strengthRows();
   const insight = {
@@ -104,6 +107,7 @@ function strengthInsight() {
 /** The book's rule: carry up to a third of your bodyweight. All are percents of bodyweight. */
 const RUCK_RULE = { mark: 33.3, most: 34, barEnd: 50 };
 
+/** The newest ruck's pack, next to the bodyweight. */
 function ruckInsight() {
   const [ruck] = state.cardio
     .filter(run => run.kind === 'ruck' && run.pack)
@@ -120,6 +124,7 @@ function ruckInsight() {
   if (!insight.ready) return insight;
   const percent = (ruck.pack / weight) * 100;
   const isInside = percent <= RUCK_RULE.most;
+  /** A place on the ruck's bar, in percent. */
   const onBar = value => ((value / RUCK_RULE.barEnd) * 100).toFixed(1);
   return {
     ...insight,
@@ -131,11 +136,13 @@ function ruckInsight() {
 
 const LAST_TESTS_SHOWN = 8;
 
+/** One 2-mile test, with the bodyweight on that day. */
 function twoMileRow({ value, date }) {
   const weight = bwOn(date);
   return `<div class="hrow"><div class="t"><b>${esc(mmss(value))}</b><span>${esc(fmtDate(date))}</span></div><span class="muted">${weight ? esc(fmtW(weight)) : '—'}</span></div>`;
 }
 
+/** The headline about the 2-mile: the first and the newest time. */
 function twoMileHead(first, last) {
   const change = last.value - first.value;
   const difference = Math.abs(change);
@@ -143,6 +150,7 @@ function twoMileHead(first, last) {
   return `2-mile ${mmss(first.value)} to ${mmss(last.value)}${words}`;
 }
 
+/** The 2-mile times next to the bodyweight. */
 function twoMileInsight() {
   const tests = state.tests.filter(test => test.type === 'two').sort((a, b) => byDate(b, a));
   const insight = {

@@ -6,6 +6,7 @@ import { OLD_TUESDAY } from './before-v1.27-tuesday.js';
 /* The Hypertrophy cycle as it was from v1.16.0 to v1.26.0. weeks.js replaces it. It stays in the program as the old version of
    each day, so a workout logged then still shows what was done. */
 
+/** Keeps the first three blocks of the book's Monday and replaces the rest. */
 const mondayBlocks = (was, blocks) => [...was.blocks.slice(0, 3), ...blocks]; // after the flow, the warm-up, and jumps and sprints
 
 /** After the flow and the bench press. The run at the end stays. */
@@ -15,6 +16,7 @@ const tuesdayBlocks = (was, blocks) => [
   ...was.blocks.filter(block => block.type === 'run'),
 ];
 
+/** Keeps the first block of the book's Thursday and replaces the rest. */
 const thursdayBlocks = (was, blocks) => [was.blocks[0], ...blocks]; // after the flow
 
 const FRIDAY_STRENGTH = { from: 3, to: 5 };

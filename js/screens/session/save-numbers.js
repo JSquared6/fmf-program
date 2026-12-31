@@ -19,6 +19,7 @@ function problemWith(needed, pounds) {
     : 'Type a weight first';
 }
 
+/** Saves a bodyweight typed during a workout. */
 function saveBodyweight(pounds) {
   if (!state.profile.gender) state.profile.gender = state.settings.bracket;
   state.body.push({ id: uid(), date: today(), bw: pounds, waist: null });

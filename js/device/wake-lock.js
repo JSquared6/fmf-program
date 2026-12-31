@@ -19,6 +19,7 @@ export const Awake = {
   /** @type {Set<string>} */
   why: new Set(),
 
+  /** True while anything still needs the screen on. */
   get wanted() {
     return Awake.why.size > 0;
   },

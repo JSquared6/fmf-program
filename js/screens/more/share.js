@@ -6,6 +6,7 @@ import { sheet, sheetHead } from '../../ui/sheet.js';
 const QR_ANY_SIZE = 0; // the smallest code the link fits in
 const QR_MEDIUM_CORRECTION = 'M'; // still scans with 15% of it damaged
 
+/** The app's address, without the screen and the file name. */
 const appAddress = () => location.href.split('#')[0].replace(/index\.html$/, '');
 
 /** Opens the phone's share sheet. @returns {Promise<boolean>} false when it has none, or refused */
@@ -35,6 +36,7 @@ function qrCode(url) {
   }
 }
 
+/** Copies the link, also in browsers without a clipboard. */
 async function copyLink(url) {
   $('#shareUrl').select();
   try {

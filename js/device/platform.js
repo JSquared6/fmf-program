@@ -1,5 +1,6 @@
 /* What kind of phone or browser the app runs on. */
 
+/** True when the app runs in its own window, as the browser reports it. */
 const isInstalledDisplay = () => matchMedia('(display-mode: standalone)').matches;
 
 /** True when the app was opened from the home screen, not in a browser tab. */

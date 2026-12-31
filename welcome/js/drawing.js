@@ -1,6 +1,7 @@
 import { DRAWINGS } from './drawings.js';
 import { svg } from './elements.js';
 
+/** Turns a drawing's lists into SVG elements. */
 const toElements = shapes =>
   shapes.map(([tag, attributes, ...inside]) => svg(tag, attributes, ...toElements(inside)));
 

@@ -36,6 +36,7 @@ let openURL = url => {
   location.href = url;
 };
 
+/** True for a link that saves a file instead of opening it. */
 const isDownload = link => link.hasAttribute('download');
 
 /** Opens a book link from code. A copy of the link does a download, because the copy skips our own click handler. */

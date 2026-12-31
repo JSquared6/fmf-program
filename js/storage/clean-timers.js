@@ -25,6 +25,7 @@ export function cleanCombineClock(saved) {
   };
 }
 
+/** True for a name that a timer may be saved under. */
 const isSlotName = value =>
   typeof value === 'string' && !!value && value.length <= LONGEST_SLOT_NAME && !badKey(value);
 
@@ -50,7 +51,9 @@ export function cleanBt(saved) {
   const segs = cfg ? buildSegs(cfg) : [];
   if (!segs.length) return null;
   const at = wholeOr(saved.i, 0, segs.length, 0);
+  /** A moment in milliseconds, or the other value when it isn't one. */
   const momentOr = (value, fallback) => (isNumberIn(value, 0, LAST_TIME_MS) ? value : fallback);
+  /** A lap in seconds, or null. */
   const lapSeconds = lap => (isNumberIn(lap, 0, LAST_TIME_MS / SECOND_MS) ? lap : null);
   return {
     label: typeof saved.label === 'string' ? saved.label : cfg.label || 'Timer',

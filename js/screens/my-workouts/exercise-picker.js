@@ -22,15 +22,18 @@ function noteOf({ i: index, free: isWorkout }, group, subgroup) {
   return equipment.length ? equipment.join(', ') : subgroup || group;
 }
 
+/** One exercise in the picker, with the words the search looks at. */
 function itemButton(item, group, subgroup) {
   const note = noteOf(item, group, subgroup);
   const searched = [item.label, group, subgroup, note].join(' ').toLowerCase();
   return `<button type="button" class="li pk" data-pick="${esc(item.label)}" data-k="${esc(searched)}"><div class="t"><b>${esc(item.label)}</b><span>${esc(note)}</span></div></button>`;
 }
 
+/** One part of a group, with its heading if it has one. */
 const subgroupHTML = ({ g: group, sub: subgroup, items }) =>
   `<div class="pk-s">${subgroup ? `<h4 class="pk-sh">${esc(subgroup)}</h4>` : ''}${items.map(item => itemButton(item, group, subgroup)).join('')}</div>`;
 
+/** One group of exercises. */
 const groupHTML = (group, catalog) =>
   `<div class="pk-g" data-g="${esc(group)}"><h3 class="pk-h">${esc(group)}</h3>${catalog
     .filter(part => part.g === group)
@@ -40,6 +43,7 @@ const groupHTML = (group, catalog) =>
 /** A shorter name where the button would be too wide. */
 const SHORT_NAMES = { 'Swim, Row & Bike': 'Swim' };
 
+/** The button that scrolls to a group. */
 const jumpButton = group =>
   `<button type="button" class="chip" data-jump="${esc(group)}">${esc(SHORT_NAMES[group] ?? group)}</button>`;
 
@@ -65,6 +69,7 @@ function filterPicker(typed) {
     button.hidden = !words.every(word => button.dataset.k.includes(word));
     if (!button.hidden) matches++;
   });
+  /** Hides the headings that have nothing left under them. */
   const hideEmpty = (selector, content) =>
     $$(`#pkList ${selector}`).forEach(part => {
       part.hidden = !$(`${content}:not([hidden])`, part);
@@ -108,6 +113,7 @@ function jumpTo(groupName) {
   const group = $$('#pkList .pk-g').find(({ dataset }) => dataset.g === groupName);
   if (!group || group.hidden) return;
   const heading = $('.pk-h', group);
+  /** Scrolls the group's heading to just under the search box. */
   const scrollCloser = () => {
     const distance =
       heading.getBoundingClientRect().top - $('.pk-top').getBoundingClientRect().bottom;

@@ -57,6 +57,7 @@ function addMovePages() {
 
 /** Fills TY.flows: how to do them, then for each kind the list to pick from and its flows, then the weekend and extra movements. */
 function listFlows(extras) {
+  /** The flows of one kind, the way the mobility library keeps its items. */
   const flowsOf = kind =>
     FLOWS.filter(flow => flow.kind === kind).map(flow => ({
       title: `${flowName(flow)}: ${flow.sub}`,

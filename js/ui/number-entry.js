@@ -27,6 +27,7 @@ document.addEventListener('focusout', event => {
   if (event.target.dataset) delete event.target.dataset.was;
 });
 
+/** Scrolls an element to the middle of the screen, above the keyboard. */
 function scrollToMiddle(element) {
   try {
     element.scrollIntoView({ block: 'center', behavior: 'smooth' });

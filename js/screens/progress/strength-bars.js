@@ -6,6 +6,7 @@ const HEADROOM = 1.15; // so the longest bar doesn't fill the whole width
 export function strengthBars(rows) {
   const bars = rows.map(({ label, x: multiple, target }) => {
     const top = Math.max(multiple, target || 0) * HEADROOM;
+    /** A place on the bar, in percent. */
     const onBar = value => ((value / top) * 100).toFixed(1);
     const isReached = target && multiple >= target;
     return `<div><div class="row"><b class="grow">${esc(label)}</b><span class="num">${multiple.toFixed(2)}× ${target ? `<span class="muted">target ${target}×</span>` : ''}</span></div>

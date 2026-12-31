@@ -19,6 +19,7 @@ import { combineHTML } from './combine-html.js';
 const DOUBLE_TAP_MS = 3000; // a second tap on Save this soon can't store the same result twice
 let savedAt = 0;
 
+/** An empty score card for today. */
 const blankDraft = () => ({
   date: today(),
   r1: '',
@@ -42,6 +43,7 @@ export function viewCombine() {
   return combineHTML(state.settings.bracket, state.cbDraft, combineSession());
 }
 
+/** The score of what is typed so far. */
 const currentScore = () => cbScore(state.cbDraft, state.settings.bracket);
 
 /** Shows the points of each event and the total. */
@@ -56,6 +58,7 @@ function showPoints() {
   $('#cbTotal').textContent = total;
 }
 
+/** Saves a box as it is typed, and shows the points. */
 function keepTyped(field, text) {
   state.cbDraft[field] = text;
   save();
@@ -99,20 +102,24 @@ function trySaving(button) {
 
 const BUTTONS = {
   cbSave: trySaving,
+  /** Empties the score card, after a second tap. */
   cbClear: button =>
     confirmTap(button, 'Tap again', () => {
       state.cbDraft = null;
       save();
       render();
     }),
+  /** Starts or pauses the clock. */
   clkStart: () => {
     Sfx.click();
     Haptic.tap();
     clockToggle();
   },
+  /** Puts the clock back to zero, after a second tap. */
   clkReset: button => confirmTap(button, 'Tap again', clockReset),
 };
 
+/** Handles a tap on any button of the screen. */
 function onTap(event) {
   const button = event.target.closest('button');
   if (!button) return;

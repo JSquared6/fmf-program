@@ -1,6 +1,7 @@
 import { badKey, isObj, own } from '../lib/objects.js';
 import { REC_ARRAYS, SESSION_MAPS, recordKey } from './records.js';
 
+/** When a record was changed. 0 when that isn't known. */
 const timeOf = (record, field = 'u') => +record[field] || 0;
 
 /** The newest tombstone of each record in either state, by record key. */
@@ -79,6 +80,7 @@ function liveKeys(state) {
  */
 export function mergeState(mine, other, otherSavedAt, mySavedAt) {
   const tombs = newestTombs(mine, other);
+  /** True when the record was deleted after it was last changed. */
   const isDeleted = (kind, id, changedAt) => {
     const tomb = tombs.get(recordKey(kind, id));
     return !!tomb && tomb.u >= (+changedAt || 0);

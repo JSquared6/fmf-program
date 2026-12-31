@@ -30,6 +30,7 @@ export function setKey(row) {
   return `${sid}|${key}|${row.dataset.k}`;
 }
 
+/** True when the set is checked. */
 const isChecked = row => row.querySelector('.chk').classList.contains('on');
 
 /** A barbell and nothing else: pull-ups and cable work can go without a weight. */
@@ -71,6 +72,7 @@ export function markSet(row, isOn) {
 /** True when every set in this block is checked, and nothing but an optional block is left in the workout. */
 function isLastSet(row) {
   const { sid } = row.closest('.sets').dataset;
+  /** True while a set in here is not checked. */
   const hasOpenSets = root =>
     [...root.querySelectorAll('.chk')].some(check => !check.classList.contains('on'));
   if (hasOpenSets(row.closest('.blk'))) return false;
@@ -109,8 +111,11 @@ export function checkSet(button) {
  * @returns {{ w: string, r: string, t: string|number }} weight in the unit on screen, reps, seconds; blank for none
  */
 function readRow(row, logged, isTyping) {
+  /** A box of this set. */
   const input = field => row.querySelector(`[data-f=${field}]`);
+  /** What is typed in a box of this set. */
   const typed = field => input(field)?.value.trim() ?? '';
+  /** Puts back the last good value and says why. While the user is still typing, the box is left alone. */
   const goBack = (field, old, message) => {
     const value = input(field).dataset.was ?? old ?? '';
     if (isTyping) return value;
@@ -175,7 +180,7 @@ export function storeSet(row, isTyping) {
 
   const sets = openSets(box.dataset, index);
   const before = sets[index] || {};
-  // a box this movement no longer shows keeps what was typed in it before
+  /** The value to save. A box this movement no longer shows keeps what was typed in it before. */
   const valueOf = (field, value) =>
     row.querySelector(`[data-f=${field}]`) ? value : (before[field] ?? '');
   const set = {

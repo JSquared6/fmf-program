@@ -9,6 +9,7 @@ const PART_TITLE = /^\*\*[A-Z]\. ([^*]+)\*\*/;
 const NEVER_TIMED = /warm-up|tribute|flow|cool/i;
 const SAYS_NOTHING = /^(how it works|the work|workout)?$/i;
 
+/** What the stopwatch in a library's workout is called. */
 const stopwatchTitle = library => (library === 'gut' ? 'Whole gut check, for time' : 'Stopwatch');
 
 /** The timer of one lettered part, or null. @returns {{ config: object, title: string }|null} */
@@ -24,6 +25,7 @@ function partTimer(part) {
 
 /** @param {string} text the workout's Markdown @param {string} library a key of LIBS */
 export function libraryTimers(text, library) {
+  /** True for a stopwatch, false for a countdown. */
   const isStopwatch = timer => timer.config.mode === 'up';
   const timers = text
     .split(PART_START)

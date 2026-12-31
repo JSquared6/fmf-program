@@ -9,8 +9,10 @@ import { sheet, sheetHead } from '../../ui/sheet.js';
 const AWAKE_LABEL = 'Screen stays on';
 const AUTO_REST_LABEL = 'Auto rest timer';
 
+/** The word on a switch. */
 const onOff = isOn => (isOn ? 'On' : 'Off');
 
+/** One switch in the menu. */
 const toggleHTML = (id, label, isOn) =>
   `<button class="btn wide tgl" id="${id}" aria-pressed="${!!isOn}">${label}: ${onOff(isOn)}</button>`;
 
@@ -27,6 +29,7 @@ function wireToggle(id, label, setting, afterwards) {
   });
 }
 
+/** Keeps the screen on, or says how to do it on a phone that can't. */
 async function keepScreenOn(isOn) {
   if (!isOn) {
     Awake.off('page');

@@ -78,6 +78,7 @@ const WEEKS = [
 
 const FRIDAY_OBJECTIVE = 'Stay fast, keep the hinge heavy, and build a thicker back.';
 
+/** The short run that may be added after a session. */
 const easyRun = () => ({
   title: 'Optional Easy Run',
   rpe: '5–6',
@@ -89,6 +90,7 @@ const easyRun = () => ({
   note: 'Outside your session. Do it later in the day if you have time.',
 });
 
+/** True for the blocks a session opens with. */
 const isOpening = block => ['mobility_flow', 'warm_up'].includes(block.type);
 
 /** The day's flow and warm-up, then the new blocks, then the optional run. */
@@ -103,6 +105,7 @@ const trainingDay = (was, blocks) => [
 
 /** Wednesday keeps the book's run. Some weeks sprint in place of its intervals, and the side plank grows. @param {{ blocks: any[] }} was the book's day @param {WeekPlan} plan */
 function wednesdayBlocks(was, { sidePlank, wednesdaySprints }) {
+  /** Gives the side plank this week's seconds, and leaves other exercises alone. */
   const holdPlank = exercise =>
     exercise.name === 'Side Plank' ? { ...exercise, reps: `${sidePlank} s each side` } : exercise;
   return was.blocks.flatMap(block => {

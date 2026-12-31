@@ -59,6 +59,7 @@ const gridLine = (y, text) =>
 const referenceLine = y =>
   `<line x1="${FRAME.left}" x2="${RIGHT_EDGE}" y1="${at(y)}" y2="${at(y)}" class="ref"/>`;
 
+/** The name at the right end of a reference line. */
 const referenceName = (y, name) =>
   `<text x="${RIGHT_EDGE}" y="${at(y - NAME_LIFT)}" text-anchor="end" class="band-t">${esc(name)}</text>`;
 
@@ -66,6 +67,7 @@ const referenceName = (y, name) =>
 function bottomLabels(points, xOf) {
   const last = points.length - 1;
   const y = FRAME.height - LABEL_GAP;
+  /** One date under the chart. */
   const label = (index, x, anchor) =>
     `<text x="${at(x)}" y="${y}" text-anchor="${anchor}">${esc(points[index].label)}</text>`;
   if (last === 0) return label(0, xOf(0), 'middle');
@@ -77,6 +79,7 @@ function bottomLabels(points, xOf) {
   );
 }
 
+/** The chart with its frame, and its description for screen readers. */
 const chartFigure = (content, description) =>
   `<figure class="chart"><svg viewBox="0 0 ${FRAME.width} ${FRAME.height}" role="img" aria-label="${esc(description)}">${content}</svg></figure>`;
 
@@ -106,7 +109,9 @@ export function barChart(points, options = {}) {
   const top = roundTop(Math.max(...values, ref || 0) * HEADROOM);
   const room = PLOT_WIDTH / points.length;
   const width = Math.max(THINNEST_BAR, Math.min(WIDEST_BAR, room * BAR_SHARE));
+  /** How far down a value is drawn. The axis starts at zero. */
   const yOf = value => FRAME.top + (1 - value / top) * PLOT_HEIGHT;
+  /** The middle of a bar. */
   const xOf = index => FRAME.left + room * index + room / 2;
 
   const bars = points.map(({ v, label, hi: isBright }, i) => {
@@ -153,8 +158,10 @@ export function trendChart(points, options = {}) {
   const shown = [...known, ...dots].map(({ value }) => value);
   const { low, high } = paddedRange(ref == null ? shown : [...shown, ref]);
   const lastIndex = points.length - 1;
+  /** How far right a point is drawn. A single point goes in the middle. */
   const xOf = index =>
     lastIndex === 0 ? (FRAME.left + RIGHT_EDGE) / 2 : FRAME.left + (index * PLOT_WIDTH) / lastIndex;
+  /** How far down a value is drawn. The axis runs from the lowest to the highest value. */
   const yOf = value => FRAME.top + (1 - (value - low) / (high - low)) * PLOT_HEIGHT;
 
   const tickDecimals = high - low < CLOSE_TOGETHER ? decimals || 1 : 0;
@@ -206,7 +213,9 @@ export function historyChart(points, unit) {
   const high = highest + padding;
   const lastIndex = points.length - 1;
   const [first, last] = [points[0], points[lastIndex]];
+  /** How far right a point is drawn. */
   const xOf = index => left + (index * (width - left - right)) / lastIndex;
+  /** How far down a value is drawn. */
   const yOf = value => top + (1 - (value - low) / (high - low)) * (height - top - bottom);
   const grid = [low, (low + high) / 2, high].map(value => {
     const tick = Math.round(value);

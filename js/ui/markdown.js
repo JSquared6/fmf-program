@@ -12,6 +12,7 @@ const NUMBER = /^\s*\d+\. /;
 const QUOTE = /^>\s?/;
 const STARTS_BLOCK = /^(#|\||>|\s*[-*] |\s*\d+\. )/;
 
+/** The cells of one row of a table. */
 const cellsOf = row =>
   row
     .trim()
@@ -86,7 +87,9 @@ function readBlock(lines, toHTML, itemHTML) {
  *   links: also how-to links in its lists
  */
 export function md(source, ctx) {
+  /** Makes HTML of a text, with the user's own weights when the session is known. */
   const toHTML = text => (ctx ? annotate(text, ctx) : inline(text));
+  /** The HTML of a list item. Movements in it are linked where the page wants that. */
   const itemHTML = text => (ctx?.links ? linkedItem(text, toHTML) : toHTML(text));
   let lines = String(source || '').split('\n');
   let html = '';

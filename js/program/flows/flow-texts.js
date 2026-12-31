@@ -38,6 +38,7 @@ export const FLOW_TERMS = {
 /** The book's table of extra mobility movements, without the ones a flow has now. */
 export function extraMovements(bookText) {
   const inFlows = new Set(FLOWS.flatMap(flow => (flow.moves ?? []).map(move => move.name)));
+  /** True for a stretch in the book that none of the flows has. */
   const isExtra = line => !inFlows.has(/^\| \*\*(.+?)\*\*/.exec(line)?.[1]);
   return bookText
     .split('\n')

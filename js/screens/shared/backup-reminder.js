@@ -9,6 +9,7 @@ import { exportData } from '../settings/backup.js';
 const DUE_AFTER_DAYS = 30;
 const DUE_AFTER_ENTRIES = 100;
 
+/** How much was logged since the last backup. */
 const newEntries = () => entryCount() - state.settings.entriesAtBackup;
 
 /** True when the user has data of their own and no recent backup of it. */

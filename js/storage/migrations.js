@@ -59,6 +59,7 @@ function markAsOldUser(settings) {
   settings.splashSeen = true;
 }
 
+/** Gives old records an id and a changed-at time. The id comes from what is in the record, so two phones give the same one. */
 function addIdsAndTimesTo(records, list, now) {
   const timesSeen = new Map();
   for (const record of records) {
@@ -113,6 +114,7 @@ function addFoodToDay(days, food) {
   day.x.push(extra);
 }
 
+/** Turns the old list of foods into one record for each day. A damaged food is skipped. */
 function foodListToDays(data) {
   const days = new Map();
   for (const food of Array.isArray(data.food) ? data.food : []) {
@@ -162,6 +164,7 @@ const MIGRATIONS = {
   2: skipGuideForOldUsers,
   3: addIdsAndTimes,
   4: foodToDaysAndPlank,
+  /** Nothing to change: this version only added fields, and they have defaults. */
   5: () => {},
 };
 

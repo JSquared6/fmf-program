@@ -12,9 +12,11 @@ import { setGender, showChoice, wireChoice } from '../shared/choice-buttons.js';
 
 const LONGEST_NAME = 40;
 
+/** One name box. */
 const nameInput = (id, value, placeholder = '') =>
   `<input id="${id}" maxlength="${LONGEST_NAME}" value="${esc(value)}"${placeholder && ` placeholder="${placeholder}"`}>`;
 
+/** The age, or a dash without a birthday. */
 const ageText = birthday => ageFrom(birthday) ?? '—';
 
 /** The height in the user's unit, for the box. */
@@ -27,6 +29,7 @@ function heightText({ height }) {
 export function viewProfile() {
   const { profile } = state;
   const { preferred, first, middle, last, birthday } = profile;
+  /** Marks the picked gender. */
   const isPressed = gender => `aria-pressed="${state.settings.bracket === gender}"`;
   return `<button class="back" data-back="#more">← More</button><div class="cyc-head"><h2>Your Profile</h2><p>Optional. It stays on this phone and goes into your backups.</p></div>
   <form class="stack mt10" id="pForm" autocomplete="off">
@@ -41,8 +44,10 @@ export function viewProfile() {
   </form>`;
 }
 
+/** What is typed in a name box, cut to the longest name. */
 const nameIn = id => $(id).value.trim().slice(0, LONGEST_NAME);
 
+/** Checks and saves the profile. */
 function saveProfile(event) {
   event.preventDefault();
   const birthday = $('#pBday').value;

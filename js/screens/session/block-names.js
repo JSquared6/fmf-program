@@ -25,6 +25,7 @@ export function restText(rest) {
     : `Rest ${text}`;
 }
 
+/** The minutes in a text, or undefined. */
 const minutesIn = text => /(\d{1,3})\s*min\b/i.exec(text || '')?.[1];
 
 /** The short line a folded block shows: "4 rounds · Rest 60 s", or the minutes in its title. */

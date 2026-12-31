@@ -8,6 +8,7 @@ import { METRIC } from '../../training/progress-data.js';
 import { render } from '../../ui/router.js';
 /* #progress/edit: which numbers are large on Progress, and the order of all of them. */
 
+/** One number of the dashboard, with its star and its buttons to move it. */
 function metricRow(metric, index, { focus, order }) {
   const label = esc(METRIC[metric].label);
   const isStarred = focus.includes(metric);
@@ -38,6 +39,7 @@ function saveDashboard({ focus = state.settings.dash.focus, order = state.settin
   render();
 }
 
+/** Puts a number at the top of the dashboard, or takes it down again. */
 function toggleStar(metric) {
   const { focus } = state.settings.dash;
   const isStarred = focus.includes(metric);
@@ -65,6 +67,7 @@ function moveMetric(metric, step) {
 /** Lets a row be dragged by its ≡ handle. Only on this screen, so tiles never move while scrolling Progress. */
 function wireDragging(list) {
   let drag = null;
+  /** True while this finger is the one that drags a row. */
   const isDragging = event => drag?.pointerId === event.pointerId;
 
   list.addEventListener('pointerdown', event => {
@@ -81,6 +84,7 @@ function wireDragging(list) {
   });
   list.addEventListener('pointermove', event => {
     if (!isDragging(event)) return;
+    /** True when the finger is above the middle of this row. The dragged row goes before the first one where it is. */
     const isBelow = row => {
       const { top, height } = row.getBoundingClientRect();
       return event.clientY < top + height / 2;
@@ -88,6 +92,7 @@ function wireDragging(list) {
     const next = $$('.ed-row', list).find(row => row !== drag.row && isBelow(row));
     list.insertBefore(drag.row, next ?? null);
   });
+  /** Ends the drag and saves the new order. */
   const drop = event => {
     if (!isDragging(event)) return;
     drag.row.classList.remove('dragging');

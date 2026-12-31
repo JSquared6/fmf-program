@@ -34,8 +34,10 @@ const SESSIONS_PER_WEEK = 5;
 const TOP_SCORE_RATIO = 0.5; // the waist-to-height ratio to stay under
 const RECORDS_SHOWN = 30;
 
+/** Says why the chart groups the days in another way than was picked. */
 const adaptNote = note => (note ? `<p class="adapt">${esc(note)}</p>` : '');
 
+/** The buttons for days, weeks and months. */
 const groupingButtons = picked =>
   `<div class="seg seg3 mt12" role="group" aria-label="Group by">${Object.entries(GROUPINGS)
     .map(
@@ -59,6 +61,7 @@ function sumChart(metric, points, grouping) {
   return `${chart}<p class="muted fs13 m0 mt6">Each bar is the ${whose} total.</p>`;
 }
 
+/** The chart of the bodyweight, and what its points are. */
 function weightChart(points, grouping) {
   const words =
     grouping === 'd'
@@ -77,6 +80,7 @@ const waistChart = points =>
       })
     : trendChart(points, { unit: ` ${lengthUnit()}`, dp: 1 });
 
+/** The chart that fits this number. */
 function metricChart(metric, points, grouping) {
   if (metric === 'bw') return weightChart(points, grouping);
   return metric === 'waist' ? waistChart(points) : sumChart(metric, points, grouping);
@@ -91,6 +95,7 @@ function plannedCard(range, dashboard) {
   return `<div class="card row mt12">${ring(percent, `${fmtNum(percent)}% of planned sessions done`)}<div class="grow"><b>Done in ${esc(RANGE_WORDS[range.k])}</b><p class="muted fs13 m0">${fmtNum(done)} of ${planned} planned</p></div></div>`;
 }
 
+/** The page of one chart: its summary, its buttons and the chart. */
 function chartHTML(metric, range, dashboard) {
   const { g: grouping, note } = grpFor(metric, range);
   const points = seriesOf(metric, range, grouping, dashboard);
@@ -100,9 +105,11 @@ function chartHTML(metric, range, dashboard) {
     <div class="mt10">${rangeChips(range.k)}</div>${adaptNote(note || range.note)}${metricChart(metric, points, grouping)}${metric === 'sessions' ? plannedCard(range, dashboard) : ''}`;
 }
 
+/** One record. A tap opens the exercise's progress. */
 const recordRow = ({ name, date, w: pounds, r: reps }) =>
   `<button class="li" data-prog="${esc(name)}"><span class="pr-tag">PR</span><div class="t"><b>${esc(name)}</b><span>${fmtDate(date)}</span></div><span class="num">${esc(fmtW(pounds))} × ${esc(reps)}</span></button>`;
 
+/** The new records in this range: how many, a chart of when, and the newest ones. */
 function recordsHTML(range) {
   const records = eventsIn(range, prEvents());
   const { g: grouping, note } = grpFor('prs', range);
@@ -119,6 +126,7 @@ function recordsHTML(range) {
     <p class="muted fs13">Tap a lift to see its estimated 1RM over time.</p>`;
 }
 
+/** The lifts as multiples of the bodyweight, or what to log first. */
 function strengthHTML(range) {
   const rows = strengthRows();
   const chips = `<div class="mt12">${rangeChips(range.k)}</div>`;

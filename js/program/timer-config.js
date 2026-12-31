@@ -25,8 +25,10 @@ const MOST_ROUNDS = 999;
 const MOST_SETS = 20;
 const MOST_ROUNDS_IN_ALL = 4000; // rounds × sets, so the list of segments stays short enough for any phone
 
+/** True for a real number. NaN and infinity are not. */
 const isNumber = value => typeof value === 'number' && isFinite(value);
 
+/** A whole number between two limits. */
 const clampWhole = (value, low, high) => Math.min(high, Math.max(low, Math.round(value)));
 
 /** One field of a setup, inside its limits; undefined when a setup has no such field. */
@@ -61,6 +63,7 @@ export function cleanCfg(setup) {
   return clean;
 }
 
+/** A rest of this many seconds. */
 const restSegment = (seconds, name = 'Rest') => ({ k: 'rest', d: seconds, n: name });
 
 /** `count` segments made by `make(i)`, with a rest between them when `rest` is more than 0. */
@@ -73,6 +76,7 @@ function withRests(count, rest, make) {
   return segments;
 }
 
+/** Work and rest in turn, with a longer rest between sets. */
 function intervalSegments(cfg) {
   const sets = cfg.sets || 1;
   const segments = [];
@@ -91,8 +95,11 @@ function intervalSegments(cfg) {
 }
 
 const SEGMENTS_BY_MODE = {
+  /** One countdown. */
   down: cfg => [{ k: 'work', d: cfg.secs || 0, n: 'Go' }],
+  /** One stopwatch, with a cap if there is one. */
   up: cfg => [{ k: 'up', d: null, n: 'Go', cap: cfg.cap || null }],
+  /** A countdown for each round, with nothing between them. */
   every: cfg =>
     withRests(cfg.rounds, 0, i => ({
       k: 'work',
@@ -100,6 +107,7 @@ const SEGMENTS_BY_MODE = {
       n: `Round ${i + 1} of ${cfg.rounds}`,
     })),
   int: intervalSegments,
+  /** A stopwatch for each rep, with a rest after it. */
   laps: cfg =>
     withRests(cfg.reps, cfg.rest, i => ({ k: 'up', d: null, n: `Rep ${i + 1} of ${cfg.reps}` })),
 };
@@ -115,18 +123,23 @@ export function buildSegs(setup) {
 }
 
 const SUMMARY_BY_MODE = {
+  /** How long it counts down, and for how many sides. */
   down: cfg => `Counts down ${mmss(cfg.secs)}${cfg.sides > 1 ? ` · ${cfg.sides} sides` : ''}`,
+  /** A stopwatch, and when it beeps. */
   up: cfg => `Stopwatch${cfg.cap ? ` · beeps at the ${mmss(cfg.cap)} cap` : ''}`,
+  /** The length of a round, how many there are, and the total. */
   every: cfg => {
     const total = mmss(cfg.every * cfg.rounds);
     return `A new round every ${mmss(cfg.every)}, ${cfg.rounds} rounds (${total} total). Beeps at each round.`;
   },
+  /** The rounds, the work and the rest, and the sets when there is more than one. */
   int: cfg => {
     const sets = cfg.sets > 1 ? cfg.sets + ' sets of ' : '';
     const rest = cfg.rest ? ` / ${mmss(cfg.rest)} rest` : '';
     const between = cfg.sets > 1 ? `, ${mmss(cfg.between)} between sets` : '';
     return `${sets}${cfg.rounds} × ${mmss(cfg.work)} work${rest}${between}`;
   },
+  /** The reps, what to tap, and the rest after each. */
   laps: cfg => {
     const rest = cfg.rest ? `, then ${mmss(cfg.rest)} rest counts down` : '';
     return `${cfg.reps} reps. Tap Finish rep at the line to log the time${rest}.`;

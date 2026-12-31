@@ -57,6 +57,7 @@ export function cleanSettings(settings) {
   settings.lastSeenVersion =
     typeof lastSeen === 'string' && VERSION_PATTERN.test(lastSeen) ? lastSeen : '';
 
+  /** True for a tip that was seen: true in older data, a date in newer. */
   const isTip = (name, value) => TIP_NAME.test(name) && (value === true || isDay(value));
   settings.tipsSeen = keepEntries(settings.tipsSeen, isTip);
   settings.nudged = keepEntries(settings.nudged, isTip);

@@ -66,6 +66,7 @@ export const TOURS = {
     {
       target: '#view .seg',
       title: 'Your bracket',
+      /** What the bracket changes, with this user's loads. */
       text: () =>
         `Male or Female sets the loads and the scores. It starts from the gender in your profile. Loads now: hex bar ${cbL().dl}, kettlebells 2 × ${cbL().kb}, sandbag ${cbL().bag}.`,
     },
@@ -76,37 +77,49 @@ export const TOURS = {
     },
     {
       target: '#cbForm .ev:nth-of-type(1)',
+      /** The first run, and when the last one is. */
       title: () => `${cbAt({ block: 1 })} · 800m run (and again at ${cbAt({ block: 7 })})`,
+      /** How to log both runs. */
       text: () =>
         `Run when you're ready inside the block. Type your time as m:ss, for example 3:20: the first run in <b>Run 1</b>, the last run of the day in <b>Run 2</b>. The two times are added and scored as one event. ${cbBand('run')}`,
     },
     {
       target: '#cbForm .ev:nth-of-type(2)',
+      /** When the deadlift opens. */
       title: () => `${cbAt({ block: 2 })} · Hex bar deadlift`,
+      /** How the deadlift counts. */
       text: () =>
         `${cbL().dl}, one unbroken set. Each rep: stand to full lockout, then plates back to the floor. The set ends when you let go. Type your reps. ${cbBand('dl')}`,
     },
     {
       target: '#cbForm .ev:nth-of-type(3)',
+      /** When the carries open. */
       title: () => `${cbAt({ block: 3 })} · Carry medley`,
+      /** How the carries go. */
       text: () =>
         `For time, in a 25m lane: 100m farmer carry (2 × ${cbL().kb}), 100m sandbag bear hug (${cbL().bag}), then a 100m sprint. Type your total time as m:ss. ${cbBand('carry')}`,
     },
     {
       target: '#cbForm .ev:nth-of-type(4)',
+      /** When the push press opens. */
       title: () => `${cbAt({ block: 4 })} · Kettlebell push press`,
+      /** How the push press counts. */
       text: () =>
         `2 × ${cbL().kb}. One knee bend per rep, both arms locked out overhead, a moment of stillness. You can set the bells down and rest; the clock keeps going. Type the reps done before the block closes. ${cbBand('pp')}`,
     },
     {
       target: '#cbForm .ev:nth-of-type(5)',
+      /** When the get-ups open. */
       title: () => `${cbAt({ block: 5 })} · Sandbag get-ups`,
+      /** How the get-ups count. */
       text: () =>
         `${cbL().bag} on one shoulder. Standing, down flat on your back, back up to standing: one rep. Switch shoulders at the top. Type the reps done before the block closes. ${cbBand('gu')}`,
     },
     {
       target: '#cbForm .ev:nth-of-type(6)',
+      /** When the pull-ups open. */
       title: () => `${cbAt({ block: 6 })} · Pull-ups`,
+      /** How the pull-ups count, and what comes after. */
       text: () =>
         `One unbroken set from a dead hang, chin over the bar, no kipping. It's also your new pull-up max. Type your reps. Then the last 800m: its time goes in <b>Run 2</b>. ${cbBand('pu')}`,
     },

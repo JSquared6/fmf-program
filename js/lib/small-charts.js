@@ -12,6 +12,7 @@ const TOP_GAP = 4; // above the highest bar
 const THINNEST_BAR = 1.5;
 const BAR_SHARE = 0.66; // of the room each bar has
 
+/** The frame of a small chart. It has no description: the number next to it says the same. */
 const sparkSvg = content =>
   `<svg class="spark" viewBox="0 0 ${WIDTH} ${HEIGHT}" aria-hidden="true">${content}</svg>`;
 

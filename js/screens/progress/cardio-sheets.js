@@ -24,11 +24,16 @@ const SANE = {
   pack: { least: 1, most: 200 },
 };
 
+/** True when a value is within its limits. */
 const isBetween = (value, { least, most }) => value >= least && value <= most;
 
+/** Rounds to two decimals. */
 const toHundredths = value => Math.round(value * HUNDREDTHS) / HUNDREDTHS;
+
+/** The word for a run or a ruck. */
 const kindWord = kind => (kind === 'ruck' ? 'Ruck' : 'Run');
 
+/** One half of the switch between run and ruck. */
 const kindButton = (kind, picked) =>
   `<button type="button" data-v="${kind}" aria-pressed="${kind === picked}">${kindWord(kind)}</button>`;
 
@@ -38,6 +43,7 @@ const formWords = () =>
     ? { distance: 'km', distanceExample: '5', packExample: '20' }
     : { distance: 'miles', distanceExample: '3.1', packExample: '45' };
 
+/** The form for a run or a ruck. */
 function formHTML(kind) {
   const { distance, distanceExample, packExample } = formWords();
   return `${sheetHead('Log a Run or Ruck')}
@@ -69,6 +75,7 @@ function readForm(kind) {
   return { run };
 }
 
+/** The estimated calories, or nothing when a weigh-in is missing. */
 const burnText = burn => (burn.need ? '' : ` · ${fmtKcal(burn.kcal)} (est.)`);
 
 /** Opens the form. @param {'run'|'ruck'} [startKind] */
@@ -101,6 +108,7 @@ export function cardioSheet(startKind) {
 /** Seconds as "42:30", or with hours as "1:05:00". */
 function durationText(seconds) {
   if (seconds < SECONDS_PER_HOUR) return mmss(seconds);
+  /** A number with a zero in front if needed. */
   const twoDigits = number => String(number).padStart(TWO_DIGITS, '0');
   const minutes = Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   return `${Math.floor(seconds / SECONDS_PER_HOUR)}:${twoDigits(minutes)}:${twoDigits(seconds % SECONDS_PER_MINUTE)}`;

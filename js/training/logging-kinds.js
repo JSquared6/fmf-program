@@ -75,6 +75,7 @@ export function logKind(exercise) {
 
 /** The kind when the way the reps are written settles it, or null. The order matters: the first match wins. */
 function kindOfRepsWording({ name, reps, load }, isWeighted) {
+  /** The boxes, with or without a weight. */
   const pick = (weighted, unweighted) => (isWeighted ? weighted : unweighted);
   if (FOR_TIME_NAME.test(name) || TOTAL_REPS.test(reps))
     return FIXED_LOAD.test(load) ? 't' : pick('wt', 't');

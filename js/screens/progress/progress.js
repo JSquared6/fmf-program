@@ -61,6 +61,7 @@ const hasProgress = () =>
     records => records.length,
   );
 
+/** What a user without any data sees. */
 function emptyCard() {
   if (hasProgress()) return '';
   return state.tombs.length
@@ -68,6 +69,7 @@ function emptyCard() {
     : `<div class="card stack empty-card"><b>Your progress builds as you train</b><p class="muted m0">Finish a session or weigh in, and your numbers show up here.</p><a class="btn primary" href="#train">Go to today's session</a></div>`;
 }
 
+/** One row of the menu under the charts. */
 const menuRow = (href, title, text) =>
   `<a class="li" href="${href}"><div class="t"><b>${title}</b><span>${esc(text)}</span></div><span class="chev">›</span></a>`;
 
@@ -95,13 +97,16 @@ function menu() {
 const M400_PER_MILE = 4;
 const COMBINE_REPEAT_FASTER = 5; // seconds under the pace of the last Combine, for its 800m and 400m repeats
 
+/** The paces to run at, worked out from the 2-mile. */
 function runPaceLines({ cur: current, mile, m800, thrLo: from, thrHi: to }) {
   return `<li><b>Current pace:</b> ${mmss(current)}/mi</li><li><b>1-mile pace:</b> ${mmss(mile)}/mi</li><li><b>800m pace:</b> ${mmss(m800)}/mi · 800 in ${mmss(m800 / 2)} · 400 in ${mmss(m800 / M400_PER_MILE)}</li><li><b>Threshold:</b> ${mmss(from)}–${mmss(to)}/mi</li>`;
 }
 
+/** The paces to train at, worked out from the last Combine. */
 const combinePaceLine = per800 =>
   `<li><b>Combine pace:</b> ${mmss(per800)} per 800m · 800s ${mmss(per800 - COMBINE_REPEAT_FASTER)} · 400s ${mmss(per800 / 2 - COMBINE_REPEAT_FASTER)}</li>`;
 
+/** The card with all paces, or what to log first. */
 function pacesCard() {
   const run = paces();
   const combine = combinePace();
@@ -118,16 +123,19 @@ function pacesCard() {
 const GOAL_LIFTS = { squat: 'Squat', dead: 'Deadlift', bench: 'Bench' };
 const EXAMPLE_GOAL = 1.05; // of the current one-rep max
 
+/** The box for one lift's goal. The example is a little above the current max. */
 function goalBox([lift, label]) {
   const max = oneRM(lift);
   const example = max ? trimN(roundLoad(max * EXAMPLE_GOAL)) : weightUnit();
   return `<label class="f">${label} G<input inputmode="numeric" data-g="${lift}" type="number" min="0" step="any" value="${esc(showW(state.goals[lift] || ''))}" placeholder="${example}"></label>`;
 }
 
+/** The card for the Strength cycle's goals. */
 const goalsCard = () =>
   `<details class="card mt8 fold-card"><summary><b>Strength Ladder Goals</b></summary><form class="stack mt8" id="gForm"><p class="muted m0 fs13">Pick a goal 1RM (G) for each lift before the Strength cycle. Week 1's Ladder Max is 82% of G. Aim for a Week 1 Ladder Max around 85–90% of your current 1RM.</p>
     <div class="grid3">${Object.entries(GOAL_LIFTS).map(goalBox).join('')}</div></form></details>`;
 
+/** The whole Progress screen. */
 const viewProgress = () =>
   `<div class="sec-h page-h mt4"><h2>Progress</h2><a class="btn small" href="#progress/edit" id="dashEdit">Edit</a></div>${emptyCard()}${dashTop(dashData())}${menu()}${pacesCard()}${goalsCard()}${backupBanner()}`;
 
@@ -154,10 +162,12 @@ function redrawWith(change) {
 
 /** What a tap on a button with one of these data attributes does. The values are the attribute and the chart's metric. */
 const TAPS = {
+  /** Another range of days. */
   range: key =>
     redrawWith(choices => {
       choices.range = key;
     }),
+  /** Days, weeks or months. */
   grp: (grouping, metric) =>
     redrawWith(choices => {
       choices.grp[metric] = grouping;

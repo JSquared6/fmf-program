@@ -73,6 +73,7 @@ export const Clock = {
     Clock.open();
   },
 
+  /** True while time passes. */
   running: () => !!(state.bt && state.bt.segStart),
   segElapsed: segmentSeconds,
   total: totalSeconds,

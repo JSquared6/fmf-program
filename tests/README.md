@@ -1,41 +1,55 @@
-# FMF Program: Backup Import/Export Tests
+# Tests
 
-These tests load the real, unchanged app from the repo root (`..`) into jsdom, with a fake IndexedDB, and drive the Settings import and export the way a user does. The app never loads anything from this folder, and the service worker doesn't cache it. GitHub Pages does serve these files, but they hold no secrets.
+Everything runs from the main folder, after `npm ci`. Phones never load anything from here.
 
-```
-cd tests
-npm install
-npm test            # unit suites in suites/
-npm run fuzz        # property and stateful fuzzing in suites/fuzz/
-node suites/e2e-offline/offline.cjs
-node suites/e2e-offline/harden.cjs
-node suites/e2e-chaos/chaos.cjs
-```
+## On every change
 
-The scripts in `playwright/` expect the app served at http://localhost:8765/ (run `python3 -m http.server 8765` from the repo root).
+`npm test` runs the unit suites in `suites/` (about a minute), and `npm run check` runs them with the other checks. All of them must pass.
 
-| File | Covers |
-| --- | --- |
-| `1-prototype-pollution.test.js` | `__proto__` and `constructor.prototype` payloads at the top level, in the wrapper, in settings, in arrays, in records and in sets |
-| `2-xss-and-urls.test.js` | XSS and `${}` payloads in every text field, id and rep count on every screen; `javascript:`, `data:`, `vbscript:`, `http:` and malformed URLs |
-| `3-malformed-and-boundaries.test.js` | Empty, truncated, binary and other non-object files; wrong field types; NaN and Infinity; long strings; bad dates; files over 20 MB; the BOM |
-| `4-atomic-and-preservation.test.js` | Failed imports leave data untouched, including after a reload; `QuotaExceededError`; an IndexedDB transaction aborting mid-write; newer-version backups |
-| `5-roundtrip-and-migrations.test.js` | Export via download and via the share sheet, `revokeObjectURL`, UTF-8, export then import gives identical data, v1 migration, future schema |
+The suites load the real `index.html` and the real scripts in a pretend browser (jsdom) with a pretend database, and use the app the way a person does. `harness.js` starts the app, and `app.w.eval('state.logs')` looks inside it by name.
 
-## Expected Failures Against v1.5.1 (all fixed in v1.5.2)
+| Suites | Cover |
+|---|---|
+| 1 to 6, 12 | Backups: hostile and damaged files, limits, failed saves, moving old data to the new layout, merging two phones |
+| 7 | No inline styles or scripts, so the Content-Security-Policy can stay strict |
+| 8, 9 | Sound, vibration, the screen lock, interruptions during a workout |
+| 10 to 34 | One suite per release, named after it: what that release added or fixed |
+| 20 | Nothing is saved until the saved data has been read |
+| 30 | The welcome page, and that its copies of the program match the app |
+| 31 | The Hypertrophy cycle, line by line against `plans/hypertrophy-cycle/hypertrophy-cycle-final.json` |
+| 35 | The weight in a workout's text and in its boxes are the same |
+| 36 | The structure of the code, and that the documents name files that exist |
 
-11 tests fail on purpose until the matching item in `../AUDIT-2-backup-import-export-v1.5.1.md` is fixed:
+Run one suite with `npm test -- 31-v1270`, and one test with `npm test -- -t "part of its name"`. A new suite gets the next number. Say in its first line what it covers.
 
-| Test | Audit 2 item |
-| --- | --- |
-| a backup from a newer app version is refused | #3 |
-| a backup from an unsupported future schema is rejected gracefully | #3 |
-| replacing data keeps a recoverable copy | #2 |
-| "Backup restored" is only shown once the data is safely saved | #4 |
-| unknown bracket/theme settings are reset | #5 |
-| test results must have a real test type | #6 |
-| negative, NaN and Infinity food/body numbers are dropped | #7 |
-| logged sets with Infinity / 1e308 do not become records | #7 |
-| invalid and far-future dates are rejected | #8 |
-| after refusing a big file, the picker is cleared | #10 |
-| very long strings are capped on import | #13 |
+## After a change to saved data or to forms
+
+`npm run fuzz` runs the suites in `suites/fuzz/`: thousands of random inputs, backups and whole workouts. It takes long. One file: `npm run fuzz -- units`. When a test fails, it prints the smallest input that breaks it.
+
+## After a change that should not be visible
+
+`npm run compare` opens every screen and taps around in the working copy and in `main`, and shows the first steps that differ. The files are in `tools/`.
+
+## In a real browser
+
+Some things need a real one: the phone's Back, the service worker, layout and speed. These scripts print PASS or FAIL per check.
+
+These start their own server:
+
+| Command | Covers |
+|---|---|
+| `node tests/suites/e2e-offline/offline.cjs` | Every screen in airplane mode |
+| `node tests/suites/e2e-offline/harden.cjs` | Saving, trouble with saving, and updating to a new version |
+| `node tests/suites/e2e-chaos/chaos.cjs` | Random taps, hostile text and links, on six screen sizes. Slow |
+
+For these, run `npm start` in another window first:
+
+| Command | Covers |
+|---|---|
+| `node tests/playwright/everyday-use.js` | The first visit, a workout in airplane mode, own workouts, timers, the Combine, button sizes |
+| `node tests/playwright/nav.js` | Back, on every way through the app |
+| `node tests/playwright/speed.js` | The speed budget, on a slowed-down phone with a year of logs |
+| `node tests/playwright/screenshots.js <folder>` | Pictures of every main screen on nine devices, and nothing too wide |
+| `node tests/playwright/audit-movements.js <file>` | Not a test: lists what every movement logs, for a person to read |
+
+The browser is the one Playwright installs with `npx playwright-core install chromium`. To use another one, set its path: `CHROME=/usr/bin/google-chrome node …`.

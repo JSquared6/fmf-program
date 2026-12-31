@@ -1,0 +1,13 @@
+# Generated or not ours
+data.js
+welcome/js/drawings.js
+welcome/js/program-copy.js
+vendor/
+docs/api/
+book/
+manuals/
+plans/
+package-lock.json
+# Prettier would change spacing that shows on the page, or rewrap the tables
+*.html
+*.md

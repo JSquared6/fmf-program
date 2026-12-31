@@ -1,0 +1,5 @@
+node_modules/
+docs/api/
+tests/suites/e2e-chaos/report.json
+screenshots/
+movement-audit.md

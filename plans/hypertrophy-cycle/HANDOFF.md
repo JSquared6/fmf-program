@@ -10,17 +10,19 @@
   - v1.31.0: a plain Log tab and a simpler Log pop-up
 - Released 2026-12-30: v1.32.0 (typed sets are asked about, the big button stays during rest, the Combine clock is pinned) and v1.32.1 (the next set stays above the big button during rest)
 
+- v1.33.0 (branch `claude/maintainable-code`): the code split into modules, documented and checked on every push, plus a kilogram rounding fix. Start with `CONTRIBUTING.md`
+
 ## What is left
-- Try v1.27.0 to v1.32.1 on a real phone (`PHONE-TEST-PLAN.md`). No real-phone check of these releases is on record.
-- Rebuild `data.js` from the updated book, as its own release with tests. Then `js/program.js` and `js/hypertrophy.js` can go. Never edit `data.js` by hand.
+- Try v1.27.0 to v1.33.0 on a real phone (`PHONE-TEST-PLAN.md`). No real-phone check of these releases is on record.
+- Rebuild `data.js` from the updated book, as its own release with tests. Then most of `js/program/` that replaces days and words can go. Never edit `data.js` by hand.
 
 ## The Hypertrophy cycle
 
 Weeks 1 to 7 of the new cycle are final. The program is in `hypertrophy-cycle-final.md`, and `hypertrophy-cycle-final.json` has the same content for scripts.
 
-**Built in the app as v1.27.0 (2026-12-29)**, in `js/hypertrophy.js`. `tests/suites/31-v1270-hypertrophy.test.js` compares the app with the json file line by line. The book and the manuals have carried it since v1.28.0.
+**Built in the app as v1.27.0 (2026-12-29)**, in `js/program/hypertrophy/`. `tests/suites/31-v1270-hypertrophy.test.js` compares the app with the json file line by line. The book and the manuals have carried it since v1.28.0.
 
-In the app: percentages of a 5RM or 3RM are left out (the 1RM share is the same weight), "at least" loads round up, the how-to pages for new movements are at the end of `js/hypertrophy.js`, and Week 4 is no longer a Lighter Week.
+In the app: percentages of a 5RM or 3RM are left out (the 1RM share is the same weight), "at least" loads round up, the how-to pages for new movements are in `js/program/movement-pages.js`, and Week 4 is no longer a Lighter Week.
 
 ### Rules the cycle follows
 - "At least X% of BW" is a minimum share of bodyweight. Pairs of dumbbells or bells count together.
@@ -36,12 +38,12 @@ In the app: percentages of a 5RM or 3RM are left out (the 1RM share is the same 
 ### App update: how it was built (done)
 1. Start from current `main`, with a version above the live one (v1.26.0 on 2026-12-28).
 2. Check session lengths first. Rough guesses so far: Week 6 Thursday about 60 min, Week 7 Thursday about 60 to 65 min.
-3. Replace Monday, Tuesday, Thursday and Friday of Cycle 1, Weeks 1 to 7, in `js/program.js`, and check Wednesday against the app (runs, planks). `data.js` stays untouched. `change()` keeps the old day as `day.was`, so workouts already logged still show what was done; check that a day changed twice (book, v1.16.0, this) still does that.
+3. Replace Monday, Tuesday, Thursday and Friday of Cycle 1, Weeks 1 to 7, in the app's program changes (now `js/program/`), and check Wednesday against the app (runs, planks). `data.js` stays untouched. `changeDay()` keeps the old day as `day.was`, so workouts already logged still show what was done; check that a day changed twice (book, v1.16.0, this) still does that.
 4. About 60 names in the new cycle are written differently from the app's exercise library (for example "BB Pushpress", "Tricep Pressdown w/ Rope"). Match them to the library name where it is the same exercise. Truly new ones need a how-to page, such as Smith Bicep Curl, Sandbag Snatch, Behind Head Cable Bicep Curl and Deficit Push-Up on dumbbells.
 5. New things the app must handle: circuits of 30 s on and 30 s off for 30 or 45 min, blocks of as many rounds as possible, reps that change each set, loads given as a share of bodyweight, and the optional easy run on Monday, Tuesday, Thursday and Friday.
-6. Logging rule: boxes only where Progress tracks the result, otherwise one check per set (`logKind()` in `js/session.js`).
-7. Refresh the sample weeks on the welcome page (`welcome/program.js`).
-8. Raise `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, add to `CHANGELOG.md` and `js/whatsnew.js`, and run the tests in `tests/`.
+6. Logging rule: boxes only where Progress tracks the result, otherwise one check per set (`logKind()` in `js/training/logging-kinds.js`).
+7. Refresh the sample weeks on the welcome page (`welcome/js/program-copy.js`).
+8. Raise `APP_VERSION` in `js/config.js` and `VERSION` in `sw.js` together, add to `CHANGELOG.md` and `js/screens/more/release-notes.js`, and run the tests in `tests/`.
 9. Push the branch and open a pull request. It is tested on a phone and approved before it is merged, because `main` is the live site.
 
 The book and the manuals got the same changes in v1.28.0.

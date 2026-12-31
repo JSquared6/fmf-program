@@ -1,7 +1,32 @@
 # Changelog
 
 Live at https://jsquared6.github.io/fmf-program/ (GitHub Pages, `main` branch, root folder).
-Each release raises `APP_VERSION` in `js/core.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
+Each release raises `APP_VERSION` in `js/config.js` and `VERSION` in `sw.js` together, so installed phones see "New version available".
+File names in older entries are the ones of that time. Since v1.33.0 the code is in folders: see `docs/CODEBASE-MAP.md`.
+
+## v1.33.0 (2026-12-31): Code a Person Can Maintain
+
+No change to the saved data layout (still schema 6), and the screens stay as they were.
+
+**For users**
+
+- **Kilograms always match.** With kilograms on, the weight written in a workout ("80% of 1RM → 87.5 kg") and the grey one in the set boxes could be rounded differently. They now come from one sum. `tests/suites/35-text-and-box-weights.test.js` compares them in every workout.
+- **An emptied test box keeps its saved result** when the phone locks or the app goes to the background half-way through an edit. It used to be deleted. Emptying the box and leaving it still takes the result out.
+- **A new timer that replaces a running one** no longer keeps the screen on before it starts.
+
+**For developers**
+
+- **The app is made of small modules.** About 25 scripts that shared one global scope are now 209 ES modules in layered folders under `js/`. A file imports only from its own layer or a lower one. There is still no build step (`docs/decisions/0001-native-modules-without-a-build.md`).
+- **Names in place of bare numbers and short names,** functions of at most 50 lines, tables in place of repeated code, and code nothing used is gone.
+- **Documents:** `CONTRIBUTING.md` (how to make the usual changes, and how to release), `docs/ARCHITECTURE.md`, `docs/CODEBASE-MAP.md`, and a code reference made from the comments (`npm run docs`).
+- **One command, `npm run check`,** runs the formatter, the code rules, the type checks and the tests. GitHub runs it on every push.
+- **Browser scripts:** `qa.js`, `qa2.js`, `qa3.js`, `qa5.js`, `tour.js`, `t2.js`, `monte-carlo.js`, `math-fuzz.js` and `year-sim.js` tested screens that are gone. `everyday-use.js` and `screenshots.js`, the fuzz suites and `speed.js` take their place.
+
+**Small differences**
+
+- Skipping the last stretch of a timer no longer adds the paused time to it.
+- Your profile takes a height like 5'10, and checks it the way the height sheet does.
+- The monthly records chart says "months" to a screen reader.
 
 ## v1.32.1 (2026-12-30): The Next Set Stays in Sight
 
@@ -603,5 +628,5 @@ First release on GitHub Pages.
 1. Every `${…}` in an HTML template that can come from saved or imported data goes through `esc()`. That includes ids, dates and numbers kept as strings.
 2. No inline `<script>`, `onclick=`, `eval` or `new Function`: the CSP blocks them.
 3. Anything loaded from another site has to be added to the CSP in `index.html` on purpose. Today there is nothing from other sites.
-4. New saved fields get checked in `hydrate()` (`js/core.js`), because it runs on every launch and on every import.
+4. New saved fields get checked in `hydrate()` (`js/storage/hydrate.js` and the `clean-*.js` files next to it), because it runs on every launch and on every import.
 5. Raise `APP_VERSION` and `sw.js` `VERSION` together on every release. Rename `BOOK` in `sw.js` whenever `book/` changes.
